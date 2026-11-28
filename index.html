@@ -5087,11 +5087,11 @@
         // ⚔️ Battles: choose two of your characters (🔵 first, 🔴 second); English words with 4 meanings: a right answer =
         // 🔵 hits 🔴, a wrong one = 🔴 hits 🔵. BATTLE_HP hits each; no prize. The words: the chosen level's.
         const BATTLE_HP = 5;
-        let houseView = "menu", battlePair = [], battleToken = 0;
+        let houseView = "menu", battlePair = [], battleToken = 0, battleOn = false;   // battleOn: in the arena (not choosing)
         // "menu": the two squares; "world": the lands; "battle": choosing two characters, then the arena
         function houseMode(m) {
             const from = houseView;
-            houseView = m;
+            houseView = m; battleOn = false;
             battleToken++;
             const scr = document.getElementById("house-screen");
             if (shownEl("house-screen")) saveSession("house");   // reopening the app comes back to the same part
@@ -5101,6 +5101,7 @@
             document.querySelectorAll(".w-bubble").forEach(x => x.remove());
             document.getElementById("house-say").classList.remove("on");
             closeHouseCard();
+            setTimeout(updateBackTrap);   // (one more step back, added during the tap)
             if (m === "battle") battlePick();
             else if (m === "world") {
                 renderHouse(from !== "world");
@@ -5111,10 +5112,11 @@
         // ← back: from a battle to choosing the characters, from choosing (or the worlds) to the two squares, from there to the main screen
         function houseBack() {
             if (houseView === "menu") return showStart();
-            if (houseView === "battle" && document.querySelector("#battle-panel .pk-field")) { battleToken++; try { speechSynthesis.cancel(); } catch (e) {} battlePick(); }
+            if (houseView === "battle" && battleOn) { battleToken++; try { speechSynthesis.cancel(); } catch (e) {} battlePick(); updateBackTrap(); }
             else houseMode("menu");
         }
         function battlePick() {
+            battleOn = false;
             const panel = document.getElementById("battle-panel"), mine = SHOP_AVATARS.filter(a => shop.owned.includes(a.id));
             battlePair = battlePair.filter(id => mine.some(a => a.id === id));
             if (mine.length < 2) {
@@ -5145,7 +5147,7 @@
                 };
                 grid.append(b);
             }
-            go.onclick = () => { if (battlePair.length === 2) battleStart(); };
+            go.onclick = () => { if (battlePair.length === 2) { battleStart(); updateBackTrap(); } };
             panel.replaceChildren(gEl("p", "bt-note", "בחרו 2 דמויות: הראשונה 🔵 שלכם, השנייה 🔴 היריב. 3 ניצחונות של 🔵 = שדרוג! 🌟"), grid, go);
             draw();
         }
@@ -5166,6 +5168,7 @@
         }
         async function battleStart() {
             const token = ++battleToken, panel = document.getElementById("battle-panel");
+            battleOn = true;
             const [A, B] = battlePair.map(id => SHOP_AVATARS.find(a => a.id === id));
             let words;
             try { words = await loadLevel(+document.getElementById("level-select").value || 1); } catch (e) { words = []; }
@@ -5241,7 +5244,7 @@
                 text.textContent = line;
                 const again = gEl("button", "action-btn", "⚔️ עוד קרב"), other = gEl("button", "action-btn", "🔄 דמויות אחרות");
                 again.type = other.type = "button"; again.id = "battle-again"; other.id = "battle-new";
-                again.onclick = () => battleStart(); other.onclick = () => { battleToken++; battlePick(); };
+                again.onclick = () => battleStart(); other.onclick = () => { battleToken++; battlePick(); updateBackTrap(); };
                 const btns = gEl("div", "bt-btns"); btns.append(again, other);
                 const res = gEl("div", "bt-end", line); res.id = "battle-result";
                 q.replaceChildren(res, btns);
@@ -5568,16 +5571,27 @@
         // into another screen: Chrome's back button skips history entries a page adds before the user touched
         // it, so an entry added at page load would let back close the app.
         history.replaceState({ eq: 0 }, "");
-        let backTrap = false, skipPops = 0;
+        // One history entry per step back (the characters' page has several: battle → choosing → the squares → main),
+        // each added right when the user taps into that step: an entry added later, outside a tap (e.g. after a back),
+        // is skipped by Chrome's back button, which then left the app. Each entry keeps its depth in its state ({ eq: n }).
+        let backTrap = 0, skipPops = 0;
+        function backNeed() {
+            const dialog = !!document.querySelector("[data-dialog]");
+            if (shownEl("start-screen")) return dialog ? 1 : 0;
+            let n = 1;
+            if (shownEl("house-screen") && houseView === "world") n = 2;
+            else if (shownEl("house-screen") && houseView === "battle") n = battleOn ? 3 : 2;
+            return n;   // (a pop-up on another screen uses the same entry, as before)
+        }
         const shownEl = id => getComputedStyle(document.getElementById(id)).display !== "none";
         function updateBackTrap() {
-            const need = !shownEl("start-screen") || !!document.querySelector("[data-dialog]");
-            if (need && !backTrap) { backTrap = true; history.pushState({ eq: 1 }, ""); }
-            else if (!need && backTrap) { backTrap = false; skipPops++; history.back(); }   // remove the unused trap
+            const need = backNeed();
+            while (backTrap < need) history.pushState({ eq: ++backTrap }, "");
+            if (backTrap > need) { skipPops++; history.go(need - backTrap); backTrap = need; }   // remove the unused ones
         }
-        window.addEventListener("popstate", () => {
-            if (skipPops) { skipPops--; return; }   // our own history.back() above
-            backTrap = false;                        // the back button used the trap up
+        window.addEventListener("popstate", e => {
+            if (skipPops) { skipPops--; return; }   // our own history.go() above
+            backTrap = (e.state && e.state.eq) || 0; // where the back button landed (it may skip entries)
             const dialog = [...document.querySelectorAll("[data-dialog]")].pop();
             if (dialog) dialog.click();              // a click on the dark background cancels it
             else if (shownEl("game-screen")) leaveGame();

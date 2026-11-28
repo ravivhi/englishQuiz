@@ -2965,9 +2965,21 @@ async function testBattle() {
   check(await vis('house-screen') && await vis('house-menu') && !(await vis('battle-panel')), 'back from choosing: to the two squares');
   await page.click('#house-go-battle'); await page.click('#battle-go');
   await page.waitForSelector('.pk-field', { timeout: 5000 });
+  // one history entry per step back, all added during the taps (an entry added after a back would be skipped by Chrome's back button)
+  const hist = () => page.evaluate(() => ({ eq: history.state && history.state.eq, len: history.length }));
+  const h0 = await hist();
+  check(h0.eq === 3, `in a battle there are 3 steps back in the history (${JSON.stringify(h0)})`);
   await page.evaluate(() => history.back());
   await page.waitForFunction(() => !!document.querySelector('#battle-panel .bt-pick'), { timeout: 5000 });
-  check(await vis('house-screen'), "the phone's back button does the same (a battle: back to choosing)");
+  await new Promise(r => setTimeout(r, 300));
+  const h1 = await hist();
+  check(await vis('house-screen') && h1.eq === 2 && h1.len === h0.len, `the phone's back button does the same (a battle: back to choosing), and adds no new entry (${JSON.stringify(h1)})`);
+  await page.evaluate(() => history.back());
+  await page.waitForFunction(() => houseView === 'menu', { timeout: 5000 });
+  await page.evaluate(() => history.back());
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('start-screen')).display !== 'none', { timeout: 5000 });
+  check((await hist()).len === h0.len, 'back, back, back: the squares, then the main screen - with the entries added at the start');
+  await page.evaluate(() => { showHouse(); }); await page.click('#house-go-battle');
   await page.click('#house-back');
   await page.click('#house-back');
   check(!(await vis('house-screen')) && await vis('start-screen'), 'back from the two squares: the main screen');
