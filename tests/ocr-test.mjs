@@ -2942,21 +2942,33 @@ async function testBattle() {
   await fight();
   const res = await page.$eval('#battle-result', e => e.textContent), name = await page.evaluate(id => SHOP_AVATARS.find(a => a.id === id).name, ids[1]);
   h = await hp();
-  check(res.includes(name) && h[1] === 0 && res.includes('עוד 2'), `right answers: 🔵 wins, 2 more wins to level up ("${res}")`);
+  check(res.includes(name) && h[1] === 0 && res.includes('🏆 +1 (1)') && res.includes('עוד 9'), `right answers: 🔵 wins, +1 🏆, 9 more wins to level 2 ("${res}")`);
   check((await page.evaluate(() => grandTotal)) === total0, 'a battle gives no prize');
   check((await page.evaluate(id => JSON.parse(localStorage.getItem('englishquiz-battle')).wins[id], ids[1])) === 1, 'the win is saved for 🔵');
-  // the 3rd win: it levels up in the arena (a stronger look), saved
-  await page.evaluate(id => { battleSave.wins[id] = 2; }, ids[1]);
+  // the 10th win: it levels up in the arena (a stronger look), saved
+  await page.evaluate(id => { battleSave.wins[id] = 9; }, ids[1]);
   await page.click('#battle-again');
   await page.waitForFunction(() => document.querySelector('.pk-text').textContent.includes('מה הפירוש'), { timeout: 8000 });
   check(JSON.stringify(await hp()) === '[100,100]', 'another battle: the same two, full HP');
   await fight();
   await page.waitForSelector('#battle-result', { timeout: 15000 });
-  const lv = await page.evaluate(id => ({ lv: battleLv(id), fig: !!document.querySelector('.pk-spot.me .pk-fig.lv2 .pk-aura'), res: document.getElementById('battle-result').textContent }), ids[1]);
-  check(lv.lv === 2 && lv.fig && lv.res.includes('רמה 2'), `3 wins: it levels up to 2, with a stronger look in the arena ("${lv.res}")`);
+  const lv = await page.evaluate(id => ({ lv: battleLv(id), fig: !!document.querySelector('.pk-spot.me .pk-fig.lv2.up .pk-aura'), res: document.getElementById('battle-result').textContent }), ids[1]);
+  check(lv.lv === 2 && lv.fig && lv.res.includes('רמה 2'), `10 wins: it levels up to 2, with a stronger look in the arena ("${lv.res}")`);
   await page.click('#battle-again');
   await page.waitForFunction(() => document.querySelector('.pk-text').textContent.includes('מה הפירוש'), { timeout: 8000 });
-  check(JSON.stringify(await hp()) === '[120,100]' && (await page.$eval('.pk-box.me .pk-lv', e => e.textContent)) === 'Lv2', 'level 2: more HP (120) and Lv2 in its box');
+  check(JSON.stringify(await hp()) === '[110,100]' && (await page.$eval('.pk-box.me .pk-lv', e => e.textContent)) === 'Lv2', 'level 2: more HP (110) and Lv2 in its box');
+  // a loss: -1 🏆, the level stays
+  const lose = async () => { for (let k = 0; k < 15 && !(await page.$('#battle-result')); k++) { await answer(false); await waitNext(); } };
+  await lose();
+  const lost = await page.evaluate(id => ({ w: battleWins(id), lv: battleLv(id), res: document.getElementById('battle-result').textContent }), ids[1]);
+  check(lost.w === 9 && lost.lv === 2 && lost.res.includes('−1'), `losing as 🔵: 🏆 −1 (10 → ${lost.w}), the level stays 2 ("${lost.res}")`);
+  // the looks: up to level 10, more and more around it
+  const looks = await page.evaluate(() => [1, 3, 4, 6, 7, 8, 10].map(l => { const f = battleFig(SHOP_AVATARS[0], l); return l + ':' + ['.pk-spark', '.pk-arm', '.pk-fire', '.pk-orb', '.pk-crown', '.pk-star'].filter(q => f.querySelector(q)).length; }).join(' '));
+  check(looks === '1:0 3:1 4:2 6:3 7:4 8:5 10:6', `every level looks stronger (${looks})`);
+  check(await page.evaluate(id => { battleSave.wins[id] = 500; return battleLv(id); }, ids[1]) === 10, 'at most level 10');
+  await page.evaluate(id => { battleSave.wins[id] = 10; }, ids[1]);
+  await page.click('#battle-again');
+  await page.waitForFunction(() => document.querySelector('.pk-text').textContent.includes('מה הפירוש'), { timeout: 8000 });
   // ← back: from a battle to choosing, from choosing to the worlds (not the main screen)
   await page.click('#house-back');
   check(!!(await page.$('#battle-panel .bt-pick')) && await vis('house-screen'), 'back from a battle: to choosing the characters');
