@@ -1428,7 +1428,7 @@ async function testPhoneBack() {
 // level in a speech bubble (read aloud, tap the bubble to hear it again). 5 taps in a row make it dizzy. Not the shop.
 // tap the character in use: in the top corner of the characters' world (tapping it on the main page opens the world)
 async function tapMe(page) {
-  await page.evaluate(() => { if (document.getElementById('house-screen').style.display !== 'flex') showHouse(); else renderHouse(); });
+  await page.evaluate(() => { if (document.getElementById('house-screen').style.display !== 'flex' || houseView !== 'world') showHouse('world'); else renderHouse(); });
   await page.click('#house-me');
 }
 const meFree = page => page.waitForFunction(() => !document.getElementById('house-me').disabled, { timeout: 15000 });
@@ -1526,7 +1526,7 @@ async function testAvatar() {
   const sky = () => page.evaluate(() => { const s = document.getElementById('avatar-sky'), els = [...s.children];
     return { n: els.length, pics: els.map(e => e.textContent), imgs: s.querySelectorAll('img').length, moving: els.every(e => e.getAnimations().length > 0),
       z: getComputedStyle(s).zIndex, taps: getComputedStyle(s).pointerEvents, op: els.length ? +getComputedStyle(els[0]).opacity : 0, shown: getComputedStyle(s).display !== 'none' }; });
-  await page.click('#house-back');   // back from the house to the main page (no wandering character in the house)
+  await page.click('#house-back'); await page.click('#house-back');   // back from the house (worlds → the two squares → the main page; no wandering character in the house)
   let k = await sky();
   check(k.n === 1 && k.imgs === 1 && k.moving && k.shown, `the drawn capybara wanders on the main screen, one of it (${k.n})`);
   await setAvatar('fox');
@@ -1563,6 +1563,9 @@ async function testHouse() {
     shop.owned = ['dog', 'cat', 'unicorn', 'capybara', 'messi']; shop.avatar = 'cat'; grandTotal = 40; saveShop(); applyShop(); showStart(); });
   await new Promise(r => setTimeout(r, 500));
   await page.click('#menu-avatar');
+  await page.waitForSelector('#house-go-world', { visible: true, timeout: 5000 });
+  check(await page.evaluate(() => houseView === 'menu' && !!document.getElementById('house-go-battle').offsetWidth), 'tapping the character opens the two squares (🌍 worlds / ⚔️ battles)');
+  await page.click('#house-go-world');
   await page.waitForSelector('#house-body .w-char', { timeout: 5000 });
   await new Promise(r => setTimeout(r, 400));
   const w = await page.evaluate(() => {
@@ -1606,7 +1609,7 @@ async function testHouse() {
   const c1 = await center('dog'), saved = await page.evaluate(() => JSON.parse(localStorage.getItem('englishquiz-world') || '{}').dog);
   check(c1.b > c0.b + 0.15 && Math.abs(c1.left - c0.left - 40) < 6 && saved && saved[0] === c1.left, `dragging the dog moves it (up into the sky too) and keeps the spot (${JSON.stringify(saved)})`);
   check(!(await page.$('.w-bubble')) || !(await page.$eval('.w-bubble', e => e.textContent.includes('Woof'))), 'a drag is not a tap');
-  await page.evaluate(() => showHouse());
+  await page.evaluate(() => showHouse('world'));
   await new Promise(r => setTimeout(r, 300));
   check((await center('dog')).left === c1.left, 'coming back: it is still where it was put');
   // it stays in its own land: dragged far to the side (or saved outside it) it stops at its land's edge
@@ -1620,7 +1623,7 @@ async function testHouse() {
   check((await center('dog')).left <= land.x + land.w - 26, 'a spot outside its land puts it back inside');
   await page.evaluate(() => { worldSaved().dog = [-500, 0.1]; renderHouse(); });
   check((await center('dog')).left >= land.x + 26, 'on the other side too');
-  await page.evaluate(() => showHouse());
+  await page.evaluate(() => showHouse('world'));
   await page.evaluate(() => { const b = document.querySelector('#house-body .w-char[data-id="cat"]'); document.getElementById('house-body').scrollLeft = +b.dataset.x - 150; });
   const cat = await center('cat'), dg = await center('dog');
   await page.evaluate((x, bf) => { worldSaved().dog = [x + 30, bf]; renderHouse(); }, cat.left, cat.b);
@@ -1656,13 +1659,16 @@ async function testHouse() {
   await page.reload({ waitUntil: 'networkidle0' });
   await page.waitForSelector('#house-body .w-char', { timeout: 5000 });
   check(await page.evaluate(() => document.getElementById('house-screen').style.display === 'flex'), 'after a reload the world is still open');
+  check(await page.evaluate(() => houseView === 'world'), 'after a reload: still in the worlds (not the two squares)');
   await page.click('#house-back');
-  check(await page.evaluate(() => document.getElementById('house-screen').style.display === 'none' && document.getElementById('start-screen').style.display !== 'none'), 'the back button goes to the main page');
-  await page.evaluate(() => { shop.owned = SHOP_AVATARS.map(a => a.id); saveShop(); showHouse(); });
+  check(await page.evaluate(() => houseView === 'menu' && document.getElementById('house-screen').style.display === 'flex'), 'back from the worlds: the two squares');
+  await page.click('#house-back');
+  check(await page.evaluate(() => document.getElementById('house-screen').style.display === 'none' && document.getElementById('start-screen').style.display !== 'none'), 'and back again: the main page');
+  await page.evaluate(() => { shop.owned = SHOP_AVATARS.map(a => a.id); saveShop(); showHouse('world'); });
   check(await page.evaluate(() => !document.querySelector('#house-body .w-char.locked') && document.querySelectorAll('#house-body .w-land.done').length === WORLD_LANDS.length && document.getElementById('house-count').textContent.includes('אספתם את כל')),
     'all collected: no shadows, every land 🏆, and it says so');
   await page.setViewport({ width: 320, height: 568 });
-  await page.evaluate(() => showHouse());
+  await page.evaluate(() => showHouse('world'));
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('house-body').getBoundingClientRect().bottom <= innerHeight + 2), '320x568: it fits on a small phone');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
@@ -2907,8 +2913,12 @@ async function testBattle() {
   const page = await openPage();
   await page.evaluate(() => { speechSynthesis.speak = u => setTimeout(() => u.onend && u.onend(), 20); speechSynthesis.cancel = () => {}; shop.owned = [SHOP_AVATARS[0].id]; saveShop(); showHouse(); });
   const vis = id => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
-  check((await page.$eval('#house-tab-world', e => e.textContent)).includes('עולמות') && (await page.$eval('#house-tab-battle', e => e.textContent)).includes('קרבות') && await vis('house-body'), 'the characters\' page opens on 🌍 worlds, with a ⚔️ battles tab');
-  await page.click('#house-tab-battle');
+  check((await page.$eval('#house-go-world', e => e.textContent)).includes('עולמות') && (await page.$eval('#house-go-battle', e => e.textContent)).includes('קרבות') && !(await vis('house-body')) && !(await vis('battle-panel')), 'the characters\' page opens on two squares: 🌍 worlds and ⚔️ battles');
+  await page.click('#house-go-world');
+  check(await vis('house-body') && !(await vis('house-menu')), 'the 🌍 square opens the worlds');
+  await page.click('#house-back');
+  check(await vis('house-menu') && await vis('house-screen'), 'back from the worlds: the two squares');
+  await page.click('#house-go-battle');
   check(!(await vis('house-body')) && (await page.$eval('#battle-panel', e => e.textContent)).includes('לפחות 2'), 'battles with one character: it says 2 are needed (the world is hidden)');
   await page.evaluate(() => { shop.owned = SHOP_AVATARS.slice(0, 4).map(a => a.id); saveShop(); houseMode('battle'); });
   check((await page.$$('#battle-panel .bt-pick')).length === 4 && await page.$eval('#battle-go', b => b.disabled), 'only your own characters can be chosen; the battle needs two');
@@ -2947,10 +2957,20 @@ async function testBattle() {
   await page.click('#battle-again');
   await page.waitForFunction(() => document.querySelector('.pk-text').textContent.includes('מה הפירוש'), { timeout: 8000 });
   check(JSON.stringify(await hp()) === '[120,100]' && (await page.$eval('.pk-box.me .pk-lv', e => e.textContent)) === 'Lv2', 'level 2: more HP (120) and Lv2 in its box');
-  await page.click('#house-tab-battle');
+  // ← back: from a battle to choosing, from choosing to the worlds (not the main screen)
+  await page.click('#house-back');
+  check(!!(await page.$('#battle-panel .bt-pick')) && await vis('house-screen'), 'back from a battle: to choosing the characters');
   check((await page.$eval(`.bt-pick[data-id="${ids[1]}"]`, b => b.textContent)).includes('Lv2'), 'the choice list shows its level');
-  await page.click('#house-tab-world');
-  check(await vis('house-body') && !(await vis('battle-panel')), 'back to 🌍 worlds');
+  await page.click('#house-back');
+  check(await vis('house-screen') && await vis('house-menu') && !(await vis('battle-panel')), 'back from choosing: to the two squares');
+  await page.click('#house-go-battle'); await page.click('#battle-go');
+  await page.waitForSelector('.pk-field', { timeout: 5000 });
+  await page.evaluate(() => history.back());
+  await page.waitForFunction(() => !!document.querySelector('#battle-panel .bt-pick'), { timeout: 5000 });
+  check(await vis('house-screen'), "the phone's back button does the same (a battle: back to choosing)");
+  await page.click('#house-back');
+  await page.click('#house-back');
+  check(!(await vis('house-screen')) && await vis('start-screen'), 'back from the two squares: the main screen');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
 }

@@ -454,9 +454,18 @@
            the ones collected walk around (and can be dragged anywhere), the others wait there as shadows with their price */
         #house-screen { position: relative; }
         /* 🌍 / ⚔️: the world, or the battle arena (two of your characters fight; a right answer = 🔵 hits, a wrong one = 🔴 hits) */
-        #house-tabs { display: flex; gap: 6px; margin: 2px 0 6px; }
-        .h-tab { flex: 1; border: 2px solid #e2e8f0; background: #fff; border-radius: 14px; padding: 6px; font-weight: bold; font-family: inherit; font-size: 1rem; color: #4a5568; cursor: pointer; touch-action: manipulation; }
-        .h-tab.on { border-color: #9f7aea; background: linear-gradient(135deg, #faf5ff, #e9d8fd); color: #553c9a; }
+        /* the characters' page opens on two big squares: 🌍 worlds and ⚔️ battles */
+        #house-menu { display: none; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+        #house-screen.menu #house-menu { display: grid; }
+        .h-sq { aspect-ratio: 1; border: 0; border-radius: 22px; color: #fff; font-family: inherit; cursor: pointer; touch-action: manipulation; display: flex; flex-direction: column;
+                align-items: center; justify-content: center; gap: 4px; padding: 8px; box-shadow: 0 6px 0 rgba(0,0,0,0.25), 0 10px 18px rgba(0,0,0,0.15); transition: transform 0.15s; }
+        .h-sq:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+        .h-sq.world { background: linear-gradient(160deg, #63b3ed, #48bb78); }
+        .h-sq.battle { background: linear-gradient(160deg, #f6ad55, #e53e3e); }
+        .h-sq-pic { font-size: 3.6rem; line-height: 1; animation: pkIdle 1.8s ease-in-out infinite; }
+        .h-sq-name { font-size: 1.4rem; font-weight: 900; text-shadow: 0 2px 2px rgba(0,0,0,0.25); }
+        .h-sq-sub { font-size: 0.8rem; font-weight: bold; opacity: 0.95; }
+        #house-screen.menu #house-count, #house-screen.menu #house-tools, #house-screen.menu #house-body, #house-screen.menu #house-hint,
         #house-screen.battle #house-count, #house-screen.battle #house-tools, #house-screen.battle #house-body, #house-screen.battle #house-hint { display: none !important; }
         #battle-panel { text-align: center; }
         .bt-note { font-weight: bold; color: #553c9a; margin: 4px 0 8px; }
@@ -1130,9 +1139,9 @@
                 <button type="button" id="house-me" onclick="houseMeTap()" aria-label="הדמות שלי"></button>
                 <div id="house-title">🌍 עולם הדמויות</div>
                 <div id="house-stars"></div>
-                <button type="button" id="house-back" class="action-btn" onclick="showStart()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
+                <button type="button" id="house-back" class="action-btn" onclick="houseBack()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
             </div>
-            <div id="house-tabs"><button type="button" id="house-tab-world" class="h-tab on" onclick="houseMode('world')">🌍 עולמות</button><button type="button" id="house-tab-battle" class="h-tab" onclick="houseMode('battle')">⚔️ קרבות</button></div>
+            <div id="house-menu"><button type="button" id="house-go-world" class="h-sq world" onclick="houseMode('world')"><span class="h-sq-pic">🌍</span><span class="h-sq-name">עולמות</span><span class="h-sq-sub">כל הדמויות שלכם בארצות שלהן</span></button><button type="button" id="house-go-battle" class="h-sq battle" onclick="houseMode('battle')"><span class="h-sq-pic">⚔️</span><span class="h-sq-name">קרבות</span><span class="h-sq-sub">שתי דמויות נלחמות – ומשתדרגות!</span></button></div>
             <div id="battle-panel" style="display:none;"></div>
             <div id="house-count"></div>
             <div id="house-tools">
@@ -4829,15 +4838,11 @@
         const visibleChars = () => { const body = document.getElementById("house-body"), br = body.getBoundingClientRect();
             return [...body.querySelectorAll(".w-char:not(.locked)")].filter(b => { const r = b.getBoundingClientRect(); return r.right > br.left && r.left < br.right; }); };
 
-        function showHouse() {
+        function showHouse(view = "menu") {   // (opens on the two squares: 🌍 worlds / ⚔️ battles)
             document.getElementById("start-screen").style.display = "none";
             document.getElementById("house-screen").style.display = "flex";
-            document.getElementById("house-say").classList.remove("on");
-            closeHouseCard();
-            const hint = document.getElementById("house-hint");
-            hint.style.animation = "none"; void hint.offsetWidth; hint.style.animation = "";
-            renderHouse(true);
-            if (houseView === "battle") houseMode("world");   // opening the characters' page: the worlds first
+            houseView = "";
+            houseMode(view);
             saveSession("house");
             clearInterval(houseTimer);   // every few seconds one of them does its own trick
             houseTimer = setInterval(() => { if (!shownEl("house-screen")) return clearInterval(houseTimer); houseTrick(); }, 4000);
@@ -5082,18 +5087,32 @@
         // ⚔️ Battles: choose two of your characters (🔵 first, 🔴 second); English words with 4 meanings: a right answer =
         // 🔵 hits 🔴, a wrong one = 🔴 hits 🔵. BATTLE_HP hits each; no prize. The words: the chosen level's.
         const BATTLE_HP = 5;
-        let houseView = "world", battlePair = [], battleToken = 0;
+        let houseView = "menu", battlePair = [], battleToken = 0;
+        // "menu": the two squares; "world": the lands; "battle": choosing two characters, then the arena
         function houseMode(m) {
+            const from = houseView;
             houseView = m;
             battleToken++;
-            document.getElementById("house-screen").classList.toggle("battle", m === "battle");
-            document.getElementById("house-tab-world").classList.toggle("on", m === "world");
-            document.getElementById("house-tab-battle").classList.toggle("on", m === "battle");
-            document.getElementById("house-title").textContent = m === "battle" ? "⚔️ זירת הקרבות" : "🌍 עולם הדמויות";
+            const scr = document.getElementById("house-screen");
+            if (shownEl("house-screen")) saveSession("house");   // reopening the app comes back to the same part
+            scr.classList.toggle("battle", m === "battle"); scr.classList.toggle("menu", m === "menu");
+            document.getElementById("house-title").textContent = m === "battle" ? "⚔️ זירת הקרבות" : m === "world" ? "🌍 עולם הדמויות" : "🏠 הדמויות שלי";
             document.getElementById("battle-panel").style.display = m === "battle" ? "" : "none";
             document.querySelectorAll(".w-bubble").forEach(x => x.remove());
+            document.getElementById("house-say").classList.remove("on");
             closeHouseCard();
-            if (m === "battle") battlePick(); else renderHouse();
+            if (m === "battle") battlePick();
+            else if (m === "world") {
+                renderHouse(from !== "world");
+                const hint = document.getElementById("house-hint");
+                hint.style.animation = "none"; void hint.offsetWidth; hint.style.animation = "";
+            } else { putPic(document.getElementById("house-me"), SHOP_AVATARS.find(a => a.id === shop.avatar)); document.getElementById("house-stars").textContent = `⭐ ${grandTotal}`; }
+        }
+        // ← back: from a battle to choosing the characters, from choosing (or the worlds) to the two squares, from there to the main screen
+        function houseBack() {
+            if (houseView === "menu") return showStart();
+            if (houseView === "battle" && document.querySelector("#battle-panel .pk-field")) { battleToken++; try { speechSynthesis.cancel(); } catch (e) {} battlePick(); }
+            else houseMode("menu");
         }
         function battlePick() {
             const panel = document.getElementById("battle-panel"), mine = SHOP_AVATARS.filter(a => shop.owned.includes(a.id));
@@ -5469,7 +5488,8 @@
                 });
                 // the summary is saved as it is shown: showing it again would add its points to the total a second time
                 if (screen === "summary") s.html = document.getElementById("summary-screen").innerHTML;
-            } else if ((screen === "learn" || screen === "learn-done") && learn) s.learn = learn.list ? { list: true, i: learn.i } : { level: learn.level, index: learn.index, i: learn.i };
+            } else if (screen === "house") s.view = houseView === "world" ? "world" : houseView === "battle" ? "battle" : "menu";   // (a battle reopens on choosing)
+            else if ((screen === "learn" || screen === "learn-done") && learn) s.learn = learn.list ? { list: true, i: learn.i } : { level: learn.level, index: learn.index, i: learn.i };
             try { localStorage.setItem("englishquiz-session", JSON.stringify(s)); } catch (e) {}
         }
 
@@ -5483,7 +5503,7 @@
                 if (s.screen === "shop") return openShop();
                 if (s.screen === "top") return showTop();
                 if (s.screen === "friends") return showFriends();
-                if (s.screen === "house") return showHouse();
+                if (s.screen === "house") return showHouse(["world", "battle"].includes(s.view) ? s.view : "menu");
                 if (s.screen === "games") return openGames();
                 const lv = (s.step || s.learn || {}).level;
                 const steps = lv ? learnSteps(await loadLevel(lv)) : null;   // the learning path's steps (needs the word bank)
@@ -5562,6 +5582,7 @@
             if (dialog) dialog.click();              // a click on the dark background cancels it
             else if (shownEl("game-screen")) leaveGame();
             else if (shownEl("games-screen") && curGame) gamesMenu();   // 🎮 from a game: back to the list of games
+            else if (shownEl("house-screen") && houseView !== "menu") houseBack();   // 🏠 the characters' page: one step back
             else if (!shownEl("start-screen")) showStart();
             updateBackTrap();                        // still needed (e.g. the "leave the quiz?" pop-up): set it again
         });
