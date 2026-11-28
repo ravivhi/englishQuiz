@@ -2901,7 +2901,61 @@ async function testPurple() {
   await page.close();
 }
 
-const TESTS = { fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse };
+// ⚔️ the characters' page has two tabs: 🌍 worlds and ⚔️ battles; a battle: two of your characters, English questions, no prize
+async function testBattle() {
+  console.log('\n[battle] two of your characters fight: a right answer = 🔵 hits, a wrong one = 🔴 hits; no prize');
+  const page = await openPage();
+  await page.evaluate(() => { speechSynthesis.speak = u => setTimeout(() => u.onend && u.onend(), 20); speechSynthesis.cancel = () => {}; shop.owned = [SHOP_AVATARS[0].id]; saveShop(); showHouse(); });
+  const vis = id => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
+  check((await page.$eval('#house-tab-world', e => e.textContent)).includes('עולמות') && (await page.$eval('#house-tab-battle', e => e.textContent)).includes('קרבות') && await vis('house-body'), 'the characters\' page opens on 🌍 worlds, with a ⚔️ battles tab');
+  await page.click('#house-tab-battle');
+  check(!(await vis('house-body')) && (await page.$eval('#battle-panel', e => e.textContent)).includes('לפחות 2'), 'battles with one character: it says 2 are needed (the world is hidden)');
+  await page.evaluate(() => { shop.owned = SHOP_AVATARS.slice(0, 4).map(a => a.id); saveShop(); houseMode('battle'); });
+  check((await page.$$('#battle-panel .bt-pick')).length === 4 && await page.$eval('#battle-go', b => b.disabled), 'only your own characters can be chosen; the battle needs two');
+  const ids = await page.evaluate(() => SHOP_AVATARS.slice(0, 4).map(a => a.id));
+  await page.click(`.bt-pick[data-id="${ids[1]}"]`); await page.click(`.bt-pick[data-id="${ids[2]}"]`);
+  check((await page.$eval(`.bt-pick[data-id="${ids[1]}"]`, b => b.className)).includes(' a') && (await page.$eval(`.bt-pick[data-id="${ids[2]}"]`, b => b.className)).includes(' b') && !(await page.$eval('#battle-go', b => b.disabled)), 'the first is 🔵, the second 🔴');
+  const total0 = await page.evaluate(() => grandTotal);
+  await page.click('#battle-go');
+  await page.waitForSelector('.bt-ans .btn-answer', { timeout: 5000 });
+  const hp = () => page.$$eval('.pk-box', e => e.map(x => +x.dataset.hp));
+  await page.waitForFunction(() => document.querySelector('.pk-text').textContent.includes('מה הפירוש'), { timeout: 8000 });
+  check(JSON.stringify(await hp()) === '[100,100]' && (await page.$$('.pk-moves .pk-move')).length === 4 && !!(await page.$('.pk-spot.foe')) && !!(await page.$('.pk-spot.me')), 'the arena: 🔴 far away, 🔵 near, HP 100 each, a word with 4 meanings');
+  const answer = right => page.evaluate(async right => {
+    const w = document.querySelector('.bt-q').dataset.word, words = await loadLevel(+document.getElementById('level-select').value || 1), he = words.find(x => x.en === w).he;
+    const bs = [...document.querySelectorAll('.bt-ans .btn-answer')]; (right ? bs.find(b => b.textContent === he) : bs.find(b => b.textContent !== he)).click(); }, right);
+  const waitNext = () => page.waitForFunction(() => document.querySelector('#battle-result') || (document.querySelector('.bt-ans') && !document.querySelector('.bt-ans').dataset.done), { timeout: 15000 });
+  await answer(false); await waitNext();
+  let h = await hp();
+  check(h[0] < 100 && h[0] >= 60 && h[1] === 100, `a wrong answer: 🔴 hits 🔵 (${JSON.stringify(h)})`);
+  const fight = async () => { for (let k = 0; k < 12 && !(await page.$('#battle-result')); k++) { await answer(true); await waitNext(); } };
+  await fight();
+  const res = await page.$eval('#battle-result', e => e.textContent), name = await page.evaluate(id => SHOP_AVATARS.find(a => a.id === id).name, ids[1]);
+  h = await hp();
+  check(res.includes(name) && h[1] === 0 && res.includes('עוד 2'), `right answers: 🔵 wins, 2 more wins to level up ("${res}")`);
+  check((await page.evaluate(() => grandTotal)) === total0, 'a battle gives no prize');
+  check((await page.evaluate(id => JSON.parse(localStorage.getItem('englishquiz-battle')).wins[id], ids[1])) === 1, 'the win is saved for 🔵');
+  // the 3rd win: it levels up in the arena (a stronger look), saved
+  await page.evaluate(id => { battleSave.wins[id] = 2; }, ids[1]);
+  await page.click('#battle-again');
+  await page.waitForFunction(() => document.querySelector('.pk-text').textContent.includes('מה הפירוש'), { timeout: 8000 });
+  check(JSON.stringify(await hp()) === '[100,100]', 'another battle: the same two, full HP');
+  await fight();
+  await page.waitForSelector('#battle-result', { timeout: 15000 });
+  const lv = await page.evaluate(id => ({ lv: battleLv(id), fig: !!document.querySelector('.pk-spot.me .pk-fig.lv2 .pk-aura'), res: document.getElementById('battle-result').textContent }), ids[1]);
+  check(lv.lv === 2 && lv.fig && lv.res.includes('רמה 2'), `3 wins: it levels up to 2, with a stronger look in the arena ("${lv.res}")`);
+  await page.click('#battle-again');
+  await page.waitForFunction(() => document.querySelector('.pk-text').textContent.includes('מה הפירוש'), { timeout: 8000 });
+  check(JSON.stringify(await hp()) === '[120,100]' && (await page.$eval('.pk-box.me .pk-lv', e => e.textContent)) === 'Lv2', 'level 2: more HP (120) and Lv2 in its box');
+  await page.click('#house-tab-battle');
+  check((await page.$eval(`.bt-pick[data-id="${ids[1]}"]`, b => b.textContent)).includes('Lv2'), 'the choice list shows its level');
+  await page.click('#house-tab-world');
+  check(await vis('house-body') && !(await vis('battle-panel')), 'back to 🌍 worlds');
+  check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
+  await page.close();
+}
+
+const TESTS = { fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle };
 try {
   let ran = 0;
   for (const [name, run] of Object.entries(TESTS)) {

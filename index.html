@@ -453,6 +453,88 @@
         /* 🌍 the characters' world: lands side by side (scrolls sideways); every character has a home in its land:
            the ones collected walk around (and can be dragged anywhere), the others wait there as shadows with their price */
         #house-screen { position: relative; }
+        /* 🌍 / ⚔️: the world, or the battle arena (two of your characters fight; a right answer = 🔵 hits, a wrong one = 🔴 hits) */
+        #house-tabs { display: flex; gap: 6px; margin: 2px 0 6px; }
+        .h-tab { flex: 1; border: 2px solid #e2e8f0; background: #fff; border-radius: 14px; padding: 6px; font-weight: bold; font-family: inherit; font-size: 1rem; color: #4a5568; cursor: pointer; touch-action: manipulation; }
+        .h-tab.on { border-color: #9f7aea; background: linear-gradient(135deg, #faf5ff, #e9d8fd); color: #553c9a; }
+        #house-screen.battle #house-count, #house-screen.battle #house-tools, #house-screen.battle #house-body, #house-screen.battle #house-hint { display: none !important; }
+        #battle-panel { text-align: center; }
+        .bt-note { font-weight: bold; color: #553c9a; margin: 4px 0 8px; }
+        .bt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; max-height: 46dvh; overflow-y: auto; padding: 4px; }
+        .bt-pick { position: relative; border: 3px solid #e2e8f0; background: #fff; border-radius: 16px; padding: 6px 2px; font-family: inherit; cursor: pointer; touch-action: manipulation; }
+        .bt-pick .pic { font-size: 2.4rem; line-height: 1.1; display: block; height: 2.7rem; }
+        .bt-pick .pic .pic-img { height: 100%; width: auto; }
+        .bt-pick .nm { font-size: 0.75rem; font-weight: bold; color: #4a5568; }
+        .bt-pick.a { border-color: #3182ce; background: #ebf8ff; }
+        .bt-pick.b { border-color: #e53e3e; background: #fff5f5; }
+        .bt-pick .mark { position: absolute; top: -8px; right: -6px; font-size: 1.1rem; }
+        .bt-go { margin: 10px auto 0; display: block; border: 0; border-radius: 16px; padding: 10px 26px; font-size: 1.2rem; font-weight: bold; font-family: inherit; color: #fff; cursor: pointer;
+                 background: linear-gradient(135deg, #f56565, #c53030); box-shadow: 0 4px 0 #9b2c2c; }
+        .bt-go:disabled { opacity: 0.4; cursor: default; }
+        .bt-lv { display: block; font-size: 0.65rem; color: #718096; font-weight: bold; }
+        .bt-pick.strong { box-shadow: 0 0 10px #f6e05e; }
+        .bt-pick.lv3 { box-shadow: 0 0 12px #f56565; }
+        /* the arena, in the style of classic monster battles: the foe far away (top right), yours near (bottom left), boxes with HP bars */
+        .pk-field { position: relative; height: 250px; border-radius: 16px; overflow: hidden; border: 4px solid #2d3748;
+                    background: linear-gradient(#bee3f8 0, #e6fffa 45%, #9ae6b4 46%, #68d391 100%); }
+        .pk-spot { position: absolute; width: 120px; height: 120px; display: flex; align-items: flex-end; justify-content: center; }
+        .pk-spot.foe { right: 7%; top: 18px; }
+        .pk-spot.me { left: 5%; bottom: 4px; width: 150px; height: 140px; }
+        .pk-base { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); width: 110%; height: 26px; border-radius: 50%; background: radial-gradient(#68d391, #2f855a); box-shadow: 0 3px 0 #276749; }
+        .pk-fig { position: relative; z-index: 1; margin-bottom: 14px; display: flex; align-items: center; justify-content: center; animation: pkIdle 1.6s ease-in-out infinite; }
+        .pk-pic { position: relative; z-index: 2; display: block; font-size: 3.6rem; line-height: 1.05; height: 3.9rem; }
+        .pk-pic .pic-img { height: 100%; width: auto; }
+        .pk-spot.me .pk-pic { font-size: 4.6rem; height: 5rem; transform: scaleX(-1); }   /* yours faces the foe */
+        .pk-aura { position: absolute; inset: -10%; border-radius: 50%; z-index: 0; display: none; }
+        .pk-arm, .pk-spark, .pk-crown, .pk-fire { position: absolute; z-index: 3; line-height: 1; pointer-events: none; }
+        .pk-fig.lv2 .pk-pic { transform: scale(1.18); filter: saturate(1.5) contrast(1.1) drop-shadow(0 0 6px #f6e05e) drop-shadow(0 0 2px #d69e2e); }
+        .pk-spot.me .pk-fig.lv2 .pk-pic { transform: scaleX(-1) scale(1.18); }
+        .pk-fig.lv2 .pk-aura, .pk-fig.lv3 .pk-aura { display: block; background: radial-gradient(circle, rgba(250,240,137,0.85) 0, rgba(246,173,85,0.45) 45%, transparent 70%); animation: pkAura 1.2s ease-in-out infinite; }
+        .pk-arm { font-size: 1.4rem; bottom: 18%; }
+        .pk-arm.l { left: -22%; transform: scaleX(-1); animation: pkFlex 1s ease-in-out infinite; }
+        .pk-arm.r { right: -22%; animation: pkFlex 1s ease-in-out infinite 0.5s; }
+        .pk-spark { font-size: 1.1rem; animation: pkSpark 1.4s linear infinite; }
+        .pk-spark.s1 { top: -12%; left: 0; } .pk-spark.s2 { top: 10%; right: -12%; animation-delay: 0.7s; }
+        .pk-fig.lv3 .pk-pic { transform: scale(1.35); filter: saturate(1.8) contrast(1.2) drop-shadow(0 0 8px #f56565) drop-shadow(0 0 3px #c53030); }
+        .pk-spot.me .pk-fig.lv3 .pk-pic { transform: scaleX(-1) scale(1.35); }
+        .pk-fig.lv3 .pk-aura { inset: -22%; background: radial-gradient(circle, rgba(254,215,170,0.9) 0, rgba(245,101,101,0.55) 45%, transparent 70%); animation-duration: 0.8s; }
+        .pk-crown { top: -34%; left: 50%; transform: translateX(-50%); font-size: 1.6rem; animation: pkIdle 1.6s ease-in-out infinite reverse; }
+        .pk-fire { bottom: 0; font-size: 1.1rem; animation: pkRise 1.3s ease-in infinite; }
+        .pk-fire.f1 { left: -8%; } .pk-fire.f2 { left: 45%; animation-delay: 0.45s; } .pk-fire.f3 { right: -8%; animation-delay: 0.9s; }
+        .pk-fig.pk-white .pk-pic { filter: brightness(0) invert(1) drop-shadow(0 0 10px #fff) !important; }
+        .pk-spot.evolving { animation: pkGlow 0.4s ease-in-out infinite alternate; }
+        .pk-box { position: absolute; z-index: 5; width: 46%; background: #fffff0; border: 3px solid #2d3748; border-radius: 10px 4px 10px 4px; padding: 3px 7px 4px; box-shadow: 3px 3px 0 rgba(0,0,0,0.25); }
+        .pk-box.foe { left: 3%; top: 10px; }
+        .pk-box.me { right: 3%; bottom: 14px; }
+        .pk-name { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.8rem; color: #2d3748; white-space: nowrap; overflow: hidden; }
+        .pk-lv { font-size: 0.75rem; color: #4a5568; }
+        .pk-hpl { display: inline-block; font-size: 0.6rem; font-weight: 900; color: #f6e05e; background: #2d3748; border-radius: 4px; padding: 0 3px; margin-top: 2px; vertical-align: middle; }
+        .pk-bar { display: inline-block; vertical-align: middle; width: calc(100% - 30px); height: 8px; margin-left: 4px; border-radius: 5px; background: #4a5568; overflow: hidden; border: 1px solid #2d3748; }
+        .pk-fill { height: 100%; background: #48bb78; border-radius: 5px; transition: width 0.6s ease-out, background 0.3s; }
+        .pk-fill.yellow { background: #ecc94b; } .pk-fill.red { background: #f56565; }
+        .pk-num { text-align: right; font-size: 0.7rem; font-weight: bold; color: #4a5568; direction: ltr; }
+        .pk-box.foe .pk-num { display: none; }
+        .pk-flash { position: absolute; inset: 0; z-index: 8; background: #fff; pointer-events: none; animation: pkFlash 0.3s ease-out forwards; }
+        .pk-text { margin: 8px 0 4px; min-height: 2.6em; padding: 6px 10px; border: 4px solid #2d3748; border-radius: 12px; background: #fff; font-weight: bold; color: #2d3748; font-size: 0.95rem;
+                   display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 3px #e2e8f0; }
+        .pk-ask { display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .pk-moves .pk-move { border-width: 3px; border-radius: 14px; font-weight: bold; }
+        .pk-moves .pk-move:nth-child(1) { border-color: #f56565; } .pk-moves .pk-move:nth-child(2) { border-color: #4299e1; }
+        .pk-moves .pk-move:nth-child(3) { border-color: #48bb78; } .pk-moves .pk-move:nth-child(4) { border-color: #ecc94b; }
+        @keyframes pkIdle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+        @keyframes pkAura { 0%, 100% { transform: scale(0.9); opacity: 0.7; } 50% { transform: scale(1.12); opacity: 1; } }
+        @keyframes pkFlex { 0%, 100% { margin-bottom: 0; } 50% { margin-bottom: 6px; } }
+        @keyframes pkSpark { 0% { opacity: 0; transform: scale(0.5) rotate(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.3) rotate(40deg); } }
+        @keyframes pkRise { 0% { opacity: 0; transform: translateY(0) scale(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px) scale(1.1); } }
+        @keyframes pkFlash { from { opacity: 0.9; } to { opacity: 0; } }
+        @keyframes pkGlow { from { filter: drop-shadow(0 0 4px #fff); } to { filter: drop-shadow(0 0 22px #fefcbf) brightness(1.3); } }
+        @media (prefers-reduced-motion: reduce) { .pk-fig, .pk-aura, .pk-arm, .pk-spark, .pk-fire, .pk-crown { animation: none !important; } }
+        .bt-q { margin-top: 10px; }
+        .bt-word { font-size: 1.9rem; font-weight: bold; color: #2d3748; direction: ltr; }
+        .bt-rule { font-size: 0.8rem; color: #718096; margin: 2px 0 6px; }
+        .bt-ans { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .bt-end { font-size: 1.5rem; font-weight: bold; color: #b7791f; margin: 12px 0 6px; }
+        .bt-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
         #house-title { flex: 1; font-weight: bold; color: #4a5568; font-size: 1.1rem; text-align: center; }
         #house-me { width: 46px; height: 46px; flex: 0 0 46px; border: 0; background: radial-gradient(circle, #fefcbf 0, #fbd38d 70%); border-radius: 50%;
                     font-size: 1.9rem; line-height: 1; padding: 0; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2); touch-action: manipulation; }
@@ -1050,6 +1132,8 @@
                 <div id="house-stars"></div>
                 <button type="button" id="house-back" class="action-btn" onclick="showStart()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
             </div>
+            <div id="house-tabs"><button type="button" id="house-tab-world" class="h-tab on" onclick="houseMode('world')">🌍 עולמות</button><button type="button" id="house-tab-battle" class="h-tab" onclick="houseMode('battle')">⚔️ קרבות</button></div>
+            <div id="battle-panel" style="display:none;"></div>
             <div id="house-count"></div>
             <div id="house-tools">
                 <button type="button" id="house-party" onclick="houseParty()">🎉 מסיבה!</button>
@@ -4753,6 +4837,7 @@
             const hint = document.getElementById("house-hint");
             hint.style.animation = "none"; void hint.offsetWidth; hint.style.animation = "";
             renderHouse(true);
+            if (houseView === "battle") houseMode("world");   // opening the characters' page: the worlds first
             saveSession("house");
             clearInterval(houseTimer);   // every few seconds one of them does its own trick
             houseTimer = setInterval(() => { if (!shownEl("house-screen")) return clearInterval(houseTimer); houseTrick(); }, 4000);
@@ -4993,6 +5078,204 @@
             card.style.display = "flex";
         }
         function closeHouseCard() { const c = document.getElementById("house-card"); c.style.display = "none"; c.textContent = ""; }
+
+        // ⚔️ Battles: choose two of your characters (🔵 first, 🔴 second); English words with 4 meanings: a right answer =
+        // 🔵 hits 🔴, a wrong one = 🔴 hits 🔵. BATTLE_HP hits each; no prize. The words: the chosen level's.
+        const BATTLE_HP = 5;
+        let houseView = "world", battlePair = [], battleToken = 0;
+        function houseMode(m) {
+            houseView = m;
+            battleToken++;
+            document.getElementById("house-screen").classList.toggle("battle", m === "battle");
+            document.getElementById("house-tab-world").classList.toggle("on", m === "world");
+            document.getElementById("house-tab-battle").classList.toggle("on", m === "battle");
+            document.getElementById("house-title").textContent = m === "battle" ? "⚔️ זירת הקרבות" : "🌍 עולם הדמויות";
+            document.getElementById("battle-panel").style.display = m === "battle" ? "" : "none";
+            document.querySelectorAll(".w-bubble").forEach(x => x.remove());
+            closeHouseCard();
+            if (m === "battle") battlePick(); else renderHouse();
+        }
+        function battlePick() {
+            const panel = document.getElementById("battle-panel"), mine = SHOP_AVATARS.filter(a => shop.owned.includes(a.id));
+            battlePair = battlePair.filter(id => mine.some(a => a.id === id));
+            if (mine.length < 2) {
+                panel.replaceChildren(gEl("p", "bt-note", "⚔️ לקרב צריך לפחות 2 דמויות. קנו עוד דמות בעולמות או בחנות!"));
+                return;
+            }
+            const grid = gEl("div", "bt-grid"), go = gEl("button", "bt-go", "⚔️ לקרב!");
+            go.type = "button"; go.id = "battle-go";
+            const draw = () => {
+                grid.querySelectorAll(".bt-pick").forEach(b => {
+                    const k = battlePair.indexOf(b.dataset.id);
+                    b.classList.toggle("a", k === 0); b.classList.toggle("b", k === 1);
+                    b.querySelector(".mark").textContent = k === 0 ? "🔵" : k === 1 ? "🔴" : "";
+                });
+                go.disabled = battlePair.length !== 2;
+            };
+            for (const a of mine) {
+                const b = gEl("button", "bt-pick"), pic = gEl("span", "pic");
+                b.type = "button"; b.dataset.id = a.id; b.setAttribute("aria-label", a.name);
+                putPic(pic, a);
+                b.append(gEl("span", "mark"), pic, gEl("span", "nm", a.name), gEl("span", "bt-lv", `Lv${battleLv(a.id)} · 🏆${battleWins(a.id)}`));
+                if (battleLv(a.id) > 1) b.classList.add("strong", "lv" + battleLv(a.id));
+                b.onclick = () => {   // tap: in (🔵 first, then 🔴) or out
+                    const k = battlePair.indexOf(a.id);
+                    if (k >= 0) battlePair.splice(k, 1);
+                    else { if (battlePair.length === 2) battlePair.pop(); battlePair.push(a.id); }
+                    draw();
+                };
+                grid.append(b);
+            }
+            go.onclick = () => { if (battlePair.length === 2) battleStart(); };
+            panel.replaceChildren(gEl("p", "bt-note", "בחרו 2 דמויות: הראשונה 🔵 שלכם, השנייה 🔴 היריב. 3 ניצחונות של 🔵 = שדרוג! 🌟"), grid, go);
+            draw();
+        }
+        // 💪 3 wins as 🔵: the character grows stronger in the arena (level 2, then level 3 at 6 wins) - same character, a mightier look
+        const BATTLE_KEY = "englishquiz-battle";   // { wins: { id: wins as 🔵 } }
+        let battleSave = { wins: {} };
+        try { battleSave = Object.assign(battleSave, JSON.parse(localStorage.getItem(BATTLE_KEY)) || {}); } catch (e) {}
+        const battleWins = id => battleSave.wins[id] || 0;
+        const battleLv = id => Math.min(3, 1 + Math.floor(battleWins(id) / 3));
+        // a fighter's look: the character, bigger with an aura at level 2 (⚡ and 💪), on fire with a 👑 at level 3
+        function battleFig(c, lv, cls = "") {
+            const f = gEl("div", `pk-fig lv${lv} ${cls}`), pic = gEl("span", "pk-pic");
+            putPic(pic, c);
+            f.append(gEl("span", "pk-aura"), pic);
+            if (lv >= 2) f.append(gEl("span", "pk-arm l", "💪"), gEl("span", "pk-arm r", "💪"), gEl("span", "pk-spark s1", "⚡"), gEl("span", "pk-spark s2", "⚡"));
+            if (lv >= 3) f.append(gEl("span", "pk-crown", "👑"), gEl("span", "pk-fire f1", "🔥"), gEl("span", "pk-fire f2", "🔥"), gEl("span", "pk-fire f3", "🔥"));
+            return f;
+        }
+        async function battleStart() {
+            const token = ++battleToken, panel = document.getElementById("battle-panel");
+            const [A, B] = battlePair.map(id => SHOP_AVATARS.find(a => a.id === id));
+            let words;
+            try { words = await loadLevel(+document.getElementById("level-select").value || 1); } catch (e) { words = []; }
+            if (token !== battleToken) return;
+            const seen = new Set();
+            words = shuffle(words.filter(w => { const k = w.en.toLowerCase(); if (seen.has(k) || !w.he) return false; seen.add(k); return true; }));
+            if (words.length < 4) { panel.replaceChildren(gEl("p", "bt-note", "לא נמצאו מילים לקרב")); return; }
+            const alive = () => token === battleToken && shownEl("house-screen");
+            const wait = ms => new Promise(r => setTimeout(r, ms));
+            const lvs = [battleLv(A.id), battleLv(B.id)], max = lvs.map(l => 100 + 20 * (l - 1)), hp = [...max];
+            // the field: 🔴 far away on the right (top), 🔵 near on the left (bottom), each with its box: name, level, HP bar
+            const field = gEl("div", "pk-field"); field.dir = "ltr";
+            const mk = (c, k) => {
+                const spot = gEl("div", "pk-spot " + (k ? "foe" : "me")), fig = battleFig(c, lvs[k]);
+                spot.append(gEl("div", "pk-base"), fig);
+                const box = gEl("div", "pk-box " + (k ? "foe" : "me")), bar = gEl("div", "pk-bar"), fill = gEl("div", "pk-fill"), num = gEl("div", "pk-num");
+                bar.append(fill);
+                const top = gEl("div", "pk-name"); top.dir = "rtl";
+                top.append(gEl("span", "", (k ? "🔴 " : "🔵 ") + c.name), gEl("span", "pk-lv", `Lv${lvs[k]}`));
+                box.append(top, gEl("div", "pk-hpl", "HP"), bar, num);
+                field.append(spot, box);
+                return { spot, fig, fill, num, box };
+            };
+            const side = [mk(A, 0), mk(B, 1)];
+            const showHp = () => side.forEach((x, k) => {
+                const r = Math.max(0, hp[k]) / max[k];
+                x.fill.style.width = (100 * r) + "%";
+                x.fill.className = "pk-fill" + (r <= 0.2 ? " red" : r <= 0.5 ? " yellow" : "");
+                x.num.textContent = `${Math.max(0, hp[k])}/${max[k]}`;
+                x.box.dataset.hp = Math.max(0, hp[k]);
+            });
+            const text = gEl("div", "pk-text"), q = gEl("div", "bt-q");
+            const say = async (t, ms = 900) => { text.textContent = t; text.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 200 }); await wait(ms); };
+            panel.replaceChildren(field, text, q);
+            showHp();
+            // 🎬 they jump in
+            side[0].spot.animate([{ transform: "translateX(-140%)" }, { transform: "translateX(0)" }], { duration: 700, easing: "cubic-bezier(.2,.8,.3,1.2)" });
+            side[1].spot.animate([{ transform: "translateX(140%)" }, { transform: "translateX(0)" }], { duration: 700, easing: "cubic-bezier(.2,.8,.3,1.2)" });
+            await say(`⚔️ קרב! ${A.name} נגד ${B.name}!`, 1100);
+            if (!alive()) return;
+            const attack = async (from, ok) => {   // the attacker leaps at the other one; a flash, the target blinks, its HP bar goes down
+                const to = 1 - from, big = Math.random() < 0.3;
+                const dmg = (ok ? 22 : 18) + Math.floor(Math.random() * 8) + 6 * (lvs[from] - 1) + (big ? 10 : 0);
+                await say(`${[A, B][from].name} תוקף!`, 250);
+                const dx = from ? -1 : 1, dy = from ? 1 : -1;
+                await side[from].fig.animate([{ transform: "translate(0,0) scale(1)" }, { transform: `translate(${dx * 30}px, ${dy * 10}px) scale(1.15)`, offset: 0.3 },
+                    { transform: `translate(${dx * 120}px, ${dy * 55}px) scale(1.1)`, offset: 0.55 }, { transform: "translate(0,0) scale(1)" }], { duration: 650, easing: "ease-in-out" }).finished.catch(() => {});
+                if (!alive()) return;
+                const flash = gEl("div", "pk-flash"); field.append(flash); setTimeout(() => flash.remove(), 300);
+                side[to].fig.animate([{ opacity: 1 }, { opacity: 0.1 }, { opacity: 1 }, { opacity: 0.1 }, { opacity: 1 }], { duration: 500 });
+                avatarBurst(lvs[from] >= 3 ? ["🔥", "💥", "⭐"] : lvs[from] >= 2 ? ["⚡", "💥", "⭐"] : ["💥", "⭐", "💫"], big ? 16 : 9, side[to].fig, true);
+                hp[to] -= dmg; showHp();
+                if (big) await say("💥 מכה חזקה במיוחד!", 700);
+            };
+            const end = async () => {
+                const w = hp[0] > 0 ? 0 : 1, win = [A, B][w], lose = [A, B][1 - w];
+                await side[1 - w].fig.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(60px)", opacity: 0 }], { duration: 700, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
+                if (!alive()) return;
+                await say(`${lose.name} התעלף! 😵`, 900);
+                if (!alive()) return;
+                side[w].fig.animate([{ transform: "translateY(0)" }, { transform: "translateY(-26px)" }, { transform: "translateY(0)" }], { duration: 450, iterations: 3 });
+                avatarBurst(["🏆", "🎉", "⭐", "✨"], 18, side[w].fig, true);
+                speakTexts([AVATAR_FX[win.id]?.say || "I win!"]);
+                let line = `🏆 ${win.name} ניצח${w ? " 🔴" : " 🔵"}!`;
+                if (w === 0) {   // 🔵 won: a win toward its next level
+                    const before = battleLv(A.id);
+                    battleSave.wins[A.id] = battleWins(A.id) + 1;
+                    try { localStorage.setItem(BATTLE_KEY, JSON.stringify(battleSave)); } catch (e) {}
+                    const after = battleLv(A.id);
+                    if (after > before) { await battleEvolve(side[0], A, after, say); if (!alive()) return; line = `🌟 ${A.name} השתדרג לרמה ${after}!`; }
+                    else if (after < 3) line += ` עוד ${3 - battleWins(A.id) % 3} ניצחונות ו${A.name} ישתדרג!`;
+                }
+                text.textContent = line;
+                const again = gEl("button", "action-btn", "⚔️ עוד קרב"), other = gEl("button", "action-btn", "🔄 דמויות אחרות");
+                again.type = other.type = "button"; again.id = "battle-again"; other.id = "battle-new";
+                again.onclick = () => battleStart(); other.onclick = () => { battleToken++; battlePick(); };
+                const btns = gEl("div", "bt-btns"); btns.append(again, other);
+                const res = gEl("div", "bt-end", line); res.id = "battle-result";
+                q.replaceChildren(res, btns);
+            };
+            const next = () => {
+                if (!alive()) return;   // (left the page: the battle stops)
+                if (hp[0] <= 0 || hp[1] <= 0) return end();
+                const w = words[Math.floor(Math.random() * words.length)], wrong = [];
+                for (const t of shuffle([...new Set(words.map(x => x.he))])) if (wrong.length < 3 && t !== w.he) wrong.push(t);
+                text.textContent = `מה הפירוש? נכון: ${A.name} תוקף · טעות: ${B.name} תוקף`;
+                const word = gEl("div", "bt-word", w.en), sayB = gEl("button", "g-speak", "🔊");
+                sayB.type = "button"; sayB.setAttribute("aria-label", "השמעת המילה"); sayB.onclick = () => speakText(w.en);
+                const head = gEl("div", "pk-ask"); head.append(word, sayB);
+                const ans = gEl("div", "bt-ans pk-moves");
+                for (const t of shuffle([w.he, ...wrong])) {
+                    const b = gEl("button", "btn-answer pk-move", t); b.type = "button";
+                    b.onclick = async () => {
+                        if (!alive() || ans.dataset.done) return;
+                        ans.dataset.done = "1";
+                        const ok = t === w.he;
+                        b.classList.add(ok ? "correct" : "wrong");
+                        if (!ok) [...ans.children].find(x => x.textContent === w.he).classList.add("correct");
+                        await attack(ok ? 0 : 1, ok);
+                        await wait(ok ? 350 : 900);
+                        next();
+                    };
+                    ans.append(b);
+                }
+                q.dataset.word = w.en;
+                q.replaceChildren(head, ans);
+                speakText(w.en);
+            };
+            next();
+        }
+        // 🌟 the level-up: the character flashes white between its old and new look, light all around, and comes out stronger
+        async function battleEvolve(s, c, lv, say) {
+            const old = s.fig, neu = battleFig(c, lv);
+            await say(`❗ מה קורה? ${c.name} משתדרג!`, 900);
+            s.spot.classList.add("evolving");
+            for (let k = 0; k < 7; k++) {
+                const show = k % 2 ? neu : old, ms = 380 - k * 40;
+                (k ? s.fig : old).replaceWith(show); s.fig = show;
+                show.classList.add("pk-white");
+                await new Promise(r => setTimeout(r, ms));
+            }
+            s.fig.replaceWith(neu); s.fig = neu;
+            neu.classList.remove("pk-white");
+            s.spot.classList.remove("evolving");
+            neu.animate([{ transform: "scale(0.6)", filter: "brightness(4)" }, { transform: "scale(1.25)", filter: "brightness(1.6)", offset: 0.6 }, { transform: "scale(1)", filter: "brightness(1)" }], { duration: 900, easing: "ease-out" });
+            avatarBurst(["🌟", "✨", "⚡", "💫", "⭐"], 30, neu, true);
+            playUnlockSound();
+            await say(`🌟 ${c.name} עכשיו ברמה ${lv} – הרבה יותר חזק!`, 1500);
+        }
         function holdButton(btn, done) {   // like the shop: buying needs a 1-second hold, so a quick tap never buys
             let t = null;
             const start = e => { if (t || (e.type === "pointerdown" && e.button !== 0)) return; btn.classList.add("holding"); t = setTimeout(() => { t = null; done(); }, HOLD_MS); };
