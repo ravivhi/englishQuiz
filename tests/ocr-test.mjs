@@ -1609,6 +1609,18 @@ async function testHouse() {
   await page.evaluate(() => showHouse());
   await new Promise(r => setTimeout(r, 300));
   check((await center('dog')).left === c1.left, 'coming back: it is still where it was put');
+  // it stays in its own land: dragged far to the side (or saved outside it) it stops at its land's edge
+  const land = await page.evaluate(() => { const l = worldPlan().lands[LAND_OF.dog ?? 0]; return { x: l.x, w: l.w }; });
+  await page.evaluate(x => { document.getElementById('house-body').scrollLeft = x; }, land.x);
+  await page.evaluate(x => { worldSaved().dog = [x + 120, 0.7]; renderHouse(); }, land.x);   // up in the sky, where nobody is in front of it
+  { const c = await center('dog'), vw = await page.evaluate(() => innerWidth); await drag('dog', vw - 20 - c.x, 0); }
+  const cR = await center('dog');
+  check(cR.left <= land.x + land.w - 26 && cR.left >= land.x + land.w - 40, `dragged far to the side the dog stops at the edge of its land (${cR.left}, its land ${land.x}-${land.x + land.w})`);
+  await page.evaluate(() => { worldSaved().dog = [99999, 0.1]; renderHouse(); });
+  check((await center('dog')).left <= land.x + land.w - 26, 'a spot outside its land puts it back inside');
+  await page.evaluate(() => { worldSaved().dog = [-500, 0.1]; renderHouse(); });
+  check((await center('dog')).left >= land.x + 26, 'on the other side too');
+  await page.evaluate(() => showHouse());
   await page.evaluate(() => { const b = document.querySelector('#house-body .w-char[data-id="cat"]'); document.getElementById('house-body').scrollLeft = +b.dataset.x - 150; });
   const cat = await center('cat'), dg = await center('dog');
   await page.evaluate((x, bf) => { worldSaved().dog = [x + 30, bf]; renderHouse(); }, cat.left, cat.b);

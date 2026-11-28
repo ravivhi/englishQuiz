@@ -4691,7 +4691,7 @@
         }
 
         // 🌍 The characters' world (tapping the character on the main page opens it): lands side by side, scrolled sideways.
-        // Every shop character has a home in one land. The ones collected walk around there: drag one anywhere (even up into
+        // Every shop character has a home in one land. The ones collected walk around there: drag one anywhere in its own land (even up into
         // the sky; where it was put is kept), drop it next to another and they are friends; tap one: its own trick and its line
         // (every 3rd tap a dance) and "👑 choose me". The ones not collected wait at home as shadows with their price; when there
         // are enough ⭐ they glow (❗), and tapping one opens a card to buy it right there (hold the button for a second).
@@ -4820,6 +4820,7 @@
                 const have = owned.has(a.id), [hx, hb] = l.homes[k], spot = have && spots[a.id];
                 const b = gEl("button", "w-char" + (have ? "" : " locked") + (!have && can.includes(a) ? " can" : "") + (have && me && a.id === me.id ? " me" : ""));
                 b.type = "button"; b.dataset.id = a.id;
+                b.dataset.lx = l.x; b.dataset.lw = l.w;   // its land: it can be moved only inside it
                 b.style.setProperty("--delay", (-1.3 * i) + "s");
                 const walk = gEl("span", "w-walk"), face = gEl("span", "w-face"), pic = gEl("span", "w-pic");
                 putPic(pic, a); face.append(pic); walk.append(face);
@@ -4838,7 +4839,7 @@
                     b.onclick = () => openHouseCard(a);
                 }
                 b.append(walk);
-                placeChar(b, spot ? spot[0] : hx, spot ? spot[1] : hb, plan.width);
+                placeChar(b, spot ? spot[0] : hx, spot ? spot[1] : hb, l.x + l.w, l.x);
                 world.append(b);
                 i++;
             }));
@@ -4848,8 +4849,9 @@
             else body.scrollLeft = keep;
         }
         // x: the middle of the character in the world; bf: how high its feet are (a part of the world's height). Lower = nearer = bigger, in front.
-        function placeChar(b, x, bf, w = Infinity) {
-            x = Math.max(26, Math.min(w - 26, x)); bf = Math.max(0.02, Math.min(0.8, bf));
+        // (lo..w: the part of the world it may stand in - its own land)
+        function placeChar(b, x, bf, w = Infinity, lo = 0) {
+            x = Math.max(lo + 26, Math.min(w - 26, x)); bf = Math.max(0.02, Math.min(0.8, bf));
             b.style.left = x + "px"; b.style.bottom = Math.round(bf * worldH) + "px";
             b.style.setProperty("--depth", ((bf < 0.45 ? 1.08 - bf * 0.6 : 0.85) * worldScale()).toFixed(3));
             b.style.zIndex = 100 + Math.round((1 - bf) * 100);
@@ -4872,7 +4874,7 @@
                 const body = document.getElementById("house-body"), br = body.getBoundingClientRect();
                 if (e.clientX < br.left + 36) body.scrollLeft -= 14; else if (e.clientX > br.right - 36) body.scrollLeft += 14;
                 const w = b.parentElement.getBoundingClientRect();
-                placeChar(b, e.clientX - start.gx - w.left, (w.bottom - e.clientY - start.gy) / worldH, w.width);
+                placeChar(b, e.clientX - start.gx - w.left, (w.bottom - e.clientY - start.gy) / worldH, +b.dataset.lx + +b.dataset.lw, +b.dataset.lx);   // only inside its own land
             });
             const end = e => {
                 if (!start || e.pointerId !== start.id) return;
