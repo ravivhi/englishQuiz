@@ -3082,6 +3082,7 @@ async function testBattle() {
     'only your own characters can be chosen; the one in use is chosen already as 🔵');
   await page.click(`.bt-pick[data-id="${ids[1]}"]`);
   check(await chosen() === ids[1] && !(await page.$('#battle-panel .bt-pick.b')), 'a tap chooses another one: only one is chosen (no 🔴 to choose)');
+  check((await page.$eval('#battle-panel .bt-note', e => e.textContent)) === 'בחרו את הדמות שלכם לקרב · כל 10 🏆 = עולים לרמה הבאה 🌟', 'the note: choose your character for the battle, and every 10 🏆 = the next level');
   const total0 = await page.evaluate(() => grandTotal);
   await page.click('#battle-go');
   await page.waitForSelector('.bt-ans .btn-answer', { timeout: 5000 });

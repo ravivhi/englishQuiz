@@ -5349,7 +5349,7 @@
                 grid.append(b);
             }
             go.onclick = () => { if (battlePair.length === 1) { battleStart(); updateBackTrap(); } };
-            panel.replaceChildren(gEl("p", "bt-note", "בחרו את הדמות שלכם 🔵 – היריב 🔴 נבחר באקראי. נכון = +1, טעות = −1: מי שמוביל ב־5 מנצח! המילים מהרמה של הדמות · כל 10 ניצחונות = רמה חדשה (עד 10) 🌟 · הפסד = 🏆 −1"), grid, go);
+            panel.replaceChildren(gEl("p", "bt-note", "בחרו את הדמות שלכם לקרב · כל 10 🏆 = עולים לרמה הבאה 🌟"), grid, go);
             draw();
         }
         // 🏆 Trophies: a win as 🔵 +1, a loss as 🔵 -1 (never below 0). Every BATTLE_STEP trophies the character goes up a level
