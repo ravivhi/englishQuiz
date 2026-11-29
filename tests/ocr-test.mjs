@@ -2479,6 +2479,7 @@ async function testTop() {
   await page.waitForFunction(() => document.querySelectorAll('#top-screen .top-list li').length === 2, { timeout: 3000 });
   const trows = await page.$$eval('#top-screen .top-list li', ls => ls.map(l => ({ text: l.textContent, me: l.classList.contains('me'), big: l.querySelector('.t-by').textContent, av: l.querySelector('.t-av').textContent, img: !!l.querySelector('.t-av img') })));
   check(await page.$eval('#top-tab-topics', b => b.getAttribute('aria-selected')) === 'true' && trows[0].text.includes('דני') && trows[0].big === '✅ 30 💜 5' && trows[1].big === '✅ 12' && trows[1].me, `the categories tab lists the players by finished topics, with the purple ones when there are any (${trows.map(t => t.big).join(' / ')})`);
+  check(trows.every(t => !t.text.includes('⭐')) && !(await page.$('#top-screen .top-list .t-pts')), `the categories tab shows no points (${trows.map(t => t.text).join(' / ')})`);
   check(trows[0].av === (await page.evaluate(() => SHOP_AVATARS[0].pic)) && trows[1].img, `each line shows the player's character (${trows[0].av}, a drawn one as a picture)`);
   check(rows.every(x => !x.text.includes('💜')), 'no purple topics: no 💜 on the line');
   await page.evaluate(() => {
@@ -2527,6 +2528,7 @@ async function testTop() {
   await page.click('#top-tab-topics');
   await page.waitForFunction(() => document.querySelector('#top-screen .top-list li .t-name')?.textContent === 'דני', { timeout: 3000 });
   fr = await page.$$eval('#top-screen .top-list li', ls => ls.map(l => l.querySelector('.t-name').textContent + ' ' + l.querySelector('.t-by').textContent));
+  check(!(await page.$('#top-screen .top-list .t-pts')), 'the topics tab of my friends shows no points either');
   check(fr.join() === 'דני ✅ 30,נועה ✅ 9,נגה ✅ 2' && await page.$eval('#top-scope-friends', b => b.getAttribute('aria-checked')) === 'true', `the topics tab keeps my friends, by topics (${fr.join(' / ')})`);
   await page.click('#top-scope-all');
   await page.waitForFunction(() => document.getElementById('top-msg')?.textContent.includes('עדיין אין'), { timeout: 3000 });

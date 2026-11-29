@@ -2369,10 +2369,10 @@
                 n.className = "t-name"; n.textContent = p.name;
                 pts.className = "t-pts"; pts.textContent = `⭐ ${p.points}`;
                 tp.className = "t-topics"; tp.append(gEl("span", "t-part", `✅ ${p.topics}`)); if (p.purple) tp.append(" ", gEl("span", "t-part", `💜 ${p.purple}`)); tp.title = "נושאים שהושלמו (💜 בפעם השנייה)";
-                // the number the list is sorted by is big; the other one small, beside it
-                (by === "topics" ? tp : pts).classList.add("t-by");
-                (by === "topics" ? pts : tp).classList.add("t-other");
-                li.append(r, n, av, by === "topics" ? pts : tp, by === "topics" ? tp : pts);
+                // the number the list is sorted by is big; on the points tab the topics are small, beside it
+                // (the finished-topics tab shows only the topics, no points)
+                if (by === "topics") { tp.classList.add("t-by"); li.append(r, n, av, tp); }
+                else { pts.classList.add("t-by"); tp.classList.add("t-other"); li.append(r, n, av, tp, pts); }
                 ol.append(li);
             });
             body.replaceChildren(ol);
