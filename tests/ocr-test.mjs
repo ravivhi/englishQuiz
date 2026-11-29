@@ -1471,12 +1471,12 @@ async function testPhoneBack() {
 
 // 🐶 Tapping the character on the main screen: its own move, emojis and English phrase, then a word of the chosen
 // level in a speech bubble (read aloud, tap the bubble to hear it again). 5 taps in a row make it dizzy. Not the shop.
-// tap the character in use: in the top corner of the characters' world (tapping it on the main page opens the world)
+// tap the character in use: its button in the top corner of the home screen
 async function tapMe(page) {
-  await page.evaluate(() => { if (document.getElementById('house-screen').style.display !== 'flex' || houseView !== 'world') showHouse('world'); else renderHouse(); });
-  await page.click('#house-me');
+  await page.evaluate(() => { if (getComputedStyle(document.getElementById('home-screen')).display === 'none') showHome(); });
+  await page.click('#home-me');
 }
-const meFree = page => page.waitForFunction(() => !document.getElementById('house-me').disabled, { timeout: 15000 });
+const meFree = page => page.waitForFunction(() => !document.getElementById('home-me').disabled, { timeout: 15000 });
 
 async function testAvatar() {
   console.log('\n[avatar] tapping the character: one of its own 4 funny GIFs; the 5th tap in a row: dizzy, then a headache');
@@ -1501,6 +1501,10 @@ async function testAvatar() {
   check(scenes.length === 0, `all ${await page.evaluate(() => Object.keys(GIF_SCENES).length)} cartoons draw and move, each with the character's own things (emoji and drawn characters)${scenes.length ? ': ' + scenes.join(', ') : ''}`);
 
   await setAvatar('dog');
+  await page.evaluate(() => showHome()); await new Promise(r => setTimeout(r, 500));   // (after the screen's zoom-in)
+  const hm = await page.evaluate(() => { const b = document.getElementById('home-me'), r = b.getBoundingClientRect(), n = document.getElementById('player-name').getBoundingClientRect();
+    return { r: [r.left, r.top, r.right, r.width].map(Math.round), n: [n.left, n.top].map(Math.round), pic: b.textContent, ok: r.width > 40 && r.top <= n.top + 4 && r.right < n.left + 4, gone: !document.getElementById('house-me') }; });
+  check(hm.pic === '🐶' && hm.ok && hm.gone, `the character's button is on the home screen, in the top corner next to the name (not in the world any more) (${JSON.stringify(hm)})`);
   await tapMe(page);
   await page.waitForSelector('#gif-pop', { timeout: 5000 });
   let g = await gif();
@@ -1511,7 +1515,7 @@ async function testAvatar() {
         `tapping the dog opens one of its GIFs (${g.scene}): the dog with its bones / paws, moving, its own "Woof woof!" and the cartoon's own line (${sceneSay}) and a Hebrew line (${g.he})`);
   check(g.fits && await page.$eval('#gif-pop .gp-badge', e => e.textContent === 'GIF'), 'the GIF pop-up is fully on the screen');
   check(!(await page.$eval('#avatar-bubble', e => e.classList.contains('on'))) && !(await page.evaluate(() => typeof avatarWord !== 'undefined')), 'no word to learn any more');
-  check(await page.$eval('#house-me', e => e.disabled), 'while the GIF is open the character\'s button is off');
+  check(await page.$eval('#home-me', e => e.disabled), 'while the GIF is open the character\'s button is off');
   await new Promise(r => setTimeout(r, 300));
   check(JSON.stringify(await spoken()) === JSON.stringify(['Woof woof!', sceneSay]), `it says "Woof woof!" and "${sceneSay}" aloud`);
   await page.waitForFunction(() => !document.getElementById('gif-pop'), { timeout: 8000 });
@@ -1536,8 +1540,8 @@ async function testAvatar() {
   // the 5th tap in a row (slow taps too): dizzy, then the headache GIF
   await spoken();
   await tapMe(page);
-  await page.waitForFunction(() => document.getElementById('house-say').classList.contains('on'), { timeout: 5000 });
-  check((await text('#house-say .ab-say')).includes('dizzy') && !(await page.$('#gif-pop')), 'the 5th tap in a row: first the character spins, dizzy');
+  await page.waitForFunction(() => document.getElementById('avatar-bubble').classList.contains('on'), { timeout: 5000 });
+  check((await text('#avatar-bubble .ab-say')).includes('dizzy') && !(await page.$('#gif-pop')), 'the 5th tap in a row: first the character spins, dizzy');
   await page.waitForSelector('#gif-pop', { timeout: 5000 });
   g = await gif();
   check(g.scene === 'headache' && g.stage.includes('🧊') && g.say.includes('headache') && g.he.includes('כואב לי הראש'), 'then a headache: an ice pack on its head, "Ouch, now I have a headache!" / "אוי, כואב לי הראש!"');
@@ -1571,7 +1575,6 @@ async function testAvatar() {
   const sky = () => page.evaluate(() => { const s = document.getElementById('avatar-sky'), els = [...s.children];
     return { n: els.length, pics: els.map(e => e.textContent), imgs: s.querySelectorAll('img').length, moving: els.every(e => e.getAnimations().length > 0),
       z: getComputedStyle(s).zIndex, taps: getComputedStyle(s).pointerEvents, op: els.length ? +getComputedStyle(els[0]).opacity : 0, shown: getComputedStyle(s).display !== 'none' }; });
-  await page.click('#house-back'); await page.click('#house-back');   // back from the house (worlds → the two squares → the main page; no wandering character in the house)
   let k = await sky();
   check(k.n === 1 && k.imgs === 1 && k.moving && k.shown, `the drawn capybara wanders on the main screen, one of it (${k.n})`);
   await setAvatar('fox');
@@ -1614,7 +1617,7 @@ async function testHouse() {
   await page.waitForSelector('#house-body .w-char', { timeout: 5000 });
   await new Promise(r => setTimeout(r, 400));
   const w = await page.evaluate(() => {
-    const chars = [...document.querySelectorAll('#house-body .w-char')], me = document.getElementById('house-me').getBoundingClientRect(), body = document.getElementById('house-body');
+    const chars = [...document.querySelectorAll('#house-body .w-char')], body = document.getElementById('house-body');
     return {
       shown: document.getElementById('house-screen').style.display === 'flex', start: document.getElementById('start-screen').style.display,
       all: chars.map(b => b.dataset.id).sort().join() === SHOP_AVATARS.map(a => a.id).sort().join(), landed: SHOP_AVATARS.every(a => a.id in LAND_OF),
@@ -1623,7 +1626,7 @@ async function testHouse() {
       locked: chars.filter(b => b.classList.contains('locked')).every(b => /⭐ \d+/.test(b.querySelector('.w-tag').textContent) && getComputedStyle(b.querySelector('.w-pic')).filter.includes('brightness(0)')),
       can: chars.filter(b => b.classList.contains('can')).map(b => b.dataset.id).sort().join(), canWant: SHOP_AVATARS.filter(a => !shop.owned.includes(a.id) && a.price <= 40).map(a => a.id).sort().join(),
       lands: document.querySelectorAll('#house-body .w-land').length, chips: document.querySelectorAll('#house-lands .w-chip').length, landsWant: WORLD_LANDS.length,
-      me: document.getElementById('house-me').textContent, meCorner: me.width > 0 && me.right > innerWidth - 90 && me.bottom < body.getBoundingClientRect().top,
+      me: document.getElementById('home-me').textContent, meGone: !document.getElementById('house-me'),
       crown: document.querySelector('#house-body .w-char.me')?.dataset.id, count: document.getElementById('house-count').textContent,
       wide: body.scrollWidth > body.clientWidth * 3, page: document.documentElement.scrollWidth <= innerWidth,
     };
@@ -1634,7 +1637,7 @@ async function testHouse() {
   check(w.owned === 'capybara,cat,dog,messi,unicorn' && w.moving, 'the characters collected are there, moving');
   check(w.locked, 'the others wait at home as shadows with their price');
   check(w.can === w.canWant && w.can.length > 0 && w.count.includes('❗'), `with enough ⭐ the shadows glow ❗ (${w.can}) and the top says so`);
-  check(w.me === '🐱' && w.meCorner && w.crown === 'cat', 'your own character sits in the top corner, and has the 👑 in the world');
+  check(w.me === '🐱' && w.meGone && w.crown === 'cat', 'your own character has the 👑 in the world (its button is on the home screen)');
   // tapping a character: its line in a bubble and its trick; the 3rd tap: a dance
   const dog = () => page.$('#house-body .w-char[data-id="dog"]');
   await page.evaluate(() => { const b = document.querySelector('#house-body .w-char[data-id="dog"]'); document.getElementById('house-body').scrollLeft = +b.dataset.x - 150; });
@@ -1644,7 +1647,7 @@ async function testHouse() {
   await (await dog()).click(); await (await dog()).click();
   check(await page.$eval('.w-bubble', e => e.textContent.includes('Dance time')), 'the 3rd tap: a dance');
   await page.click('.w-bubble button');
-  check(await page.evaluate(() => shop.avatar === 'dog' && document.getElementById('house-me').textContent === '🐶' && document.querySelector('#house-body .w-char.me').dataset.id === 'dog'), '"👑 choose me" makes it your character');
+  check(await page.evaluate(() => shop.avatar === 'dog' && document.getElementById('home-me').textContent === '🐶' && document.querySelector('#house-body .w-char.me').dataset.id === 'dog'), '"👑 choose me" makes it your character');
   // dragging: it stays where it was put (also after leaving and coming back); dropped next to another one: friends
   const center = async id => page.$eval(`#house-body .w-char[data-id="${id}"]`, b => { const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, left: +b.dataset.x, b: +b.dataset.b }; });
   const drag = async (id, dx, dy) => { const c = await center(id); await page.mouse.move(c.x, c.y); await page.mouse.down();
@@ -2722,11 +2725,27 @@ async function testGames() {
   [t0] = await money();
   await wait(1200);
   check((await money())[0] === t0 && !(await page.$('.game-end')), 'a game that was left stops (no end screen, no points)');
-  // from the random words / picture tabs: the words of their list
-  await page.evaluate(() => { showStart(); setMode('random'); document.getElementById('words-input').value = 'apple\tתפוח\ndog\tכלב\ncat\tחתול\nsun\tשמש\nbook (n)\tספר'; renderWords(); });
-  await page.click('#games-btn');
-  const note = await page.$eval('#games-body .games-note', e => e.textContent);
-  check(note.includes('אקראי') && note.includes('5 מילים'), `from the random tab: its list's words (${note})`);
+  // the words: by level (the chosen level; a finished level - all topics ✅ - moves on to the next), or 📷 from a photo
+  const srcNote = async want => { await page.waitForFunction(w => document.getElementById('games-src-note')?.textContent.includes(w), { timeout: 5000 }, want).catch(() => {});
+    return page.$eval('#games-src-note', e => e.textContent); };
+  await page.evaluate(() => { showStart(); setMode('random'); document.getElementById('level-select').value = '1'; saveLevel(); openGames(); });
+  let note = await srcNote('רמה');
+  check(await page.$eval('#gsrc-level', e => e.classList.contains('on')) && note.includes('המילים מרמה 1'), `at first: by level, the chosen level (${note}) - whatever page was open before`);
+  const l1 = await page.evaluate(async () => learnSteps(await loadLevel(1)).length);
+  await page.evaluate(n => { learnProgress[1] = Array.from({ length: n }, (_, i) => i); gamesMenu(); }, l1);
+  note = await srcNote('רמה 2');
+  check(note.includes('המילים מרמה 2') && note.includes('רמה 1 הושלמה'), `all the topics of level 1 are ✅: the games take level 2 (${note})`);
+  await play('memory');
+  const fromL2 = await page.evaluate(async () => { const l2 = new Set((await loadLevel(2)).map(w => w.en)); const en = [...document.querySelectorAll('.mem-pair .mem-en')].map(e => e.textContent); return en.length > 0 && en.every(e => l2.has(e)); });
+  check(fromL2, 'the memory game uses level 2 words');
+  await page.evaluate(() => { delete learnProgress[1]; });
+  await page.click('#games-back');
+  // 📷 from a photo
+  await page.evaluate(() => { localStorage.setItem('englishquiz-words', 'apple\tתפוח\ndog\tכלב\ncat\tחתול\nsun\tשמש\nbook (n)\tספר'); gamesMenu(); });
+  check((await page.$eval('#gsrc-picture', e => e.textContent)).includes('(5)'), 'the 📷 button says how many words the photo list has');
+  await page.click('#gsrc-picture');
+  note = await srcNote('מתמונה');
+  check(await page.$eval('#gsrc-picture', e => e.classList.contains('on') && e.getAttribute('aria-pressed') === 'true') && note.includes('5 מילים'), `📷 chosen: the photo list's words (${note})`);
   await play('memory');
   const memWords = await page.evaluate(async () => { const c = [...document.querySelectorAll('.mem-card')]; return c.length; });
   check(memWords === 10, `memory on a list of 5 words: 5 pairs (${memWords} cards)`);
@@ -2740,15 +2759,18 @@ async function testGames() {
     await page.evaluate(w => [...document.querySelectorAll('.listen-answers button')].find(b => b.textContent === w).click(), word);
     await wait(900);
   }
-  check([...lw].every(w => ['apple', 'dog', 'cat', 'sun', 'book'].includes(w)) && lw.size === 5, `listening uses only the list's words (${[...lw].join(', ')})`);
+  check([...lw].every(w => ['apple', 'dog', 'cat', 'sun', 'book'].includes(w)) && lw.size === 5, `listening uses only the photo list's words (${[...lw].join(', ')})`);
   await page.waitForSelector('.game-end', { timeout: 3000 });
-  await page.evaluate(() => { showStart(); setMode('picture'); document.getElementById('words-input').value = 'apple\tתפוח\ndog\tכלב'; renderWords(); });
-  await page.click('#games-btn');
-  check((await page.$eval('#games-body .games-note', e => e.textContent)).includes('מתמונה'), 'from the picture tab: its own list');
+  await page.evaluate(() => { localStorage.setItem('englishquiz-words', 'apple\tתפוח\ndog\tכלב'); gamesMenu(); });
   await play('listen');
   check((await page.$eval('#game-few', e => e.textContent)).includes('4'), 'a list too short for a game (listening needs 4 words) says so');
-  await page.evaluate(() => { showStart(); setMode('category'); });
-  await page.click('#games-btn');
+  await page.evaluate(() => { localStorage.removeItem('englishquiz-words'); gamesMenu(); });
+  check((await srcNote('אין עדיין')).includes('אין עדיין מילים מתמונה'), 'no photo list yet: it says how to make one');
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForFunction(() => document.getElementById('gsrc-picture'), { timeout: 5000 });
+  check(await page.$eval('#gsrc-picture', e => e.classList.contains('on')), 'the choice is kept after reopening the app');
+  await page.click('#gsrc-level');
+  check(await page.evaluate(() => localStorage.getItem('englishquiz-games-source') === 'level'), 'and back to by level');
   // reopening the app comes back to the games page; back from the list goes to the main screen
   await page.reload({ waitUntil: 'load' });
   await page.waitForFunction(() => getComputedStyle(document.getElementById('games-screen')).display !== 'none', { timeout: 3000 });
@@ -2940,7 +2962,7 @@ async function testGames2() {
   check(t1 - t0 === 2, `10 bubbles, 2 after a mistake: +2 ⭐ (bubbles gives 1-2) (${t1 - t0})`);
 
   // a list with no pictures: the picture game says what it needs
-  await page.evaluate(() => { showStart(); setMode('random'); document.getElementById('words-input').value = 'apple\tתפוח\ndog\tכלב\ncat\tחתול\nsun\tשמש'; renderWords(); });
+  await page.evaluate(() => { localStorage.setItem('englishquiz-words', 'apple\tתפוח\ndog\tכלב\ncat\tחתול\nsun\tשמש'); gameSrc = 'picture'; showHome(); });   // (the games on the 📷 photo list)
   await page.click('#games-btn');
   await play('picture');
   check((await page.$eval('#game-few', e => e.textContent)).includes('תמונה'), 'on a list with no pictures the picture game says it needs words with pictures');

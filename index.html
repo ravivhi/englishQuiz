@@ -358,6 +358,9 @@
         #games-title { flex: 1; font-weight: bold; color: #4a5568; font-size: 1.15rem; }
         #games-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; text-align: center; }
         .games-note { color: #718096; font-size: 0.9rem; margin: 4px 0 10px; }
+        .games-src { display: flex; gap: 8px; justify-content: center; margin: 2px 0 2px; }
+        .gsrc-btn { padding: 7px 12px; border-radius: 10px; border: 2px solid #cbd5e0; background: #fff; color: #2d3748; font: inherit; font-size: 0.9rem; cursor: pointer; }
+        .gsrc-btn.on { border-color: #805ad5; background: #faf5ff; color: #553c9a; font-weight: bold; }
         .games-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .game-card { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 6px; border: none; border-radius: 16px;
                      color: #fff; font-family: inherit; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.15); }
@@ -536,10 +539,10 @@
         .bt-end { font-size: 1.5rem; font-weight: bold; color: #b7791f; margin: 12px 0 6px; }
         .bt-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
         #house-title { flex: 1; font-weight: bold; color: #4a5568; font-size: 1.1rem; text-align: center; }
-        #house-me { width: 46px; height: 46px; flex: 0 0 46px; border: 0; background: radial-gradient(circle, #fefcbf 0, #fbd38d 70%); border-radius: 50%;
+        #home-me { position: absolute; top: 0; left: 0; z-index: 5; width: 46px; height: 46px; flex: 0 0 46px; border: 0; background: radial-gradient(circle, #fefcbf 0, #fbd38d 70%); border-radius: 50%;
                     font-size: 1.9rem; line-height: 1; padding: 0; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2); touch-action: manipulation; }
-        #house-me:empty { display: none; }
-        #house-me:disabled { opacity: 1; cursor: default; }
+        #home-me:empty { display: none; }
+        #home-me:disabled { opacity: 1; cursor: default; }
         #house-stars { font-weight: bold; color: #b7791f; background: #fffbeb; border: 2px solid #f6e05e; border-radius: 12px; padding: 2px 8px; font-size: 0.9rem; white-space: nowrap; }
         #house-count { text-align: center; font-weight: bold; color: #553c9a; margin: 2px 0 4px; font-size: 0.95rem; }
         #house-count .hc-bar { height: 10px; border-radius: 6px; background: #e9d8fd; overflow: hidden; margin: 3px auto; max-width: 280px; }
@@ -776,7 +779,7 @@
         @keyframes avatarHop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px) scale(1.15); } }
         /* 🏠 the home screen: the name, the counters, then big squares (3 in a row) */
         #home-screen { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; position: relative; }
-        #home-screen #player-name { margin-top: 4px; }
+        #home-screen #player-name { margin: 4px 50px 8px; max-width: calc(100% - 100px); white-space: normal; }   /* (clear of the character in the corner; a long text wraps) */
         #home-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 4px; }
         .home-sq { aspect-ratio: 1; border: 0; border-radius: 20px; color: #fff; font-family: inherit; cursor: pointer; touch-action: manipulation; display: flex; flex-direction: column;
                    align-items: center; justify-content: center; gap: 4px; padding: 4px; background: linear-gradient(160deg, var(--c)); box-shadow: 0 5px 0 rgba(0,0,0,0.2); }
@@ -787,7 +790,8 @@
         #home-chars:has(#menu-avatar:not(:empty)) .hs-world { display: none; }   /* the chosen character, or 🌍 without one */
         #menu-avatar:empty { display: none; }
         #menu-avatar .pic-img { width: 1em; height: 1em; vertical-align: 0; }
-        #home-screen #avatar-bubble { top: 0; }
+        #home-screen #avatar-bubble { top: 54px; left: 0; right: auto; }   /* (under the character, on the left) */
+        #home-screen #avatar-bubble::before { right: auto; left: 14px; }
         @media (max-width: 360px) { #home-grid { gap: 8px; } .home-sq .hs-pic { font-size: 2rem; } .home-sq .hs-name { font-size: 0.82rem; } }
         /* the inner page (learning / random words / from a picture): its title; the 🏪 stays in its top-left corner */
         #start-screen .tabs { display: none; }
@@ -1036,6 +1040,7 @@
     <div class="game-container">
         <!-- 🏠 the home screen: the name, the counters under it, and a big square for every part of the app -->
         <div id="home-screen">
+            <button type="button" id="home-me" onclick="homeMeTap()" aria-label="הדמות שלי – לחצו עליה"></button>
             <div id="avatar-bubble" role="status" onclick="avatarBubbleTap()"></div>
             <button type="button" id="player-name" onclick="askName()"></button>
             <div id="home-total" title="נקודות"></div>
@@ -1183,7 +1188,6 @@
 
         <div id="house-screen" style="display:none;">
             <div class="learn-head">
-                <button type="button" id="house-me" onclick="houseMeTap()" aria-label="הדמות שלי"></button>
                 <div id="house-title">🌍 עולם הדמויות</div>
                 <div id="house-stars"></div>
                 <button type="button" id="house-back" class="action-btn" onclick="houseBack()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
@@ -1873,14 +1877,26 @@
               ok: w => w.en.length <= 12, min: 3, good: SMALL_MAX, run: playBubbles },   // (its top: 2 ⭐ counts as a good game)
         ];
         const gBody = () => document.getElementById("games-body");
-        const gameLevel = () => +document.getElementById("level-select").value || 1;
-        // where the words come from: the learning tab - the level; the other tabs - their word list
-        const gameFromList = () => mode !== "category";
-        const gameSourceText = () => !gameFromList() ? `המילים מרמה ${gameLevel()}` : `המילים מהרשימה של ${mode === "picture" ? "📷 מתמונה" : "🎲 אקראי"}`;
+        // where the words come from: "level" (default) or "picture" (the list read from a photo); chosen above the games
+        const GSRC_KEY = "englishquiz-games-source";
+        let gameSrc = "level";
+        try { if (localStorage.getItem(GSRC_KEY) === "picture") gameSrc = "picture"; } catch (e) {}
+        const pictureWords = () => readList("picture").split(/\r?\n/)
+            .map(l => (l.includes("\t") ? l.split("\t") : l.split(/[,;]/)).map(x => x.trim()))
+            .filter(r => r[0] && r[1]).map(r => ({ en: r[0], he: r[1], pic: "" }));
+        // a level is finished when all its topics are ✅
+        async function levelDone(level) {
+            const steps = learnSteps(await loadLevel(level)), passed = passedSet(level);
+            return steps.length > 0 && steps.every((s, i) => passed.has(i));
+        }
+        // the games' level: the chosen level, or the first one after it that is not finished yet
+        async function gameLevel() {
+            let l = +document.getElementById("level-select").value || 1;
+            while (l < LEVEL_COUNT && await levelDone(l)) l++;
+            return l;
+        }
         async function gameWords() {
-            if (!gameFromList()) return loadLevel(gameLevel());
-            const clean = t => t.replace(/\s*[\(\[（][^)\]）]*[\)\]）]/g, "").trim();
-            return rows.map(r => ({ en: clean(r.en), he: clean(r.he), pic: "" })).filter(w => w.en && w.he);
+            return gameSrc === "picture" ? pictureWords() : loadLevel(await gameLevel());
         }
         const gEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -1904,7 +1920,24 @@
             stopGame();
             document.getElementById("games-title").textContent = "🎮 משחקים";
             const body = gBody();
-            body.replaceChildren(gEl("p", "games-note", gameSourceText() + (gameFromList() ? ` (${rows.filter(r => r.en.trim() && r.he.trim()).length} מילים)` : " (אפשר להחליף רמה בריבוע 📚 לימוד)")));
+            // the words: 📚 by level / 📷 from a photo
+            const src = gEl("div", "games-src"), n = pictureWords().length;
+            for (const [k, label] of [["level", "📚 מילים לפי רמה"], ["picture", `📷 מילים מתמונה (${n})`]]) {
+                const b = gEl("button", "gsrc-btn" + (gameSrc === k ? " on" : ""), label);
+                b.type = "button"; b.id = "gsrc-" + k; b.setAttribute("aria-pressed", String(gameSrc === k));
+                b.onclick = () => { gameSrc = k; try { localStorage.setItem(GSRC_KEY, k); } catch (e) {} gamesMenu(); };
+                src.append(b);
+            }
+            const note = gEl("p", "games-note", gameSrc === "picture"
+                ? (n ? `המילים מהרשימה של 📷 מתמונה (${n} מילים)` : "אין עדיין מילים מתמונה – צלמו דף בריבוע 📷 מילים מתמונה")
+                : "⏳");
+            note.id = "games-src-note";
+            if (gameSrc === "level") {
+                const chosen = +document.getElementById("level-select").value || 1;
+                gameLevel().then(l => { note.textContent = `המילים מרמה ${l}` + (l > chosen ? ` (רמה ${chosen} הושלמה ✅ – עוברים לרמה הבאה)` : ""); },
+                    () => { note.textContent = "המילים לפי רמה"; });
+            }
+            body.replaceChildren(src, note);
             const grid = gEl("div", "games-menu");
             for (const g of GAMES) {
                 const b = gEl("button", "game-card");
@@ -4464,6 +4497,7 @@
         function applyShop() {
             const a = SHOP_AVATARS.find(x => x.id === shop.avatar), t = SHOP_THEMES.find(x => x.id === (themePreview || shop.theme)) || SHOP_THEMES[0];
             putPic(document.getElementById("menu-avatar"), a);
+            putPic(document.getElementById("home-me"), a);
             const sb = document.getElementById("shop-btn");   // a red count on the shop button while boxes wait to be opened
             for (const b of [sb, document.getElementById("home-shop")]) if (shop.boxes > 0) b.dataset.boxes = shop.boxes; else delete b.dataset.boxes;
             putPic(document.getElementById("game-avatar"), a);
@@ -5003,7 +5037,6 @@
             const plan = worldPlan(), spots = worldSaved(), ws = worldScale();
             const owned = new Set(shop.owned), me = SHOP_AVATARS.find(a => a.id === shop.avatar);
             const mine = SHOP_AVATARS.filter(a => owned.has(a.id)), can = SHOP_AVATARS.filter(a => !owned.has(a.id) && a.price <= grandTotal);
-            putPic(document.getElementById("house-me"), me);
             document.getElementById("house-stars").textContent = `⭐ ${grandTotal}`;
             // how many collected, and the next goal
             const count = document.getElementById("house-count"), next = SHOP_AVATARS.find(a => !owned.has(a.id));
@@ -5203,15 +5236,16 @@
             houseSayTimer = setTimeout(() => b.classList.remove("on"), 3500);
         }
         // your own character in the top corner: its funny turn (a GIF; the 5th tap in a row: dizzy, then a headache)
-        async function houseMeTap() {
-            const el = document.getElementById("house-me"), a = SHOP_AVATARS.find(x => x.id === shop.avatar);
+        // 🐶 the character's button on the home screen: its funny GIF; 5 taps in a row: dizzy (its words in the bubble)
+        async function homeMeTap() {
+            const el = document.getElementById("home-me"), a = SHOP_AVATARS.find(x => x.id === shop.avatar);
             if (!a || el.disabled) return;
             el.disabled = true;
-            try { await avatarTurn(a, el, (say, he) => { houseSay(say, he); clearTimeout(houseSayTimer); }); } finally {
+            try { await avatarTurn(a, el); } finally {
                 el.disabled = false;
                 avatarLastTap = Date.now();   // the 6 seconds (for 5 taps in a row) count from the end of the turn
-                clearTimeout(houseSayTimer);
-                houseSayTimer = setTimeout(() => document.getElementById("house-say").classList.remove("on"), 3000);
+                clearTimeout(bubbleTimer);
+                bubbleTimer = setTimeout(() => document.getElementById("avatar-bubble").classList.remove("on"), 3000);
             }
         }
         // a shadow tapped: who it is, its price, the ⭐ you have; enough: hold the button to buy it right here
@@ -5257,7 +5291,7 @@
                 renderHouse(from !== "world");
                 const hint = document.getElementById("house-hint");
                 hint.style.animation = "none"; void hint.offsetWidth; hint.style.animation = "";
-            } else { putPic(document.getElementById("house-me"), SHOP_AVATARS.find(a => a.id === shop.avatar)); document.getElementById("house-stars").textContent = `⭐ ${grandTotal}`; }
+            } else document.getElementById("house-stars").textContent = `⭐ ${grandTotal}`;
         }
         // ← back: from a battle to choosing the characters, from choosing (or the worlds) to the two squares, from there to the main screen
         function houseBack() {
