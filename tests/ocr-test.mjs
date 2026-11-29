@@ -1852,7 +1852,11 @@ async function testPictures() {
   check(resized, 'turning the screen draws the picture again for the new size');
   // back to a plain background: no picture, the card is white again
   await page.evaluate(() => { shop.theme = 'purple'; saveShop(); applyShop(); });
-  check(await page.evaluate(() => !document.body.classList.contains('pic-theme') && !getComputedStyle(document.body).getPropertyValue('--bg').includes('blob:')), 'a color background has no picture and a white card');
+  check(await page.evaluate(() => !document.body.classList.contains('pic-theme') && !document.body.classList.contains('see-bg') && getComputedStyle(document.querySelector('.game-container')).backgroundColor === 'rgb(255, 255, 255)' && SHOP_THEMES[0].name === 'ללא'), 'the first background ("ללא" - none) has no picture and a white card');
+  // a chosen color background fills the screen and shows behind the see-through card, like a picture one
+  await page.evaluate(() => { shop.owned.push('ocean'); shop.theme = 'ocean'; saveShop(); applyShop(); });
+  check(await page.evaluate(() => document.body.classList.contains('see-bg') && getComputedStyle(document.querySelector('.game-container')).backgroundColor.startsWith('rgba') && !getComputedStyle(document.body).getPropertyValue('--bg').includes('blob:')), 'a chosen color background shows behind the see-through card too');
+  await page.evaluate(() => { shop.theme = 'purple'; saveShop(); applyShop(); });
   // ⚽ Messi: a drawn character, and a background with him next to a goat in Argentina's shirt
   const m = await page.evaluate(async () => {
     const drawn = await Promise.all(Object.entries(SCENE_IMGS).map(([n, f]) => { const i = new Image(); i.src = f(); return i.decode().then(() => i.naturalWidth > 0 ? '' : n, () => n); }));

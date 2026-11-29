@@ -766,10 +766,10 @@
         #coin-box:disabled { cursor: default; color: #744210; }
         #coin-box:disabled .cb-pic { animation: none; }
         .shop-item .shop-swatch.pic { display: flex; align-items: center; justify-content: center; font-size: 1.5rem; line-height: 1; }
-        /* with a picture background the card is slightly see-through, so the picture shows a little everywhere */
-        /* picture backgrounds: the card is mostly see-through, so the picture shows faded behind it (the topic rows a bit less, to keep them easy to read) */
-        body.pic-theme .game-container { background: rgba(255, 255, 255, 0.3); }
-        body.pic-theme .cat-step:not(.done) { background: rgba(255, 255, 255, 0.72); }
+        /* a chosen background (any but the first, "nothing"): it fills the whole screen and the card is mostly see-through,
+           so it shows faded behind the game (the topic rows a bit less, to keep them easy to read) */
+        body.see-bg .game-container { background: rgba(255, 255, 255, 0.3); }
+        body.see-bg .cat-step:not(.done) { background: rgba(255, 255, 255, 0.72); }
         .pic-img { width: 1.1em; height: 1.1em; vertical-align: -0.2em; display: inline-block; pointer-events: none; }
         #summary-say .ss-he { font-size: 0.8rem; color: #4a5568; margin-top: 2px; }
         #summary-avatar:empty { display: none; }
@@ -4029,7 +4029,7 @@
                 <path d='M53 26 L55 34 L51 27Z' fill='#d6d3d1'/></svg>`),
         };
         const SHOP_THEMES = [
-            { id: "purple", name: "סגול", price: 0, bg: "linear-gradient(135deg, #4a00e0, #8e2de2)" },
+            { id: "purple", name: "ללא", price: 0, bg: "linear-gradient(135deg, #4a00e0, #8e2de2)" },   // the first background: nothing chosen (a white card)
             { id: "ocean", name: "ים", price: 25, bg: "linear-gradient(135deg, #0052d4, #4fc3f7)" },
             { id: "forest", name: "יער", price: 75, bg: "linear-gradient(135deg, #134e5e, #71b280)" },
             { id: "sunset", name: "שקיעה", price: 130, bg: "linear-gradient(135deg, #ff512f, #f09819)" },
@@ -4324,6 +4324,7 @@
             showWands();
             document.body.style.setProperty("--bg", t.bg);   // (a picture background starts as its colors, the picture comes a moment later)
             document.body.classList.toggle("pic-theme", !!t.scene);
+            document.body.classList.toggle("see-bg", t.id !== "purple");
             if (t.scene) paintScene(t);
             const meta = document.querySelector('meta[name="theme-color"]');
             if (meta) meta.setAttribute("content", t.bg.match(/#[0-9a-f]{6}/i)[0]);
