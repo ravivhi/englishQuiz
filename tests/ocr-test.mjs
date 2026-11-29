@@ -3098,7 +3098,7 @@ async function testBattle() {
     return { top: Math.round(r.top), w: r.width, tr: r.right - t.right < 16 && t.top - r.top < 16, lv: l.left - r.left < 16 && l.top - r.top < 16, txt: b.querySelector('.bt-tr').textContent + ' ' + b.querySelector('.bt-lv').textContent }; }));
   check(sq[0].top === sq[1].top && sq[2].top > sq[0].top && sq[0].w > 120 && sq.every(q => q.tr && q.lv), `the squares: 2 in a row, big, 🏆 in the upper right, the level in the upper left (${JSON.stringify(sq[0])})`);
   await page.evaluate(id => { battleSave.wands[id] = 3; }, ids[1]);   // (some wands, to try the 🪄 button)
-  check((await page.$eval('#battle-panel .bt-note', e => e.textContent)) === 'בחרו את הדמות שלכם לקרב · כל 10 🏆 = עולים לרמה הבאה 🌟 · כל ניצחון = ❤️ +10, וכל 100 ❤️ = 🪄 שרביט קסמים לקרב', 'the note: choose your character for the battle, and every 10 🏆 = the next level');
+  check((await page.$eval('#battle-panel .bt-note', e => e.textContent)) === 'בחרו את הדמות שלכם לקרב · כל 10 🏆 = עולים לרמה הבאה 🌟 · כל 100 ❤️ = 🪄 שרביט קסמים לקרב', 'the note: choose your character for the battle, and every 10 🏆 = the next level');
   const total0 = await page.evaluate(() => grandTotal);
   await page.click('#battle-go');
   await page.waitForSelector('.bt-ans .btn-answer', { timeout: 5000 });
