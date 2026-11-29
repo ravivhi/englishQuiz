@@ -509,9 +509,9 @@
         .bt-go:disabled { opacity: 0.4; cursor: default; }
         .bt-hp { display: block; font-size: 0.95rem; color: #c53030; font-weight: bold; white-space: nowrap; }   /* ❤️ HP · 🪄 battle wands */
         .pk-hp { font-size: 0.72rem; color: #c53030; margin-inline-start: 4px; }
-        #battle-wand { border: 2px solid #b794f4; background: #faf5ff; border-radius: 999px; font-size: 1.1rem; padding: 4px 10px; cursor: pointer; font-family: inherit; }
-        #battle-wand:disabled { opacity: 0.45; cursor: default; }
-        #battle-wand .n { font-size: 0.85rem; font-weight: bold; margin-inline-start: 3px; }
+        #battle-potion { border: 2px solid #68d391; background: #f0fff4; border-radius: 999px; font-size: 1.1rem; padding: 4px 10px; cursor: pointer; font-family: inherit; }
+        #battle-potion:disabled { opacity: 0.45; cursor: default; }
+        #battle-potion .n { font-size: 0.85rem; font-weight: bold; margin-inline-start: 3px; }
         .bt-pick.strong { box-shadow: 0 0 10px #f6e05e; }
         /* the arena, in the style of classic monster battles: the foe far away (top right), yours near (bottom left), boxes with HP bars */
         .pk-field { position: relative; height: 250px; border-radius: 16px; overflow: hidden; border: 4px solid #2d3748;
@@ -5389,13 +5389,13 @@
                 const b = gEl("button", "bt-pick"), pic = gEl("span", "pic");
                 b.type = "button"; b.dataset.id = a.id; b.setAttribute("aria-label", a.name);
                 putPic(pic, a); wearGear(pic, a.id);
-                b.append(gEl("span", "mark"), pic, gEl("span", "nm", a.name), gEl("span", "bt-hp", `❤️ ${battleHp(a.id)} · 🪄 ${battleWands(a.id)}`), gEl("span", "bt-tr", `🏆 ${battleWins(a.id)}`), gEl("span", "bt-lv", `Lv${battleLv(a.id)}`));
+                b.append(gEl("span", "mark"), pic, gEl("span", "nm", a.name), gEl("span", "bt-hp", `❤️ ${battleHp(a.id)} · 🧪 ${battleWands(a.id)}`), gEl("span", "bt-tr", `🏆 ${battleWins(a.id)}`), gEl("span", "bt-lv", `Lv${battleLv(a.id)}`));
                 if (battleLv(a.id) > 1) { b.classList.add("strong"); b.style.boxShadow = `0 0 ${6 + battleLv(a.id)}px ${BATTLE_LOOK[battleLv(a.id)][0]}`; }
                 b.onclick = () => { battlePair = [a.id]; draw(); };   // tap: this one is 🔵
                 grid.append(b);
             }
             go.onclick = () => { if (battlePair.length === 1) { battleStart(); updateBackTrap(); } };
-            panel.replaceChildren(gEl("p", "bt-note", "בחרו את הדמות שלכם לקרב\nכל 10 🏆 = עולים לרמה הבאה 🌟\nכל 100 ❤️ = 🪄 שרביט קסמים לקרב"), grid, go);
+            panel.replaceChildren(gEl("p", "bt-note", "בחרו את הדמות שלכם לקרב\nכל 10 🏆 = עולים לרמה הבאה 🌟\nכל 100 ❤️ = 🧪 שיקוי קסם: נקודה בקרב"), grid, go);
             draw();
         }
         // 🏆 Trophies: a win as 🔵 +1, a loss as 🔵 -1 (never below 0). Every BATTLE_STEP trophies the character goes up a level
@@ -5404,8 +5404,8 @@
         let battleSave = { wins: {}, lv: {} };
         try { battleSave = Object.assign(battleSave, JSON.parse(localStorage.getItem(BATTLE_KEY)) || {}); } catch (e) {}
         battleSave.lv = battleSave.lv || {};
-        // ❤️ HP: starts at the character's price, +BATTLE_HP_WIN every win. 🪄 battle wands (only for battles): price ÷ 400 at
-        // first, +1 every time the HP passes a hundred (100, 200, ...). A tap on the wand takes away one wrong answer.
+        // ❤️ HP: starts at the character's price, +BATTLE_HP_WIN every win. 🧪 potions (only for battles; saved as "wands"): price ÷ 400 at
+        // first, +1 every time the HP passes a hundred (100, 200, ...). A tap on a potion gives a point in the battle (+1).
         battleSave.hp = battleSave.hp || {}; battleSave.wands = battleSave.wands || {};
         battleSave.gear = battleSave.gear || {}; battleSave.wear = battleSave.wear || {};   // 🛍️ { id: [bought upgrades] }, { id: { slot: worn upgrade } }
         const BATTLE_HP_WIN = 10;
@@ -5592,8 +5592,8 @@
                     battleSave.wands[A.id] = battleWands(A.id) + gotW; battleSave.hp[A.id] = hp1;
                     saveBattle();
                     side[0].hpEl.textContent = `❤️${hp1}`;
-                    line += ` 🏆 +1 (${battleWins(A.id)}) · ❤️ +${BATTLE_HP_WIN} (${hp1})` + (gotW ? ` · 🪄 +${gotW}!` : "");
-                    if (after > before) { await battleEvolve(side[0], A, after, say); if (!alive()) return; line = `🌟 ${A.name} השתדרג לרמה ${after}! 🏆 ${battleWins(A.id)} · ❤️ ${hp1}` + (gotW ? ` · 🪄 +${gotW}!` : ""); }
+                    line += ` 🏆 +1 (${battleWins(A.id)}) · ❤️ +${BATTLE_HP_WIN} (${hp1})` + (gotW ? ` · 🧪 +${gotW}!` : "");
+                    if (after > before) { await battleEvolve(side[0], A, after, say); if (!alive()) return; line = `🌟 ${A.name} השתדרג לרמה ${after}! 🏆 ${battleWins(A.id)} · ❤️ ${hp1}` + (gotW ? ` · 🧪 +${gotW}!` : ""); }
                     else if (after < BATTLE_MAX) line += ` – עוד ${BATTLE_STEP * after - battleWins(A.id)} ניצחונות לרמה ${after + 1}`;
                 } else {   // 🔵 lost: -1 🏆 (its level stays)
                     battleSave.lv[A.id] = battleLv(A.id);
@@ -5617,19 +5617,20 @@
                 text.textContent = `מה הפירוש? נכון: ${A.name} תוקף · טעות: ${B.name} תוקף`;
                 const word = gEl("div", "bt-word", w.en), sayB = gEl("button", "g-speak", "🔊");
                 sayB.type = "button"; sayB.setAttribute("aria-label", "השמעת המילה"); sayB.onclick = () => speakText(w.en);
-                const head = gEl("div", "pk-ask"), wand = gEl("button", "", "🪄");
-                wand.type = "button"; wand.id = "battle-wand"; wand.setAttribute("aria-label", "שרביט קסמים: מוריד תשובה לא נכונה");
+                const head = gEl("div", "pk-ask"), wand = gEl("button", "", "🧪");
+                wand.type = "button"; wand.id = "battle-potion"; wand.setAttribute("aria-label", "שיקוי קסם: נקודה בקרב");
                 const wn = gEl("span", "n", String(battleWands(A.id))); wand.append(wn);
                 wand.disabled = !battleWands(A.id);
                 head.append(word, sayB, wand);
                 const ans = gEl("div", "bt-ans pk-moves");
-                wand.onclick = () => {   // takes away one wrong answer, at random (one wand a question)
+                wand.onclick = () => {   // 🧪 a potion: +1 point for yours (one a question); 5 ahead wins at once
                     if (ans.dataset.done || wand.disabled || !battleWands(A.id)) return;
-                    const left = [...ans.children].filter(x => x.textContent !== w.he);
-                    const x = left[Math.floor(Math.random() * left.length)];
-                    x.classList.add("faded"); x.disabled = true;
                     battleSave.wands[A.id] = battleWands(A.id) - 1; saveBattle();
                     wn.textContent = String(battleWands(A.id)); wand.disabled = true;
+                    lead++; showLead();
+                    avatarBurst(["🧪", "✨", "💚"], 10, side[0].fig, true);
+                    side[0].fig.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.8) drop-shadow(0 0 12px #68d391)" }, { filter: "brightness(1)" }], { duration: 700 });
+                    if (lead >= BATTLE_LEAD) { ans.dataset.done = "1"; setTimeout(() => alive() && end(), 600); }
                 };
                 for (const t of shuffle([w.he, ...wrong])) {
                     const b = gEl("button", "btn-answer pk-move", t); b.type = "button";
