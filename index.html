@@ -2260,7 +2260,7 @@
             try {
                 if (scope !== "friends") list = window.cloud ? await cloud.top(by) : null;
                 else if (window.cloud && cloud.friends) {
-                    list = await cloud.friends(playerName ? [...friends, playerName] : friends);
+                    list = await friendsLookup(true);
                     const key = by === "topics" ? "topics" : "points";
                     list.sort((a, b) => (b[key] || 0) - (a[key] || 0) || (b.points || 0) - (a.points || 0));
                 }
@@ -2306,6 +2306,31 @@
         let friends = [];
         try { const v = JSON.parse(localStorage.getItem(FRIENDS_KEY)); if (Array.isArray(v)) friends = v.filter(x => typeof x === "string" && x); } catch (e) {}
         const saveFriends = () => { try { localStorage.setItem(FRIENDS_KEY, JSON.stringify(friends)); } catch (e) {} };
+        // each friend's player id in the cloud (their sign-in id: it stays when they change their name), learned the
+        // first time they are found: { lower-case name: id }. A friend who changed their name is found by it, and the new
+        // name replaces the old one here (on the friends page and in the 🏆 list of friends).
+        const FRIEND_IDS_KEY = "englishquiz-friend-ids";
+        let friendIds = {};
+        try { const v = JSON.parse(localStorage.getItem(FRIEND_IDS_KEY)); if (v && typeof v === "object") friendIds = v; } catch (e) {}
+        const saveFriendIds = () => { try { localStorage.setItem(FRIEND_IDS_KEY, JSON.stringify(friendIds)); } catch (e) {} };
+        // the friends' entries (and mine, with me = true); renamed friends get their new name on this device
+        async function friendsLookup(me) {
+            const names = me && playerName ? [...friends, playerName] : [...friends];
+            const list = await cloud.friends(names, names.map(n => (sameName(n, playerName) && me) ? "" : friendIds[n.toLowerCase()] || ""));
+            let changed = false;
+            friends = friends.map(n => {
+                const id = friendIds[n.toLowerCase()], p = id && list.find(x => x.uid === id);
+                if (!p || p.name === n) return n;
+                delete friendIds[n.toLowerCase()]; friendIds[p.name.toLowerCase()] = id; changed = true;
+                return p.name;   // ✏️ they changed their name
+            }).filter((n, i, a) => a.findIndex(x => sameName(x, n)) === i);
+            for (const n of friends) if (!friendIds[n.toLowerCase()]) {
+                const p = list.find(x => x.uid && sameName(x.name, n));
+                if (p) { friendIds[n.toLowerCase()] = p.uid; changed = true; }
+            }
+            if (changed) { saveFriends(); saveFriendIds(); }
+            return list;
+        }
         const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
         let frTimer = 0, frToken = 0, frSearchToken = 0, frSearchTimer = 0;
         function showFriends() {
@@ -2323,7 +2348,7 @@
             if (!friends.length) { body.innerHTML = '<p id="fr-msg">עדיין אין חברים ברשימה – חפשו שם למעלה והוסיפו 👆</p>'; return; }
             if (!quiet) body.innerHTML = '<p id="fr-msg">⏳ טוען...</p>';
             let list = null;
-            try { list = window.cloud && cloud.friends ? await cloud.friends(friends) : null; } catch (e) {}
+            try { list = window.cloud && cloud.friends ? await friendsLookup(false) : null; } catch (e) {}
             if (token !== frToken || !shownEl("friends-screen")) return;   // changed meanwhile, or the page was left
             if (!list) { if (!quiet) body.innerHTML = '<p id="fr-msg">אין חיבור לאינטרנט, נסו שוב אחר כך</p>'; return; }
             const rows = friends.map(n => list.find(p => sameName(p.name, n)) || { name: n, gone: true })
@@ -2343,7 +2368,7 @@
                 del.type = "button"; del.className = "fr-del"; del.textContent = "✕"; del.setAttribute("aria-label", `הסרת ${p.name} מהחברים`);
                 del.onclick = async () => {
                     if (!(await askConfirm(`להסיר את ${p.name} מהחברים?`, "הסרה"))) return;
-                    friends = friends.filter(x => !sameName(x, p.name)); saveFriends(); renderFriends();
+                    friends = friends.filter(x => !sameName(x, p.name)); delete friendIds[p.name.toLowerCase()]; saveFriends(); saveFriendIds(); renderFriends();
                 };
                 li.append(dot, n, av, st, pts, del);
                 ol.append(li);
@@ -5732,17 +5757,26 @@
             const q = k ? query(players, orderBy(documentId()), startAt(k), endAt(k + "\uf8ff"), limit(10)) : query(players, orderBy(documentId()), limit(10));
             return (await getDocs(q)).docs.map(d => d.data().name).filter(n => typeof n === "string" && n);
         }
-        // 👫 the friends' entries (10 at a time): online = their app saved something in the last minute
-        async function friendsInfo(names) {
+        // 👫 the friends' entries (10 at a time): online = their app saved something in the last minute. A friend whose
+        // player id (uid) is known is looked up by it, so a new name of theirs is found too; the others by their name.
+        async function friendsInfo(names, uids = []) {
             await user();
-            const ids = [...new Set(names.map(idOf))], out = [];
-            for (let i = 0; i < ids.length; i += 10) {
-                const snap = await getDocs(query(collection(db, "players"), where(documentId(), "in", ids.slice(i, i + 10)), limit(10)));
-                for (const d of snap.docs) {
-                    const x = d.data(), a = x.apps?.[APP] || {}, at = x.updatedAt?.toMillis?.() || 0;
-                    out.push({ name: x.name, online: Date.now() - at < ONLINE_MS, points: a.earned || 0, topics: a.topics || 0, purple: a.purple || 0, avatar: typeof a.avatar === "string" ? a.avatar : "" });
-                }
-            }
+            const out = [], seen = new Set();
+            const add = (d, uid) => {
+                const x = d.data(), a = x.apps?.[APP] || {}, at = x.updatedAt?.toMillis?.() || 0;
+                if (typeof x.name !== "string" || seen.has(d.id)) return;
+                const same = out.findIndex(p => p.uid && p.uid === x.uid);   // (two entries of one player: the newer one)
+                if (same >= 0) { if (out[same].at >= at) return; out.splice(same, 1); }
+                seen.add(d.id);
+                out.push({ name: x.name, uid: x.uid || "", at, online: Date.now() - at < ONLINE_MS, points: a.earned || 0, topics: a.topics || 0, purple: a.purple || 0, avatar: typeof a.avatar === "string" ? a.avatar : "" });
+            };
+            const byUid = [...new Set(uids.filter(Boolean))];
+            for (let i = 0; i < byUid.length; i += 10)
+                for (const d of (await getDocs(query(collection(db, "players"), where("uid", "in", byUid.slice(i, i + 10)), limit(10)))).docs) add(d);
+            const found = new Set(out.map(p => p.uid));
+            const ids = [...new Set(names.filter((n, k) => !uids[k] || !found.has(uids[k])).map(idOf))];   // no id yet, or not found by it
+            for (let i = 0; i < ids.length; i += 10)
+                for (const d of (await getDocs(query(collection(db, "players"), where(documentId(), "in", ids.slice(i, i + 10)), limit(10)))).docs) add(d);
             return out;
         }
         // 🟢 "playing now": while the app is on the screen it saves every 30 seconds (and when it comes back to the screen)

@@ -1747,6 +1747,28 @@ async function testFriends() {
   check(await shown('friends-screen'), 'reopening the app comes back to the friends page');
   await page.click('#friends-back');
   check((await shown('start-screen')) && !(await shown('friends-screen')), 'the back button goes to the main screen');
+  // ✏️ a friend who changes their name: found by their player id, and the new name replaces the old one on this device
+  await page.evaluate(() => {
+    friends = ['דנה']; friendIds = {}; saveFriends(); saveFriendIds();
+    window.asked = [];
+    window.cloud = { sync() {}, claim: async () => 'ok', top: async () => [], search: async () => [],
+      friends: async (names, uids = []) => { window.asked.push([names, uids]);
+        return uids.includes('u-dana') ? [{ name: 'דנה הגדולה', uid: 'u-dana', points: 70 }] : names.includes('דנה') ? [{ name: 'דנה', uid: 'u-dana', points: 60 }] : []; } };
+  });
+  await page.click('#friends-btn');
+  await page.waitForFunction(() => document.querySelectorAll('#fr-body .t-name').length === 1, { timeout: 3000 });
+  check(await page.evaluate(() => friendIds['דנה'] === 'u-dana' && JSON.parse(localStorage.getItem('englishquiz-friend-ids'))['דנה'] === 'u-dana'), 'the first time a friend is found, their player id is kept on the device');
+  await page.click('#friends-back'); await page.click('#friends-btn');
+  await page.waitForFunction(() => document.querySelector('#fr-body .t-name')?.textContent === 'דנה הגדולה', { timeout: 3000 }).catch(() => {});
+  const ren = await page.evaluate(() => ({ shown: [...document.querySelectorAll('#fr-body .t-name')].map(n => n.textContent), saved: JSON.parse(localStorage.getItem('englishquiz-friends')), ids: JSON.parse(localStorage.getItem('englishquiz-friend-ids')), asked: window.asked[1] }));
+  check(JSON.stringify(ren.shown) === '["דנה הגדולה"]' && JSON.stringify(ren.saved) === '["דנה הגדולה"]' && ren.ids['דנה הגדולה'] === 'u-dana' && !ren.ids['דנה'] && ren.asked[1][0] === 'u-dana',
+    `she changed her name: the friends page shows the new one, and it is saved (${JSON.stringify(ren)})`);
+  // the 🏆 list of friends too
+  await page.evaluate(() => { friends = ['דנה']; friendIds = { 'דנה': 'u-dana' }; saveFriends(); saveFriendIds(); });
+  await page.click('#friends-back'); await page.click('#top-btn');
+  await page.waitForFunction(() => [...document.querySelectorAll('#top-screen .t-name')].some(n => n.textContent === 'דנה הגדולה'), { timeout: 3000 }).catch(() => {});
+  check(await page.evaluate(() => [...document.querySelectorAll('#top-screen .t-name')].some(n => n.textContent === 'דנה הגדולה') && friends[0] === 'דנה הגדולה'), 'the 🏆 list of friends shows the new name too, and keeps it');
+  await page.evaluate(() => showStart());
   // without the cloud
   await page.evaluate(() => { window.cloud = undefined; });
   await page.click('#friends-btn');
