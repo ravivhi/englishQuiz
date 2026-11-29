@@ -204,6 +204,10 @@ async function openPage(mode = () => 'ok', { fresh = false } = {}) {
     if (!/^https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)\//.test(u) || !res.ok() || fs.existsSync(f)) return;
     try { const body = await res.buffer(); fs.mkdirSync(cdnCache, { recursive: true }); fs.writeFileSync(f, body); } catch (e) {}
   });
+  // requests not finished yet (printed when the OCR start stalls, to see what it waits for)
+  page.pending = new Map();
+  page.on('request', r => page.pending.set(r, Date.now()));
+  for (const ev of ['requestfinished', 'requestfailed']) page.on(ev, r => page.pending.delete(r));
   // New users start on the learning tab; most tests are about the word list, so they start on the random tab
   // (as a returning user who picked it). { fresh: true } opens the page as a brand-new user.
   if (!fresh) await page.evaluateOnNewDocument(() => { try { if (!localStorage.getItem('englishquiz-mode')) localStorage.setItem('englishquiz-mode', 'random'); } catch (e) {} });
@@ -216,16 +220,22 @@ async function openPage(mode = () => 'ok', { fresh = false } = {}) {
 }
 
 async function uploadAndRead(page, file) {
-  // In headless Chrome the OCR engine now and then never finishes starting ("טוען OCR"), before any reading.
-  // That is retried once on a reloaded page; a stall anywhere else is reported with the step it stopped at.
-  for (let attempt = 1; attempt <= 2; attempt++) {
+  // In headless Chrome the OCR engine now and then never finishes starting ("טוען OCR"), before any reading
+  // (on GitHub, with 4 tests at a time, this happens often). A start stuck for 40s is retried on a reloaded page,
+  // up to 3 tries; a stall anywhere else is reported with the step it stopped at.
+  const TRIES = 3;
+  for (let attempt = 1; attempt <= TRIES; attempt++) {
     await page.evaluate(() => setMode('picture'));   // photos belong to the picture tab (random words is the default tab)
     await (await page.$('#photo-input')).uploadFile(path.resolve(here, 'fixtures', file));
-    const done = await page.waitForFunction(() => /מוכן|שגיאה/.test(document.getElementById('photo-status').innerText), { timeout: 90000 }).then(() => true, () => false);
+    const started = await page.waitForFunction(() => { const t = document.getElementById('photo-status').innerText; return t && !/טוען OCR/.test(t); }, { timeout: 40000 }).then(() => true, () => false);
+    const done = started && await page.waitForFunction(() => /מוכן|שגיאה/.test(document.getElementById('photo-status').innerText), { timeout: 90000 }).then(() => true, () => false);
     if (done) break;
     const at = await page.$eval('#photo-status', e => e.innerText);
-    console.log(`  (reading ${file} stalled at: ${at}${attempt === 1 && /טוען OCR/.test(at) ? ' - retrying' : ''})`);
-    if (attempt === 2 || !/טוען OCR/.test(at)) break;
+    const retry = attempt < TRIES && /טוען OCR/.test(at);
+    console.log(`  (reading ${file} stalled at: ${at}${retry ? ' - retrying' : ''})`);
+    const waiting = [...page.pending].map(([r, t]) => `${r.url().slice(0, 110)} (${Math.round((Date.now() - t) / 1000)}s)`);
+    if (waiting.length) console.log(`  (still loading: ${waiting.join('; ')})`);
+    if (!retry) break;
     await page.reload({ waitUntil: 'load' });
     page.tr = { total: 0, failed: 0, google: 0, mm: 0, bank: 0 };
   }

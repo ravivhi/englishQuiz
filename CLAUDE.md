@@ -20,7 +20,7 @@ A Hebrew English-practice app that is one page, `index.html`. It is live at ravi
 
 Every time you push to this repo, watch the GitHub Actions run for that commit. Do not skip this.
 
-1. Find the run: `gh run list --repo ravivhi/englishQuiz --commit $(git rev-parse HEAD)`. If none is listed yet, wait a few seconds and retry.
+1. Find the run: `gh run list --repo ravivhi/englishQuiz --workflow tests.yml --commit $(git rev-parse HEAD)`. Always pass `--workflow tests.yml`: each push also starts a "Publish" run, and watching that one instead hides failed tests. If none is listed yet, wait a few seconds and retry.
 2. Watch it in the background: `gh run watch <id> --exit-status`.
 3. When it finishes, tell the user whether it passed or failed.
 4. If it failed:
