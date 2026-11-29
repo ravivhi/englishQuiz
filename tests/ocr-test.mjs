@@ -3091,8 +3091,14 @@ async function testBattle() {
   check(await chosen() === ids[1] && !(await page.$('#battle-panel .bt-pick.b')), 'a tap chooses another one: only one is chosen (no 🔴 to choose)');
   const price = await page.evaluate(id => SHOP_AVATARS.find(a => a.id === id).price, ids[1]);
   const hpTxt = await page.$eval(`.bt-pick[data-id="${ids[1]}"] .bt-hp`, e => e.textContent);
-  check(hpTxt === `❤️${price} · 🪄${Math.floor(price / 4)}`, `the choosing list: HP = the character's price, battle wands = price ÷ 4 (${hpTxt}, price ${price})`);
-  check((await page.$eval('#battle-panel .bt-note', e => e.textContent)) === 'בחרו את הדמות שלכם לקרב · כל 10 🏆 = עולים לרמה הבאה 🌟', 'the note: choose your character for the battle, and every 10 🏆 = the next level');
+  check(hpTxt === `❤️ ${price} · 🪄 ${Math.floor(price / 400)}`, `the choosing list: HP = the character's price, battle wands = price ÷ 400 (${hpTxt}, price ${price})`);
+  check(await page.evaluate(() => [['dragon', 2], ['robot', 1], ['dog', 0]].every(([id, n]) => battleWands(id) === n)), 'price ÷ 400: the dragon (1000) 2 wands, the robot (570) 1, the dog (10) none');
+  // the squares: 2 in a row, big; 🏆 in the upper right corner, the level in the upper left
+  const sq = await page.$$eval('#battle-panel .bt-pick', bs => bs.map(b => { const r = b.getBoundingClientRect(), t = b.querySelector('.bt-tr').getBoundingClientRect(), l = b.querySelector('.bt-lv').getBoundingClientRect();
+    return { top: Math.round(r.top), w: r.width, tr: r.right - t.right < 16 && t.top - r.top < 16, lv: l.left - r.left < 16 && l.top - r.top < 16, txt: b.querySelector('.bt-tr').textContent + ' ' + b.querySelector('.bt-lv').textContent }; }));
+  check(sq[0].top === sq[1].top && sq[2].top > sq[0].top && sq[0].w > 120 && sq.every(q => q.tr && q.lv), `the squares: 2 in a row, big, 🏆 in the upper right, the level in the upper left (${JSON.stringify(sq[0])})`);
+  await page.evaluate(id => { battleSave.wands[id] = 3; }, ids[1]);   // (some wands, to try the 🪄 button)
+  check((await page.$eval('#battle-panel .bt-note', e => e.textContent)) === 'בחרו את הדמות שלכם לקרב · כל 10 🏆 = עולים לרמה הבאה 🌟 · כל ניצחון = ❤️ +10, וכל 100 ❤️ = 🪄 שרביט קסמים לקרב', 'the note: choose your character for the battle, and every 10 🏆 = the next level');
   const total0 = await page.evaluate(() => grandTotal);
   await page.click('#battle-go');
   await page.waitForSelector('.bt-ans .btn-answer', { timeout: 5000 });
@@ -3111,7 +3117,7 @@ async function testBattle() {
   const waitNext = () => page.waitForFunction(() => document.querySelector('#battle-result') || (document.querySelector('.bt-ans') && !document.querySelector('.bt-ans').dataset.done), { timeout: 15000 });
   await answer(false); await waitNext();
   check(await lead() === '0: 1:+1', `a wrong answer: the opponent leads by 1 - the count on its side (${await lead()})`);
-  const w0 = Math.floor(price / 4);
+  const w0 = 3;
   check((await page.$eval('#battle-wand', b => b.textContent)) === `🪄${w0}` && !(await page.$eval('#battle-wand', b => b.disabled)), `a 🪄 button by the word, with the battle wands (${w0})`);
   await page.click('#battle-wand');
   const wd = await page.evaluate(() => { const w = document.querySelector('.bt-q').dataset.word; return { faded: [...document.querySelectorAll('.bt-ans .btn-answer.faded')].map(b => b.textContent), b: document.getElementById('battle-wand').textContent, dis: document.getElementById('battle-wand').disabled, w }; });
