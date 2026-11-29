@@ -511,6 +511,7 @@
         .bt-go { margin: 10px auto 0; display: block; border: 0; border-radius: 16px; padding: 10px 26px; font-size: 1.2rem; font-weight: bold; font-family: inherit; color: #fff; cursor: pointer;
                  background: linear-gradient(135deg, #f56565, #c53030); box-shadow: 0 4px 0 #9b2c2c; }
         .bt-go:disabled { opacity: 0.4; cursor: default; }
+        .bt-pick .bt-next { display: block; font-size: 0.75rem; color: #2f855a; font-weight: bold; }   /* 🧪 wins to the next potion */
         .bt-hp { display: block; font-size: 0.95rem; color: #c53030; font-weight: bold; white-space: nowrap; }   /* ❤️ HP · 🪄 battle wands */
         .pk-hp { font-size: 0.72rem; color: #c53030; margin-inline-start: 4px; }
         #battle-potion { border: 2px solid #68d391; background: #f0fff4; border-radius: 999px; font-size: 1.1rem; padding: 4px 10px; cursor: pointer; font-family: inherit; }
@@ -5396,7 +5397,7 @@
                 const b = gEl("button", "bt-pick"), pic = gEl("span", "pic");
                 b.type = "button"; b.dataset.id = a.id; b.setAttribute("aria-label", a.name);
                 putPic(pic, a); wearGear(pic, a.id);
-                b.append(gEl("span", "mark"), pic, gEl("span", "nm", a.name), gEl("span", "bt-hp", `❤️ ${battleHp(a.id)} · 🧪 ${battleWands(a.id)}`), gEl("span", "bt-tr", `🏆 ${battleWins(a.id)}`), gEl("span", "bt-lv", `Lv${battleLv(a.id)}`));
+                b.append(gEl("span", "mark"), pic, gEl("span", "nm", a.name), gEl("span", "bt-hp", `❤️ ${battleHp(a.id)} · 🧪 ${battleWands(a.id)}`), gEl("span", "bt-next", potionNext(a.id).replace(" לשיקוי הבא", "")), gEl("span", "bt-tr", `🏆 ${battleWins(a.id)}`), gEl("span", "bt-lv", `Lv${battleLv(a.id)}`));
                 if (battleLv(a.id) > 1) { b.classList.add("strong"); b.style.boxShadow = `0 0 ${6 + battleLv(a.id)}px ${BATTLE_LOOK[battleLv(a.id)][0]}`; }
                 b.onclick = () => { battlePair = [a.id]; draw(); };   // tap: this one is 🔵
                 grid.append(b);
@@ -5415,7 +5416,9 @@
         // first, +1 every BATTLE_POTION_WINS wins (all its wins ever, saved in "won"). A tap on a potion gives a point in the battle (+1).
         battleSave.hp = battleSave.hp || {}; battleSave.wands = battleSave.wands || {};
         battleSave.gear = battleSave.gear || {}; battleSave.wear = battleSave.wear || {}; battleSave.won = battleSave.won || {};
-        const BATTLE_POTION_WINS = 10;   // 🛍️ { id: [bought upgrades] }, { id: { slot: worn upgrade } }
+        const BATTLE_POTION_WINS = 10;
+        const potionLeft = id => BATTLE_POTION_WINS - (battleSave.won[id] || 0) % BATTLE_POTION_WINS;   // wins still missing for the next 🧪
+        const potionNext = id => { const n = potionLeft(id); return n === 1 ? "🧪 עוד ניצחון 1 לשיקוי הבא" : `🧪 עוד ${n} ניצחונות לשיקוי הבא`; };   // 🛍️ { id: [bought upgrades] }, { id: { slot: worn upgrade } }
         const BATTLE_HP_WIN = 10;
         const avPrice = id => (SHOP_AVATARS.find(a => a.id === id) || {}).price || 0;
         const battleHp = id => battleSave.hp[id] ?? avPrice(id);
@@ -5612,11 +5615,12 @@
                     lines.push(`🏆 +1 (${battleWins(A.id)})`, `❤️ +${BATTLE_HP_WIN} (${hp1})`);
                     if (gotP) lines.push(`🧪 +${gotP} שיקוי!`);
                     if (after === before && after < BATTLE_MAX) lines.push(`עוד ${BATTLE_STEP * after - battleWins(A.id)} ניצחונות לרמה ${after + 1}`);
+                    lines.push(potionNext(A.id));
                 } else {   // 🔵 lost: -1 🏆 (its level stays)
                     battleSave.lv[A.id] = battleLv(A.id);
                     battleSave.wins[A.id] = Math.max(0, battleWins(A.id) - 1);
                     try { localStorage.setItem(BATTLE_KEY, JSON.stringify(battleSave)); } catch (e) {}
-                    lines.push(`${A.name} הפסיד: 🏆 −1 (${battleWins(A.id)})`);
+                    lines.push(`${A.name} הפסיד: 🏆 −1 (${battleWins(A.id)})`, potionNext(A.id));
                 }
                 const line = lines.join("\n");
                 text.textContent = lines[0];

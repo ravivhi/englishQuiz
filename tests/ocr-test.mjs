@@ -3092,6 +3092,7 @@ async function testBattle() {
   const price = await page.evaluate(id => SHOP_AVATARS.find(a => a.id === id).price, ids[1]);
   const hpTxt = await page.$eval(`.bt-pick[data-id="${ids[1]}"] .bt-hp`, e => e.textContent);
   check(hpTxt === `❤️ ${price} · 🧪 ${Math.floor(price / 400)}`, `the choosing list: HP = the character's price, 🧪 potions = price ÷ 400 (${hpTxt}, price ${price})`);
+  check((await page.$eval(`.bt-pick[data-id="${ids[1]}"] .bt-next`, e => e.textContent)) === '🧪 עוד 10 ניצחונות', 'the square says how many wins to the next 🧪 (10 at first)');
   check(await page.evaluate(() => [['dragon', 2], ['robot', 1], ['dog', 0]].every(([id, n]) => battleWands(id) === n)), 'price ÷ 400: the dragon (1000) 2 wands, the robot (570) 1, the dog (10) none');
   // the squares: 2 in a row, big; 🏆 in the upper right corner, the level in the upper left
   const sq = await page.$$eval('#battle-panel .bt-pick', bs => bs.map(b => { const r = b.getBoundingClientRect(), t = b.querySelector('.bt-tr').getBoundingClientRect(), l = b.querySelector('.bt-lv').getBoundingClientRect();
@@ -3143,7 +3144,7 @@ async function testBattle() {
   check(rights === 3 && await lead() === '5:+5 0:', `5 ahead ends the battle (3 more right answers, ${await lead()})`);
   check(res.includes(name) && res.includes('🏆 +1 (1)') && res.includes('עוד 9'), `right answers: 🔵 wins, +1 🏆, 9 more wins to level 2 ("${res}")`);
   const resLines = await page.$eval('#battle-result', e => e.innerText.split('\n').filter(Boolean));
-  check(resLines.length === 4 && resLines[0].includes(name) && resLines[1] === '🏆 +1 (1)' && resLines[2].startsWith('❤️ +10') && resLines[3].includes('עוד 9'), `the result: each sentence on its own line (${resLines.join(' | ')})`);
+  check(resLines.length === 5 && resLines[0].includes(name) && resLines[1] === '🏆 +1 (1)' && resLines[2].startsWith('❤️ +10') && resLines[3].includes('עוד 9') && resLines[4] === '🧪 עוד 9 ניצחונות לשיקוי הבא', `the result: each sentence on its own line (${resLines.join(' | ')})`);
   check(res.includes(`❤️ +10 (${price + 10})`) && await page.evaluate(id => battleHp(id), ids[1]) === price + 10 && (await page.$eval('.pk-box.me .pk-hp', e => e.textContent)) === `❤️${price + 10}`,
     `a win: ❤️ +10 HP (${price} → ${price + 10})`);
   check((await page.evaluate(() => grandTotal)) === total0, 'a battle gives no prize');
@@ -3164,7 +3165,7 @@ async function testBattle() {
   await page.waitForSelector('#battle-result', { timeout: 15000 });
   const lv = await page.evaluate(id => ({ lv: battleLv(id), fig: !!document.querySelector('.pk-spot.me .pk-fig.lv2.up .pk-aura'), res: document.getElementById('battle-result').textContent }), ids[1]);
   check(lv.lv === 2 && lv.fig && lv.res.includes('רמה 2'), `10 wins: it levels up to 2, with a stronger look in the arena ("${lv.res}")`);
-  check(await page.evaluate(id => battleHp(id), ids[1]) === 105 && await page.evaluate(id => battleWands(id), ids[1]) === wb + 1 && lv.res.includes('🧪 +1'), `the 10th win: +1 potion (${wb} → ${wb + 1}; "${lv.res}")`);
+  check(await page.evaluate(id => battleHp(id), ids[1]) === 105 && await page.evaluate(id => battleWands(id), ids[1]) === wb + 1 && lv.res.includes('🧪 +1') && lv.res.includes('🧪 עוד 10 ניצחונות לשיקוי הבא'), `the 10th win: +1 potion, and 10 more to the next one (${wb} → ${wb + 1}; "${lv.res}")`);
   await page.evaluate(id => { battleSave.wins[id] = 12; }, ids[1]);
   await page.click('#battle-again');
   await page.waitForFunction(() => document.querySelector('.pk-text').textContent.includes('מה הפירוש'), { timeout: 8000 });
