@@ -1728,7 +1728,9 @@ async function testFriends() {
   check(sqs.map(q => q.id).join() === 'home-learn,home-random,home-picture,games-btn,home-chars,home-shop,friends-btn,top-btn,settings-btn' && sqRows.length === 3
     && sqs.every(q => Math.abs(q.width - sqs[0].width) < 1 && Math.abs(q.width - q.height) < 2 && q.width > 80 && q.right <= 360),
     `the home screen: 9 squares (learning, random words, from a picture, games, characters, shop, friends, top 10, settings), 3 in a row, the same size (${sqs.map(q => q.id).join()})`);
-  const [nm, st] = await Promise.all(['player-name', 'menu-stats'].map(rect));
+  const [nm, st, tot] = await Promise.all(['player-name', 'menu-stats', 'home-total'].map(rect));
+  check(nm.bottom <= tot.top + 2 && tot.bottom <= st.top + 2 && (await page.$eval('#home-total', e => e.textContent)).includes('⭐')
+    && !(await page.$eval('#grand-total', e => e.getBoundingClientRect().width > 0)), 'the home screen: the total points, big, between the name and the counters (not twice)');
   check(!(await page.$('#app-title')) && nm.bottom <= st.top + 2 && st.bottom <= sqs[0].top && await page.$eval('#menu-stats', e => e.parentElement.id === 'home-stats-slot'), 'the name on top, the counters under it, then the squares');
   check(parseFloat(await page.$eval('#player-name', e => getComputedStyle(e).fontSize)) >= 18, 'the name is bigger');
   const chars = () => page.$eval('#home-chars', b => ({ av: b.querySelector('#menu-avatar').childNodes.length > 0, world: getComputedStyle(b.querySelector('.hs-world')).display !== 'none' }));
@@ -1742,6 +1744,15 @@ async function testFriends() {
   check(await page.$eval('#menu-stats', e => e.parentElement.id === 'start-stats-slot' && e.getBoundingClientRect().height > 0) && (await rect('shop-btn')).width > 0
     && !(await page.$eval('#player-name', e => e.getBoundingClientRect().height > 0)) && (await page.$eval('#mode-title', e => e.textContent)).includes('אקראיות'),
     'the inner page: its title, the counters and the 🏪 - the name stays on the home screen');
+  // RTL: the back button, the counters and the level start at the right edge (the 🏪 is on the left)
+  for (const m of ['random', 'category']) {
+    await page.evaluate(m => openMode(m), m);
+    const right = await page.$eval('#start-screen', e => e.getBoundingClientRect().right - parseFloat(getComputedStyle(e).paddingRight));
+    const edges = await page.evaluate(m => ['start-back', 'menu-stats', m === 'random' ? 'random-row' : 'cat-level-select'].map(id => {
+      const e = document.getElementById(id); const kids = id === 'menu-stats' || id === 'random-row' ? [...e.children].filter(k => k.getBoundingClientRect().width > 0) : [e];
+      return Math.round(Math.max(...kids.map(k => k.getBoundingClientRect().right))); }), m);
+    check(edges.every(x => Math.abs(x - right) <= 3), `${m}: back, the counters and the level are at the right edge (${edges.join()} vs ${Math.round(right)})`);
+  }
   // the cloud is a stand-in: names of all the players, and the friends' entries
   await page.evaluate(() => {
     window.searched = [];

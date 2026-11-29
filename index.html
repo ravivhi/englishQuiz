@@ -791,7 +791,12 @@
         @media (max-width: 360px) { #home-grid { gap: 8px; } .home-sq .hs-pic { font-size: 2rem; } .home-sq .hs-name { font-size: 0.82rem; } }
         /* the inner page (learning / random words / from a picture): its title; the 🏪 stays in its top-left corner */
         #start-screen .tabs { display: none; }
-        .mode-head { margin: 0 52px 6px 0; }   /* (room for the 🏪 on the left) */
+        .mode-head { margin: 0 0 6px 52px; justify-content: flex-start; }   /* (room for the 🏪 on the left) */
+        #start-screen #menu-stats, #start-screen .path-head, #random-row { justify-content: flex-start !important; }   /* right-aligned on the inner pages */
+        .mode-head #mode-title { flex: 1; text-align: start; }
+        #menu-stats > :empty { display: none; }   /* (an empty counter would still leave a gap) */
+        #home-total { font-size: 1.7rem; font-weight: bold; color: #2b6cb0; margin: -2px 0 2px; }
+        #home-screen #grand-total { display: none; }   /* (on the home screen the total is the big line above the bar) */
         #mode-title { font-weight: bold; font-size: 1.15rem; flex: 1; text-align: center; }
         /* ⚙️ settings: a row for every place that reads aloud by itself, with an on / off button */
         #settings-screen { flex-direction: column; flex: 1 1 auto; min-height: 0; }
@@ -1033,6 +1038,7 @@
         <div id="home-screen">
             <div id="avatar-bubble" role="status" onclick="avatarBubbleTap()"></div>
             <button type="button" id="player-name" onclick="askName()"></button>
+            <div id="home-total" title="נקודות"></div>
             <div id="home-stats-slot"></div>
             <div id="home-grid">
                 <button type="button" id="home-learn" class="home-sq" onclick="openMode('category')" style="--c:#68d391, #2f855a"><span class="hs-pic">📚</span><span class="hs-name">לימוד</span></button>
@@ -1068,7 +1074,7 @@
                 <button type="button" role="tab" id="tab-picture" class="tab-btn" aria-selected="false" onclick="setMode('picture')">📷 מתמונה</button>
             </div>
             <div id="panel-random" role="tabpanel">
-                <div style="display:flex;gap:8px;align-items:center;justify-content:center;margin:4px 0;">
+                <div id="random-row" style="display:flex;gap:8px;align-items:center;justify-content:center;margin:4px 0;">
                     <button type="button" id="random-btn" class="action-btn" onclick="randomWords()">🎲 לחץ ל20 מילים אקראיות</button>
                     <select id="level-select" aria-label="רמת קושי" title="רמת קושי: 1 קלה (לילדים קטנים) ... 9 קשה" onchange="saveLevel()" style="padding:7px 6px;font-size:0.95rem;border:1px solid #cbd5e0;border-radius:8px;background:#fff;color:#2d3748;">
                         <option value="1">רמה 1</option><option value="2">רמה 2</option><option value="3">רמה 3</option><option value="4">רמה 4</option><option value="5">רמה 5</option>
@@ -1716,6 +1722,8 @@
         function showGrandTotal() {
             const el = document.getElementById("grand-total");
             if (el) { el.innerText = grandTotal ? `⭐ ${grandTotal}` : ""; el.title = "נקודות"; }   // just the star and the number
+            const ht = document.getElementById("home-total");
+            if (ht) ht.textContent = `⭐ ${grandTotal} נקודות`;
             // ✅ how many topics are green, in all the levels (before the progress is read at startup: nothing yet)
             let n = 0; try { n = topicsDone(); } catch (e) {}
             const tp = document.getElementById("menu-topics");
