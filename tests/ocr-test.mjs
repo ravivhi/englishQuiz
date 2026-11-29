@@ -3061,9 +3061,9 @@ async function testPurple() {
   await page.close();
 }
 
-// ⚔️ the characters' page has two tabs: 🌍 worlds and ⚔️ battles; a battle: two of your characters, English questions, no prize
+// ⚔️ the characters' page has two tabs: 🌍 worlds and ⚔️ battles; a battle: your character against a random one, English questions, no prize
 async function testBattle() {
-  console.log('\n[battle] two of your characters fight: a right answer = 🔵 hits, a wrong one = 🔴 hits; no prize');
+  console.log('\n[battle] your character against a random one: a right answer = +1, a wrong one = -1, 5 ahead wins; no prize');
   const page = await openPage();
   await page.evaluate(() => { speechSynthesis.speak = u => setTimeout(() => u.onend && u.onend(), 20); speechSynthesis.cancel = () => {}; shop.owned = [SHOP_AVATARS[0].id]; saveShop(); showHouse(); });
   const vis = id => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
@@ -3072,50 +3072,72 @@ async function testBattle() {
   check(await vis('house-body') && !(await vis('house-menu')), 'the 🌍 square opens the worlds');
   await page.click('#house-back');
   check(await vis('house-menu') && await vis('house-screen'), 'back from the worlds: the two squares');
+  await page.evaluate(() => { shop.owned = []; saveShop(); });
   await page.click('#house-go-battle');
-  check(!(await vis('house-body')) && (await page.$eval('#battle-panel', e => e.textContent)).includes('לפחות 2'), 'battles with one character: it says 2 are needed (the world is hidden)');
-  await page.evaluate(() => { shop.owned = SHOP_AVATARS.slice(0, 4).map(a => a.id); saveShop(); houseMode('battle'); });
-  check((await page.$$('#battle-panel .bt-pick')).length === 4 && await page.$eval('#battle-go', b => b.disabled), 'only your own characters can be chosen; the battle needs two');
+  check(!(await vis('house-body')) && (await page.$eval('#battle-panel', e => e.textContent)).includes('צריך דמות'), 'battles with no character: it says one is needed (the world is hidden)');
   const ids = await page.evaluate(() => SHOP_AVATARS.slice(0, 4).map(a => a.id));
-  await page.click(`.bt-pick[data-id="${ids[1]}"]`); await page.click(`.bt-pick[data-id="${ids[2]}"]`);
-  check((await page.$eval(`.bt-pick[data-id="${ids[1]}"]`, b => b.className)).includes(' a') && (await page.$eval(`.bt-pick[data-id="${ids[2]}"]`, b => b.className)).includes(' b') && !(await page.$eval('#battle-go', b => b.disabled)), 'the first is 🔵, the second 🔴');
+  await page.evaluate(id => { shop.owned = SHOP_AVATARS.slice(0, 4).map(a => a.id); shop.avatar = id; saveShop(); houseMode('battle'); }, ids[2]);
+  const chosen = () => page.$$eval('#battle-panel .bt-pick', bs => bs.filter(b => b.classList.contains('a')).map(b => b.dataset.id).join());
+  check((await page.$$('#battle-panel .bt-pick')).length === 4 && await chosen() === ids[2] && !(await page.$eval('#battle-go', b => b.disabled)),
+    'only your own characters can be chosen; the one in use is chosen already as 🔵');
+  await page.click(`.bt-pick[data-id="${ids[1]}"]`);
+  check(await chosen() === ids[1] && !(await page.$('#battle-panel .bt-pick.b')), 'a tap chooses another one: only one is chosen (no 🔴 to choose)');
   const total0 = await page.evaluate(() => grandTotal);
   await page.click('#battle-go');
   await page.waitForSelector('.bt-ans .btn-answer', { timeout: 5000 });
-  const hp = () => page.$$eval('.pk-box', e => e.map(x => +x.dataset.hp));
+  const lead = () => page.$$eval('.pk-box', e => e.map(x => +x.dataset.lead + ':' + x.querySelector('.pk-num').textContent).join(' '));
+  const foe = () => page.evaluate(() => document.querySelector('.pk-box.foe .pk-name').textContent);
   await page.waitForFunction(() => document.querySelector('.pk-text').textContent.includes('מה הפירוש'), { timeout: 8000 });
-  check(JSON.stringify(await hp()) === '[100,100]' && (await page.$$('.pk-moves .pk-move')).length === 4 && !!(await page.$('.pk-spot.foe')) && !!(await page.$('.pk-spot.me')), 'the arena: 🔴 far away, 🔵 near, HP 100 each, a word with 4 meanings');
+  const name = await page.evaluate(id => SHOP_AVATARS.find(a => a.id === id).name, ids[1]);
+  check(await lead() === '0:0 0:0' && (await page.$$('.pk-moves .pk-move')).length === 4 && !!(await page.$('.pk-spot.foe')) && !!(await page.$('.pk-spot.me'))
+    && (await page.$eval('.pk-box.me .pk-name', e => e.textContent)).includes(name) && !(await foe()).includes(name),
+    `the arena: yours 🔵 near, a different one 🔴 far away (${await foe()}), the lead 0 on both, a word with 4 meanings`);
+  check(await page.evaluate(() => battleLevel) === 1, 'a level 1 character: words from level 1');
   const answer = right => page.evaluate(async right => {
-    const w = document.querySelector('.bt-q').dataset.word, words = await loadLevel(+document.getElementById('level-select').value || 1), he = words.find(x => x.en === w).he;
+    const w = document.querySelector('.bt-q').dataset.word, words = await loadLevel(battleLevel), he = words.find(x => x.en === w).he;
     const bs = [...document.querySelectorAll('.bt-ans .btn-answer')]; (right ? bs.find(b => b.textContent === he) : bs.find(b => b.textContent !== he)).click(); }, right);
   const waitNext = () => page.waitForFunction(() => document.querySelector('#battle-result') || (document.querySelector('.bt-ans') && !document.querySelector('.bt-ans').dataset.done), { timeout: 15000 });
   await answer(false); await waitNext();
-  let h = await hp();
-  check(h[0] < 100 && h[0] >= 60 && h[1] === 100, `a wrong answer: 🔴 hits 🔵 (${JSON.stringify(h)})`);
-  const fight = async () => { for (let k = 0; k < 12 && !(await page.$('#battle-result')); k++) { await answer(true); await waitNext(); } };
+  check(await lead() === '0: 1:+1', `a wrong answer: the opponent leads by 1 - the count on its side (${await lead()})`);
+  await answer(true); await waitNext();
+  check(await lead() === '0:0 0:0', `a right answer: back to a tie, 0 on both (${await lead()})`);
+  await answer(true); await waitNext();
+  check(await lead() === '1:+1 0:' && (await page.$eval('.pk-box.me', e => e.classList.contains('lead'))), `another right answer: yours leads by 1, on its side (${await lead()})`);
+  let rights = 0;
+  const fight = async () => { for (let k = 0; k < 12 && !(await page.$('#battle-result')); k++) { await answer(true); rights++; await waitNext(); } };
   await fight();
-  const res = await page.$eval('#battle-result', e => e.textContent), name = await page.evaluate(id => SHOP_AVATARS.find(a => a.id === id).name, ids[1]);
-  h = await hp();
-  check(res.includes(name) && h[1] === 0 && res.includes('🏆 +1 (1)') && res.includes('עוד 9'), `right answers: 🔵 wins, +1 🏆, 9 more wins to level 2 ("${res}")`);
+  const res = await page.$eval('#battle-result', e => e.textContent);
+  check(rights === 4 && await lead() === '5:+5 0:', `5 ahead ends the battle (4 more right answers, ${await lead()})`);
+  check(res.includes(name) && res.includes('🏆 +1 (1)') && res.includes('עוד 9'), `right answers: 🔵 wins, +1 🏆, 9 more wins to level 2 ("${res}")`);
   check((await page.evaluate(() => grandTotal)) === total0, 'a battle gives no prize');
   check((await page.evaluate(id => JSON.parse(localStorage.getItem('englishquiz-battle')).wins[id], ids[1])) === 1, 'the win is saved for 🔵');
+  // the opponent: drawn from ALL the characters, not only yours, again every battle
+  const last = await page.evaluate(() => SHOP_AVATARS[SHOP_AVATARS.length - 1].name);
+  await page.evaluate(() => { window._rnd = Math.random; Math.random = () => 0.9999; });
+  await page.click('#battle-again');
+  await page.waitForSelector('.pk-box.foe', { timeout: 5000 });
+  const foe2 = await foe();
+  await page.evaluate(() => { Math.random = window._rnd; });
+  check(foe2.includes(last), `another battle: a new random opponent, from all the characters (even one you don't have: ${foe2})`);
+  await page.waitForFunction(() => document.querySelector('.pk-text').textContent.includes('מה הפירוש'), { timeout: 8000 });
+  check(await lead() === '0:0 0:0', 'another battle: the lead starts again from 0');
   // the 10th win: it levels up in the arena (a stronger look), saved
   await page.evaluate(id => { battleSave.wins[id] = 9; }, ids[1]);
-  await page.click('#battle-again');
-  await page.waitForFunction(() => document.querySelector('.pk-text').textContent.includes('מה הפירוש'), { timeout: 8000 });
-  check(JSON.stringify(await hp()) === '[100,100]', 'another battle: the same two, full HP');
   await fight();
   await page.waitForSelector('#battle-result', { timeout: 15000 });
   const lv = await page.evaluate(id => ({ lv: battleLv(id), fig: !!document.querySelector('.pk-spot.me .pk-fig.lv2.up .pk-aura'), res: document.getElementById('battle-result').textContent }), ids[1]);
   check(lv.lv === 2 && lv.fig && lv.res.includes('רמה 2'), `10 wins: it levels up to 2, with a stronger look in the arena ("${lv.res}")`);
+  await page.evaluate(id => { battleSave.wins[id] = 12; }, ids[1]);
   await page.click('#battle-again');
   await page.waitForFunction(() => document.querySelector('.pk-text').textContent.includes('מה הפירוש'), { timeout: 8000 });
-  check(JSON.stringify(await hp()) === '[110,100]' && (await page.$eval('.pk-box.me .pk-lv', e => e.textContent)) === 'Lv2', 'level 2: more HP (110) and Lv2 in its box');
+  check(await page.evaluate(() => battleLevel) === 2 && (await page.$eval('.pk-box.me .pk-lv', e => e.textContent)) === 'Lv2', '12 🏆 = level 2: words from level 2, and Lv2 in its box');
+  const inLv2 = await page.evaluate(async () => (await loadLevel(2)).some(x => x.en === document.querySelector('.bt-q').dataset.word));
+  check(inLv2, 'the question word is a level 2 word');
   // a loss: -1 🏆, the level stays
   const lose = async () => { for (let k = 0; k < 15 && !(await page.$('#battle-result')); k++) { await answer(false); await waitNext(); } };
   await lose();
   const lost = await page.evaluate(id => ({ w: battleWins(id), lv: battleLv(id), res: document.getElementById('battle-result').textContent }), ids[1]);
-  check(lost.w === 9 && lost.lv === 2 && lost.res.includes('−1'), `losing as 🔵: 🏆 −1 (10 → ${lost.w}), the level stays 2 ("${lost.res}")`);
+  check(lost.w === 11 && lost.lv === 2 && lost.res.includes('−1') && await lead() === '0: 5:+5', `losing as 🔵 (the opponent 5 ahead): 🏆 −1 (12 → ${lost.w}), the level stays 2 ("${lost.res}")`);
   // the looks: up to level 10, more and more around it
   const looks = await page.evaluate(() => [1, 3, 4, 6, 7, 8, 10].map(l => { const f = battleFig(SHOP_AVATARS[0], l); return l + ':' + ['.pk-spark', '.pk-arm', '.pk-fire', '.pk-orb', '.pk-crown', '.pk-star'].filter(q => f.querySelector(q)).length; }).join(' '));
   check(looks === '1:0 3:1 4:2 6:3 7:4 8:5 10:6', `every level looks stronger (${looks})`);

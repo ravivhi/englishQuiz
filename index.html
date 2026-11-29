@@ -516,7 +516,8 @@
         .pk-fill { height: 100%; background: #48bb78; border-radius: 5px; transition: width 0.6s ease-out, background 0.3s; }
         .pk-fill.yellow { background: #ecc94b; } .pk-fill.red { background: #f56565; }
         .pk-num { text-align: right; font-size: 0.7rem; font-weight: bold; color: #4a5568; direction: ltr; }
-        .pk-box.foe .pk-num { display: none; }
+        .pk-box .pk-num:empty { visibility: hidden; }
+        .pk-box.lead .pk-num { font-size: 1.05rem; color: #2f855a; }   /* 🏁 the leader's lead, big */
         .pk-flash { position: absolute; inset: 0; z-index: 8; background: #fff; pointer-events: none; animation: pkFlash 0.3s ease-out forwards; }
         .pk-text { margin: 8px 0 4px; min-height: 2.6em; padding: 6px 10px; border: 4px solid #2d3748; border-radius: 12px; background: #fff; font-weight: bold; color: #2d3748; font-size: 0.95rem;
                    display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 3px #e2e8f0; }
@@ -5286,10 +5287,12 @@
         }
         function closeHouseCard() { const c = document.getElementById("house-card"); c.style.display = "none"; c.textContent = ""; }
 
-        // ⚔️ Battles: choose two of your characters (🔵 first, 🔴 second); English words with 4 meanings: a right answer =
-        // 🔵 hits 🔴, a wrong one = 🔴 hits 🔵. BATTLE_HP hits each; no prize. The words: the chosen level's.
-        const BATTLE_HP = 5;
+        // ⚔️ Battles: choose your character (🔵); the opponent (🔴) is drawn at random from all the characters, a new one every
+        // battle. English words with 4 meanings, from the level of your character (its 🏆 level, up to the last word level):
+        // a right answer = 🔵 hits 🔴 and +1, a wrong one = 🔴 hits 🔵 and -1. The first one BATTLE_LEAD ahead wins; no prize.
+        const BATTLE_LEAD = 5;
         let houseView = "menu", battlePair = [], battleToken = 0, battleOn = false;   // battleOn: in the arena (not choosing)
+        let battleLevel = 1;   // the word level of the battle on now
         // "menu": the two squares; "world": the lands; "battle": choosing two characters, then the arena
         function houseMode(m) {
             const from = houseView;
@@ -5320,20 +5323,21 @@
         function battlePick() {
             battleOn = false;
             const panel = document.getElementById("battle-panel"), mine = SHOP_AVATARS.filter(a => shop.owned.includes(a.id));
-            battlePair = battlePair.filter(id => mine.some(a => a.id === id));
-            if (mine.length < 2) {
-                panel.replaceChildren(gEl("p", "bt-note", "⚔️ לקרב צריך לפחות 2 דמויות. קנו עוד דמות בעולמות או בחנות!"));
+            battlePair = battlePair.filter(id => mine.some(a => a.id === id)).slice(0, 1);
+            if (!mine.length) {
+                panel.replaceChildren(gEl("p", "bt-note", "⚔️ לקרב צריך דמות. קנו דמות בעולמות או בחנות!"));
                 return;
             }
+            if (!battlePair.length) battlePair = [mine.some(a => a.id === shop.avatar) ? shop.avatar : mine[0].id];   // (your character, chosen already)
             const grid = gEl("div", "bt-grid"), go = gEl("button", "bt-go", "⚔️ לקרב!");
             go.type = "button"; go.id = "battle-go";
             const draw = () => {
                 grid.querySelectorAll(".bt-pick").forEach(b => {
                     const k = battlePair.indexOf(b.dataset.id);
-                    b.classList.toggle("a", k === 0); b.classList.toggle("b", k === 1);
-                    b.querySelector(".mark").textContent = k === 0 ? "🔵" : k === 1 ? "🔴" : "";
+                    b.classList.toggle("a", k === 0);
+                    b.querySelector(".mark").textContent = k === 0 ? "🔵" : "";
                 });
-                go.disabled = battlePair.length !== 2;
+                go.disabled = battlePair.length !== 1;
             };
             for (const a of mine) {
                 const b = gEl("button", "bt-pick"), pic = gEl("span", "pic");
@@ -5341,16 +5345,11 @@
                 putPic(pic, a);
                 b.append(gEl("span", "mark"), pic, gEl("span", "nm", a.name), gEl("span", "bt-lv", `Lv${battleLv(a.id)} · 🏆${battleWins(a.id)}`));
                 if (battleLv(a.id) > 1) { b.classList.add("strong"); b.style.boxShadow = `0 0 ${6 + battleLv(a.id)}px ${BATTLE_LOOK[battleLv(a.id)][0]}`; }
-                b.onclick = () => {   // tap: in (🔵 first, then 🔴) or out
-                    const k = battlePair.indexOf(a.id);
-                    if (k >= 0) battlePair.splice(k, 1);
-                    else { if (battlePair.length === 2) battlePair.pop(); battlePair.push(a.id); }
-                    draw();
-                };
+                b.onclick = () => { battlePair = [a.id]; draw(); };   // tap: this one is 🔵
                 grid.append(b);
             }
-            go.onclick = () => { if (battlePair.length === 2) { battleStart(); updateBackTrap(); } };
-            panel.replaceChildren(gEl("p", "bt-note", "בחרו 2 דמויות: הראשונה 🔵 שלכם, השנייה 🔴 היריב. כל 10 ניצחונות של 🔵 = רמה חדשה (עד 10) 🌟 · הפסד = 🏆 −1"), grid, go);
+            go.onclick = () => { if (battlePair.length === 1) { battleStart(); updateBackTrap(); } };
+            panel.replaceChildren(gEl("p", "bt-note", "בחרו את הדמות שלכם 🔵 – היריב 🔴 נבחר באקראי. נכון = +1, טעות = −1: מי שמוביל ב־5 מנצח! המילים מהרמה של הדמות · כל 10 ניצחונות = רמה חדשה (עד 10) 🌟 · הפסד = 🏆 −1"), grid, go);
             draw();
         }
         // 🏆 Trophies: a win as 🔵 +1, a loss as 🔵 -1 (never below 0). Every BATTLE_STEP trophies the character goes up a level
@@ -5390,17 +5389,20 @@
         async function battleStart() {
             const token = ++battleToken, panel = document.getElementById("battle-panel");
             battleOn = true;
-            const [A, B] = battlePair.map(id => SHOP_AVATARS.find(a => a.id === id));
+            const A = SHOP_AVATARS.find(a => a.id === battlePair[0]), foes = SHOP_AVATARS.filter(a => a.id !== A.id);
+            const B = foes[Math.floor(Math.random() * foes.length)];   // 🔴 a random opponent, every battle
+            const level = battleLevel = Math.min(battleLv(A.id), LEVEL_COUNT);   // the words: your character's level
             let words;
-            try { words = await loadLevel(+document.getElementById("level-select").value || 1); } catch (e) { words = []; }
+            try { words = await loadLevel(level); } catch (e) { words = []; }
             if (token !== battleToken) return;
             const seen = new Set();
             words = shuffle(words.filter(w => { const k = w.en.toLowerCase(); if (seen.has(k) || !w.he) return false; seen.add(k); return true; }));
             if (words.length < 4) { panel.replaceChildren(gEl("p", "bt-note", "לא נמצאו מילים לקרב")); return; }
             const alive = () => token === battleToken && shownEl("house-screen");
             const wait = ms => new Promise(r => setTimeout(r, ms));
-            const lvs = [battleLv(A.id), battleLv(B.id)], max = lvs.map(l => 100 + 10 * (l - 1)), hp = [...max];
-            // the field: 🔴 far away on the right (top), 🔵 near on the left (bottom), each with its box: name, level, HP bar
+            const lvs = [battleLv(A.id), battleLv(A.id)];   // (the opponent is as strong as yours)
+            let lead = 0;   // 🔵's lead: a right answer +1, a wrong one -1; ±BATTLE_LEAD ends the battle
+            // the field: 🔴 far away on the right (top), 🔵 near on the left (bottom), each with its box: name, level, the lead
             const field = gEl("div", "pk-field"); field.dir = "ltr";
             const mk = (c, k) => {
                 const spot = gEl("div", "pk-spot " + (k ? "foe" : "me")), fig = battleFig(c, lvs[k]);
@@ -5409,30 +5411,30 @@
                 bar.append(fill);
                 const top = gEl("div", "pk-name"); top.dir = "rtl";
                 top.append(gEl("span", "", (k ? "🔴 " : "🔵 ") + c.name), gEl("span", "pk-lv", `Lv${lvs[k]}`));
-                box.append(top, gEl("div", "pk-hpl", "HP"), bar, num);
+                box.append(top, gEl("div", "pk-hpl", "🏁"), bar, num);
                 field.append(spot, box);
                 return { spot, fig, fill, num, box };
             };
             const side = [mk(A, 0), mk(B, 1)];
-            const showHp = () => side.forEach((x, k) => {
-                const r = Math.max(0, hp[k]) / max[k];
-                x.fill.style.width = (100 * r) + "%";
-                x.fill.className = "pk-fill" + (r <= 0.2 ? " red" : r <= 0.5 ? " yellow" : "");
-                x.num.textContent = `${Math.max(0, hp[k])}/${max[k]}`;
-                x.box.dataset.hp = Math.max(0, hp[k]);
+            // 🏁 the lead shows on the leader's side (its bar fills toward 5); a tie: 0 on both
+            const showLead = () => side.forEach((x, k) => {
+                const mine = k ? -lead : lead, n = Math.max(0, mine);
+                x.fill.style.width = (100 * n / BATTLE_LEAD) + "%";
+                x.box.classList.toggle("lead", mine > 0);
+                x.num.textContent = mine > 0 ? `+${mine}` : lead === 0 ? "0" : "";
+                x.box.dataset.lead = n;
             });
             const text = gEl("div", "pk-text"), q = gEl("div", "bt-q");
             const say = async (t, ms = 900) => { text.textContent = t; text.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 200 }); await wait(ms); };
             panel.replaceChildren(field, text, q);
-            showHp();
+            showLead();
             // 🎬 they jump in
             side[0].spot.animate([{ transform: "translateX(-140%)" }, { transform: "translateX(0)" }], { duration: 700, easing: "cubic-bezier(.2,.8,.3,1.2)" });
             side[1].spot.animate([{ transform: "translateX(140%)" }, { transform: "translateX(0)" }], { duration: 700, easing: "cubic-bezier(.2,.8,.3,1.2)" });
-            await say(`⚔️ קרב! ${A.name} נגד ${B.name}!`, 1100);
+            await say(`⚔️ קרב! ${A.name} נגד ${B.name}! מילים מרמה ${level}`, 1100);
             if (!alive()) return;
-            const attack = async (from, ok) => {   // the attacker leaps at the other one; a flash, the target blinks, its HP bar goes down
-                const to = 1 - from, big = Math.random() < 0.3;
-                const dmg = (ok ? 22 : 18) + Math.floor(Math.random() * 8) + 3 * (lvs[from] - 1) + (big ? 10 : 0);
+            const attack = async from => {   // the attacker leaps at the other one; a flash, the target blinks, the lead changes
+                const to = 1 - from;
                 await say(`${[A, B][from].name} תוקף!`, 250);
                 const dx = from ? -1 : 1, dy = from ? 1 : -1;
                 await side[from].fig.animate([{ transform: "translate(0,0) scale(1)" }, { transform: `translate(${dx * 30}px, ${dy * 10}px) scale(1.15)`, offset: 0.3 },
@@ -5440,12 +5442,11 @@
                 if (!alive()) return;
                 const flash = gEl("div", "pk-flash"); field.append(flash); setTimeout(() => flash.remove(), 300);
                 side[to].fig.animate([{ opacity: 1 }, { opacity: 0.1 }, { opacity: 1 }, { opacity: 0.1 }, { opacity: 1 }], { duration: 500 });
-                avatarBurst(lvs[from] >= 6 ? ["🔥", "💥", "⭐"] : lvs[from] >= 3 ? ["⚡", "💥", "⭐"] : ["💥", "⭐", "💫"], big ? 16 : 9, side[to].fig, true);
-                hp[to] -= dmg; showHp();
-                if (big) await say("💥 מכה חזקה במיוחד!", 700);
+                avatarBurst(lvs[from] >= 6 ? ["🔥", "💥", "⭐"] : lvs[from] >= 3 ? ["⚡", "💥", "⭐"] : ["💥", "⭐", "💫"], 9, side[to].fig, true);
+                lead += from ? -1 : 1; showLead();
             };
             const end = async () => {
-                const w = hp[0] > 0 ? 0 : 1, win = [A, B][w], lose = [A, B][1 - w];
+                const w = lead > 0 ? 0 : 1, win = [A, B][w], lose = [A, B][1 - w];
                 await side[1 - w].fig.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(60px)", opacity: 0 }], { duration: 700, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
                 if (!alive()) return;
                 await say(`${lose.name} התעלף! 😵`, 900);
@@ -5479,7 +5480,7 @@
             };
             const next = () => {
                 if (!alive()) return;   // (left the page: the battle stops)
-                if (hp[0] <= 0 || hp[1] <= 0) return end();
+                if (Math.abs(lead) >= BATTLE_LEAD) return end();
                 const w = words[Math.floor(Math.random() * words.length)], wrong = [];
                 for (const t of shuffle([...new Set(words.map(x => x.he))])) if (wrong.length < 3 && t !== w.he) wrong.push(t);
                 text.textContent = `מה הפירוש? נכון: ${A.name} תוקף · טעות: ${B.name} תוקף`;
@@ -5495,7 +5496,7 @@
                         const ok = t === w.he;
                         b.classList.add(ok ? "correct" : "wrong");
                         if (!ok) [...ans.children].find(x => x.textContent === w.he).classList.add("correct");
-                        await attack(ok ? 0 : 1, ok);
+                        await attack(ok ? 0 : 1);
                         await wait(ok ? 350 : 900);
                         next();
                     };
