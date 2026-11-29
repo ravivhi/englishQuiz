@@ -1503,8 +1503,8 @@ async function testAvatar() {
   await setAvatar('dog');
   await page.evaluate(() => showHome()); await new Promise(r => setTimeout(r, 500));   // (after the screen's zoom-in)
   const hm = await page.evaluate(() => { const b = document.getElementById('home-me'), r = b.getBoundingClientRect(), n = document.getElementById('player-name').getBoundingClientRect();
-    return { r: [r.left, r.top, r.right, r.width].map(Math.round), n: [n.left, n.top].map(Math.round), pic: b.textContent, ok: r.width > 40 && r.top <= n.top + 4 && r.right < n.left + 4, gone: !document.getElementById('house-me') }; });
-  check(hm.pic === '🐶' && hm.ok && hm.gone, `the character's button is on the home screen, in the top corner next to the name (not in the world any more) (${JSON.stringify(hm)})`);
+    return { r: [r.left, r.top, r.right, r.width].map(Math.round), n: [n.left, n.top].map(Math.round), pic: b.textContent, ok: r.width > 40 && r.top <= n.top + 4 && r.left > n.right - 4 && r.right > innerWidth - 60, gone: !document.getElementById('house-me') }; });
+  check(hm.pic === '🐶' && hm.ok && hm.gone, `the character's button is on the home screen, in the top corner on the right, next to the name (not in the world any more) (${JSON.stringify(hm)})`);
   await tapMe(page);
   await page.waitForSelector('#gif-pop', { timeout: 5000 });
   let g = await gif();
@@ -1751,6 +1751,12 @@ async function testFriends() {
   check(await page.$eval('#menu-stats', e => e.parentElement.id === 'start-stats-slot' && e.getBoundingClientRect().height > 0) && (await rect('shop-btn')).width > 0
     && !(await page.$eval('#player-name', e => e.getBoundingClientRect().height > 0)) && (await page.$eval('#mode-title', e => e.textContent)).includes('אקראיות'),
     'the inner page: its title, the counters and the 🏪 - the name stays on the home screen');
+  // the page titles are in the middle
+  for (const [open, scr, t] of [['openGames()', 'games-screen', 'games-title'], ['openSettings()', 'settings-screen', 'settings-title'], ['openMode("random")', 'start-screen', 'mode-title'], ['openShop()', 'shop-screen', 'shop-title']]) {
+    const off = await page.evaluate((o, s, t) => { eval(o); const c = document.getElementById(s).getBoundingClientRect(), e = document.getElementById(t), r = document.createRange(); r.selectNodeContents(e);
+      const b = r.getBoundingClientRect(); return Math.round((b.left + b.right) / 2 - (c.left + c.right) / 2); }, open, scr, t);
+    check(Math.abs(off) <= 6, `${t}: the title is in the middle of the page (${off}px off)`);
+  }
   // RTL: the back button, the counters and the level start at the right edge (the 🏪 is on the left)
   for (const m of ['random', 'category']) {
     await page.evaluate(m => openMode(m), m);

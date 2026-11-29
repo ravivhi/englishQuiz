@@ -539,7 +539,7 @@
         .bt-end { font-size: 1.5rem; font-weight: bold; color: #b7791f; margin: 12px 0 6px; }
         .bt-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
         #house-title { flex: 1; font-weight: bold; color: #4a5568; font-size: 1.1rem; text-align: center; }
-        #home-me { position: absolute; top: 0; left: 0; z-index: 5; width: 46px; height: 46px; flex: 0 0 46px; border: 0; background: radial-gradient(circle, #fefcbf 0, #fbd38d 70%); border-radius: 50%;
+        #home-me { position: absolute; top: 0; right: 0; z-index: 5; width: 46px; height: 46px; flex: 0 0 46px; border: 0; background: radial-gradient(circle, #fefcbf 0, #fbd38d 70%); border-radius: 50%;
                     font-size: 1.9rem; line-height: 1; padding: 0; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2); touch-action: manipulation; }
         #home-me:empty { display: none; }
         #home-me:disabled { opacity: 1; cursor: default; }
@@ -790,14 +790,18 @@
         #home-chars:has(#menu-avatar:not(:empty)) .hs-world { display: none; }   /* the chosen character, or 🌍 without one */
         #menu-avatar:empty { display: none; }
         #menu-avatar .pic-img { width: 1em; height: 1em; vertical-align: 0; }
-        #home-screen #avatar-bubble { top: 54px; left: 0; right: auto; }   /* (under the character, on the left) */
-        #home-screen #avatar-bubble::before { right: auto; left: 14px; }
+        #home-screen #avatar-bubble { top: 54px; }   /* (under the character, on the right) */
         @media (max-width: 360px) { #home-grid { gap: 8px; } .home-sq .hs-pic { font-size: 2rem; } .home-sq .hs-name { font-size: 0.82rem; } }
         /* the inner page (learning / random words / from a picture): its title; the 🏪 stays in its top-left corner */
         #start-screen .tabs { display: none; }
-        .mode-head { margin: 0 0 6px 52px; justify-content: flex-start; }   /* (room for the 🏪 on the left) */
+        .mode-head { margin: 0 0 6px; }
+        /* a page title in the middle: [back (right)] [title] [nothing / balance (left)] */
+        .learn-head.c-head { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); }
+        .learn-head.mode-head.c-head { grid-template-columns: minmax(max-content, 1fr) auto minmax(56px, 1fr); }   /* (the 🏪 is in the left corner) */
+        .c-head > :first-child { justify-self: start; }
+        .c-head > :nth-child(2) { text-align: center; }
+        .c-head > :nth-child(3) { justify-self: end; }
         #start-screen #menu-stats, #start-screen .path-head, #random-row { justify-content: flex-start !important; }   /* right-aligned on the inner pages */
-        .mode-head #mode-title { flex: 1; text-align: start; }
         #menu-stats > :empty { display: none; }   /* (an empty counter would still leave a gap) */
         #home-total { font-size: 1.7rem; font-weight: bold; color: #2b6cb0; margin: -2px 0 2px; }
         #home-screen #grand-total { display: none; }   /* (on the home screen the total is the big line above the bar) */
@@ -1059,7 +1063,7 @@
         </div>
 
         <div id="start-screen" style="display:none;">
-            <div class="learn-head mode-head">
+            <div class="learn-head mode-head c-head">
                 <button type="button" id="start-back" class="action-btn" onclick="showHome()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
                 <div id="mode-title"></div>
             </div>
@@ -1119,7 +1123,7 @@
         </div>
 
         <div id="settings-screen" style="display:none;">
-            <div class="learn-head">
+            <div class="learn-head c-head">
                 <button type="button" id="settings-back" class="action-btn" onclick="showHome()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
                 <div id="settings-title">⚙️ הגדרות</div>
             </div>
@@ -1151,7 +1155,7 @@
         </div>
 
         <div id="games-screen" style="display:none;">
-            <div class="learn-head">
+            <div class="learn-head c-head">
                 <button type="button" id="games-back" class="action-btn" onclick="gamesBack()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
                 <div id="games-title">🎮 משחקים</div>
             </div>
@@ -1159,7 +1163,7 @@
         </div>
 
         <div id="top-screen" style="display:none;">
-            <div class="learn-head">
+            <div class="learn-head c-head">
                 <button type="button" id="top-back" class="action-btn" onclick="showHome()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
                 <div id="top-title">🏆 10 השחקנים המובילים</div>
             </div>
@@ -1175,7 +1179,7 @@
         </div>
 
         <div id="friends-screen" style="display:none;">
-            <div class="learn-head">
+            <div class="learn-head c-head">
                 <button type="button" id="friends-back" class="action-btn" onclick="showHome()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
                 <div id="friends-title">👫 החברים שלי</div>
             </div>
@@ -1207,7 +1211,7 @@
         </div>
 
         <div id="shop-screen" style="display:none;">
-            <div class="learn-head">
+            <div class="learn-head c-head">
                 <button type="button" id="shop-back" class="action-btn" onclick="shopBack()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
                 <div id="shop-title">🛒 החנות</div>
                 <div id="shop-balance"></div>
