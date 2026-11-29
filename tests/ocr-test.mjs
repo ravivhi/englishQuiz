@@ -3238,19 +3238,28 @@ async function testGear() {
   let g = await st();
   check(g.char === 'dragon' && g.hp === '❤️ 1000' && Object.keys(g.items).length >= 12 && g.items.tophat === '|❤️ 40', `the character in use is chosen, with its ❤️ (the price, 1000) and the upgrades with prices (${g.char} ${g.hp} ${g.items.tophat})`);
   const tap = id => page.click(`.gr-item[data-id="${id}"]`);
+  const hold = async (id, ms = 1150) => {   // ✋ press and hold
+    const r = await page.$eval(`.gr-item[data-id="${id}"]`, e => { e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
+    await page.mouse.move(r.x, r.y); await page.mouse.down(); await new Promise(res => setTimeout(res, ms)); await page.mouse.up(); await new Promise(res => setTimeout(res, 100));
+  };
+  const buy = async id => { await tap(id); await hold(id); };
   await tap('tophat'); g = await st();
-  check(g.items.tophat === 'ask|לחצו שוב לקנות' && g.hp === '❤️ 1000' && !g.head, `the first tap only asks (${g.items.tophat})`);
+  check(g.items.tophat === 'ask|✋ החזיקו לקנייה' && g.hp === '❤️ 1000' && !g.head && g.msg.includes('החזיקו') && await page.$('.gr-item[data-id="tophat"] .hold-fill'), `the first tap only asks: hold to buy (${g.items.tophat}; ${g.msg})`);
   await tap('tophat'); g = await st();
-  check(g.hp === '❤️ 960' && g.items.tophat === 'on|✅ לבוש' && g.head === '🎩', `the second tap buys it: ❤️ −40, and the character wears it (${g.hp}, ${g.head})`);
+  check(g.hp === '❤️ 1000' && g.items.tophat.startsWith('ask') && g.msg.includes('שנייה'), `a quick second tap buys nothing: it says to hold for a second (${g.msg})`);
+  await hold('tophat', 400); g = await st();
+  check(g.hp === '❤️ 1000' && !g.head, 'letting go before a second buys nothing');
+  await hold('tophat'); g = await st();
+  check(g.hp === '❤️ 960' && g.items.tophat === 'on|✅ לבוש' && g.head === '🎩', `holding it a second buys it: ❤️ −40, and the character wears it (letting go does not take it off: ${g.hp}, ${g.head})`);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('englishquiz-battle')));
   check(saved.hp.dragon === 960 && saved.gear.dragon.includes('tophat') && saved.wear.dragon.head === 'tophat', 'saved: the HP, the upgrade, and that it is worn');
-  await tap('crown'); await tap('crown'); g = await st();
+  await buy('crown'); g = await st();
   check(g.hp === '❤️ 810' && g.head === '👑' && g.items.crown === 'on|✅ לבוש' && g.items.tophat === 'have|👕 ללבוש', `one thing per place: the 👑 replaces the 🎩 on the head (${g.hp})`);
   await tap('tophat'); g = await st();
   check(g.hp === '❤️ 810' && g.head === '🎩', 'a bought one is put on again for free');
   await tap('tophat'); g = await st();
   check(!g.head && g.items.tophat === 'have|👕 ללבוש', 'tapping the worn one takes it off');
-  await tap('tophat'); await tap('sword'); await tap('sword'); g = await st();
+  await tap('tophat'); await buy('sword'); g = await st();
   check(g.hp === '❤️ 690' && g.head === '🎩' && g.hand === '🗡️', `places together: a hat on the head and a sword in the hand (${g.hp})`);
   // the dog: its own ❤️ (10) - not enough for a cap (20)
   await page.click('.gr-char[data-id="dog"]'); g = await st();
