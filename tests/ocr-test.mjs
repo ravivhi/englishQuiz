@@ -204,10 +204,6 @@ async function openPage(mode = () => 'ok', { fresh = false } = {}) {
     if (!/^https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)\//.test(u) || !res.ok() || fs.existsSync(f)) return;
     try { const body = await res.buffer(); fs.mkdirSync(cdnCache, { recursive: true }); fs.writeFileSync(f, body); } catch (e) {}
   });
-  // requests not finished yet (printed when the OCR start stalls, to see what it waits for)
-  page.pending = new Map();
-  page.on('request', r => page.pending.set(r, Date.now()));
-  for (const ev of ['requestfinished', 'requestfailed']) page.on(ev, r => page.pending.delete(r));
   // New users start on the learning tab; most tests are about the word list, so they start on the random tab
   // (as a returning user who picked it). { fresh: true } opens the page as a brand-new user.
   if (!fresh) await page.evaluateOnNewDocument(() => { try { if (!localStorage.getItem('englishquiz-mode')) localStorage.setItem('englishquiz-mode', 'random'); } catch (e) {} });
@@ -219,12 +215,15 @@ async function openPage(mode = () => 'ok', { fresh = false } = {}) {
   return page;
 }
 
-async function uploadAndRead(page, file) {
-  // In headless Chrome the OCR engine now and then never finishes starting ("טוען OCR"), before any reading
-  // (on GitHub, with 4 tests at a time, this happens often). A start stuck for 40s is retried on a reloaded page,
-  // up to 3 tries; a stall anywhere else is reported with the step it stopped at.
+// Opens a page and reads the photo there. In headless Chrome under load the OCR engine now and then never finishes
+// starting: it stops at "loading language traineddata 67%" (2 of its 3 languages), the English file never arriving.
+// Reloading the same page does not help (on GitHub 3 reloads in a row stalled), but a new page does; so a start stuck
+// for 40s is retried on a new page, up to 3 tries. A stall anywhere else is reported with the step it stopped at.
+async function openAndRead(file) {
   const TRIES = 3;
+  let page;
   for (let attempt = 1; attempt <= TRIES; attempt++) {
+    page = await openPage();
     await page.evaluate(() => setMode('picture'));   // photos belong to the picture tab (random words is the default tab)
     await (await page.$('#photo-input')).uploadFile(path.resolve(here, 'fixtures', file));
     const started = await page.waitForFunction(() => { const t = document.getElementById('photo-status').innerText; return t && !/טוען OCR/.test(t); }, { timeout: 40000 }).then(() => true, () => false);
@@ -232,24 +231,20 @@ async function uploadAndRead(page, file) {
     if (done) break;
     const at = await page.$eval('#photo-status', e => e.innerText);
     const retry = attempt < TRIES && /טוען OCR/.test(at);
-    console.log(`  (reading ${file} stalled at: ${at}${retry ? ' - retrying' : ''})`);
-    const waiting = [...page.pending].map(([r, t]) => `${r.url().slice(0, 110)} (${Math.round((Date.now() - t) / 1000)}s)`);
-    if (waiting.length) console.log(`  (still loading: ${waiting.join('; ')})`);
+    console.log(`  (reading ${file} stalled at: ${at}${retry ? ' - retrying on a new page' : ''})`);
     if (!retry) break;
-    await page.reload({ waitUntil: 'load' });
-    page.tr = { total: 0, failed: 0, google: 0, mm: 0, bank: 0 };
+    await page.close();
   }
   const status = await page.$eval('#photo-status', e => e.innerText);
   const rows = await page.$$eval('#words-table tbody tr', trs => trs.map(tr => [...tr.querySelectorAll('input')].map(i => i.value.trim())));
-  return { status, rows };
+  return { page, status, rows };
 }
 
 const overflowOf = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 async function testPairs(fx) {
   console.log(`\n[pairs] English + Hebrew in the photo (${fx.file})`);
-  const page = await openPage();
-  const { status, rows } = await uploadAndRead(page, fx.file);
+  const { page, status, rows } = await openAndRead(fx.file);
   const exp = fx.pairs, got = Object.fromEntries(rows.map(r => [r[0], r[1]]));
   check(/מוכן/.test(status), `OCR finished (${status})`);
   check(rows.length === Object.keys(exp).length, `row count is ${Object.keys(exp).length} (got ${rows.length})`);
@@ -274,8 +269,7 @@ async function testPairs(fx) {
 
 async function testList(fx) {
   console.log(`\n[list] English-only list, meanings from translation (${fx.file})`);
-  const page = await openPage();
-  const { status, rows } = await uploadAndRead(page, fx.file);
+  const { page, status, rows } = await openAndRead(fx.file);
   const got = rows.map(r => r[0]), gotLc = got.map(w => w.toLowerCase());
   const missing = fx.words.filter(w => !gotLc.includes(w.toLowerCase()));
   const extra = got.filter(w => !fx.words.map(x => x.toLowerCase()).includes(w.toLowerCase()));
