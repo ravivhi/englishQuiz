@@ -804,6 +804,8 @@
         #start-screen #menu-stats, #start-screen .path-head, #random-row { justify-content: flex-start !important; }   /* right-aligned on the inner pages */
         #menu-stats > :empty { display: none; }   /* (an empty counter would still leave a gap) */
         #home-total { font-size: 1.7rem; font-weight: bold; color: #2b6cb0; margin: -2px 0 2px; }
+        #home-earned { font-size: 1rem; font-weight: bold; color: #276749; margin: 0 0 4px; }   /* 🏅 all the points ever earned */
+        #home-earned:empty { display: none; }
         #home-screen #grand-total { display: none; }   /* (on the home screen the total is the big line above the bar) */
         #mode-title { font-weight: bold; font-size: 1.15rem; flex: 1; text-align: center; }
         /* ⚙️ settings: a row for every place that reads aloud by itself, with an on / off button */
@@ -1048,6 +1050,7 @@
             <div id="avatar-bubble" role="status" onclick="avatarBubbleTap()"></div>
             <button type="button" id="player-name" onclick="askName()"></button>
             <div id="home-total" title="נקודות"></div>
+            <div id="home-earned" title="כל הנקודות שהרווחתם אי פעם – קניות בחנות לא מורידות מהן"></div>
             <div id="home-stats-slot"></div>
             <div id="home-grid">
                 <button type="button" id="home-learn" class="home-sq" onclick="openMode('category')" style="--c:#68d391, #2f855a"><span class="hs-pic">📚</span><span class="hs-name">לימוד</span></button>
@@ -1732,6 +1735,7 @@
             if (el) { el.innerText = grandTotal ? `⭐ ${grandTotal}` : ""; el.title = "נקודות"; }   // just the star and the number
             const ht = document.getElementById("home-total");
             if (ht) ht.textContent = `⭐ ${grandTotal} נקודות`;
+            showEarned();
             // ✅ how many topics are green, in all the levels (before the progress is read at startup: nothing yet)
             let n = 0; try { n = topicsDone(); } catch (e) {}
             const tp = document.getElementById("menu-topics");
@@ -4301,7 +4305,14 @@
         function addEarned(n) {
             earnedTotal += n;
             try { localStorage.setItem(EARNED_KEY, String(earnedTotal)); } catch (e) {}
+            showEarned();
         }
+        // 🏅 the all-time points on the home screen (before earnedTotal is read at startup: nothing yet)
+        function showEarned() {
+            const el = document.getElementById("home-earned");
+            if (el) try { el.textContent = `🏅 ניקוד כל הזמנים: ${earnedTotal}`; } catch (e) {}
+        }
+        showEarned();
         let shopConfirm = null;   // the item waiting for the second tap
         let themePreview = null;  // 👀 a background not bought yet, shown for a try while in the shop (never saved)
 

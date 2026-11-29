@@ -1738,6 +1738,15 @@ async function testFriends() {
   const [nm, st, tot] = await Promise.all(['player-name', 'menu-stats', 'home-total'].map(rect));
   check(nm.bottom <= tot.top + 2 && tot.bottom <= st.top + 2 && (await page.$eval('#home-total', e => e.textContent)).includes('⭐')
     && !(await page.$eval('#grand-total', e => e.getBoundingClientRect().width > 0)), 'the home screen: the total points, big, between the name and the counters (not twice)');
+  // 🏅 the all-time points: under the ⭐ points, above the counters; they grow with the points and buying never lowers them
+  const ern = await rect('home-earned');
+  const ernText = () => page.$eval('#home-earned', e => e.textContent);
+  const e0 = await page.evaluate(() => earnedTotal);
+  check(tot.bottom <= ern.top + 2 && ern.bottom <= st.top + 2 && ern.height > 0 && (await ernText()) === `🏅 ניקוד כל הזמנים: ${e0}`,
+    `the home screen: the all-time points under the ⭐ points (${await ernText()})`);
+  await page.evaluate(() => addEarned(7));
+  check((await ernText()).includes(String(e0 + 7)), `the all-time points grow when points are earned (${await ernText()})`);
+  await page.evaluate(n => { earnedTotal = n; localStorage.setItem(EARNED_KEY, String(n)); showEarned(); }, e0);
   check(!(await page.$('#app-title')) && nm.bottom <= st.top + 2 && st.bottom <= sqs[0].top && await page.$eval('#menu-stats', e => e.parentElement.id === 'home-stats-slot'), 'the name on top, the counters under it, then the squares');
   check(parseFloat(await page.$eval('#player-name', e => getComputedStyle(e).fontSize)) >= 18, 'the name is bigger');
   const chars = () => page.$eval('#home-chars', b => ({ av: b.querySelector('#menu-avatar').childNodes.length > 0, world: getComputedStyle(b.querySelector('.hs-world')).display !== 'none' }));
