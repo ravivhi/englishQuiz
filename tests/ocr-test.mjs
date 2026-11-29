@@ -2307,7 +2307,7 @@ async function testCelebrate() {
 }
 
 async function testFire() {
-  console.log('\n[fire] 🔥 days in a row: every day a quiz is finished adds one; from 10 days all the points are doubled');
+  console.log('\n[fire] 🔥 days in a row: every day the app is opened adds one; from 10 days all the points are doubled');
   const page = await openPage();
   await page.evaluate(() => {
     speechSynthesis.speak = u => setTimeout(() => u.onend && u.onend(), 50); speechSynthesis.cancel = () => {}; window.coinSound = () => {};
@@ -2326,16 +2326,18 @@ async function testFire() {
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('englishquiz-daily-streak')));
 
   check((await fire()) === '🔥 1' && (await page.evaluate(() => { openShop(); const t = document.getElementById('shop-fire').textContent; showStart(); return t; })) === '🔥 × 1', 'before playing the first day already shows 🔥 1 (main screen and shop)');
+  check((await saved()).days === 1 && (await saved()).last === await page.evaluate(() => dayStr()), 'opening the app counts the day (saved: 1 day, today), no quiz needed');
   let r = await finishQuiz();
-  check(r.points === 6 && r.badges.length === 1 && r.badges[0].includes('יום ראשון') && (await fire()) === '🔥 1', `the first quiz of the day: 🔥 1 (${r.badges.join(' | ')})`);
+  check(r.points === 6 && r.badges.length === 0 && (await fire()) === '🔥 1' && (await saved()).days === 1, 'a quiz the same day adds nothing');
+  await setDay(1);
+  check((await fire()) === '🔥 2' && (await saved()).days === 2 && (await page.$eval('#box-toast', e => e.textContent)).includes('2 ימים ברצף'), 'the next day, just opening the app (no quiz): 🔥 2, with a note');
+  for (let d = 2; d <= 8; d++) { await setDay(d); await fire(); }
   r = await finishQuiz();
-  check(r.badges.length === 0 && (await fire()) === '🔥 1' && (await saved()).days === 1, 'another quiz the same day adds nothing');
-  for (let d = 1; d <= 8; d++) { await setDay(d); r = await finishQuiz(); }
   const shopRow = () => page.evaluate(() => { openShop(); const o = { n: document.getElementById('shop-fire').textContent, info: document.getElementById('fire-info').textContent }; showStart(); return o; });
   let sr = await shopRow();
   check(sr.n === '🔥 × 9' && sr.info.includes('עוד 1 '), `the shop has a 🔥 row like the wands: 🔥 × 9, one more day to double points (${sr.info})`);
   check((await fire()) === '🔥 9' && r.points === 6, `9 days in a row: 🔥 9, points not doubled yet (${r.points})`);
-  await setDay(9); r = await finishQuiz();
+  await setDay(9); await fire(); r = await finishQuiz();
   check((await fire()) === '🔥 10 ×2' && r.points === 12 && r.badges.some(b => b.includes('כפולות')), `the 10th day: 🔥 10 ×2 and the quiz's points are doubled (6 → ${r.points}; ${r.badges.join(' | ')})`);
   await page.evaluate(() => openCoinBox()); await new Promise(res => setTimeout(res, 300));
   sr = await shopRow();
@@ -2357,9 +2359,9 @@ async function testFire() {
   check(odds.wand === 0 && odds.ice === 120 && odds[50] === 0 && odds[100] === 240 && odds[200] === 240, `🔥 in a streak everything in the shop box is doubled: 20% 2 ice cubes, 40% 100, 40% 200, never 50, no wands (${JSON.stringify(odds)})`);
   // a missed day: back to 0 on the main screen, and the next quiz starts again from 1, points no longer doubled
   await setDay(11);
-  check((await fire()) === '🔥 1', 'a day missed: back to 🔥 1');
+  check((await fire()) === '🔥 1' && (await saved()).days === 1, 'a day missed: back to 🔥 1 when the app is opened');
   r = await finishQuiz();
-  check((await fire()) === '🔥 1' && r.points === 6, `playing again starts from 🔥 1, no double points (${r.points})`);
+  check((await fire()) === '🔥 1' && r.points === 6, `starts again from 🔥 1, no double points (${r.points})`);
   await page.reload({ waitUntil: 'load' });
   check((await saved()).days === 1, 'the days in a row are saved on the device');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
@@ -2884,23 +2886,23 @@ async function testIce() {
   };
   // no ice: nothing shows on the main screen
   let r = await setup(0, await daysAgo(1), 4);
-  check(r.menuIce === '' && r.fire === '🔥 4', `no 🧊: none shown, 🔥 4 (${r.fire})`);
+  check(r.menuIce === '' && r.fire === '🔥 5', `no 🧊: none shown; 🔥 4 till yesterday, opening the app today makes 🔥 5 (${r.fire})`);
   // one day missed (last quiz 2 days ago) with 2 ice cubes: one is used, the 🔥 days stay
   r = await setup(2, await daysAgo(2), 5);
-  check(r.ice === 1 && r.saved === 1 && r.daily.last === (await daysAgo(1)) && r.daily.days === 5, `one missed day uses one 🧊 (2 -> ${r.ice}), the 🔥 days stay (${r.daily.days})`);
-  check(r.fire === '🔥 5' && r.menuIce === '🧊 1' && r.toast.includes('🧊'), `the main screen: ${r.fire} ${r.menuIce}, and a note says the ice was used`);
+  check(r.ice === 1 && r.saved === 1 && r.daily.last === (await daysAgo(0)) && r.daily.days === 6, `one missed day uses one 🧊 (2 -> ${r.ice}), the 🔥 days stay, and opening the app today adds today (${r.daily.days})`);
+  check(r.fire === '🔥 6' && r.menuIce === '🧊 1', `the main screen: ${r.fire} ${r.menuIce}`);
   // the next quiz today adds a day
   const added = await page.evaluate(() => { countDailyPlay(); return daily.days; });
-  check(added === 6, `a quiz today goes on: 🔥 6 (${added})`);
+  check(added === 6, `opening it again today adds nothing: 🔥 6 (${added})`);
   // two days missed with 2 ice cubes: both are used
   r = await setup(2, await daysAgo(3), 7);
-  check(r.ice === 0 && r.fire === '🔥 7' && r.menuIce === '', `two missed days use two 🧊 (left ${r.ice}), 🔥 7 stays`);
+  check(r.ice === 0 && r.fire === '🔥 8' && r.menuIce === '', `two missed days use two 🧊 (left ${r.ice}), 🔥 7 stays and today adds one: ${r.fire}`);
   // three days missed with only 1 ice cube: the 🔥 days start again and the ice is kept
   r = await setup(1, await daysAgo(4), 8);
   check(r.ice === 1 && r.fire === '🔥 1', `not enough 🧊 for the missed days: 🔥 starts again (${r.fire}), the 🧊 is kept (${r.ice})`);
   // played yesterday or today: no ice used
   r = await setup(1, await daysAgo(1), 3);
-  check(r.ice === 1 && r.fire === '🔥 3', 'no day missed: no 🧊 used');
+  check(r.ice === 1 && r.fire === '🔥 4', `no day missed: no 🧊 used (${r.fire})`);
   // the shop shows them, and the box can give one
   await page.evaluate(() => { Math.random = () => 0.95; shop.boxes = 1; saveShop(); openShop(); });
   check((await page.$eval('#shop-ice', e => e.textContent)) === '🧊 × 1', 'the shop shows the ice cubes (🧊 × 1)');
