@@ -3204,6 +3204,61 @@ async function testBattle() {
   await page.close();
 }
 
+// 🛍️ the upgrades store: things for your characters (hats, glasses...), bought with the character's ❤️
+async function testGear() {
+  console.log('\n[gear] 🛍️ the upgrades store: hats and more for your characters, bought with their ❤️');
+  const page = await openPage();
+  const vis = id => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
+  await page.evaluate(() => { speechSynthesis.speak = u => setTimeout(() => u.onend && u.onend(), 20); speechSynthesis.cancel = () => {};
+    shop.owned = ['dog', 'dragon']; shop.avatar = 'dragon'; saveShop(); showHouse(); });
+  check(await vis('house-go-gear') && (await page.$eval('#house-go-gear', e => e.textContent)).includes('חנות שדרוגים'), 'the characters\' page has a 3rd square: 🛍️ the upgrades store');
+  await page.click('#house-go-gear');
+  check(await vis('gear-panel') && !(await vis('house-body')) && !(await vis('battle-panel')) && (await page.$eval('#house-title', e => e.textContent)).includes('שדרוגים'), 'it opens the store (the world and the battles hidden)');
+  const st = () => page.evaluate(() => ({ char: document.querySelector('.gr-char.on')?.dataset.id, hp: document.querySelector('.gr-hp').textContent, msg: document.querySelector('.gr-msg').textContent,
+    head: document.querySelector('.gr-pic .worn.g-head')?.textContent || '', hand: document.querySelector('.gr-pic .worn.g-hand')?.textContent || '',
+    items: Object.fromEntries([...document.querySelectorAll('.gr-item')].map(b => [b.dataset.id, b.className.replace('gr-item', '').trim() + '|' + b.querySelector('.gi-sub').textContent])) }));
+  let g = await st();
+  check(g.char === 'dragon' && g.hp === '❤️ 1000' && Object.keys(g.items).length >= 12 && g.items.tophat === '|❤️ 40', `the character in use is chosen, with its ❤️ (the price, 1000) and the upgrades with prices (${g.char} ${g.hp} ${g.items.tophat})`);
+  const tap = id => page.click(`.gr-item[data-id="${id}"]`);
+  await tap('tophat'); g = await st();
+  check(g.items.tophat === 'ask|לחצו שוב לקנות' && g.hp === '❤️ 1000' && !g.head, `the first tap only asks (${g.items.tophat})`);
+  await tap('tophat'); g = await st();
+  check(g.hp === '❤️ 960' && g.items.tophat === 'on|✅ לבוש' && g.head === '🎩', `the second tap buys it: ❤️ −40, and the character wears it (${g.hp}, ${g.head})`);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('englishquiz-battle')));
+  check(saved.hp.dragon === 960 && saved.gear.dragon.includes('tophat') && saved.wear.dragon.head === 'tophat', 'saved: the HP, the upgrade, and that it is worn');
+  await tap('crown'); await tap('crown'); g = await st();
+  check(g.hp === '❤️ 810' && g.head === '👑' && g.items.crown === 'on|✅ לבוש' && g.items.tophat === 'have|👕 ללבוש', `one thing per place: the 👑 replaces the 🎩 on the head (${g.hp})`);
+  await tap('tophat'); g = await st();
+  check(g.hp === '❤️ 810' && g.head === '🎩', 'a bought one is put on again for free');
+  await tap('tophat'); g = await st();
+  check(!g.head && g.items.tophat === 'have|👕 ללבוש', 'tapping the worn one takes it off');
+  await tap('tophat'); await tap('sword'); await tap('sword'); g = await st();
+  check(g.hp === '❤️ 690' && g.head === '🎩' && g.hand === '🗡️', `places together: a hat on the head and a sword in the hand (${g.hp})`);
+  // the dog: its own ❤️ (10) - not enough for a cap (20)
+  await page.click('.gr-char[data-id="dog"]'); g = await st();
+  check(g.char === 'dog' && g.hp === '❤️ 10' && !g.head && g.items.cap.startsWith('poor'), `another character: its own ❤️ and upgrades (${g.hp})`);
+  await tap('cap'); await tap('cap'); g = await st();
+  check(g.hp === '❤️ 10' && !g.head && g.msg.includes('חסרים עוד ❤️ 10'), `not enough ❤️: nothing bought, it says how much more (${g.msg})`);
+  // seen in the battles and the worlds
+  await page.click('#house-back');
+  check(await vis('house-menu') && !(await vis('gear-panel')), 'back from the store: the squares');
+  await page.click('#house-go-battle');
+  check((await page.$eval('.bt-pick[data-id="dragon"] .pic', e => [...e.querySelectorAll('.worn')].map(x => x.textContent).join(''))) === '🎩🗡️', 'the battle squares show its upgrades');
+  await page.click('.bt-pick[data-id="dragon"]'); await page.click('#battle-go');
+  await page.waitForSelector('.pk-spot.me .pk-pic .worn', { timeout: 5000 });
+  check((await page.$eval('.pk-spot.me .pk-pic', e => [...e.querySelectorAll('.worn')].map(x => x.textContent).join(''))) === '🎩🗡️', 'in the arena it fights with its upgrades on');
+  await page.evaluate(() => houseMode('world'));
+  await page.waitForSelector('#house-body .w-char[data-id="dragon"]', { timeout: 5000 });
+  const w = await page.$eval('#house-body .w-char[data-id="dragon"]', b => ({ gear: [...b.querySelectorAll('.worn')].map(x => x.textContent).join(''), head: b.classList.contains('has-head') }));
+  check(w.gear === '🎩🗡️' && w.head, `in the worlds it wears them too (${w.gear})`);
+  // a reload comes back to the store
+  await page.evaluate(() => houseMode('gear'));
+  await page.reload({ waitUntil: 'load' }); await new Promise(r => setTimeout(r, 800));
+  check(await vis('gear-panel') && (await page.$eval('.gr-hp', e => e.textContent)) === '❤️ 690', 'after a reload: back in the store, the ❤️ kept');
+  check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
+  await page.close();
+}
+
 // ⚙️ settings: every place that reads aloud by itself can be turned off (the 🔊 buttons always work)
 async function testSettings() {
   console.log('\n[settings] ⚙️ settings: turning off the automatic reading, place by place');
@@ -3252,7 +3307,7 @@ async function testSettings() {
   await page.close();
 }
 
-const TESTS = { fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, settings: testSettings };
+const TESTS = { fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, settings: testSettings };
 try {
   let ran = 0;
   for (const [name, run] of Object.entries(TESTS)) {
