@@ -1893,11 +1893,15 @@
             const steps = learnSteps(await loadLevel(level)), passed = passedSet(level);
             return steps.length > 0 && steps.every((s, i) => passed.has(i));
         }
-        // the games' level: the chosen level, or the first one after it that is not finished yet
+        // the highest finished level (0: none). Only levels with some ✅ can be finished (so not all 9 are loaded)
+        async function lastDoneLevel() {
+            for (let l = LEVEL_COUNT; l >= 1; l--) if (passedSet(l).size && await levelDone(l)) return l;
+            return 0;
+        }
+        // the games' level: the one after the last finished level; none finished: the level chosen in learning
         async function gameLevel() {
-            let l = +document.getElementById("level-select").value || 1;
-            while (l < LEVEL_COUNT && await levelDone(l)) l++;
-            return l;
+            const done = await lastDoneLevel();
+            return done ? Math.min(done + 1, LEVEL_COUNT) : (+document.getElementById("level-select").value || 1);
         }
         async function gameWords() {
             return gameSrc === "picture" ? pictureWords() : loadLevel(await gameLevel());
@@ -1937,8 +1941,7 @@
                 : "⏳");
             note.id = "games-src-note";
             if (gameSrc === "level") {
-                const chosen = +document.getElementById("level-select").value || 1;
-                gameLevel().then(l => { note.textContent = `המילים מרמה ${l}` + (l > chosen ? ` (רמה ${chosen} הושלמה ✅ – עוברים לרמה הבאה)` : ""); },
+                Promise.all([gameLevel(), lastDoneLevel()]).then(([l, done]) => { note.textContent = `המילים מרמה ${l}` + (done ? ` (רמה ${done} הושלמה ✅)` : ""); },
                     () => { note.textContent = "המילים לפי רמה"; });
             }
             body.replaceChildren(src, note);

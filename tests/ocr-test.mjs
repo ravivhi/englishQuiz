@@ -2741,6 +2741,19 @@ async function testGames() {
   await page.evaluate(n => { learnProgress[1] = Array.from({ length: n }, (_, i) => i); gamesMenu(); }, l1);
   note = await srcNote('רמה 2');
   check(note.includes('המילים מרמה 2') && note.includes('רמה 1 הושלמה'), `all the topics of level 1 are ✅: the games take level 2 (${note})`);
+  // the level after the LAST finished one, whatever level is chosen in learning
+  await page.evaluate(() => { document.getElementById('level-select').value = '5'; saveLevel(); gamesMenu(); });
+  note = await srcNote('רמה 2');
+  check(note.includes('המילים מרמה 2'), `level 5 chosen, level 1 the last finished: still level 2 (${note})`);
+  const l3 = await page.evaluate(async () => learnSteps(await loadLevel(3)).length);
+  await page.evaluate(n => { learnProgress[3] = Array.from({ length: n }, (_, i) => i); learnProgress[4] = [0]; gamesMenu(); }, l3);
+  note = await srcNote('רמה 4');
+  check(note.includes('המילים מרמה 4') && note.includes('רמה 3 הושלמה'), `levels 1 and 3 finished (4 started): level 4 (${note})`);
+  await page.evaluate(() => { delete learnProgress[3]; delete learnProgress[4]; delete learnProgress[1]; gamesMenu(); });
+  note = await srcNote('רמה 5');
+  check(note.includes('המילים מרמה 5') && !note.includes('הושלמה'), `no level finished: the chosen level (5) (${note})`);
+  await page.evaluate(n => { learnProgress[1] = Array.from({ length: n }, (_, i) => i); document.getElementById('level-select').value = '1'; saveLevel(); gamesMenu(); }, l1);
+  await srcNote('רמה 2');
   await play('memory');
   const fromL2 = await page.evaluate(async () => { const l2 = new Set((await loadLevel(2)).map(w => w.en)); const en = [...document.querySelectorAll('.mem-pair .mem-en')].map(e => e.textContent); return en.length > 0 && en.every(e => l2.has(e)); });
   check(fromL2, 'the memory game uses level 2 words');
