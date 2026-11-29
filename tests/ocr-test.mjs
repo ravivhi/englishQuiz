@@ -149,6 +149,17 @@ const browser = await puppeteer.launch({ executablePath: chromePath, headless: '
 async function newTestPage(ctx, firstRun = false) {
   const page = await ctx.newPage();
   if (!firstRun) await page.evaluateOnNewDocument(() => { try { if (/^http/.test(location.protocol)) localStorage.setItem('englishquiz-test', '1'); } catch (e) {} });
+  // 🏠 the home screen: its squares (🎮 🏆 👫 the character, the name, ⚙️) are clicked from there, as a child would - a
+  // click on one while another screen is open goes back to the home screen first. The old tabs are home-screen squares now.
+  const rawClick = page.click.bind(page);
+  page.click = async (sel, ...rest) => {
+    const tab = /^#tab-(category|random|picture)$/.exec(sel);
+    if (tab) return page.evaluate(m => openMode(m), tab[1]);
+    if (sel === '#shop-btn' && !(await page.$eval('#start-screen', e => getComputedStyle(e).display !== 'none'))) await page.evaluate(() => showStart());
+    if (/^#(games-btn|top-btn|friends-btn|menu-avatar|home-chars|home-shop|player-name|settings-btn)$/.test(sel)
+        && !(await page.$eval('#home-screen', e => getComputedStyle(e).display !== 'none'))) await page.evaluate(() => showHome());
+    return rawClick(sel, ...rest);
+  };
   return page;
 }
 
@@ -196,6 +207,8 @@ async function openPage(mode = () => 'ok', { fresh = false } = {}) {
   // New users start on the learning tab; most tests are about the word list, so they start on the random tab
   // (as a returning user who picked it). { fresh: true } opens the page as a brand-new user.
   if (!fresh) await page.evaluateOnNewDocument(() => { try { if (!localStorage.getItem('englishquiz-mode')) localStorage.setItem('englishquiz-mode', 'random'); } catch (e) {} });
+  // ...and they open on the inner page with the lists (where the app reopens if it was left there), not on the home screen
+  if (!fresh) await page.evaluateOnNewDocument(() => { try { if (!localStorage.getItem('englishquiz-session')) localStorage.setItem('englishquiz-session', '{"screen":"mode"}'); } catch (e) {} });
   // the random +50 box bonus would make point checks flaky: it never comes unless a test asks for it (the boxextra test)
   await page.evaluateOnNewDocument(() => { try { if (!localStorage.getItem('englishquiz-box-extra')) localStorage.setItem('englishquiz-box-extra', JSON.stringify({ n: 0, at: 1e9 })); } catch (e) {} });
   await page.goto(url, { waitUntil: 'load' });
@@ -413,6 +426,8 @@ async function testHeader() {
     });
     return { scroll: Math.round(wrap.scrollTop), headerTop: Math.round(ths[0].getBoundingClientRect().top), headerOnTop: covered.every(Boolean) };
   });
+  // (the screen comes in with a short zoom; under load it is still running here, and moves the header a few px)
+  await page.waitForFunction(() => document.getAnimations().every(a => a.animationName !== 'screenIn'), { timeout: 5000 }).catch(() => {});
   const before = await probe();
   await page.evaluate(() => { document.getElementById('words-table').parentElement.scrollTop = 600; });
   const after = await probe();
@@ -614,7 +629,7 @@ async function testLayout() {
   // the four grey action buttons look the same, and the photo one is a real button that opens the file chooser
   await page.setViewport({ width: 360, height: 740 });
   await page.evaluate(() => showStart());
-  const looks = await page.$$eval('#start-screen .action-btn', bs => bs.map(b => { const s = getComputedStyle(b); return { id: b.id || b.textContent.trim().slice(0, 12), tag: b.tagName, look: [s.backgroundColor, s.borderTopWidth, s.borderTopColor, s.borderRadius, s.fontSize, s.color, s.boxShadow].join('|') }; }));
+  const looks = await page.$$eval('#start-screen .action-btn:not(#start-back)', bs => bs.map(b => { const s = getComputedStyle(b); return { id: b.id || b.textContent.trim().slice(0, 12), tag: b.tagName, look: [s.backgroundColor, s.borderTopWidth, s.borderTopColor, s.borderRadius, s.fontSize, s.color, s.boxShadow].join('|') }; }));
   check(looks.length === 4 && looks.every(l => l.tag === 'BUTTON'), `there are 4 action buttons and all are real buttons (${looks.map(l => l.id).join(', ')})`);
   check(new Set(looks.map(l => l.look)).size === 1, 'the add, clear, random-words and photo buttons share the same look');
   const [chooser] = await Promise.all([page.waitForFileChooser({ timeout: 5000 }).catch(() => null), page.click('#photo-btn')]);
@@ -1375,55 +1390,77 @@ async function testPhoneBack() {
   const dialog = () => page.$('[data-dialog]');
   const clickText = t => page.evaluate(t => [...document.querySelectorAll('button')].find(b => b.innerText.trim() === t).click(), t);
 
+  // 🏠 the app opens on the home screen: no trap there, so back leaves the app
+  await page.evaluate(() => localStorage.setItem('englishquiz-session', '{"screen":"home"}'));
+  await page.reload({ waitUntil: 'load' }); await settle();
   const base = await hist();
-  check(base.eq === 0 && base.index === base.length - 1, `start screen: no trap, so back leaves the app (${JSON.stringify(base)})`);
+  check(await vis('home-screen') && base.eq === 0 && base.index === base.length - 1, `home screen: no trap, so back leaves the app (${JSON.stringify(base)})`);
+  // tapping a square (🎲 random words) opens the inner page: one entry, back goes home
+  await page.click('#home-random'); await settle();
+  const inner = await hist();
+  check(await vis('start-screen') && inner.eq === 1, `tapping a square opens its page and sets the trap (${JSON.stringify(inner)})`);
+  await back();
+  let h = await hist();
+  check(await vis('home-screen') && h.eq === 0 && h.index === base.index, `back from it goes to the home screen (${JSON.stringify(h)})`);
+  await page.click('#home-random'); await settle();
 
-  // a quiz: back asks before leaving; back again cancels that question; leaving goes to the start screen
+  // a quiz: back asks before leaving; back again cancels that question; leaving goes to the inner page
   await page.evaluate(() => { document.getElementById('words-input').value = 'apple\tתפוח\ndog\tכלב\ncat\tחתול\nsun\tשמש'; renderWords(); });
   await page.click('#start-btn'); await settle();
-  check((await hist()).eq === 1, 'tapping into a quiz sets the trap');
+  check((await hist()).eq === 2, 'tapping into a quiz sets one more entry');
   await back();
-  check(await vis('game-screen') && !!(await dialog()) && (await hist()).eq === 1, 'back in a quiz asks before leaving, and the trap is set again');
+  check(await vis('game-screen') && !!(await dialog()) && (await hist()).eq === 2, 'back in a quiz asks before leaving, and the trap is set again');
   await back();
-  check(await vis('game-screen') && !(await dialog()) && (await hist()).eq === 1, 'back again closes the question and stays in the quiz');
+  check(await vis('game-screen') && !(await dialog()) && (await hist()).eq === 2, 'back again closes the question and stays in the quiz');
   await back();
   await clickText('חזרה לתפריט'); await settle();
-  let h = await hist();
-  check(await vis('start-screen') && h.eq === 0 && h.index === base.index, `confirming goes to the start screen and the trap is removed (${JSON.stringify(h)})`);
+  h = await hist();
+  check(await vis('start-screen') && h.eq === 1 && h.index === inner.index, `confirming goes to the inner page and its entry is removed (${JSON.stringify(h)})`);
 
-  // the shop, many times: back to the start screen, history does not pile up
+  // the shop (from the inner page's 🏪), many times: back to the inner page, history does not pile up
   for (let i = 0; i < 3; i++) { await page.click('#shop-btn'); await settle(); await back(); }
   h = await hist();
-  check(await vis('start-screen') && !(await vis('shop-screen')) && h.eq === 0 && h.index === base.index && h.length <= base.length + 1, `shop -> back -> start screen, 3 times, no history piling up (${JSON.stringify(h)})`);
-  // the in-app back button of the shop removes the trap too
+  check(await vis('start-screen') && !(await vis('shop-screen')) && h.eq === 1 && h.index === inner.index && h.length <= inner.length + 1, `shop -> back -> the inner page, 3 times, no history piling up (${JSON.stringify(h)})`);
+  // the in-app back button of the shop goes back there too
   await page.click('#shop-btn'); await settle(); await page.click('#shop-back'); await settle();
   h = await hist();
-  check(h.eq === 0 && h.index === base.index, 'the shop\'s own back button removes the trap');
+  check(await vis('start-screen') && h.eq === 1 && h.index === inner.index, 'the shop\'s own back button goes back to the inner page and removes its entry');
 
-  // a pop-up on the start screen: back closes it and stays
+  // a pop-up on the inner page: back closes it and stays
   await page.evaluate(() => { clearWords(); }); await settle();
-  check(!!(await dialog()) && (await hist()).eq === 1, 'a pop-up on the start screen sets the trap');
+  check(!!(await dialog()) && (await hist()).eq === 2, 'a pop-up on the inner page sets the trap');
   await back();
   h = await hist();
-  check(!(await dialog()) && await vis('start-screen') && h.eq === 0 && h.index === base.index && (await page.$$eval('#words-table tbody tr', r => r.length)) === 4, 'back closes it (nothing cleared), the trap is gone');
+  check(!(await dialog()) && await vis('start-screen') && h.eq === 1 && h.index === inner.index && (await page.$$eval('#words-table tbody tr', r => r.length)) === 4, 'back closes it (nothing cleared), the trap is gone');
 
-  // the summary and the learning screens go back to the start screen
+  // the summary and the learning screens go back to the inner page
   await page.click('#start-btn'); await settle();
   for (let k = 0; k < 4; k++) { await page.evaluate(() => { const c = wordsData[currentIndex].correct; [...document.querySelectorAll('#answers-container button')].find(b => b.innerText === c).click(); }); await new Promise(r => setTimeout(r, 650)); }
-  check(await vis('summary-screen') && (await hist()).eq === 1, 'the summary keeps the trap');
+  check(await vis('summary-screen') && (await hist()).eq === 2, 'the summary keeps the trap');
   await back();
-  check(await vis('start-screen') && (await hist()).eq === 0, 'back from the summary goes to the start screen');
+  check(await vis('start-screen') && (await hist()).eq === 1, 'back from the summary goes to the inner page');
   await page.evaluate(() => startLearning(1, 0)); await new Promise(r => setTimeout(r, 500));
-  check(await vis('learn-screen') && (await hist()).eq === 1, 'the learning cards set the trap');
+  check(await vis('learn-screen') && (await hist()).eq === 2, 'the learning cards set the trap');
   await back();
-  check(await vis('start-screen') && (await hist()).eq === 0, 'back from the learning cards goes to the start screen');
+  check(await vis('start-screen') && (await hist()).eq === 1, 'back from the learning cards goes to the inner page');
+  await back();
+  check(await vis('home-screen') && (await hist()).eq === 0, 'and back again: the home screen');
 
-  // reopened on another screen (the app remembers where it was): the trap is set there too
-  await page.click('#shop-btn'); await settle();
+  // the pages opened from the home screen (🎮 🏆 👫 ⚙️ 🏪): back goes home
+  for (const [btn, scr] of [['#games-btn', 'games-screen'], ['#top-btn', 'top-screen'], ['#friends-btn', 'friends-screen'], ['#settings-btn', 'settings-screen'], ['#home-shop', 'shop-screen']]) {
+    await page.click(btn); await settle();
+    const a = await hist(); await back();
+    check(a.eq === 1 && await vis('home-screen') && !(await vis(scr)) && (await hist()).eq === 0, `${btn}: its page sets one entry, back goes to the home screen`);
+  }
+  await page.click('#home-shop'); await settle(); await page.click('#shop-back'); await settle();
+  check(await vis('home-screen') && (await hist()).eq === 0, 'the shop opened from the home screen: its back button goes home');
+
+  // reopened on another screen (the app remembers where it was, and where the shop was opened from)
+  await page.click('#home-random'); await settle(); await page.click('#shop-btn'); await settle();
   await page.reload({ waitUntil: 'load' }); await settle();
-  check(await vis('shop-screen') && (await hist()).eq === 1, 'reopened in the shop: the trap is set');
+  check(await vis('shop-screen') && (await hist()).eq === 2, 'reopened in the shop: the trap is set');
   await back();
-  check(await vis('start-screen') && (await hist()).eq === 0, 'and back goes to the start screen');
+  check(await vis('start-screen') && (await hist()).eq === 1, 'and back goes to the inner page it was opened from');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
 }
@@ -1667,7 +1704,7 @@ async function testHouse() {
   await page.click('#house-back');
   check(await page.evaluate(() => houseView === 'menu' && document.getElementById('house-screen').style.display === 'flex'), 'back from the worlds: the two squares');
   await page.click('#house-back');
-  check(await page.evaluate(() => document.getElementById('house-screen').style.display === 'none' && document.getElementById('start-screen').style.display !== 'none'), 'and back again: the main page');
+  check(await page.evaluate(() => document.getElementById('house-screen').style.display === 'none' && document.getElementById('home-screen').style.display !== 'none'), 'and back again: the home screen');
   await page.evaluate(() => { shop.owned = SHOP_AVATARS.map(a => a.id); saveShop(); showHouse('world'); });
   check(await page.evaluate(() => !document.querySelector('#house-body .w-char.locked') && document.querySelectorAll('#house-body .w-land.done').length === WORLD_LANDS.length && document.getElementById('house-count').textContent.includes('אספתם את כל')),
     'all collected: no shadows, every land 🏆, and it says so');
@@ -1683,19 +1720,28 @@ async function testFriends() {
   const page = await openPage();
   const shown = id => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
   const rect = id => page.$eval('#' + id, e => e.getBoundingClientRect().toJSON());
-  // the top row: 🏪 🎮 ... 👫 🏆 🙂 (the shop and the character in the corners); no title; the name under the row, bigger
-  await page.evaluate(() => { shop.owned.push('dog'); shop.avatar = 'dog'; applyShop(); setPlayerName('נועה'); });
+  // 🏠 the home screen: the name, the counters under it, and 9 big squares, 3 in a row, all the same size
+  await page.evaluate(() => { shop.owned.push('dog'); shop.avatar = 'dog'; applyShop(); setPlayerName('נועה'); showHome(); });
   await new Promise(r => setTimeout(r, 500));   // the screen comes in with a short animation (it scales the buttons)
-  const [sh, gm, fr, tp, av, nm] = await Promise.all(['shop-btn', 'games-btn', 'friends-btn', 'top-btn', 'menu-avatar', 'player-name'].map(rect));
-  const gaps = [gm.left - sh.right, fr.left - gm.right, tp.left - fr.right, av.left - tp.right];
-  check([gm, fr, tp, av].every(x => Math.abs(x.top - sh.top) < 4) && gaps.every(g => g > 10) && Math.max(...gaps) - Math.min(...gaps) < 2,
-    `one row at the top: 🏪 🎮 👫 🏆 and the character, the same space between each two (${gaps.map(Math.round).join(', ')})`);
-  check(!(await page.$('#app-title')) && nm.top >= sh.bottom - 2 && nm.right <= 360, 'no title; the name is in its own line under the row');
+  const sqs = await page.$$eval('#home-grid .home-sq', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
+  const sqRows = [...new Set(sqs.map(q => Math.round(q.top)))];
+  check(sqs.map(q => q.id).join() === 'home-learn,home-random,home-picture,games-btn,home-chars,home-shop,friends-btn,top-btn,settings-btn' && sqRows.length === 3
+    && sqs.every(q => Math.abs(q.width - sqs[0].width) < 1 && Math.abs(q.width - q.height) < 2 && q.width > 80 && q.right <= 360),
+    `the home screen: 9 squares (learning, random words, from a picture, games, characters, shop, friends, top 10, settings), 3 in a row, the same size (${sqs.map(q => q.id).join()})`);
+  const [nm, st] = await Promise.all(['player-name', 'menu-stats'].map(rect));
+  check(!(await page.$('#app-title')) && nm.bottom <= st.top + 2 && st.bottom <= sqs[0].top && await page.$eval('#menu-stats', e => e.parentElement.id === 'home-stats-slot'), 'the name on top, the counters under it, then the squares');
   check(parseFloat(await page.$eval('#player-name', e => getComputedStyle(e).fontSize)) >= 18, 'the name is bigger');
+  const chars = () => page.$eval('#home-chars', b => ({ av: b.querySelector('#menu-avatar').childNodes.length > 0, world: getComputedStyle(b.querySelector('.hs-world')).display !== 'none' }));
+  let ch = await chars();
+  check(ch.av && !ch.world, 'the characters\' square shows the chosen character');
   await page.evaluate(() => { shop.avatar = ''; applyShop(); });
-  const [tp2, fr2] = await Promise.all(['top-btn', 'friends-btn'].map(rect));
-  const [sh2, gm2] = await Promise.all(['shop-btn', 'games-btn'].map(rect)), gaps2 = [gm2.left - sh2.right, fr2.left - gm2.right, tp2.left - fr2.right];
-  check(tp2.right > tp.right + 20 && Math.abs(tp2.right - av.right) < 2 && Math.max(...gaps2) - Math.min(...gaps2) < 2, `no character: the four buttons spread over the row, the 🏆 in the corner (${gaps2.map(Math.round).join(', ')})`);
+  ch = await chars();
+  check(!ch.av && ch.world, 'no character chosen: it shows 🌍');
+  // the inner page (here: random words) has the counters too, and the 🏪 in its corner, but not the name
+  await page.click('#home-random');
+  check(await page.$eval('#menu-stats', e => e.parentElement.id === 'start-stats-slot' && e.getBoundingClientRect().height > 0) && (await rect('shop-btn')).width > 0
+    && !(await page.$eval('#player-name', e => e.getBoundingClientRect().height > 0)) && (await page.$eval('#mode-title', e => e.textContent)).includes('אקראיות'),
+    'the inner page: its title, the counters and the 🏪 - the name stays on the home screen');
   // the cloud is a stand-in: names of all the players, and the friends' entries
   await page.evaluate(() => {
     window.searched = [];
@@ -1746,7 +1792,7 @@ async function testFriends() {
   await page.waitForFunction(() => getComputedStyle(document.getElementById('friends-screen')).display !== 'none', { timeout: 5000 }).catch(() => {});
   check(await shown('friends-screen'), 'reopening the app comes back to the friends page');
   await page.click('#friends-back');
-  check((await shown('start-screen')) && !(await shown('friends-screen')), 'the back button goes to the main screen');
+  check((await shown('home-screen')) && !(await shown('friends-screen')), 'the back button goes to the home screen');
   // ✏️ a friend who changes their name: found by their player id, and the new name replaces the old one on this device
   await page.evaluate(() => {
     friends = ['דנה']; friendIds = {}; saveFriends(); saveFriendIds();
@@ -2283,9 +2329,10 @@ async function testFire() {
 async function testName() {
   console.log('\n[name] the child types their name once; the greeting and the praise use it');
   const page = await openPage();
+  await page.evaluate(() => showHome());   // the name is on the home screen
   const btn = () => page.$eval('#player-name', b => ({ text: b.textContent, empty: b.classList.contains('empty'), r: b.getBoundingClientRect().toJSON() }));
   let b = await btn();
-  check(b.empty && b.text.includes('איך קוראים לך') && b.r.width > 0 && b.r.right <= 360, `no name yet: the main screen asks for it ("${b.text}")`);
+  check(b.empty && b.text.includes('איך קוראים לך') && b.r.width > 0 && b.r.right <= 360, `no name yet: the home screen asks for it ("${b.text}")`);
   await page.click('#player-name');
   await page.waitForSelector('#name-dialog input', { timeout: 3000 });
   check(await page.evaluate(() => document.activeElement === document.querySelector('#name-dialog input')), 'tapping it opens a box with the cursor in the name field');
@@ -2365,16 +2412,16 @@ async function testTop() {
   const shown = id => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
   await page.evaluate(() => { shop.owned.push('dog'); shop.avatar = 'dog'; applyShop(); });   // a character in the corner
   await new Promise(r => setTimeout(r, 500));   // the screen comes in with a short animation (it scales the buttons)
+  await page.evaluate(() => showHome());
   const r = await page.$eval('#top-btn', b => b.getBoundingClientRect().toJSON());
-  const av = await page.$eval('#menu-avatar', b => b.getBoundingClientRect().toJSON());
-  check(av.width > 0 && r.width > 0 && Math.abs(r.top - av.top) < 4 && r.right < av.left, 'the main screen has a 🏆 button in the top row, next to the character');
+  check(r.width > 60 && Math.abs(r.width - r.height) < 4 && (await page.$eval('#top-btn', b => b.textContent)).includes('המובילים'), 'the home screen has a 🏆 square');
   // no cloud (no network): it says so
   await page.click('#top-btn');
-  check((await shown('top-screen')) && !(await shown('start-screen')) && !(await page.$('[data-dialog]')), 'it opens a page of its own (not a pop-up), instead of the main screen');
+  check((await shown('top-screen')) && !(await shown('home-screen')) && !(await page.$('[data-dialog]')), 'it opens a page of its own (not a pop-up), instead of the home screen');
   await page.waitForFunction(() => document.getElementById('top-msg')?.textContent.includes('אין חיבור'), { timeout: 3000 });
   check(true, 'without a network it says there is no connection');
   await page.click('#top-back');
-  check((await shown('start-screen')) && !(await shown('top-screen')), 'the back button on the page goes back to the main screen');
+  check((await shown('home-screen')) && !(await shown('top-screen')), 'the back button on the page goes back to the home screen');
   // with the cloud: 10 players, medals for the first 3, this player marked
   await page.evaluate(() => {
     setPlayerName('נועה');
@@ -2419,10 +2466,10 @@ async function testTop() {
   // the page is kept when the app is opened again
   await page.reload({ waitUntil: 'load' });
   await page.waitForFunction(() => getComputedStyle(document.getElementById('top-screen')).display !== 'none', { timeout: 3000 });
-  check(!(await shown('start-screen')), 'closing and opening the app comes back to this page');
+  check(!(await shown('home-screen')), 'closing and opening the app comes back to this page');
   await page.evaluate(() => history.back());
-  await page.waitForFunction(() => getComputedStyle(document.getElementById('start-screen')).display !== 'none', { timeout: 3000 });
-  check(!(await shown('top-screen')), 'the phone back button goes back to the main screen');
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('home-screen')).display !== 'none', { timeout: 3000 });
+  check(!(await shown('top-screen')), 'the phone back button goes back to the home screen');
   await page.evaluate(() => { window.cloud = { sync() {}, claim: async () => 'ok', top: async () => [] }; });
   await page.click('#top-btn');
   await page.waitForFunction(() => document.getElementById('top-msg')?.textContent.includes('עדיין אין'), { timeout: 3000 });
@@ -2530,9 +2577,9 @@ async function testGames() {
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const money = () => page.evaluate(() => [grandTotal, earnedTotal]);
   await wait(500);   // the screen comes in with a short animation (it scales the buttons)
+  await page.evaluate(() => showHome());
   const r = await page.$eval('#games-btn', b => b.getBoundingClientRect().toJSON());
-  const shopR = await page.$eval('#shop-btn', b => b.getBoundingClientRect().toJSON());
-  check(r.width > 0 && Math.abs(r.top - shopR.top) < 4 && r.left > shopR.right, 'the main screen has a 🎮 button in the top row, next to the store');
+  check(r.width > 60 && (await page.$eval('#games-btn', b => b.textContent)).includes('משחקים'), 'the home screen has a 🎮 square');
   await page.evaluate(() => setMode('category'));   // from the learning tab: the level's words
   await page.click('#games-btn');
   check((await shown('games-screen')) && !(await shown('start-screen')), 'it opens the games page');
@@ -2606,7 +2653,7 @@ async function testGames() {
   check(!(await page.$('.tf-time')) && (await page.$eval('.tf-count', e => e.textContent)) === '1/10', 'no timer: it counts the words (1/10)');
   const pos = await page.evaluate(() => ({ say: document.getElementById('tf-speak').getBoundingClientRect().bottom, word: document.querySelector('.tf-word').getBoundingClientRect().top }));
   check(pos.say <= pos.word + 1, 'the 🔊 button is above the English word');
-  await page.evaluate(() => { window.__said = []; const orig = speakText; speakText = w => { window.__said.push(w); orig(w); }; });
+  await page.evaluate(() => { window.__said = []; const orig = speakTexts; speakTexts = t => { window.__said.push(...t); return orig(t); }; });
   const tfWord = await page.$eval('.tf-word', e => e.textContent);
   await page.click('#tf-speak');
   check((await page.evaluate(() => window.__said)).join() === tfWord, `the 🔊 button says the word (${tfWord})`);
@@ -2692,7 +2739,7 @@ async function testGames() {
   await page.waitForFunction(() => getComputedStyle(document.getElementById('games-screen')).display !== 'none', { timeout: 3000 });
   check(true, 'closing and opening the app comes back to the games page');
   await page.click('#games-back');
-  check((await shown('start-screen')) && !(await shown('games-screen')), 'back from the list of games goes to the main screen');
+  check((await shown('home-screen')) && !(await shown('games-screen')), 'back from the list of games goes to the home screen');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
 }
@@ -2828,7 +2875,7 @@ async function testGames2() {
   // 🧩 missing letter: 8 words; the first one wrong first
   await page.click('#game-menu');
   t0 = await money();
-  await page.evaluate(() => { window.__said = []; const orig = speakText; speakText = w => { window.__said.push(w); orig(w); }; });
+  await page.evaluate(() => { window.__said = []; const orig = speakTexts; speakTexts = t => { window.__said.push(...t); return orig(t); }; });
   await play('missing');
   check((await page.evaluate(() => window.__said)).join() === (await page.$eval('.missing-box', e => e.dataset.word)), 'the English word is said at the start of the round (before answering)');
   for (let n = 0; n < 8; n++) {
@@ -3029,17 +3076,65 @@ async function testBattle() {
   await page.evaluate(() => history.back());
   await page.waitForFunction(() => houseView === 'menu', { timeout: 5000 });
   await page.evaluate(() => history.back());
-  await page.waitForFunction(() => getComputedStyle(document.getElementById('start-screen')).display !== 'none', { timeout: 5000 });
-  check((await hist()).len === h0.len, 'back, back, back: the squares, then the main screen - with the entries added at the start');
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('home-screen')).display !== 'none', { timeout: 5000 });
+  check((await hist()).len === h0.len, 'back, back, back: the squares, then the home screen - with the entries added at the start');
   await page.evaluate(() => { showHouse(); }); await page.click('#house-go-battle');
   await page.click('#house-back');
   await page.click('#house-back');
-  check(!(await vis('house-screen')) && await vis('start-screen'), 'back from the two squares: the main screen');
+  check(!(await vis('house-screen')) && await vis('home-screen'), 'back from the two squares: the home screen');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
 }
 
-const TESTS = { fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle };
+// ⚙️ settings: every place that reads aloud by itself can be turned off (the 🔊 buttons always work)
+async function testSettings() {
+  console.log('\n[settings] ⚙️ settings: turning off the automatic reading, place by place');
+  const page = await openPage();
+  const vis = id => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
+  await page.evaluate(() => { window.spoken = []; speechSynthesis.speak = u => { window.spoken.push(u.text); setTimeout(() => u.onend && u.onend(), 50); }; speechSynthesis.cancel = () => {}; });
+  const spoken = () => page.evaluate(() => { const s = window.spoken.slice(); window.spoken.length = 0; return s; });
+  await page.click('#settings-btn');
+  check(await vis('settings-screen') && !(await vis('home-screen')), 'the ⚙️ square opens the settings page');
+  const rows = await page.$$eval('#settings-body .set-row', rs => rs.map(r => r.dataset.k));
+  check(['learn', 'memory', 'spell', 'match', 'missing', 'picture', 'bubbles', 'chars', 'battleWord', 'battleWin'].every(k => rows.includes(k)) && await page.$$eval('#settings-body .set-sec', x => x.length) === 4,
+    `4 sections (learning, games, characters, battles), with a switch for every place that reads by itself (${rows.join()})`);
+  check(await page.$$eval('#settings-body .set-tog', ts => ts.every(t => t.getAttribute('aria-pressed') === 'true')), 'everything is on at first');
+  // turning off the learning cards' reading: a card is silent; the 🔊 button still reads
+  await page.click('.set-row[data-k="learn"] .set-tog');
+  check(await page.$eval('.set-row[data-k="learn"] .set-tog', t => t.getAttribute('aria-pressed') === 'false' && t.textContent.includes('כבוי')), 'a tap turns it off');
+  await page.evaluate(() => startLearning(1, 0)); await new Promise(r => setTimeout(r, 600)); await spoken();
+  await page.click('#learn-next'); await new Promise(r => setTimeout(r, 400));
+  check((await spoken()).length === 0, 'learning cards: the word is not read by itself');
+  await page.click('#learn-speak'); await new Promise(r => setTimeout(r, 200));
+  check((await spoken()).length === 1, 'the 🔊 button still reads it');
+  // the other places still read (the memory game here)
+  await page.evaluate(() => setMode('category'));   // (the games then use the learning path's words)
+  // (the memory game reads a word only when an English card is turned; turn cards until one is)
+  const memSaid = () => page.evaluate(async () => { const cards = [...document.querySelectorAll('.mem-card')]; window.spoken.length = 0;
+    for (const c of cards) { c.click(); await new Promise(r => setTimeout(r, 120)); if (window.spoken.length) break; if (document.querySelectorAll('.mem-card.open, .mem-card.up').length >= 2) await new Promise(r => setTimeout(r, 1300)); }
+    return window.spoken.slice(); });
+  await page.evaluate(() => showHome()); await page.click('#games-btn'); await page.click('.game-card[data-game="memory"]'); await page.waitForSelector('.mem-card', { timeout: 5000 }).catch(() => {});
+  check((await memSaid()).length > 0, 'the memory game, still on, reads a turned English card');
+  // ...and off
+  await page.evaluate(() => showHome()); await page.click('#settings-btn'); await page.click('.set-row[data-k="memory"] .set-tog');
+  await page.evaluate(() => showHome()); await page.click('#games-btn'); await page.click('.game-card[data-game="memory"]'); await page.waitForSelector('.mem-card', { timeout: 5000 }).catch(() => {});
+  check((await memSaid()).length === 0, 'turned off: the memory game is silent');
+  // kept after closing the app
+  await page.reload({ waitUntil: 'load' });
+  check(await page.evaluate(() => isQuiet('learn') && isQuiet('memory') && !isQuiet('chars') && JSON.parse(localStorage.getItem('englishquiz-settings')).quiet.learn === true), 'the choices are kept after reopening the app');
+  // turn off all / turn on all
+  await page.evaluate(() => openSettings());
+  await page.click('#set-all');
+  check(await page.$$eval('#settings-body .set-tog', ts => ts.every(t => t.getAttribute('aria-pressed') === 'false')) && (await page.$eval('#set-all', b => b.textContent)).includes('הפעלת'), '"mute all" turns every place off');
+  await page.click('#set-all');
+  check(await page.$$eval('#settings-body .set-tog', ts => ts.every(t => t.getAttribute('aria-pressed') === 'true')), 'and the same button turns them all on again');
+  await page.click('#settings-back');
+  check(await vis('home-screen') && !(await vis('settings-screen')), 'back goes to the home screen');
+  check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
+  await page.close();
+}
+
+const TESTS = { fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, settings: testSettings };
 try {
   let ran = 0;
   for (const [name, run] of Object.entries(TESTS)) {

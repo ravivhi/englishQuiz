@@ -347,14 +347,13 @@
         #shop-btn { position: absolute; top: -8px; left: -8px; width: 46px; height: 46px; padding: 0; border: none; border-radius: 50%;
                     font-size: 1.55rem; line-height: 46px; cursor: pointer; background: linear-gradient(135deg, #f6ad55, #ed8936);
                     box-shadow: 0 3px 0 rgba(0,0,0,0.18); animation: shopWiggle 4s ease-in-out infinite; }
+        #home-shop { position: relative; }
+        #home-shop[data-boxes]::after { content: attr(data-boxes); position: absolute; top: 6px; right: 6px; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box;
+                    border-radius: 11px; background: #e53e3e; color: #fff; font-size: 0.8rem; font-weight: bold; line-height: 22px; font-family: sans-serif; }
         #shop-btn[data-boxes]::after { content: attr(data-boxes); position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px;
                     padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #e53e3e; color: #fff; font-size: 0.7rem;
                     font-weight: bold; line-height: 18px; font-family: sans-serif; }
         /* 🎮 games: a round button under the shop button, and a page with 4 games */
-        #games-btn { position: absolute; top: -8px; left: 38px; width: 46px; height: 46px; padding: 0; border: none; border-radius: 50%;
-                     font-size: 1.5rem; line-height: 46px; cursor: pointer; background: linear-gradient(135deg, #90cdf4, #4299e1);
-                     box-shadow: 0 3px 0 rgba(0,0,0,0.18); }
-        #games-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.18); }
         #games-screen { flex-direction: column; flex: 1 1 auto; min-height: 0; }
         #games-title { flex: 1; font-weight: bold; color: #4a5568; font-size: 1.15rem; }
         #games-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; text-align: center; }
@@ -438,17 +437,7 @@
         .games-note.g-good { margin-top: 12px; font-weight: bold; color: #805ad5; }
         .game-end .g-end-points { font-size: 1.6rem; font-weight: bold; color: #d69e2e; margin: 6px 0 14px; }
         /* 🏆 the top 10 players: a round button under the character, in the top-right corner */
-        #top-btn { position: absolute; top: -8px; right: 38px; width: 46px; height: 46px; padding: 0; border: none; border-radius: 50%;
-                   font-size: 1.5rem; line-height: 46px; cursor: pointer; background: linear-gradient(135deg, #faf089, #ecc94b);
-                   box-shadow: 0 3px 0 rgba(0,0,0,0.18); }
-        #top-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.18); }
-        #start-screen:has(#menu-avatar:empty) #top-btn { right: -8px; }   /* no character: the 🏆 in the corner */
         /* 👫 friends: next to the 🏆 */
-        #friends-btn { position: absolute; top: -8px; right: 84px; width: 46px; height: 46px; padding: 0; border: none; border-radius: 50%;
-                       font-size: 1.5rem; line-height: 46px; cursor: pointer; background: linear-gradient(135deg, #c6f6d5, #68d391);
-                       box-shadow: 0 3px 0 rgba(0,0,0,0.18); }
-        #friends-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.18); }
-        #start-screen:has(#menu-avatar:empty) #friends-btn { right: 38px; }
         #friends-title { font-weight: bold; font-size: 1.15rem; }
         /* 🌍 the characters' world: lands side by side (scrolls sideways); every character has a home in its land:
            the ones collected walk around (and can be dragged anywhere), the others wait there as shadows with their price */
@@ -724,11 +713,6 @@
         #shop-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.18); }
         @keyframes shopWiggle { 0%, 88%, 100% { transform: rotate(0); } 92% { transform: rotate(-12deg); } 96% { transform: rotate(12deg); } }
         /* the chosen character: a round badge in the top-right corner of the main screen (tap = it reacts and teaches a word) */
-        #menu-avatar { position: absolute; top: -8px; right: -8px; width: 46px; height: 46px; padding: 0; border: 3px solid #f6ad55;
-                       border-radius: 50%; font-size: 1.6rem; line-height: 40px; cursor: pointer; background: #fffaf0;
-                       box-shadow: 0 3px 0 rgba(0,0,0,0.15); z-index: 5; touch-action: manipulation; }
-        #menu-avatar:empty { display: none; }
-        #menu-avatar:disabled { cursor: default; color: inherit; opacity: 1; }   /* off during its turn, but looks the same */
         /* the character's speech bubble, under it, with its tail pointing up at the character */
         #avatar-bubble { position: absolute; top: 48px; right: 0; z-index: 6; display: none; max-width: 230px; min-width: 150px;
                          padding: 10px 14px; border-radius: 16px; background: #fffaf0; border: 3px solid #f6ad55; color: #2d3748;
@@ -790,6 +774,39 @@
         #game-avatar:empty { display: none; }
         #game-avatar.hop { animation: avatarHop 0.45s ease-out; }
         @keyframes avatarHop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px) scale(1.15); } }
+        /* 🏠 the home screen: the name, the counters, then big squares (3 in a row) */
+        #home-screen { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; position: relative; }
+        #home-screen #player-name { margin-top: 4px; }
+        #home-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 4px; }
+        .home-sq { aspect-ratio: 1; border: 0; border-radius: 20px; color: #fff; font-family: inherit; cursor: pointer; touch-action: manipulation; display: flex; flex-direction: column;
+                   align-items: center; justify-content: center; gap: 4px; padding: 4px; background: linear-gradient(160deg, var(--c)); box-shadow: 0 5px 0 rgba(0,0,0,0.2); }
+        .home-sq:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.2); }
+        .home-sq .hs-pic { font-size: 2.4rem; line-height: 1; }
+        .home-sq .hs-name { font-size: 0.95rem; font-weight: 900; line-height: 1.1; text-shadow: 0 2px 2px rgba(0,0,0,0.25); }
+        #home-chars .hs-pic { animation: pkIdle 1.8s ease-in-out infinite; }
+        #home-chars:has(#menu-avatar:not(:empty)) .hs-world { display: none; }   /* the chosen character, or 🌍 without one */
+        #menu-avatar:empty { display: none; }
+        #menu-avatar .pic-img { width: 1em; height: 1em; vertical-align: 0; }
+        #home-screen #avatar-bubble { top: 0; }
+        @media (max-width: 360px) { #home-grid { gap: 8px; } .home-sq .hs-pic { font-size: 2rem; } .home-sq .hs-name { font-size: 0.82rem; } }
+        /* the inner page (learning / random words / from a picture): its title; the 🏪 stays in its top-left corner */
+        #start-screen .tabs { display: none; }
+        .mode-head { margin: 0 52px 6px 0; }   /* (room for the 🏪 on the left) */
+        #mode-title { font-weight: bold; font-size: 1.15rem; flex: 1; text-align: center; }
+        /* ⚙️ settings: a row for every place that reads aloud by itself, with an on / off button */
+        #settings-screen { flex-direction: column; flex: 1 1 auto; min-height: 0; }
+        #settings-title { font-weight: bold; font-size: 1.15rem; }
+        #settings-body { overflow-y: auto; min-height: 0; text-align: start; }
+        .set-sec { background: #f7fafc; border-radius: 14px; padding: 8px 10px; margin: 0 0 10px; }
+        .set-sec h3 { margin: 0 0 6px; font-size: 1.05rem; color: #2d3748; }
+        .set-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid #e2e8f0; }
+        .set-row:first-of-type { border-top: 0; }
+        .set-row span { font-size: 0.92rem; color: #2d3748; }
+        .set-tog { flex: none; min-width: 84px; padding: 6px 10px; border: 0; border-radius: 999px; font-family: inherit; font-weight: bold; font-size: 0.85rem; cursor: pointer;
+                   color: #fff; background: #48bb78; box-shadow: 0 3px 0 rgba(0,0,0,0.15); touch-action: manipulation; }
+        .set-tog[aria-pressed="false"] { background: #a0aec0; }
+        .set-all { width: 100%; margin: 0 0 10px; }
+        .set-note { font-size: 0.8rem; color: #718096; margin-top: 4px; }
         #shop-screen, #top-screen, #friends-screen, #house-screen { flex-direction: column; flex: 1 1 auto; min-height: 0; }
         #top-title { flex: 1; font-weight: bold; color: #4a5568; font-size: 1.15rem; }
         #top-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
@@ -934,7 +951,7 @@
         .words-box { border-color: #bee3f8 !important; border-radius: 14px !important; }
         #level-select, #cat-level-select { border: 2px solid #d6bcfa !important; border-radius: 12px !important; color: #553c9a !important; }
         /* every screen pops in */
-        #start-screen, #game-screen, #summary-screen, #shop-screen, #top-screen, #friends-screen, #house-screen, #games-screen, #learn-screen, #learn-done-screen { animation: screenIn 0.35s ease-out; }
+        #home-screen, #settings-screen, #start-screen, #game-screen, #summary-screen, #shop-screen, #top-screen, #friends-screen, #house-screen, #games-screen, #learn-screen, #learn-done-screen { animation: screenIn 0.35s ease-out; }
         @keyframes screenIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
         /* clouds, stars and balloons drift slowly behind the card (not on picture backgrounds, they have their own) */
         #kid-sky { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
@@ -972,13 +989,7 @@
         /* Small screens. Keep these LAST: they must come after the base rules above to override them. */
         @media (max-width: 360px) {
             #shop-btn { width: 36px; height: 36px; line-height: 36px; font-size: 1.2rem; top: -10px; left: -10px; }
-            #top-btn { width: 36px; height: 36px; line-height: 36px; font-size: 1.15rem; top: -10px; right: 26px; }
-            #start-screen:has(#menu-avatar:empty) #top-btn { right: -10px; }
-            #friends-btn { width: 36px; height: 36px; line-height: 36px; font-size: 1.15rem; top: -10px; right: 62px; }
-            #start-screen:has(#menu-avatar:empty) #friends-btn { right: 26px; }
-            #games-btn { width: 36px; height: 36px; line-height: 36px; font-size: 1.15rem; top: -10px; left: 26px; }
             #player-name { margin-top: 30px; }
-            #menu-avatar { width: 36px; height: 36px; line-height: 30px; font-size: 1.2rem; top: -10px; right: -10px; }
             .game-container { padding: 14px; }
             /* narrow phones: slightly smaller buttons (all of them, so they keep one look) so the longer
                random-words label still shares a line with the level picker and the tab names stay on one line */
@@ -1007,11 +1018,10 @@
         }
         /* the top row: 🏪 🎮 👫 🏆 and the character spread over the whole row, with the same space between each two (the character last;
            without one, the four buttons spread the same way). --k = the place in the row, --n = the number of spaces. Kept last: it wins over the places above. */
-        #shop-btn, #games-btn, #friends-btn, #top-btn, #menu-avatar { --edge: -8px; --size: 46px; --n: 4;
+        #shop-btn { --edge: -8px; --size: 46px; --n: 4;
             left: calc(var(--edge) + (100% - 2 * var(--edge) - var(--size)) * var(--k) / var(--n)) !important; right: auto !important; }
-        #shop-btn { --k: 0; } #games-btn { --k: 1; } #friends-btn { --k: 2; } #top-btn { --k: 3; } #menu-avatar { --k: 4; }
-        #start-screen:has(#menu-avatar:empty) :is(#shop-btn, #games-btn, #friends-btn, #top-btn) { --n: 3; }
-        @media (max-width: 360px) { #shop-btn, #games-btn, #friends-btn, #top-btn, #menu-avatar { --edge: -10px; --size: 36px; } }
+        #shop-btn { --k: 0; }
+        @media (max-width: 360px) { #shop-btn { --edge: -10px; --size: 36px; } }
     </style>
 </head>
 <body>
@@ -1019,15 +1029,32 @@
     <div id="kid-sky" aria-hidden="true"><span>☁️</span><span>⭐</span><span>🎈</span><span>☁️</span><span>✨</span><span>⭐</span><span>🌈</span></div>
     <div id="avatar-sky" aria-hidden="true"></div>
     <div class="game-container">
-        <div id="start-screen">
-            <button type="button" id="shop-btn" onclick="openShop()" aria-label="חנות" title="חנות">🏪</button>
-            <button type="button" id="games-btn" onclick="openGames()" aria-label="משחקים" title="משחקים">🎮</button>
-            <button type="button" id="top-btn" onclick="showTop()" aria-label="10 השחקנים המובילים" title="10 השחקנים המובילים">🏆</button>
-            <button type="button" id="friends-btn" onclick="showFriends()" aria-label="החברים שלי" title="החברים שלי">👫</button>
-            <button type="button" id="menu-avatar" onclick="avatarTap()" aria-label="הדמות שלי – לחצו עליה" title="לחצו על הדמות!"></button>
+        <!-- 🏠 the home screen: the name, the counters under it, and a big square for every part of the app -->
+        <div id="home-screen">
             <div id="avatar-bubble" role="status" onclick="avatarBubbleTap()"></div>
             <button type="button" id="player-name" onclick="askName()"></button>
-            <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:-4px 0 6px;">
+            <div id="home-stats-slot"></div>
+            <div id="home-grid">
+                <button type="button" id="home-learn" class="home-sq" onclick="openMode('category')" style="--c:#68d391, #2f855a"><span class="hs-pic">📚</span><span class="hs-name">לימוד</span></button>
+                <button type="button" id="home-random" class="home-sq" onclick="openMode('random')" style="--c:#f6ad55, #dd6b20"><span class="hs-pic">🎲</span><span class="hs-name">מילים אקראיות</span></button>
+                <button type="button" id="home-picture" class="home-sq" onclick="openMode('picture')" style="--c:#63b3ed, #3182ce"><span class="hs-pic">📷</span><span class="hs-name">מילים מתמונה</span></button>
+                <button type="button" id="games-btn" class="home-sq" onclick="openGames()" style="--c:#b794f4, #805ad5"><span class="hs-pic">🎮</span><span class="hs-name">משחקים</span></button>
+                <button type="button" id="home-chars" class="home-sq" onclick="avatarTap()" style="--c:#4fd1c5, #2c7a7b"><span class="hs-pic"><span id="menu-avatar" aria-hidden="true"></span><span class="hs-world">🌍</span></span><span class="hs-name">הדמויות</span></button>
+                <button type="button" id="home-shop" class="home-sq" onclick="openShop()" style="--c:#f687b3, #d53f8c"><span class="hs-pic">🏪</span><span class="hs-name">חנות</span></button>
+                <button type="button" id="friends-btn" class="home-sq" onclick="showFriends()" style="--c:#68d391, #38a169"><span class="hs-pic">👫</span><span class="hs-name">חברים</span></button>
+                <button type="button" id="top-btn" class="home-sq" onclick="showTop()" style="--c:#f6e05e, #d69e2e"><span class="hs-pic">🏆</span><span class="hs-name">המובילים</span></button>
+                <button type="button" id="settings-btn" class="home-sq" onclick="openSettings()" style="--c:#a0aec0, #4a5568"><span class="hs-pic">⚙️</span><span class="hs-name">הגדרות</span></button>
+            </div>
+        </div>
+
+        <div id="start-screen" style="display:none;">
+            <div class="learn-head mode-head">
+                <button type="button" id="start-back" class="action-btn" onclick="showHome()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
+                <div id="mode-title"></div>
+            </div>
+            <div id="start-stats-slot"></div>
+            <button type="button" id="shop-btn" onclick="openShop()" aria-label="חנות" title="חנות">🏪</button>
+            <div id="menu-stats" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:-4px 0 6px;">
                 <div id="grand-total" style="font-weight:bold;color:#2b6cb0;"></div>
                 <div id="menu-topics" title="נושאים שהושלמו (ירוקים) בכל הרמות" style="font-weight:bold;color:#2f855a;white-space:nowrap;"></div>
                 <div id="menu-fire" title="ימים ברצף: כל יום שמשחקים (מסיימים בוחן) מוסיף 🔥. מ-10 ימים ברצף הנקודות בסוף כל בוחן כפולות!" style="font-weight:bold;color:#dd6b20;white-space:nowrap;"></div>
@@ -1080,6 +1107,14 @@
             </div>
         </div>
 
+        <div id="settings-screen" style="display:none;">
+            <div class="learn-head">
+                <button type="button" id="settings-back" class="action-btn" onclick="showHome()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
+                <div id="settings-title">⚙️ הגדרות</div>
+            </div>
+            <div id="settings-body"></div>
+        </div>
+
         <div id="box-toast" role="status"></div>
         <div id="avatar-fx" aria-hidden="true"></div>
 
@@ -1114,7 +1149,7 @@
 
         <div id="top-screen" style="display:none;">
             <div class="learn-head">
-                <button type="button" id="top-back" class="action-btn" onclick="showStart()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
+                <button type="button" id="top-back" class="action-btn" onclick="showHome()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
                 <div id="top-title">🏆 10 השחקנים המובילים</div>
             </div>
             <div class="top-scope" role="radiogroup" aria-label="של מי לראות">
@@ -1130,7 +1165,7 @@
 
         <div id="friends-screen" style="display:none;">
             <div class="learn-head">
-                <button type="button" id="friends-back" class="action-btn" onclick="showStart()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
+                <button type="button" id="friends-back" class="action-btn" onclick="showHome()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
                 <div id="friends-title">👫 החברים שלי</div>
             </div>
             <div id="fr-add">
@@ -1163,7 +1198,7 @@
 
         <div id="shop-screen" style="display:none;">
             <div class="learn-head">
-                <button type="button" id="shop-back" class="action-btn" onclick="showStart()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
+                <button type="button" id="shop-back" class="action-btn" onclick="shopBack()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
                 <div id="shop-title">🛒 החנות</div>
                 <div id="shop-balance"></div>
             </div>
@@ -1270,7 +1305,8 @@
         function reloadIfReady() {
             if (!updateReady) return;
             const start = document.getElementById("start-screen"), a = document.activeElement;
-            if (!start || getComputedStyle(start).display === "none" || document.querySelector("[data-dialog]")) return;
+            const home = document.getElementById("home-screen");
+            if (!start || (getComputedStyle(start).display === "none" && getComputedStyle(home).display === "none") || document.querySelector("[data-dialog]")) return;
             if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA")) return;
             updateReady = false; clearInterval(updateTimer);
             location.reload();
@@ -1750,7 +1786,7 @@
 
         function beginGame(words) {
             wordsData = fullWords = words;
-            document.getElementById("start-screen").style.display = "none";
+            hideMenus();
             restartGame();
         }
 
@@ -1841,7 +1877,7 @@
         const gEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
         function openGames() {
-            document.getElementById("start-screen").style.display = "none";
+            hideMenus();
             document.getElementById("games-screen").style.display = "flex";
             saveSession("games");
             gamesMenu();
@@ -1852,7 +1888,7 @@
             try { speechSynthesis.cancel(); } catch (e) {}
         }
         // the games' back button: from a game to the list of games, from the list to the main screen
-        function gamesBack() { if (curGame) gamesMenu(); else showStart(); }
+        function gamesBack() { if (curGame) gamesMenu(); else showHome(); }
 
         // how far to the next 🎁: a game with 4 ⭐ or more counts
         const goodText = () => `🎁 ${goodLeft()}/${GOOD_GAMES} משחקים עם ${GOOD_MIN} ⭐ ומעלה – ובונוס של ${GOOD_BONUS} מטבעות`;
@@ -1860,7 +1896,7 @@
             stopGame();
             document.getElementById("games-title").textContent = "🎮 משחקים";
             const body = gBody();
-            body.replaceChildren(gEl("p", "games-note", gameSourceText() + (gameFromList() ? ` (${rows.filter(r => r.en.trim() && r.he.trim()).length} מילים)` : " (אפשר להחליף רמה במסך הראשי)")));
+            body.replaceChildren(gEl("p", "games-note", gameSourceText() + (gameFromList() ? ` (${rows.filter(r => r.en.trim() && r.he.trim()).length} מילים)` : " (אפשר להחליף רמה בריבוע 📚 לימוד)")));
             const grid = gEl("div", "games-menu");
             for (const g of GAMES) {
                 const b = gEl("button", "game-card");
@@ -1892,7 +1928,7 @@
                 seenEn.add(en); seenHe.add(w.he); return true;
             }));
             if (pool.length < g.min) {   // a short list: say how many words this game needs
-                const msg = gEl("p", "games-note", `למשחק הזה צריך לפחות ${g.min} ${g.min === 1 ? "מילה מתאימה" : "מילים מתאימות"} ברשימה${g.id === "spell" ? " (מילה של 3–7 אותיות)" : g.id === "missing" ? " (מילה של 3–8 אותיות)" : g.id === "picture" ? " עם תמונה (יש תמונות במילים של לשונית הלימוד)" : ""}. אפשר להוסיף מילים ברשימה במסך הראשי.`);
+                const msg = gEl("p", "games-note", `למשחק הזה צריך לפחות ${g.min} ${g.min === 1 ? "מילה מתאימה" : "מילים מתאימות"} ברשימה${g.id === "spell" ? " (מילה של 3–7 אותיות)" : g.id === "missing" ? " (מילה של 3–8 אותיות)" : g.id === "picture" ? " עם תמונה (יש תמונות במילים של ריבוע הלימוד)" : ""}. אפשר להוסיף מילים ברשימה בריבוע שלה במסך הבית.`);
                 msg.id = "game-few";
                 const back = gEl("button", "btn-restart", "🎮 משחקים"); back.type = "button"; back.onclick = () => gamesMenu();
                 gBody().replaceChildren(msg, back);
@@ -1966,7 +2002,7 @@
                 b.onclick = () => {
                     if (token !== gameToken || open.length === 2 || b.classList.contains("open") || b.classList.contains("done")) return;
                     b.classList.add("open");
-                    if (c.en) { const en = gEl("span", "mem-en", c.w.en); en.dir = "ltr"; b.replaceChildren(en); speakText(c.w.en); }
+                    if (c.en) { const en = gEl("span", "mem-en", c.w.en); en.dir = "ltr"; b.replaceChildren(en); sayAuto("memory", [c.w.en]); }
                     else b.replaceChildren(gEl("span", "mem-he", c.w.he));
                     open.push(b);
                     if (open.length < 2) return;
@@ -2022,7 +2058,7 @@
                 }
                 box.append(gEl("div", "g-progress", `${round + 1}/${words.length}`), gEl("div", "spell-pic", w.pic || ""), gEl("div", "spell-he", w.he), say, slots, tiles);
                 gBody().replaceChildren(box);
-                speakText(word);   // the English word is said at the start of the round
+                sayAuto("spell", [word]);   // the English word is said at the start of the round
             };
             next();
         }
@@ -2078,8 +2114,8 @@
                 en.dir = "ltr";
                 const tap = cell => {
                     if (token !== gameToken || cell.disabled) return;
-                    if (!picked || picked === cell) { picked && picked.classList.remove("sel"); picked = picked === cell ? null : cell; picked && picked.classList.add("sel"); if (picked && picked.dataset.side === "en") speakText(picked.textContent); return; }
-                    if (picked.dataset.side === cell.dataset.side) { picked.classList.remove("sel"); picked = cell; cell.classList.add("sel"); if (cell.dataset.side === "en") speakText(cell.textContent); return; }
+                    if (!picked || picked === cell) { picked && picked.classList.remove("sel"); picked = picked === cell ? null : cell; picked && picked.classList.add("sel"); if (picked && picked.dataset.side === "en") sayAuto("match", [picked.textContent]); return; }
+                    if (picked.dataset.side === cell.dataset.side) { picked.classList.remove("sel"); picked = cell; cell.classList.add("sel"); if (cell.dataset.side === "en") sayAuto("match", [cell.textContent]); return; }
                     const a = picked; picked = null; a.classList.remove("sel");
                     if (a.dataset.k === cell.dataset.k) {
                         for (const x of [a, cell]) { x.classList.add("done"); x.disabled = true; }
@@ -2129,7 +2165,7 @@
                 }
                 box.append(gEl("div", "g-progress", `${round + 1}/${words.length}`), gEl("div", "spell-pic", w.pic || ""), gEl("div", "spell-he", w.he), shown, answers);
                 gBody().replaceChildren(box);
-                speakText(word);   // the English word is said at the start of the round
+                sayAuto("missing", [word]);   // the English word is said at the start of the round
             };
             next();
         }
@@ -2163,7 +2199,7 @@
                 const say = gEl("button", "g-speak", "🔊"); say.type = "button"; say.setAttribute("aria-label", "השמעת המילה"); say.onclick = () => speakText(w.en);
                 box.append(gEl("div", "g-progress", `${round + 1}/${words.length}`), gEl("div", "pic-big", w.pic), he, say, answers);
                 gBody().replaceChildren(box);
-                speakText(w.en);   // the English word is said at the start of the round
+                sayAuto("picture", [w.en]);   // the English word is said at the start of the round
             };
             next();
         }
@@ -2197,7 +2233,7 @@
                 const say = gEl("button", "g-speak", "🔊"); say.type = "button"; say.setAttribute("aria-label", "השמעת המילה"); say.onclick = () => speakText(w.en);
                 box.append(gEl("div", "g-progress", `${round + 1}/${ROUNDS}`), gEl("p", "games-note", "פוצצו את הבועה של המילה באנגלית"), gEl("div", "spell-he bub-he", w.he), say, sky);
                 gBody().replaceChildren(box);
-                speakText(w.en);   // the English word is said at the start of the round
+                sayAuto("bubbles", [w.en]);   // the English word is said at the start of the round
             };
             next();
         }
@@ -2247,7 +2283,7 @@
         let topToken = 0, topBy = "earned", topScope = "all";
         async function showTop(by = "earned", scope = friends.length ? "friends" : "all") {   // opens on my friends (everyone when there are none yet)
             topBy = by; topScope = scope;
-            document.getElementById("start-screen").style.display = "none";
+            hideMenus();
             document.getElementById("top-screen").style.display = "flex";
             saveSession("top");
             for (const k of ["earned", "topics"]) document.getElementById("top-tab-" + k).setAttribute("aria-selected", String(k === by));
@@ -2334,7 +2370,7 @@
         const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
         let frTimer = 0, frToken = 0, frSearchToken = 0, frSearchTimer = 0;
         function showFriends() {
-            document.getElementById("start-screen").style.display = "none";
+            hideMenus();
             document.getElementById("friends-screen").style.display = "flex";
             saveSession("friends");
             document.getElementById("fr-search").value = "";
@@ -2452,7 +2488,7 @@
         if (firstRun && !playerName) {
             const nameAsk = setInterval(() => {
                 if (playerName) return clearInterval(nameAsk);
-                if (document.querySelector("[data-dialog]") || document.getElementById("start-screen").style.display === "none") return;
+                if (document.querySelector("[data-dialog]") || (document.getElementById("start-screen").style.display === "none" && document.getElementById("home-screen").style.display === "none")) return;
                 clearInterval(nameAsk); try { localStorage.setItem("englishquiz-name-asked", "1"); } catch (e) {} askName(false, true);
             }, 800);
         }
@@ -2631,16 +2667,78 @@
         }
         if (!("speechSynthesis" in window)) document.addEventListener("DOMContentLoaded", () => { for (const id of ["speak-btn", "learn-speak"]) { const b = document.getElementById(id); if (b) b.style.display = "none"; } });
 
-        function showStart() {
+        // back to a menu: everything else closes
+        function leaveToMenu() {
             collectCoins();   // a box left closed on the result screen: its points are added anyway
             stepQuiz = null;
             if (themePreview) { themePreview = null; applyShop(); }   // out of the shop: back to the background that was bought
             showDaily();   // (a day may have passed while the app was open)
             for (const id of ["summary-screen", "game-screen", "learn-screen", "learn-done-screen", "shop-screen", "top-screen", "friends-screen", "house-screen", "games-screen"]) document.getElementById(id).style.display = "none";
+            hideMenus();
             if (curGame) stopGame();   // 🎮 leaving a game stops its timers
+        }
+        function hideMenus() { for (const id of ["home-screen", "start-screen", "settings-screen"]) document.getElementById(id).style.display = "none"; }
+        // the counters under the name (points, topics, 🔥, 🧊, 🪄) show on the home screen and in the inner page
+        const placeStats = slot => document.getElementById(slot).append(document.getElementById("menu-stats"));
+        const MODE_TITLES = { category: "📚 לימוד", random: "🎲 מילים אקראיות", picture: "📷 מילים מתמונה" };
+        // the inner page: learning by topics, random words or words from a picture (one of the home screen's squares)
+        function showStart() {
+            leaveToMenu();
+            placeStats("start-stats-slot");
+            document.getElementById("mode-title").textContent = MODE_TITLES[mode] || "";
             document.getElementById("start-screen").style.display = "flex";
             if (mode === "category") renderPath();
-            saveSession("start");
+            saveSession("mode");
+        }
+        function openMode(m) { setMode(m); showStart(); }
+        // 🏠 the home screen
+        function showHome() {
+            leaveToMenu();
+            placeStats("home-stats-slot");
+            document.getElementById("home-screen").style.display = "flex";
+            saveSession("home");
+        }
+        // ⚙️ settings: which places read aloud by themselves (each can be turned off)
+        const SETTINGS_KEY = "englishquiz-settings";
+        let settings = {};
+        try { const v = JSON.parse(localStorage.getItem(SETTINGS_KEY)); if (v && typeof v === "object") settings = v; } catch (e) {}
+        if (!settings.quiet || typeof settings.quiet !== "object") settings.quiet = {};
+        const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} };
+        const QUIET_PLACES = [
+            { title: "📖 לימוד", items: [["learn", "הקראת המילה בכל כרטיס לימוד"]] },
+            { title: "🎮 משחקים", items: [["memory", "🃏 זיכרון: הקראת המילה כשהופכים קלף"], ["spell", "🔤 איות: הקראת המילה בתחילת כל סיבוב"],
+                ["match", "🔗 התאמה: הקראת המילה כשבוחרים אותה"], ["missing", "🧩 אות חסרה: הקראת המילה"], ["picture", "🖼️ מה בתמונה?: הקראת המילה"], ["bubbles", "🫧 בועות: הקראת המילה"]],
+              note: "👂 במשחק השמיעה ההקראה היא המשחק עצמו, אז שם היא תמיד פועלת" },
+            { title: "🐶 הדמויות", items: [["chars", "הדמויות מדברות כשלוחצים עליהן"]] },
+            { title: "⚔️ קרבות", items: [["battleWord", "הקראת המילה בכל שאלה"], ["battleWin", "קריאת הניצחון בסוף הקרב"]] },
+        ];
+        const isQuiet = k => !!settings.quiet[k];
+        // reads aloud unless that place was turned off in the settings
+        const sayAuto = (k, texts) => isQuiet(k) ? Promise.resolve() : speakTexts(texts);
+        function openSettings() {
+            leaveToMenu();
+            document.getElementById("settings-screen").style.display = "flex";
+            renderSettings();
+            saveSession("settings");
+        }
+        function renderSettings() {
+            const body = document.getElementById("settings-body"), keys = QUIET_PLACES.flatMap(p => p.items.map(i => i[0]));
+            const allOff = keys.every(isQuiet);
+            const tog = (on, label, click) => { const b = gEl("button", "set-tog", on ? "🔊 פועל" : "🔇 כבוי"); b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", label); b.onclick = click; return b; };
+            const all = gEl("button", "action-btn set-all", allOff ? "🔊 הפעלת כל ההקראות" : "🔇 השתקת כל ההקראות האוטומטיות");
+            all.type = "button"; all.id = "set-all";
+            all.onclick = () => { for (const k of keys) settings.quiet[k] = !allOff; saveSettings(); renderSettings(); };
+            const head = gEl("p", "set-note", "הקראה אוטומטית = המילה נשמעת לבד. כפתור ה-🔊 ליד מילה תמיד עובד.");
+            body.replaceChildren(head, all, ...QUIET_PLACES.map(p => {
+                const sec = gEl("div", "set-sec"); sec.append(gEl("h3", "", p.title));
+                for (const [k, label] of p.items) {
+                    const row = gEl("div", "set-row"); row.dataset.k = k;
+                    row.append(gEl("span", "", label), tog(!isQuiet(k), label, () => { settings.quiet[k] = !isQuiet(k); saveSettings(); renderSettings(); }));
+                    sec.append(row);
+                }
+                if (p.note) sec.append(gEl("div", "set-note", p.note));
+                return sec;
+            }));
         }
 
         let ocrWorker = null;
@@ -3441,7 +3539,7 @@
             });
             stepQuiz = { level, index: -1, steps, exam: tier };
             learn = null;
-            document.getElementById("start-screen").style.display = "none";
+            hideMenus();
             beginGame(game);
         }
 
@@ -3456,7 +3554,7 @@
             openLearnScreen();
         }
         function openLearnScreen() {
-            for (const id of ["start-screen", "learn-done-screen", "summary-screen", "game-screen"]) document.getElementById(id).style.display = "none";
+            hideMenus(); for (const id of ["learn-done-screen", "summary-screen", "game-screen"]) document.getElementById(id).style.display = "none";
             const back = document.getElementById("learn-back");
             back.textContent = learn.list ? "→ חזרה" : "→ מסלול";
             back.setAttribute("aria-label", learn.list ? "חזרה" : "חזרה למסלול");
@@ -3480,7 +3578,7 @@
             document.getElementById("learn-word").textContent = w.en;
             document.getElementById("learn-meaning").textContent = w.he;   // always the word bank's meaning (a meaning saved on the device is not used here)
             updateLearnNav();
-            speakText(w.en);
+            sayAuto("learn", [w.en]);
             saveSession("learn");
         }
 
@@ -3513,7 +3611,7 @@
             const steps = learnSteps(words);
             if (!steps[index]) return;
             learn = { level, index, steps, step: steps[index], i: 0 };
-            document.getElementById("start-screen").style.display = "none";
+            hideMenus();
             startStepQuiz();
         }
 
@@ -3746,7 +3844,7 @@
                 const anim = el.animate(g.keys, { duration: g.ms, easing: "ease-in-out" });
                 avatarBurst(g.fx, 8, el, true);
                 summarySay(`${picPrefix(av)}${g.say}`, g.he);
-                await Promise.all([anim.finished.catch(() => {}), speakTexts([g.speak || g.say])]);
+                await Promise.all([anim.finished.catch(() => {}), sayAuto("chars", [g.speak || g.say])]);
             } finally {
                 summaryBusy = false;
                 summarySayLater();
@@ -4358,7 +4456,7 @@
             const a = SHOP_AVATARS.find(x => x.id === shop.avatar), t = SHOP_THEMES.find(x => x.id === (themePreview || shop.theme)) || SHOP_THEMES[0];
             putPic(document.getElementById("menu-avatar"), a);
             const sb = document.getElementById("shop-btn");   // a red count on the shop button while boxes wait to be opened
-            if (shop.boxes > 0) sb.dataset.boxes = shop.boxes; else delete sb.dataset.boxes;
+            for (const b of [sb, document.getElementById("home-shop")]) if (shop.boxes > 0) b.dataset.boxes = shop.boxes; else delete b.dataset.boxes;
             putPic(document.getElementById("game-avatar"), a);
             showAvatarSky(a);
             showWands();
@@ -4804,10 +4902,10 @@
                 const spin = el.animate(AVATAR_MOVES.dizzy, { duration: 1400, easing: "ease-in-out" });
                 avatarBurst(["💫", "⭐", "😵‍💫"], 12, el.id === "menu-avatar" ? null : el, el.id !== "menu-avatar");
                 bubble(`${picPrefix(a)}Whoa, I'm dizzy!`, "וואו, הסתחררתי!");
-                await Promise.all([moved(spin), speakTexts(["Whoa, I'm dizzy!"])]);
+                await Promise.all([moved(spin), sayAuto("chars", ["Whoa, I'm dizzy!"])]);
                 document.getElementById("avatar-bubble").classList.remove("on");
                 document.getElementById("house-say").classList.remove("on");
-                await Promise.all([openGif(a, "headache", GIF_SCENES.headache.say), speakTexts([GIF_SCENES.headache.say])]);
+                await Promise.all([openGif(a, "headache", GIF_SCENES.headache.say), sayAuto("chars", [GIF_SCENES.headache.say])]);
                 return;
             }
             const move = el.animate(AVATAR_MOVES[fx.move] || AVATAR_MOVES.hop, { duration: fx.move === "spin" || fx.move === "flip" ? 700 : 900, easing: "ease-in-out" });
@@ -4820,10 +4918,10 @@
                 let k; do k = Math.floor(Math.random() * fx.says.length); while (fx.says.length > 1 && k === fx.lastSay);
                 fx.lastSay = k;
                 const [en, he] = fx.says[k];
-                await Promise.all([moved(move), openGif(a, scene, en, 5000, he), speakTexts([en])]);
+                await Promise.all([moved(move), openGif(a, scene, en, 5000, he), sayAuto("chars", [en])]);
                 return;
             }
-            await Promise.all([moved(move), openGif(a, scene, fx.say + " " + say, 5000, (AVATAR_SAY_HE[a.id] ? AVATAR_SAY_HE[a.id] + " " : "") + GIF_SCENES[scene].he), speakTexts([fx.say, say])]);
+            await Promise.all([moved(move), openGif(a, scene, fx.say + " " + say, 5000, (AVATAR_SAY_HE[a.id] ? AVATAR_SAY_HE[a.id] + " " : "") + GIF_SCENES[scene].he), sayAuto("chars", [fx.say, say])]);
         }
 
         // 🌍 The characters' world (tapping the character on the main page opens it): lands side by side, scrolled sideways.
@@ -4882,7 +4980,7 @@
             return [...body.querySelectorAll(".w-char:not(.locked)")].filter(b => { const r = b.getBoundingClientRect(); return r.right > br.left && r.left < br.right; }); };
 
         function showHouse(view = "menu") {   // (opens on the two squares: 🌍 worlds / ⚔️ battles)
-            document.getElementById("start-screen").style.display = "none";
+            hideMenus();
             document.getElementById("house-screen").style.display = "flex";
             houseView = "";
             houseMode(view);
@@ -5027,13 +5125,13 @@
             b.taps = (b.taps || 0) + 1;
             if (b.taps % 3 === 0) {
                 worldBubble(b, a, "Dance time! 💃", "זמן לרקוד!");
-                speakTexts(["Dance time!"]);
+                sayAuto("chars", ["Dance time!"]);
                 danceMoves(pic);
                 return;
             }
             const [en, he] = fx.says ? fx.says[Math.floor(Math.random() * fx.says.length)] : [fx.say, AVATAR_SAY_HE[a.id] || ""];
             worldBubble(b, a, en, he);
-            speakTexts([en]);
+            sayAuto("chars", [en]);
             pic.animate(AVATAR_MOVES[fx.move] || AVATAR_MOVES.hop, { duration: 900, easing: "ease-in-out" });
             avatarBurst(fx.fx, 8, pic, true);
         }
@@ -5065,7 +5163,7 @@
             for (const el of [b, near.o]) el.querySelector(".w-pic").animate(AVATAR_MOVES.bighop, { duration: 700, easing: "ease-out" });
             avatarBurst(["💕", "🙌", "✨", "🤝"], 10, b.querySelector(".w-pic"), true);
             worldBubble(b, a, "Best friends! 💕", `${a.name} ו${other.name} חברים!`);
-            speakTexts(["Best friends!"]);
+            sayAuto("chars", ["Best friends!"]);
         }
         // ✨ now and then one of them (in sight) does its own trick
         function houseTrick() {
@@ -5082,7 +5180,7 @@
             if (!seen.length) return houseSay("", "עוד אין פה דמויות – הביאו דמות ראשונה! 🛍️");
             confetti(2500);
             houseSay("Party time! 🎉", "מסיבה! כולם רוקדים!");
-            speakTexts(["Party time!"]);
+            sayAuto("chars", ["Party time!"]);
             seen.forEach((b, k) => setTimeout(() => danceMoves(b.querySelector(".w-pic")), k * 120));
         }
         function houseTidy() { worldSpots = {}; saveWorld(); renderHouse(); houseSay("", "🔄 כולם חזרו הביתה!"); }
@@ -5154,7 +5252,7 @@
         }
         // ← back: from a battle to choosing the characters, from choosing (or the worlds) to the two squares, from there to the main screen
         function houseBack() {
-            if (houseView === "menu") return showStart();
+            if (houseView === "menu") return showHome();
             if (houseView === "battle" && battleOn) { battleToken++; try { speechSynthesis.cancel(); } catch (e) {} battlePick(); updateBackTrap(); }
             else houseMode("menu");
         }
@@ -5293,7 +5391,7 @@
                 if (!alive()) return;
                 side[w].fig.animate([{ transform: "translateY(0)" }, { transform: "translateY(-26px)" }, { transform: "translateY(0)" }], { duration: 450, iterations: 3 });
                 avatarBurst(["🏆", "🎉", "⭐", "✨"], 18, side[w].fig, true);
-                speakTexts([AVATAR_FX[win.id]?.say || "I win!"]);
+                sayAuto("battleWin", [AVATAR_FX[win.id]?.say || "I win!"]);
                 let line = `🏆 ${win.name} ניצח${w ? " 🔴" : " 🔵"}!`;
                 if (w === 0) {   // 🔵 won: +1 🏆, toward its next level
                     const before = battleLv(A.id);
@@ -5344,7 +5442,7 @@
                 }
                 q.dataset.word = w.en;
                 q.replaceChildren(head, ans);
-                speakText(w.en);
+                sayAuto("battleWord", [w.en]);
             };
             next();
         }
@@ -5411,12 +5509,15 @@
             document.getElementById("avatar-bubble").classList.remove("on");
         }
 
+        let shopFrom = "home";   // where the shop's back button goes: "home" or "mode" (the inner page)
+        function shopBack() { if (shopFrom === "mode") showStart(); else showHome(); }
         function openShop() {
+            shopFrom = getComputedStyle(document.getElementById("start-screen")).display !== "none" ? "mode" : "home";
             shopConfirm = null;
             showDaily();
             document.getElementById("shop-msg").textContent = "";
             document.getElementById("box-pic").textContent = "🎁";
-            document.getElementById("start-screen").style.display = "none";
+            hideMenus();
             document.getElementById("shop-screen").style.display = "flex";
             renderShop();
             saveSession("shop");
@@ -5560,7 +5661,8 @@
                 });
                 // the summary is saved as it is shown: showing it again would add its points to the total a second time
                 if (screen === "summary") s.html = document.getElementById("summary-screen").innerHTML;
-            } else if (screen === "house") s.view = houseView === "world" ? "world" : houseView === "battle" ? "battle" : "menu";   // (a battle reopens on choosing)
+            } else if (screen === "shop") s.from = shopFrom;   // (its back button goes there)
+            else if (screen === "house") s.view = houseView === "world" ? "world" : houseView === "battle" ? "battle" : "menu";   // (a battle reopens on choosing)
             else if ((screen === "learn" || screen === "learn-done") && learn) s.learn = learn.list ? { list: true, i: learn.i } : { level: learn.level, index: learn.index, i: learn.i };
             try { localStorage.setItem("englishquiz-session", JSON.stringify(s)); } catch (e) {}
         }
@@ -5570,17 +5672,19 @@
             try { s = JSON.parse(localStorage.getItem("englishquiz-session")); } catch (e) {}
             // points still in a closed surprise box: it waits only if the app reopens on that result screen
             if (pendingCoins && !(s && s.screen === "summary" && s.html)) collectCoins();
-            if (!s || !s.screen || s.screen === "start") return;
+            if (!s || !s.screen || s.screen === "start" || s.screen === "home") return;
+            if (s.screen === "mode") return showStart();
+            if (s.screen === "settings") return openSettings();
             try {
-                if (s.screen === "shop") return openShop();
+                if (s.screen === "shop") { openShop(); shopFrom = s.from === "mode" ? "mode" : "home"; saveSession("shop"); updateBackTrap(); return; }
                 if (s.screen === "top") return showTop();
                 if (s.screen === "friends") return showFriends();
                 if (s.screen === "house") return showHouse(["world", "battle"].includes(s.view) ? s.view : "menu");
                 if (s.screen === "games") return openGames();
                 const lv = (s.step || s.learn || {}).level;
                 const steps = lv ? learnSteps(await loadLevel(lv)) : null;   // the learning path's steps (needs the word bank)
-                if (getComputedStyle(document.getElementById("start-screen")).display === "none") return;   // the user already moved on
-                const hide = () => document.getElementById("start-screen").style.display = "none";
+                if (getComputedStyle(document.getElementById("home-screen")).display === "none") return;   // the user already moved on
+                const hide = () => hideMenus();
                 if ((s.screen === "learn" || s.screen === "learn-done") && s.learn && s.learn.list) {   // the list's words, read again
                     const res = parseWords(document.getElementById("words-input").value);
                     if (res.error) return;
@@ -5646,13 +5750,16 @@
         let backTrap = 0, skipPops = 0;
         function backNeed() {
             const dialog = !!document.querySelector("[data-dialog]");
-            if (shownEl("start-screen")) return dialog ? 1 : 0;
-            let n = 1;
+            if (shownEl("home-screen")) return dialog ? 1 : 0;
+            if (shownEl("start-screen")) return dialog ? 2 : 1;
+            let n = fromMode() ? 2 : 1;
             if (shownEl("house-screen") && houseView === "world") n = 2;
             else if (shownEl("house-screen") && houseView === "battle") n = battleOn ? 3 : 2;
             return n;   // (a pop-up on another screen uses the same entry, as before)
         }
         const shownEl = id => getComputedStyle(document.getElementById(id)).display !== "none";
+        // a screen opened from the inner page: back goes to the inner page (not to the home screen)
+        const fromMode = () => ["game-screen", "summary-screen", "learn-screen", "learn-done-screen"].some(shownEl) || (shownEl("shop-screen") && shopFrom === "mode");
         function updateBackTrap() {
             const need = backNeed();
             while (backTrap < need) history.pushState({ eq: ++backTrap }, "");
@@ -5666,19 +5773,21 @@
             else if (shownEl("game-screen")) leaveGame();
             else if (shownEl("games-screen") && curGame) gamesMenu();   // 🎮 from a game: back to the list of games
             else if (shownEl("house-screen") && houseView !== "menu") houseBack();   // 🏠 the characters' page: one step back
-            else if (!shownEl("start-screen")) showStart();
+            else if (fromMode()) showStart();
+            else if (!shownEl("home-screen")) showHome();
             updateBackTrap();                        // still needed (e.g. the "leave the quiz?" pop-up): set it again
         });
         // any screen change or pop-up updates the trap
         const trapWatch = new MutationObserver(updateBackTrap);
         trapWatch.observe(document.body, { childList: true });
-        for (const id of ["start-screen", "game-screen", "summary-screen", "learn-screen", "learn-done-screen", "shop-screen", "top-screen", "friends-screen", "house-screen", "games-screen"])
+        for (const id of ["home-screen", "settings-screen", "start-screen", "game-screen", "summary-screen", "learn-screen", "learn-done-screen", "shop-screen", "top-screen", "friends-screen", "house-screen", "games-screen"])
             trapWatch.observe(document.getElementById(id), { attributes: true, attributeFilter: ["style"] });
         // 🐾 no wandering character during a quiz or a learning card (body.busy hides it)
         const markBusy = () => document.body.classList.toggle("busy", shownEl("game-screen") || shownEl("learn-screen") || shownEl("games-screen") || shownEl("house-screen"));
         const busyWatch = new MutationObserver(markBusy);
         for (const id of ["game-screen", "learn-screen", "games-screen", "house-screen"]) busyWatch.observe(document.getElementById(id), { attributes: true, attributeFilter: ["style"] });
         markBusy();
+        placeStats("home-stats-slot");   // (the counters start on the home screen)
         restoreSession().finally(() => { if (pendingCoins && !shownEl("summary-screen")) collectCoins(); });   // a box can only wait on its result screen
     </script>
     <script type="module">
