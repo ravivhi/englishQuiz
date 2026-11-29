@@ -107,11 +107,14 @@ const FIXTURES = {
   }],
 };
 
-// which tests: none = the fast ones (run on the computer before a push); "slow" = the slow ones (GitHub runs them after
-// every push, .github/workflows/tests.yml); "all" = every test; or one test's name
+// which tests: none = the fast ones; "slow" = the slow ones; "all" = every test; "core" = a short check of the shared basics
+// (main screen, back, saving, updates - ~15s); or test names. Several can be joined with commas: "core,pictures,shop".
+// run-parallel.mjs runs a selection split over a few browsers at once (GitHub runs "all" that way after every push).
 const only = process.argv[2];
 const SLOW = new Set(['list', 'pairs', 'learn', 'keep']);   // OCR of photos, the whole learning path, app updates (each 45s-2.5min)
-const wanted = name => !only ? !SLOW.has(name) : only === 'slow' ? SLOW.has(name) : only === 'all' || only === name;
+const CORE = new Set(['layout', 'back', 'persist', 'phoneback', 'keep']);
+const picks = (only || 'fast').split(',').map(s => s.trim()).filter(Boolean);
+const wanted = name => picks.some(p => p === 'all' || p === name || (p === 'fast' && !SLOW.has(name)) || (p === 'slow' && SLOW.has(name)) || (p === 'core' && CORE.has(name)));
 const chromePath = [
   process.env.CHROME_PATH,
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -3010,7 +3013,7 @@ try {
     if (!wanted(name)) continue;
     await run(); ran++;
   }
-  if (!ran) { console.error(`Nothing ran (known tests: ${Object.keys(TESTS).join(', ')}; or slow / all).`); process.exitCode = 2; }
+  if (!ran) { console.error(`Nothing ran (known tests: ${Object.keys(TESTS).join(', ')}; or fast / slow / all / core, comma-separated).`); process.exitCode = 2; }
 } finally {
   await browser.close();
   server.close();

@@ -1,7 +1,8 @@
-# Runs the slow browser tests on GitHub after every push (the fast ones run on the computer before the push):
-#   node tests/ocr-test.mjs slow
+# Runs ALL the browser tests (fast and slow) on GitHub after every push, 4 at a time. On the computer only the tests
+# for the change (plus "core") run before a push, so this is where everything else gets checked:
+#   node tests/run-parallel.mjs all -j 4
 # Chrome comes with the ubuntu runner. Tests never reach the real Firebase (they stub it).
-name: Slow tests
+name: All tests
 
 on:
   push:
@@ -15,9 +16,9 @@ on:
   workflow_dispatch:
     inputs:
       which:
-        description: 'Which tests: slow (default), all, or one test name'
+        description: 'Which tests: all (default), fast, slow, core, or test names joined with commas'
         required: false
-        default: slow
+        default: all
 
 # one run at a time; a push while one runs waits for it (cancelling would let frequent pushes skip the tests)
 concurrency:
@@ -48,4 +49,4 @@ jobs:
         env:
           CHROME_PATH: /usr/bin/google-chrome
           TZ: Asia/Jerusalem
-        run: node ocr-test.mjs "${{ github.event.inputs.which || 'slow' }}"
+        run: node run-parallel.mjs "${{ github.event.inputs.which || 'all' }}" -j 4
