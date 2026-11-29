@@ -2267,6 +2267,7 @@ async function testName() {
   await page.click('#player-name');
   await page.waitForSelector('#name-dialog input', { timeout: 3000 });
   check(await page.evaluate(() => document.activeElement === document.querySelector('#name-dialog input')), 'tapping it opens a box with the cursor in the name field');
+  check(await page.$eval('#name-dialog input', i => i.maxLength) === 16, 'a name is at most 16 letters');
   await page.type('#name-dialog input', '  נועה  ');
   await page.click('#name-dialog [type=submit]');
   b = await btn();
@@ -2379,11 +2380,20 @@ async function testTop() {
   check(trows[0].av === (await page.evaluate(() => SHOP_AVATARS[0].pic)) && trows[1].img, `each line shows the player's character (${trows[0].av}, a drawn one as a picture)`);
   check(rows.every(x => !x.text.includes('💜')), 'no purple topics: no 💜 on the line');
   await page.evaluate(() => {
-    window.cloud.top = async () => Array.from({ length: 10 }, (_, i) => ({ name: i === 3 ? 'נועה' : `שחקן${i + 1}`, points: 1000 - i * 50, topics: 20 - i }));
+    window.cloud.top = async () => Array.from({ length: 10 }, (_, i) => ({ name: i === 3 ? 'נועה' : i === 5 ? 'אלכסנדרה בת שבע כהן' : i === 6 ? 'Maximilian Alexander' : `שחקן${i + 1}`, points: 100000 - i * 50, topics: 20 - i }));
   });
   await page.click('#top-tab-earned');
   await page.waitForFunction(() => document.querySelectorAll('#top-screen .top-list li').length === 10, { timeout: 3000 });
   check(true, 'back on the points tab, the points list again');
+  // long names: a smaller font, so the whole name shows
+  const fit = await page.$$eval('#top-screen .top-list .t-name', ns => ns.map(n => ({ t: n.textContent, all: n.scrollWidth <= n.clientWidth + 1 && n.scrollHeight <= n.clientHeight + 1, small: !!n.style.fontSize, two: n.style.whiteSpace === 'normal' })));
+  check(fit.filter(x => x.t.length > 15).every(x => x.all && x.small) && fit.filter(x => x.t.length < 8).every(x => !x.small), `long names get a smaller font and show whole; short ones stay as they are (${fit.filter(x => x.t.length > 15).map(x => x.t + (x.two ? ' (2 lines)' : '')).join(', ')})`);
+  // a 16-letter name (the longest a new name can be) fits on one line
+  await page.evaluate(() => { window.cloud.top = async () => [{ name: 'אלכסנדרה בת שבע', points: 12000, topics: 30 }, { name: 'Maximilian Smith', points: 9999, topics: 25 }]; });
+  await page.click('#top-tab-topics'); await page.click('#top-tab-earned');
+  await page.waitForFunction(() => document.querySelectorAll('#top-screen .top-list li').length === 2, { timeout: 3000 });
+  const fit16 = await page.$$eval('#top-screen .top-list .t-name', ns => ns.map(n => n.scrollWidth <= n.clientWidth + 1 && n.scrollHeight <= n.clientHeight + 1 && !!n.style.fontSize));
+  check(fit16.every(Boolean), 'a 16-letter name (the longest a new name can be) shows whole, in a smaller font');
   // the page is kept when the app is opened again
   await page.reload({ waitUntil: 'load' });
   await page.waitForFunction(() => getComputedStyle(document.getElementById('top-screen')).display !== 'none', { timeout: 3000 });

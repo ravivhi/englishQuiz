@@ -675,6 +675,10 @@
         .top-list .t-topics { flex-shrink: 0; color: #2f855a; font-weight: bold; font-size: 0.9rem; direction: ltr; }
         .top-list .t-by { font-size: 1.1rem; }
         .top-list .t-other { opacity: 0.55; font-size: 0.85rem; }
+        /* the small number beside the big one: its parts one under the other ("✅ 30" over "💜 12"), to leave the name more room */
+        .top-list .t-other.t-topics { font-size: 0.72rem; white-space: normal; max-width: 3.4em; text-align: center; line-height: 1.15; }
+        .top-list .t-name { overflow-wrap: anywhere; }
+        .top-list .t-part { display: inline-block; white-space: nowrap; }
         .top-tabs { display: flex; gap: 6px; margin: 0 0 10px; }
         /* everyone / my friends: a two-part switch above the tabs */
         .top-scope { display: flex; margin: 0 0 8px; padding: 3px; background: #edf2f7; border-radius: 14px; }
@@ -1780,10 +1784,10 @@
 
         // In-app confirm dialog (the browser's confirm() shows the site's address)
         // 👋 the child's name: typed once (tap the greeting under the title), saved on the device, used in the praise
-        const NAME_KEY = "englishquiz-player-name", NAME_MAX = 20;
+        const NAME_KEY = "englishquiz-player-name", NAME_MAX = 16;   // (names saved before, of up to 20 letters, stay as they are)
         const NAME_OK = /^[A-Za-z\u05D0-\u05EA ]*$/;   // a name has only Hebrew or English letters (and spaces between words)
         let playerName = "";
-        try { playerName = (localStorage.getItem(NAME_KEY) || "").trim().slice(0, NAME_MAX); } catch (e) {}
+        try { playerName = (localStorage.getItem(NAME_KEY) || "").trim().slice(0, 20); } catch (e) {}
         const praise = text => playerName ? `${text}, ${playerName}!` : `${text}!`;   // "כל הכבוד" → "כל הכבוד, נועה!"
         function showPlayerName() {
             const b = document.getElementById("player-name");
@@ -2276,7 +2280,7 @@
                 av.className = "t-av"; putPic(av, SHOP_AVATARS.find(x => x.id === p.avatar));   // the player's character (none: empty)
                 n.className = "t-name"; n.textContent = p.name;
                 pts.className = "t-pts"; pts.textContent = `⭐ ${p.points}`;
-                tp.className = "t-topics"; tp.textContent = `✅ ${p.topics}` + (p.purple ? ` 💜 ${p.purple}` : ""); tp.title = "נושאים שהושלמו (💜 בפעם השנייה)";
+                tp.className = "t-topics"; tp.append(gEl("span", "t-part", `✅ ${p.topics}`)); if (p.purple) tp.append(" ", gEl("span", "t-part", `💜 ${p.purple}`)); tp.title = "נושאים שהושלמו (💜 בפעם השנייה)";
                 // the number the list is sorted by is big; the other one small, beside it
                 (by === "topics" ? tp : pts).classList.add("t-by");
                 (by === "topics" ? pts : tp).classList.add("t-other");
@@ -2284,6 +2288,16 @@
                 ol.append(li);
             });
             body.replaceChildren(ol);
+            fitNames(ol);
+        }
+        // a long name gets a smaller font until it fits its line (down to 60%); a very long one (old names had up to 20
+        // letters) still too long then goes on to a 2nd line, so the whole name always shows
+        function fitNames(list) {
+            for (const n of list.querySelectorAll(".t-name")) {
+                n.style.fontSize = ""; n.style.whiteSpace = ""; n.style.lineHeight = "";
+                for (let k = 95; n.scrollWidth > n.clientWidth + 1 && k >= 60; k -= 5) n.style.fontSize = k / 100 + "em";
+                if (n.scrollWidth > n.clientWidth + 1) { n.style.whiteSpace = "normal"; n.style.lineHeight = "1.1"; }
+            }
         }
 
         // 👫 Friends: names picked from all the players in the cloud (a search box with a list of the matching names), kept
@@ -2335,6 +2349,7 @@
                 ol.append(li);
             }
             body.replaceChildren(ol);
+            fitNames(ol);
         }
         function closeFriendDrop() { const d = document.getElementById("fr-drop"); d.classList.remove("on"); d.replaceChildren(); frSearchToken++; }
         // the list under the search box: up to 10 names from the cloud that start with what was typed (all of them, from
