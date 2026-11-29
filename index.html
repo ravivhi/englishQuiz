@@ -544,6 +544,7 @@
                     font-size: 1.9rem; line-height: 1; padding: 0; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2); touch-action: manipulation; }
         #home-me:empty { display: none; }
         #home-me:disabled { opacity: 1; cursor: default; }
+        #house-stars:empty { visibility: hidden; }
         #house-stars { font-weight: bold; color: #b7791f; background: #fffbeb; border: 2px solid #f6e05e; border-radius: 12px; padding: 2px 8px; font-size: 0.9rem; white-space: nowrap; }
         #house-count { text-align: center; font-weight: bold; color: #553c9a; margin: 2px 0 4px; font-size: 0.95rem; }
         #house-count .hc-bar { height: 10px; border-radius: 6px; background: #e9d8fd; overflow: hidden; margin: 3px auto; max-width: 280px; }
@@ -1195,10 +1196,10 @@
         </div>
 
         <div id="house-screen" style="display:none;">
-            <div class="learn-head">
+            <div class="learn-head c-head">
+                <button type="button" id="house-back" class="action-btn" onclick="houseBack()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
                 <div id="house-title">🌍 עולם הדמויות</div>
                 <div id="house-stars"></div>
-                <button type="button" id="house-back" class="action-btn" onclick="houseBack()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
             </div>
             <div id="house-menu"><button type="button" id="house-go-world" class="h-sq world" onclick="houseMode('world')"><span class="h-sq-pic">🌍</span><span class="h-sq-name">עולמות</span><span class="h-sq-sub">כל הדמויות שלכם בארצות שלהן</span></button><button type="button" id="house-go-battle" class="h-sq battle" onclick="houseMode('battle')"><span class="h-sq-pic">⚔️</span><span class="h-sq-name">קרבות</span><span class="h-sq-sub">שתי דמויות נלחמות – ומשתדרגות!</span></button></div>
             <div id="battle-panel" style="display:none;"></div>

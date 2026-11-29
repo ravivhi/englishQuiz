@@ -1761,11 +1761,18 @@ async function testFriends() {
     && !(await page.$eval('#player-name', e => e.getBoundingClientRect().height > 0)) && (await page.$eval('#mode-title', e => e.textContent)).includes('אקראיות'),
     'the inner page: its title, the counters and the 🏪 - the name stays on the home screen');
   // the page titles are in the middle
-  for (const [open, scr, t] of [['openGames()', 'games-screen', 'games-title'], ['openSettings()', 'settings-screen', 'settings-title'], ['openMode("random")', 'start-screen', 'mode-title'], ['openShop()', 'shop-screen', 'shop-title']]) {
+  for (const [open, scr, t] of [['openGames()', 'games-screen', 'games-title'], ['openSettings()', 'settings-screen', 'settings-title'], ['openMode("random")', 'start-screen', 'mode-title'], ['openShop()', 'shop-screen', 'shop-title'], ['showHouse("world")', 'house-screen', 'house-title'], ['showHouse("battle")', 'house-screen', 'house-title']]) {
     const off = await page.evaluate((o, s, t) => { eval(o); const c = document.getElementById(s).getBoundingClientRect(), e = document.getElementById(t), r = document.createRange(); r.selectNodeContents(e);
       const b = r.getBoundingClientRect(); return Math.round((b.left + b.right) / 2 - (c.left + c.right) / 2); }, open, scr, t);
     check(Math.abs(off) <= 6, `${t}: the title is in the middle of the page (${off}px off)`);
   }
+  // the characters' page (worlds and battles): the back button on the right, like every page
+  for (const v of ['world', 'battle']) {
+    const p = await page.evaluate(v => { showHouse(v); const c = document.getElementById('house-screen').getBoundingClientRect(), b = document.getElementById('house-back').getBoundingClientRect(), t = document.getElementById('house-title').getBoundingClientRect();
+      return { right: Math.round(c.right - b.right), after: b.left >= t.right - 2 }; }, v);
+    check(p.right < 40 && p.after, `${v}: the back button is on the right, the title after it (${JSON.stringify(p)})`);
+  }
+  await page.evaluate(() => showHome());
   // RTL: the back button, the counters and the level start at the right edge (the 🏪 is on the left)
   for (const m of ['random', 'category']) {
     await page.evaluate(m => openMode(m), m);
