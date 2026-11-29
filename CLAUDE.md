@@ -12,7 +12,7 @@ A Hebrew English-practice app that is one page, `index.html`. It is live at ravi
   - a small change to one part: `node ocr-test.mjs core,<its tests>`, e.g. `core,pictures,shop` (~30s). `core` = main screen, back, saving, updates.
   - a change to shared code (points, saving, the main screen, the quiz itself, `sw.js` logic) or to many parts: `node run-parallel.mjs` (all fast tests, 4 at a time, ~2 min).
   - `run-parallel.mjs` takes the same selection (`fast`, `slow`, `all`, `core`, names joined with commas). Don't edit files while a test run is in progress.
-- **Flaky tests:** `header` (off by 1–2px) and `ice` (times out under load). Rerun them before blaming a change.
+- **Flaky tests:** `ice` (times out under load). Rerun it before blaming a change.
 - **Auto-push:** every time you finish a request, run the tests that cover the change. If they pass, commit and push right away, without asking. If they fail, fix the problem first; never push red tests. Ask first only for something risky, like deleting data or a big rewrite.
 - **Other sessions' commits:** if one has a problem, fix it in a new commit on top; never rewrite it.
 

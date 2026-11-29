@@ -417,7 +417,8 @@ async function testHeader() {
   await page.evaluate(() => { document.getElementById('words-table').parentElement.scrollTop = 600; });
   const after = await probe();
   check(after.scroll >= 500, `the list scrolled (${after.scroll}px)`);
-  check(after.headerTop === before.headerTop, `header stays in place while scrolling (top ${before.headerTop}px -> ${after.headerTop}px)`);
+  // a header that is not sticky would move ~600px with the list; a few px is layout jitter (it flaked by 1-3px)
+  check(Math.abs(after.headerTop - before.headerTop) <= 4, `header stays in place while scrolling (top ${before.headerTop}px -> ${after.headerTop}px)`);
   check(after.headerOnTop, 'rows slide under the header and never cover its text');
   await page.close();
 }
