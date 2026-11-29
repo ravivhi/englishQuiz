@@ -3111,8 +3111,8 @@ async function testSettings() {
   await page.click('#settings-btn');
   check(await vis('settings-screen') && !(await vis('home-screen')), 'the ⚙️ square opens the settings page');
   const rows = await page.$$eval('#settings-body .set-row', rs => rs.map(r => r.dataset.k));
-  check(['learn', 'memory', 'spell', 'match', 'missing', 'picture', 'bubbles', 'chars', 'battleWord', 'battleWin'].every(k => rows.includes(k)) && await page.$$eval('#settings-body .set-sec', x => x.length) === 4,
-    `4 sections (learning, games, characters, battles), with a switch for every place that reads by itself (${rows.join()})`);
+  check(['learn', 'games', 'chars', 'battleWord', 'battleWin'].every(k => rows.includes(k)) && rows.length === 5 && await page.$$eval('#settings-body .set-sec', x => x.length) === 4,
+    `4 sections (learning, games, characters, battles), one switch per place, and one for all the games (${rows.join()})`);
   check(await page.$$eval('#settings-body .set-tog', ts => ts.every(t => t.getAttribute('aria-pressed') === 'true')), 'everything is on at first');
   // turning off the learning cards' reading: a card is silent; the 🔊 button still reads
   await page.click('.set-row[data-k="learn"] .set-tog');
@@ -3131,12 +3131,12 @@ async function testSettings() {
   await page.evaluate(() => showHome()); await page.click('#games-btn'); await page.click('.game-card[data-game="memory"]'); await page.waitForSelector('.mem-card', { timeout: 5000 }).catch(() => {});
   check((await memSaid()).length > 0, 'the memory game, still on, reads a turned English card');
   // ...and off
-  await page.evaluate(() => showHome()); await page.click('#settings-btn'); await page.click('.set-row[data-k="memory"] .set-tog');
+  await page.evaluate(() => showHome()); await page.click('#settings-btn'); await page.click('.set-row[data-k="games"] .set-tog');
   await page.evaluate(() => showHome()); await page.click('#games-btn'); await page.click('.game-card[data-game="memory"]'); await page.waitForSelector('.mem-card', { timeout: 5000 }).catch(() => {});
-  check((await memSaid()).length === 0, 'turned off: the memory game is silent');
+  check((await memSaid()).length === 0, 'the games switch off: the memory game is silent');
   // kept after closing the app
   await page.reload({ waitUntil: 'load' });
-  check(await page.evaluate(() => isQuiet('learn') && isQuiet('memory') && !isQuiet('chars') && JSON.parse(localStorage.getItem('englishquiz-settings')).quiet.learn === true), 'the choices are kept after reopening the app');
+  check(await page.evaluate(() => isQuiet('learn') && isQuiet('memory') && isQuiet('bubbles') && isQuiet('games') && !isQuiet('chars') && JSON.parse(localStorage.getItem('englishquiz-settings')).quiet.learn === true), 'the choices are kept after reopening the app');
   // turn off all / turn on all
   await page.evaluate(() => openSettings());
   await page.click('#set-all');

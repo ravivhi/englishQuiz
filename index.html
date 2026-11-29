@@ -2714,13 +2714,14 @@
         const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} };
         const QUIET_PLACES = [
             { title: "📖 לימוד", items: [["learn", "הקראת המילה בכל כרטיס לימוד"]] },
-            { title: "🎮 משחקים", items: [["memory", "🃏 זיכרון: הקראת המילה כשהופכים קלף"], ["spell", "🔤 איות: הקראת המילה בתחילת כל סיבוב"],
-                ["match", "🔗 התאמה: הקראת המילה כשבוחרים אותה"], ["missing", "🧩 אות חסרה: הקראת המילה"], ["picture", "🖼️ מה בתמונה?: הקראת המילה"], ["bubbles", "🫧 בועות: הקראת המילה"]],
+            { title: "🎮 משחקים", items: [["games", "הקראת המילים במשחקים (זיכרון, איות, התאמה, אות חסרה, מה בתמונה?, בועות)"]],
               note: "👂 במשחק השמיעה ההקראה היא המשחק עצמו, אז שם היא תמיד פועלת" },
             { title: "🐶 הדמויות", items: [["chars", "הדמויות מדברות כשלוחצים עליהן"]] },
             { title: "⚔️ קרבות", items: [["battleWord", "הקראת המילה בכל שאלה"], ["battleWin", "קריאת הניצחון בסוף הקרב"]] },
         ];
-        const isQuiet = k => !!settings.quiet[k];
+        // the games have one switch together ("games")
+        const GAME_SOUNDS = new Set(["memory", "spell", "match", "missing", "picture", "bubbles"]);
+        const isQuiet = k => !!settings.quiet[GAME_SOUNDS.has(k) ? "games" : k];
         // reads aloud unless that place was turned off in the settings
         const sayAuto = (k, texts) => isQuiet(k) ? Promise.resolve() : speakTexts(texts);
         function openSettings() {
@@ -5817,6 +5818,7 @@
         });
         const auth = getAuth(app), db = getFirestore(app);
         const CLAIMED_KEY = "englishquiz-cloud-name";
+        const TAKEN_ASKED_KEY = "englishquiz-name-taken-asked";   // the taken name the player was already asked to change (once)
         // the entry's id is the name itself (lower-cased), readable in the Firebase console; only "/" is not
         // allowed in an id (it becomes "∕"), and ".", ".." and __x__ are reserved (they get a "_" in front)
         const idOf = name => { const k = name.toLowerCase().replace(/\//g, "∕"); return /^(\.\.?|__.*__)$/.test(k) ? "_" + k : k; };
@@ -5854,7 +5856,13 @@
             clearTimeout(timer);
             timer = setTimeout(async () => {
                 if (!playerName) return;
-                if (claimed() !== playerName) { if (await claim(playerName) === "taken") askName(true); return; }
+                if (claimed() !== playerName) {
+                    if (await claim(playerName) === "taken" && localStorage.getItem(TAKEN_ASKED_KEY) !== playerName) {
+                        try { localStorage.setItem(TAKEN_ASKED_KEY, playerName); } catch (e) {}
+                        askName(true);
+                    }
+                    return;
+                }
                 try { await write(await user(), playerName); dropOld(playerName); } catch (e) {}
             }, 2000);
         }
