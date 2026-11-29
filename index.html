@@ -576,7 +576,10 @@
         .bt-word { font-size: 1.9rem; font-weight: bold; color: #2d3748; direction: ltr; }
         .bt-rule { font-size: 0.8rem; color: #718096; margin: 2px 0 6px; }
         .bt-ans { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .bt-end { font-size: 1.5rem; font-weight: bold; color: #b7791f; margin: 12px 0 6px; }
+        .bt-end { font-size: 1.5rem; font-weight: bold; color: #b7791f; margin: 12px 0 6px; white-space: pre-line; line-height: 1.35; }   /* (a sentence a line) */
+        .bt-end .bt-more { display: block; font-size: 1.05rem; color: #4a5568; }
+        #battle-auto { display: block; margin: 10px auto 0; border: 2px solid #cbd5e0; background: #fff; border-radius: 999px; padding: 4px 12px; font-size: 0.85rem; font-weight: bold; font-family: inherit; color: #4a5568; cursor: pointer; }
+        #battle-auto[aria-pressed="true"] { border-color: #63b3ed; background: #ebf8ff; color: #2b6cb0; }
         .bt-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
         #house-title { flex: 1; font-weight: bold; color: #4a5568; font-size: 1.1rem; text-align: center; }
         #home-me { position: absolute; top: 0; right: 0; z-index: 5; width: 46px; height: 46px; flex: 0 0 46px; border: 0; background: radial-gradient(circle, #fefcbf 0, #fbd38d 70%); border-radius: 50%;
@@ -5395,7 +5398,7 @@
                 grid.append(b);
             }
             go.onclick = () => { if (battlePair.length === 1) { battleStart(); updateBackTrap(); } };
-            panel.replaceChildren(gEl("p", "bt-note", "בחרו את הדמות שלכם לקרב\nכל 10 🏆 = עולים לרמה הבאה 🌟\nכל 100 ❤️ = 🧪 שיקוי קסם: נקודה בקרב"), grid, go);
+            panel.replaceChildren(gEl("p", "bt-note", "בחרו את הדמות שלכם לקרב\nכל 10 🏆 = עולים לרמה הבאה 🌟\nכל 10 ניצחונות = 🧪 שיקוי קסם: נקודה בקרב"), grid, go);
             draw();
         }
         // 🏆 Trophies: a win as 🔵 +1, a loss as 🔵 -1 (never below 0). Every BATTLE_STEP trophies the character goes up a level
@@ -5405,9 +5408,10 @@
         try { battleSave = Object.assign(battleSave, JSON.parse(localStorage.getItem(BATTLE_KEY)) || {}); } catch (e) {}
         battleSave.lv = battleSave.lv || {};
         // ❤️ HP: starts at the character's price, +BATTLE_HP_WIN every win. 🧪 potions (only for battles; saved as "wands"): price ÷ 400 at
-        // first, +1 every time the HP passes a hundred (100, 200, ...). A tap on a potion gives a point in the battle (+1).
+        // first, +1 every BATTLE_POTION_WINS wins (all its wins ever, saved in "won"). A tap on a potion gives a point in the battle (+1).
         battleSave.hp = battleSave.hp || {}; battleSave.wands = battleSave.wands || {};
-        battleSave.gear = battleSave.gear || {}; battleSave.wear = battleSave.wear || {};   // 🛍️ { id: [bought upgrades] }, { id: { slot: worn upgrade } }
+        battleSave.gear = battleSave.gear || {}; battleSave.wear = battleSave.wear || {}; battleSave.won = battleSave.won || {};
+        const BATTLE_POTION_WINS = 10;   // 🛍️ { id: [bought upgrades] }, { id: { slot: worn upgrade } }
         const BATTLE_HP_WIN = 10;
         const avPrice = id => (SHOP_AVATARS.find(a => a.id === id) || {}).price || 0;
         const battleHp = id => battleSave.hp[id] ?? avPrice(id);
@@ -5582,26 +5586,29 @@
                 side[w].fig.animate([{ transform: "translateY(0)" }, { transform: "translateY(-26px)" }, { transform: "translateY(0)" }], { duration: 450, iterations: 3 });
                 avatarBurst(["🏆", "🎉", "⭐", "✨"], 18, side[w].fig, true);
                 sayAuto("battleWin", [AVATAR_FX[win.id]?.say || "I win!"]);
-                let line = `🏆 ${win.name} ניצח${w ? " 🔴" : " 🔵"}!`;
-                if (w === 0) {   // 🔵 won: +1 🏆, toward its next level
+                const lines = [`🏆 ${win.name} ניצח${w ? " 🔴" : " 🔵"}!`];   // the result: a sentence a line
+                if (w === 0) {   // 🔵 won: +1 🏆, toward its next level; +10 ❤️; every 10 wins a 🧪
                     const before = battleLv(A.id);
                     battleSave.wins[A.id] = battleWins(A.id) + 1;
                     const after = battleLv(A.id);
                     battleSave.lv[A.id] = after;
-                    const hp0 = battleHp(A.id), hp1 = hp0 + BATTLE_HP_WIN, gotW = Math.floor(hp1 / 100) - Math.floor(hp0 / 100);
-                    battleSave.wands[A.id] = battleWands(A.id) + gotW; battleSave.hp[A.id] = hp1;
+                    const hp1 = battleHp(A.id) + BATTLE_HP_WIN, won = (battleSave.won[A.id] || 0) + 1, gotP = won % BATTLE_POTION_WINS === 0 ? 1 : 0;
+                    battleSave.won[A.id] = won; battleSave.hp[A.id] = hp1;
+                    if (gotP) battleSave.wands[A.id] = battleWands(A.id) + gotP;
                     saveBattle();
                     side[0].hpEl.textContent = `❤️${hp1}`;
-                    line += ` 🏆 +1 (${battleWins(A.id)}) · ❤️ +${BATTLE_HP_WIN} (${hp1})` + (gotW ? ` · 🧪 +${gotW}!` : "");
-                    if (after > before) { await battleEvolve(side[0], A, after, say); if (!alive()) return; line = `🌟 ${A.name} השתדרג לרמה ${after}! 🏆 ${battleWins(A.id)} · ❤️ ${hp1}` + (gotW ? ` · 🧪 +${gotW}!` : ""); }
-                    else if (after < BATTLE_MAX) line += ` – עוד ${BATTLE_STEP * after - battleWins(A.id)} ניצחונות לרמה ${after + 1}`;
+                    if (after > before) { await battleEvolve(side[0], A, after, say); if (!alive()) return; lines[0] = `🌟 ${A.name} השתדרג לרמה ${after}!`; }
+                    lines.push(`🏆 +1 (${battleWins(A.id)})`, `❤️ +${BATTLE_HP_WIN} (${hp1})`);
+                    if (gotP) lines.push(`🧪 +${gotP} שיקוי!`);
+                    if (after === before && after < BATTLE_MAX) lines.push(`עוד ${BATTLE_STEP * after - battleWins(A.id)} ניצחונות לרמה ${after + 1}`);
                 } else {   // 🔵 lost: -1 🏆 (its level stays)
                     battleSave.lv[A.id] = battleLv(A.id);
                     battleSave.wins[A.id] = Math.max(0, battleWins(A.id) - 1);
                     try { localStorage.setItem(BATTLE_KEY, JSON.stringify(battleSave)); } catch (e) {}
-                    line += ` ${A.name} הפסיד: 🏆 −1 (${battleWins(A.id)})`;
+                    lines.push(`${A.name} הפסיד: 🏆 −1 (${battleWins(A.id)})`);
                 }
-                text.textContent = line;
+                const line = lines.join("\n");
+                text.textContent = lines[0];
                 const again = gEl("button", "action-btn", "⚔️ עוד קרב"), other = gEl("button", "action-btn", "🔄 דמויות אחרות");
                 again.type = other.type = "button"; again.id = "battle-again"; other.id = "battle-new";
                 again.onclick = () => battleStart(); other.onclick = () => { battleToken++; battlePick(); updateBackTrap(); };
@@ -5647,7 +5654,12 @@
                     ans.append(b);
                 }
                 q.dataset.word = w.en;
-                q.replaceChildren(head, ans);
+                const auto = gEl("button", "", "");
+                auto.type = "button"; auto.id = "battle-auto";
+                const drawAuto = () => { const on = !isQuiet("battleWord"); auto.textContent = on ? "🔊 הקראה אוטומטית: פועלת" : "🔇 הקראה אוטומטית: כבויה"; auto.setAttribute("aria-pressed", String(on)); };
+                auto.onclick = () => { settings.quiet.battleWord = !isQuiet("battleWord"); saveSettings(); drawAuto(); if (isQuiet("battleWord")) try { speechSynthesis.cancel(); } catch (e) {} };
+                drawAuto();
+                q.replaceChildren(head, ans, auto);
                 sayAuto("battleWord", [w.en]);
             };
             next();

@@ -3098,7 +3098,7 @@ async function testBattle() {
     return { top: Math.round(r.top), w: r.width, tr: r.right - t.right < 16 && t.top - r.top < 16, lv: l.left - r.left < 16 && l.top - r.top < 16, txt: b.querySelector('.bt-tr').textContent + ' ' + b.querySelector('.bt-lv').textContent }; }));
   check(sq[0].top === sq[1].top && sq[2].top > sq[0].top && sq[0].w > 120 && sq.every(q => q.tr && q.lv), `the squares: 2 in a row, big, 🏆 in the upper right, the level in the upper left (${JSON.stringify(sq[0])})`);
   await page.evaluate(id => { battleSave.wands[id] = 3; }, ids[1]);   // (some potions, to try the 🧪 button)
-  check((await page.$eval('#battle-panel .bt-note', e => e.textContent)) === 'בחרו את הדמות שלכם לקרב\nכל 10 🏆 = עולים לרמה הבאה 🌟\nכל 100 ❤️ = 🧪 שיקוי קסם: נקודה בקרב', 'the note: choose your character for the battle, and every 10 🏆 = the next level');
+  check((await page.$eval('#battle-panel .bt-note', e => e.textContent)) === 'בחרו את הדמות שלכם לקרב\nכל 10 🏆 = עולים לרמה הבאה 🌟\nכל 10 ניצחונות = 🧪 שיקוי קסם: נקודה בקרב', 'the note: choose your character for the battle, and every 10 🏆 = the next level');
   const total0 = await page.evaluate(() => grandTotal);
   await page.click('#battle-go');
   await page.waitForSelector('.bt-ans .btn-answer', { timeout: 5000 });
@@ -3129,12 +3129,21 @@ async function testBattle() {
   check(await lead() === '2:+2 0:' && pd.b === `🧪${w0 - 1}` && pd.dis && !pd.faded, `the potion gives a point: yours leads by 2; one potion a question (${await lead()}, ${JSON.stringify(pd)})`);
   check(await page.evaluate(id => JSON.parse(localStorage.getItem('englishquiz-battle')).wands[id], ids[1]) === w0 - 1, 'the potions left are saved');
   check(await page.evaluate(() => shop.wands || 0) === 0, 'the quiz wands are not touched');
+  // 🔊 the automatic reading: a switch in the arena, the same as the one in the settings
+  const autoSt = () => page.$eval('#battle-auto', b => b.getAttribute('aria-pressed') + '|' + b.textContent);
+  check((await autoSt()).startsWith('true|🔊'), `the arena has a switch for reading the word aloud by itself, on (${await autoSt()})`);
+  await page.click('#battle-auto');
+  check((await autoSt()).startsWith('false|🔇') && await page.evaluate(() => isQuiet('battleWord') && JSON.parse(localStorage.getItem('englishquiz-settings')).quiet.battleWord === true), `a tap turns it off (the setting is saved: ${await autoSt()})`);
+  await page.click('#battle-auto');
+  check((await autoSt()).startsWith('true|🔊') && await page.evaluate(() => !isQuiet('battleWord')), 'another tap turns it on again');
   let rights = 0;
   const fight = async () => { for (let k = 0; k < 12 && !(await page.$('#battle-result')); k++) { await answer(true); rights++; await waitNext(); } };
   await fight();
   const res = await page.$eval('#battle-result', e => e.textContent);
   check(rights === 3 && await lead() === '5:+5 0:', `5 ahead ends the battle (3 more right answers, ${await lead()})`);
   check(res.includes(name) && res.includes('🏆 +1 (1)') && res.includes('עוד 9'), `right answers: 🔵 wins, +1 🏆, 9 more wins to level 2 ("${res}")`);
+  const resLines = await page.$eval('#battle-result', e => e.innerText.split('\n').filter(Boolean));
+  check(resLines.length === 4 && resLines[0].includes(name) && resLines[1] === '🏆 +1 (1)' && resLines[2].startsWith('❤️ +10') && resLines[3].includes('עוד 9'), `the result: each sentence on its own line (${resLines.join(' | ')})`);
   check(res.includes(`❤️ +10 (${price + 10})`) && await page.evaluate(id => battleHp(id), ids[1]) === price + 10 && (await page.$eval('.pk-box.me .pk-hp', e => e.textContent)) === `❤️${price + 10}`,
     `a win: ❤️ +10 HP (${price} → ${price + 10})`);
   check((await page.evaluate(() => grandTotal)) === total0, 'a battle gives no prize');
@@ -3149,13 +3158,13 @@ async function testBattle() {
   check(foe2.includes(last), `another battle: a new random opponent, from all the characters (even one you don't have: ${foe2})`);
   await page.waitForFunction(() => document.querySelector('.pk-text').textContent.includes('מה הפירוש'), { timeout: 8000 });
   check(await lead() === '0:0 0:0', 'another battle: the lead starts again from 0');
-  // the 10th win: it levels up in the arena (a stronger look), saved; ❤️ 95 → 105 passes 100: +1 🧪
-  const wb = await page.evaluate(id => { battleSave.wins[id] = 9; battleSave.hp[id] = 95; return battleWands(id); }, ids[1]);
+  // the 10th win: it levels up in the arena (a stronger look), saved; its 10th win ever: +1 🧪 (passing 100 ❤️ gives none)
+  const wb = await page.evaluate(id => { battleSave.wins[id] = 9; battleSave.won[id] = 9; battleSave.hp[id] = 95; return battleWands(id); }, ids[1]);
   await fight();
   await page.waitForSelector('#battle-result', { timeout: 15000 });
   const lv = await page.evaluate(id => ({ lv: battleLv(id), fig: !!document.querySelector('.pk-spot.me .pk-fig.lv2.up .pk-aura'), res: document.getElementById('battle-result').textContent }), ids[1]);
   check(lv.lv === 2 && lv.fig && lv.res.includes('רמה 2'), `10 wins: it levels up to 2, with a stronger look in the arena ("${lv.res}")`);
-  check(await page.evaluate(id => battleHp(id), ids[1]) === 105 && await page.evaluate(id => battleWands(id), ids[1]) === wb + 1 && lv.res.includes('🧪 +1'), `❤️ 95 → 105 passes 100: +1 potion (${wb} → ${wb + 1}; "${lv.res}")`);
+  check(await page.evaluate(id => battleHp(id), ids[1]) === 105 && await page.evaluate(id => battleWands(id), ids[1]) === wb + 1 && lv.res.includes('🧪 +1'), `the 10th win: +1 potion (${wb} → ${wb + 1}; "${lv.res}")`);
   await page.evaluate(id => { battleSave.wins[id] = 12; }, ids[1]);
   await page.click('#battle-again');
   await page.waitForFunction(() => document.querySelector('.pk-text').textContent.includes('מה הפירוש'), { timeout: 8000 });
