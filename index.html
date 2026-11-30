@@ -1125,7 +1125,7 @@
                 <div id="grand-total" style="font-weight:bold;color:#2b6cb0;"></div>
                 <div id="menu-topics" title="נושאים שהושלמו (ירוקים) בכל הרמות" style="font-weight:bold;color:#2f855a;white-space:nowrap;"></div>
                 <div id="menu-fire" title="ימים ברצף: כל יום שמשחקים (מסיימים בוחן) מוסיף 🔥. מ-10 ימים ברצף הנקודות בסוף כל בוחן כפולות!" style="font-weight:bold;color:#dd6b20;white-space:nowrap;"></div>
-                <div id="menu-ice" title="קוביות קרח: יום בלי כניסה משתמש בקוביה אחת, והימים ברצף 🔥 נשמרים" style="font-weight:bold;color:#2b6cb0;white-space:nowrap;"></div>
+                <div id="menu-ice" title="קוביות קרח: יום בלי בוחן משתמש בקוביה אחת, והימים ברצף 🔥 נשמרים" style="font-weight:bold;color:#2b6cb0;white-space:nowrap;"></div>
                 <div id="menu-wands" title="שרביטי קסמים: בבוחן כל אחד מוריד תשובה לא נכונה" style="font-weight:bold;color:#6b46c1;white-space:nowrap;"></div>
                 <div id="menu-streak" aria-hidden="true" style="font-size:1.6rem;line-height:1.2;"></div>
             </div>
@@ -1293,7 +1293,7 @@
                 <div class="shop-section">🧊 קוביות קרח</div>
                 <div class="wand-area ice-area">
                     <div id="shop-ice"></div>
-                    <div class="wand-info">מקבלים 🧊 בקופסת ההפתעה. יום בלי כניסה משתמש בקוביה אחת – והימים ברצף 🔥 נשמרים!</div>
+                    <div class="wand-info">מקבלים 🧊 בקופסת ההפתעה. יום בלי בוחן משתמש בקוביה אחת – והימים ברצף 🔥 נשמרים!</div>
                 </div>
                 <div class="shop-section">🧸 דמויות</div>
                 <div class="shop-grid" id="shop-avatars"></div>
@@ -1444,7 +1444,7 @@
             try { localStorage.setItem(BOX_EXTRA_KEY, JSON.stringify(boxExtra)); } catch (e) {}
             return extra;
         }
-        // 🔥 Days in a row: opening the app on a day (or coming back to it) adds a day if the last one was yesterday, otherwise starts again
+        // 🔥 Days in a row: the first quiz finished on a day adds a day if the last one was yesterday, otherwise starts again
         // from 1. From 10 days in a row a finished quiz's points are doubled, and the shop box may hold 200 coins.
         const DAILY_KEY = 'englishquiz-daily-streak', DAILY_DOUBLE = 10;
         let daily = { last: "", days: 0 };
@@ -1469,10 +1469,10 @@
             daily.last = y;   // as if played yesterday: today's quiz goes on with the 🔥 days
             try { localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); } catch (e) {}
             showWands();
-            showToast(missed === 1 ? `🧊 יום בלי כניסה: השתמשנו בקוביית קרח, ו-🔥 ${daily.days} ימים ברצף נשמרו!` : `🧊 ${missed} ימים בלי כניסה: השתמשנו ב-${missed} קוביות קרח, ו-🔥 ${daily.days} ימים ברצף נשמרו!`, 4500);
+            showToast(missed === 1 ? `🧊 יום בלי בוחן: השתמשנו בקוביית קרח, ו-🔥 ${daily.days} ימים ברצף נשמרו!` : `🧊 ${missed} ימים בלי בוחן: השתמשנו ב-${missed} קוביות קרח, ו-🔥 ${daily.days} ימים ברצף נשמרו!`, 4500);
             return missed;
         }
-        // called when the app is opened / shown again (showDaily): returns true if today was just added
+        // called when a quiz is finished: returns true if today was just added
         function countDailyPlay() {
             useIce();
             const today = dayStr();
@@ -1481,11 +1481,37 @@
             try { localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); } catch (e) {}
             return true;
         }
-        document.addEventListener("visibilitychange", () => { if (!document.hidden) showDaily(); });
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) { showDaily(); setTimeout(fireReminder, 1500); } });
+        // 🔥 Once a day, when the app opens with no quiz done yet today: a pop-up reminding to do one (passing it is not
+        // needed); its button opens the first topic not passed yet, in the easiest level that has one
+        const FIRE_ASK_KEY = "englishquiz-fire-ask";   // the day it was last shown
+        function fireReminder() {
+            const today = dayStr();
+            if (daily.last === today || document.hidden) return;
+            let asked = ""; try { asked = localStorage.getItem(FIRE_ASK_KEY) || ""; } catch (e) {}
+            if (asked === today || document.querySelector("[data-dialog]")) return;
+            if (["game-screen", "learn-screen", "summary-screen"].some(shownEl)) return;   // not in the middle of something
+            try { localStorage.setItem(FIRE_ASK_KEY, today); } catch (e) {}
+            const n = daily.last === yesterdayStr() ? daily.days : 0;
+            askConfirm(n ? `🔥 יש לכם ${n} ${n === 1 ? "יום" : "ימים"} ברצף! עשו היום בוחן – לא חייבים להצליח בו – כדי להמשיך את הרצף`
+                         : "🔥 עשו היום בוחן – לא חייבים להצליח בו – וקבלו 🔥 יום ברצף!", "📝 לבוחן", "#dd6b20")
+                .then(go => { if (go) fireQuiz(); });
+        }
+        // the first topic not green (all green: not purple) from level 1 up - its quiz
+        async function fireQuiz() {
+            for (const done of [passedSet, purpleSet]) for (let lv = 1; lv <= 9; lv++) {
+                let words;
+                try { words = await loadLevel(lv); } catch (e) { continue; }
+                const marks = done(lv), i = learnSteps(words).findIndex((st, k) => !marks.has(k));
+                if (i < 0) continue;
+                document.getElementById("level-select").value = String(lv); saveLevel();
+                setMode("category");
+                return quizStep(lv, i);
+            }
+            setMode("category"); quizStep(1, 0);
+        }
         function showDaily() {
             useIce();
-            let shopReady = true; try { shop; } catch (e) { shopReady = false; }   // (at startup: only once the shop's 🧊 are loaded, or a missed day would break the 🔥 days)
-            if (shopReady && countDailyPlay() && daily.days > 1) showToast(daily.days === DAILY_DOUBLE ? `🔥 ${daily.days} ימים ברצף! מעכשיו הנקודות בסוף כל בוחן כפולות!` : `🔥 ${daily.days} ימים ברצף!`, 3500);
             // today always counts as a day: a new (or broken) streak shows 1, not 0
             const el = document.getElementById("menu-fire"), n = Math.max(1, dailyDays());
             if (el) el.textContent = `🔥 ${n}${n >= DAILY_DOUBLE ? " ×2" : ""}`;
@@ -1494,7 +1520,7 @@
             if (sh) sh.textContent = `🔥 × ${n}`;
             if (info) info.textContent = n >= DAILY_DOUBLE
                 ? "נקודות כפולות, והקופסה בחנות נותנת כפול!"
-                : `כל יום שנכנסים לאפליקציה מוסיף 🔥. עוד ${DAILY_DOUBLE - n} לנקודות כפולות!`;
+                : `בוחן כל יום מוסיף 🔥. עוד ${DAILY_DOUBLE - n} לנקודות כפולות!`;
         }
         // moves the waiting points into the total (returns how many). (Wands come only from the shop's surprise box.)
         function collectCoins() {
@@ -1703,8 +1729,14 @@
             const bonusContainer = document.getElementById("bonus-container");
             bonusContainer.innerHTML = "";
             totalScore = Math.max(0, totalScore);
-            // 🔥 from 10 days in a row (counted when the app is opened) the quiz's points are doubled
-            showDaily();
+            // 🔥 a day of playing; from 10 days in a row the quiz's points are doubled
+            if (countDailyPlay()) {
+                const b = document.createElement("div");
+                b.className = "bonus-badge fire-badge";
+                const n = dailyDays();
+                b.innerText = n === 1 ? "🔥 יום ראשון ברצף! שחקו גם מחר" : n === DAILY_DOUBLE ? `🔥 ${n} ימים ברצף! מעכשיו הנקודות בסוף כל בוחן כפולות!` : `🔥 ${n} ימים ברצף!`;
+                bonusContainer.appendChild(b);
+            }
             if (pointsDoubled() && totalScore) {
                 totalScore *= 2;
                 const b = document.createElement("div");
@@ -4432,7 +4464,7 @@
                 ${x2 ? '<div class="br-fire">🔥 כפול בזכות הימים ברצף!</div>' : ""}<div class="br-tap">לחצו להמשך</div></div>`;
             pop.querySelector(".br-big").textContent = it.coins ? `+${it.coins} נקודות` : it.ice ? (n === 2 ? "2 קוביות קרח!" : "קוביית קרח!") : n === 2 ? "2 שרביטי קסמים!" : "שרביט קסמים!";
             pop.querySelector(".br-sub").textContent = it.coins ? `עכשיו יש לכם ⭐ ${grandTotal} נקודות לקניות בחנות`
-                : it.ice ? `יום בלי כניסה משתמש בקוביה אחת, והימים ברצף 🔥 נשמרים. יש לכם עכשיו ${shop.ice}`
+                : it.ice ? `יום בלי בוחן משתמש בקוביה אחת, והימים ברצף 🔥 נשמרים. יש לכם עכשיו ${shop.ice}`
                 : `בבוחן לוחצים על 🪄 והוא מוריד תשובה לא נכונה. יש לכם עכשיו ${shop.wands}`;
             // 🎲 how likely this prize was
             if (it.chance) pop.querySelector(".br-chance").textContent = `🎲 הסיכוי לקבל את זה: ${it.chance}%`;
@@ -6017,7 +6049,7 @@
         for (const id of ["game-screen", "learn-screen", "games-screen", "house-screen"]) busyWatch.observe(document.getElementById(id), { attributes: true, attributeFilter: ["style"] });
         markBusy();
         placeStats("home-stats-slot");   // (the counters start on the home screen)
-        restoreSession().finally(() => { if (pendingCoins && !shownEl("summary-screen")) collectCoins(); });   // a box can only wait on its result screen
+        restoreSession().finally(() => { if (pendingCoins && !shownEl("summary-screen")) collectCoins(); setTimeout(fireReminder, 1500); });   // a box can only wait on its result screen
     </script>
     <script type="module">
         // ☁️ The player's name and points, saved in Firebase (project ravivh-apps, shared by all of Raviv's apps).

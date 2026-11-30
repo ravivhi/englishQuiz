@@ -210,6 +210,8 @@ async function openPage(mode = () => 'ok', { fresh = false } = {}) {
   // ...and they open on the inner page with the lists (where the app reopens if it was left there), not on the home screen
   if (!fresh) await page.evaluateOnNewDocument(() => { try { if (!localStorage.getItem('englishquiz-session')) localStorage.setItem('englishquiz-session', '{"screen":"mode"}'); } catch (e) {} });
   // the random +50 box bonus would make point checks flaky: it never comes unless a test asks for it (the boxextra test)
+  // 🔥 the once-a-day "do a quiz" pop-up: already shown today (testFire checks it)
+  await page.evaluateOnNewDocument(() => { try { if (!localStorage.getItem('englishquiz-fire-ask')) { const d = new Date(); localStorage.setItem('englishquiz-fire-ask', `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`); } } catch (e) {} });
   await page.evaluateOnNewDocument(() => { try { if (!localStorage.getItem('englishquiz-box-extra')) localStorage.setItem('englishquiz-box-extra', JSON.stringify({ n: 0, at: 1e9 })); } catch (e) {} });
   await page.goto(url, { waitUntil: 'load' });
   return page;
@@ -2307,7 +2309,7 @@ async function testCelebrate() {
 }
 
 async function testFire() {
-  console.log('\n[fire] 🔥 days in a row: every day the app is opened adds one; from 10 days all the points are doubled');
+  console.log('\n[fire] 🔥 days in a row: every day a quiz is finished adds one; from 10 days all the points are doubled');
   const page = await openPage();
   await page.evaluate(() => {
     speechSynthesis.speak = u => setTimeout(() => u.onend && u.onend(), 50); speechSynthesis.cancel = () => {}; window.coinSound = () => {};
@@ -2326,18 +2328,16 @@ async function testFire() {
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('englishquiz-daily-streak')));
 
   check((await fire()) === '🔥 1' && (await page.evaluate(() => { openShop(); const t = document.getElementById('shop-fire').textContent; showStart(); return t; })) === '🔥 × 1', 'before playing the first day already shows 🔥 1 (main screen and shop)');
-  check((await saved()).days === 1 && (await saved()).last === await page.evaluate(() => dayStr()), 'opening the app counts the day (saved: 1 day, today), no quiz needed');
   let r = await finishQuiz();
-  check(r.points === 6 && r.badges.length === 0 && (await fire()) === '🔥 1' && (await saved()).days === 1, 'a quiz the same day adds nothing');
-  await setDay(1);
-  check((await fire()) === '🔥 2' && (await saved()).days === 2 && (await page.$eval('#box-toast', e => e.textContent)).includes('2 ימים ברצף'), 'the next day, just opening the app (no quiz): 🔥 2, with a note');
-  for (let d = 2; d <= 8; d++) { await setDay(d); await fire(); }
+  check(r.points === 6 && r.badges.length === 1 && r.badges[0].includes('יום ראשון') && (await fire()) === '🔥 1', `the first quiz of the day: 🔥 1 (${r.badges.join(' | ')})`);
   r = await finishQuiz();
+  check(r.badges.length === 0 && (await fire()) === '🔥 1' && (await saved()).days === 1, 'another quiz the same day adds nothing');
+  for (let d = 1; d <= 8; d++) { await setDay(d); r = await finishQuiz(); }
   const shopRow = () => page.evaluate(() => { openShop(); const o = { n: document.getElementById('shop-fire').textContent, info: document.getElementById('fire-info').textContent }; showStart(); return o; });
   let sr = await shopRow();
   check(sr.n === '🔥 × 9' && sr.info.includes('עוד 1 '), `the shop has a 🔥 row like the wands: 🔥 × 9, one more day to double points (${sr.info})`);
   check((await fire()) === '🔥 9' && r.points === 6, `9 days in a row: 🔥 9, points not doubled yet (${r.points})`);
-  await setDay(9); await fire(); r = await finishQuiz();
+  await setDay(9); r = await finishQuiz();
   check((await fire()) === '🔥 10 ×2' && r.points === 12 && r.badges.some(b => b.includes('כפולות')), `the 10th day: 🔥 10 ×2 and the quiz's points are doubled (6 → ${r.points}; ${r.badges.join(' | ')})`);
   await page.evaluate(() => openCoinBox()); await new Promise(res => setTimeout(res, 300));
   sr = await shopRow();
@@ -2359,11 +2359,36 @@ async function testFire() {
   check(odds.wand === 0 && odds.ice === 120 && odds[50] === 0 && odds[100] === 240 && odds[200] === 240, `🔥 in a streak everything in the shop box is doubled: 20% 2 ice cubes, 40% 100, 40% 200, never 50, no wands (${JSON.stringify(odds)})`);
   // a missed day: back to 0 on the main screen, and the next quiz starts again from 1, points no longer doubled
   await setDay(11);
-  check((await fire()) === '🔥 1' && (await saved()).days === 1, 'a day missed: back to 🔥 1 when the app is opened');
+  check((await fire()) === '🔥 1', 'a day missed: back to 🔥 1');
   r = await finishQuiz();
-  check((await fire()) === '🔥 1' && r.points === 6, `starts again from 🔥 1, no double points (${r.points})`);
+  check((await fire()) === '🔥 1' && r.points === 6, `playing again starts from 🔥 1, no double points (${r.points})`);
   await page.reload({ waitUntil: 'load' });
   check((await saved()).days === 1, 'the days in a row are saved on the device');
+  // a quiz with every answer wrong counts too (passing it is not needed)
+  await page.evaluate(() => { daily = { last: yesterdayStr(), days: 3 }; localStorage.setItem(DAILY_KEY, JSON.stringify(daily));
+    speechSynthesis.speak = u => setTimeout(() => u.onend && u.onend(), 50); speechSynthesis.cancel = () => {}; window.coinSound = () => {};
+    document.getElementById('words-input').value = Array.from({ length: 6 }, (_, i) => `word${i + 1}\tמילה${i + 1}`).join('\n'); renderWords();
+    showStart(); startFromInput();
+    while (currentIndex < wordsData.length) { const c = wordsData[currentIndex].correct, bs = [...document.querySelectorAll('#answers-container button')];
+      bs.find(b => b.innerText !== c).click(); bs.find(b => b.innerText === c).click(); clearTimeout(nextQuestionTimer); nextQuestionTimer = null; currentIndex++; loadQuestion(); } });
+  check((await saved()).days === 4 && (await page.evaluate(() => correctFirstTryCount)) === 0, 'a quiz with every answer wrong still adds the day (🔥 3 → 4)');
+  check((await page.evaluate(() => { showStart(); return document.getElementById('menu-fire').textContent; })) === '🔥 4', 'opening the app alone adds nothing (only a quiz does)');
+  // 📝 once a day, when no quiz was done yet: a pop-up; its button opens the first topic not passed, in the easiest level
+  await page.evaluate(() => { daily = { last: yesterdayStr(), days: 5 }; localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); localStorage.setItem('englishquiz-fire-ask', '2000-01-01');
+    localStorage.setItem('englishquiz-learn-progress', JSON.stringify({ 1: Array.from({ length: 60 }, (_, i) => i), 2: [0, 1] })); localStorage.setItem('englishquiz-session', 'null'); });
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForSelector('[data-dialog] [data-ok]', { timeout: 5000 }).catch(() => {});
+  const ask = await page.evaluate(() => { const d = document.querySelector('[data-dialog]'); return d && { text: d.querySelector('[data-text]').textContent, ok: d.querySelector('[data-ok]').textContent }; });
+  check(ask && ask.text.includes('5') && ask.text.includes('בוחן') && ask.ok.includes('לבוחן'), `the first time the app opens on a day with no quiz yet: a pop-up to do a quiz (${ask && ask.text})`);
+  await page.click('[data-dialog] [data-ok]');
+  await page.waitForFunction(() => stepQuiz && getComputedStyle(document.getElementById('game-screen')).display !== 'none', { timeout: 5000 }).catch(() => {});
+  const q = await page.evaluate(() => stepQuiz && { level: stepQuiz.level, index: stepQuiz.index });
+  check(q && q.level === 2 && q.index === 2, `its button opens the first topic not passed yet in the easiest level that has one (level 1 all green: level 2, topic 3) (${JSON.stringify(q)})`);
+  await page.reload({ waitUntil: 'load' }); await new Promise(res => setTimeout(res, 2200));
+  check(!(await page.$('[data-dialog]')), 'it comes once a day');
+  await page.evaluate(() => { localStorage.setItem('englishquiz-fire-ask', '2000-01-01'); daily = { last: dayStr(), days: 6 }; localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); localStorage.setItem('englishquiz-session', 'null'); });
+  await page.reload({ waitUntil: 'load' }); await new Promise(res => setTimeout(res, 2200));
+  check(!(await page.$('[data-dialog]')), 'not on a day a quiz was already done');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
 }
@@ -2886,23 +2911,23 @@ async function testIce() {
   };
   // no ice: nothing shows on the main screen
   let r = await setup(0, await daysAgo(1), 4);
-  check(r.menuIce === '' && r.fire === '🔥 5', `no 🧊: none shown; 🔥 4 till yesterday, opening the app today makes 🔥 5 (${r.fire})`);
+  check(r.menuIce === '' && r.fire === '🔥 4', `no 🧊: none shown, 🔥 4 (${r.fire})`);
   // one day missed (last quiz 2 days ago) with 2 ice cubes: one is used, the 🔥 days stay
   r = await setup(2, await daysAgo(2), 5);
-  check(r.ice === 1 && r.saved === 1 && r.daily.last === (await daysAgo(0)) && r.daily.days === 6, `one missed day uses one 🧊 (2 -> ${r.ice}), the 🔥 days stay, and opening the app today adds today (${r.daily.days})`);
-  check(r.fire === '🔥 6' && r.menuIce === '🧊 1', `the main screen: ${r.fire} ${r.menuIce}`);
+  check(r.ice === 1 && r.saved === 1 && r.daily.last === (await daysAgo(1)) && r.daily.days === 5, `one missed day uses one 🧊 (2 -> ${r.ice}), the 🔥 days stay (${r.daily.days})`);
+  check(r.fire === '🔥 5' && r.menuIce === '🧊 1' && r.toast.includes('🧊'), `the main screen: ${r.fire} ${r.menuIce}, and a note says the ice was used`);
   // the next quiz today adds a day
   const added = await page.evaluate(() => { countDailyPlay(); return daily.days; });
-  check(added === 6, `opening it again today adds nothing: 🔥 6 (${added})`);
+  check(added === 6, `a quiz today goes on: 🔥 6 (${added})`);
   // two days missed with 2 ice cubes: both are used
   r = await setup(2, await daysAgo(3), 7);
-  check(r.ice === 0 && r.fire === '🔥 8' && r.menuIce === '', `two missed days use two 🧊 (left ${r.ice}), 🔥 7 stays and today adds one: ${r.fire}`);
+  check(r.ice === 0 && r.fire === '🔥 7' && r.menuIce === '', `two missed days use two 🧊 (left ${r.ice}), 🔥 7 stays`);
   // three days missed with only 1 ice cube: the 🔥 days start again and the ice is kept
   r = await setup(1, await daysAgo(4), 8);
   check(r.ice === 1 && r.fire === '🔥 1', `not enough 🧊 for the missed days: 🔥 starts again (${r.fire}), the 🧊 is kept (${r.ice})`);
   // played yesterday or today: no ice used
   r = await setup(1, await daysAgo(1), 3);
-  check(r.ice === 1 && r.fire === '🔥 4', `no day missed: no 🧊 used (${r.fire})`);
+  check(r.ice === 1 && r.fire === '🔥 3', 'no day missed: no 🧊 used');
   // the shop shows them, and the box can give one
   await page.evaluate(() => { Math.random = () => 0.95; shop.boxes = 1; saveShop(); openShop(); });
   check((await page.$eval('#shop-ice', e => e.textContent)) === '🧊 × 1', 'the shop shows the ice cubes (🧊 × 1)');
