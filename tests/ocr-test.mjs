@@ -3450,6 +3450,18 @@ async function testReading() {
   await page.waitForFunction(() => !curGame && !!document.querySelector('.game-card'), { timeout: 5000 });
   const g1 = await page.evaluate(() => ({ eq: history.state && history.state.eq, len: history.length, games: getComputedStyle(document.getElementById('games-screen')).display !== 'none' }));
   check(g0.eq === 2 && g1.eq === 1 && g1.games && g1.len === g0.len, `phone back: game → list → game → list stays in the app, each game's entry added by its tap (${JSON.stringify([g0, g1])})`);
+  // ❓ the photo tab: a help page about which photos work, with an example of each of the two kinds
+  await page.evaluate(() => { document.querySelectorAll('[data-dialog]').forEach(d => d.remove()); leaveToMenu(); showStart(); setMode('picture'); });
+  await page.click('#photo-help-btn');
+  await page.waitForFunction(() => [...document.querySelectorAll('#photo-help .ph-img')].every(i => i.complete && i.naturalWidth > 0), { timeout: 5000 }).catch(() => {});
+  const help = await page.evaluate(() => ({ open: !!document.getElementById('photo-help'), imgs: [...document.querySelectorAll('#photo-help .ph-img')].map(i => i.getAttribute('src') + ':' + i.naturalWidth) }));
+  check(help.open && help.imgs.length === 2 && help.imgs.every(x => !x.endsWith(':0')) && help.imgs[0].includes('pairs') && help.imgs[1].includes('list'),
+    `the photo tab's ❓ opens a help page with a real example photo of each kind: words with their Hebrew, an English-only list (${help.imgs.join(', ')})`);
+  await page.evaluate(() => history.back());
+  await page.waitForFunction(() => !document.getElementById('photo-help'), { timeout: 3000 }).catch(() => {});
+  check(!(await page.$('#photo-help')) && await page.evaluate(() => getComputedStyle(document.getElementById('start-screen')).display !== 'none'), "the phone's back button closes it");
+  await page.click('#photo-help-btn'); await page.click('#photo-help-ok');
+  check(!(await page.$('#photo-help')), '"הבנתי" closes it');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
 }
