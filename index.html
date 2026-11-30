@@ -2055,12 +2055,14 @@
                 grid.append(b);
             }
             body.append(grid);
+            updateBackTrap();
         }
 
         async function startGame(g) {
             stopGame();
             const token = gameToken;
             curGame = g.id;
+            updateBackTrap();   // (its own history entry, added during the tap: one added later is skipped by Chrome's back button)
             document.getElementById("games-title").textContent = `${g.pic} ${g.name}`;
             gBody().replaceChildren(gEl("p", "games-note", "⏳ טוען..."));
             let words;
@@ -6139,18 +6141,21 @@
             let n = fromMode() ? 2 : 1;
             if (shownEl("house-screen") && (houseView === "world" || houseView === "gear")) n = 2;
             else if (shownEl("house-screen") && houseView === "battle") n = battleOn ? 3 : 2;
+            else if (shownEl("games-screen") && curGame) n = 2;   // 🎮 a game: one step back to the list (added during the tap)
             return n;   // (a pop-up on another screen uses the same entry, as before)
         }
         const shownEl = id => getComputedStyle(document.getElementById(id)).display !== "none";
         // a screen opened from the inner page: back goes to the inner page (not to the home screen)
         const fromMode = () => ["game-screen", "summary-screen", "learn-screen", "learn-done-screen"].some(shownEl) || (shownEl("shop-screen") && shopFrom === "mode");
+        let trapLater = false;   // a change while our own history.go() is still on its way: done when it has arrived
         function updateBackTrap() {
+            if (skipPops) { trapLater = true; return; }   // (pushing now would be undone by that go(): it moves from the newest entry)
             const need = backNeed();
             while (backTrap < need) history.pushState({ eq: ++backTrap }, "");
             if (backTrap > need) { skipPops++; history.go(need - backTrap); backTrap = need; }   // remove the unused ones
         }
         window.addEventListener("popstate", e => {
-            if (skipPops) { skipPops--; return; }   // our own history.go() above
+            if (skipPops) { skipPops--; if (!skipPops && trapLater) { trapLater = false; updateBackTrap(); } return; }   // our own history.go() above
             backTrap = (e.state && e.state.eq) || 0; // where the back button landed (it may skip entries)
             const dialog = [...document.querySelectorAll("[data-dialog]")].pop();
             if (dialog) dialog.click();              // a click on the dark background cancels it

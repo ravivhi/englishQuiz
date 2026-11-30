@@ -3439,6 +3439,17 @@ async function testReading() {
     check(!(await page.evaluate(() => window.said.length)), `reading English - ${id}: with the games' reading off, a tap reads nothing`);
     await page.evaluate(() => { settings.quiet.games = false; });
   }
+  // 🎮 the phone's back button: game → list → game → list, without leaving the app (no entry added after a back)
+  await page.evaluate(() => { leaveToMenu(); showHome(); openGames(); });
+  await page.click('.game-card[data-game="memory"]');
+  const g0 = await page.evaluate(() => ({ eq: history.state && history.state.eq, len: history.length }));
+  await page.evaluate(() => history.back());
+  await page.waitForFunction(() => !curGame && !!document.querySelector('.game-card'), { timeout: 5000 });
+  await page.click('.game-card[data-game="spell"]');
+  await page.evaluate(() => history.back());
+  await page.waitForFunction(() => !curGame && !!document.querySelector('.game-card'), { timeout: 5000 });
+  const g1 = await page.evaluate(() => ({ eq: history.state && history.state.eq, len: history.length, games: getComputedStyle(document.getElementById('games-screen')).display !== 'none' }));
+  check(g0.eq === 2 && g1.eq === 1 && g1.games && g1.len === g0.len, `phone back: game → list → game → list stays in the app, each game's entry added by its tap (${JSON.stringify([g0, g1])})`);
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
 }
