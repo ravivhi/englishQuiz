@@ -1519,8 +1519,8 @@
             if (["game-screen", "learn-screen", "summary-screen"].some(shownEl)) return;   // not in the middle of something
             try { localStorage.setItem(FIRE_ASK_KEY, today); } catch (e) {}
             const n = daily.last === yesterdayStr() ? daily.days : 0;
-            askConfirm(n ? `🔥 יש לכם ${n} ${n === 1 ? "יום" : "ימים"} ברצף! עשו היום בוחן – לא חייבים להצליח בו – כדי להמשיך את הרצף`
-                         : "🔥 עשו היום בוחן – לא חייבים להצליח בו – וקבלו 🔥 יום ברצף!", "📝 לבוחן", "#dd6b20")
+            askConfirm(n ? `🔥 יש לכם ${n} ${n === 1 ? "יום" : "ימים"} ברצף! עשו היום בוחן כדי להמשיך את הרצף`
+                         : "🔥 עשו היום בוחן וקבלו 🔥 יום ברצף!", "📝 לבוחן", "#dd6b20")
                 .then(go => { if (go) fireQuiz(); });
         }
         // the first topic not green (all green: not purple) from level 1 up - its quiz
