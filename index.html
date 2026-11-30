@@ -875,6 +875,9 @@
         .set-sec h3 { margin: 0 0 6px; font-size: 1.05rem; color: #2d3748; }
         .set-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid #e2e8f0; }
         .set-row:first-of-type { border-top: 0; }
+        .set-row.set-sfx { justify-content: center; }
+        .set-row.set-sfx .set-tog { flex: 1; }
+        .set-row.set-sfx .set-tog.on { background: #805ad5; color: #fff; border-color: #553c9a; }
         .set-row span { font-size: 0.92rem; color: #2d3748; }
         .set-tog { flex: none; min-width: 84px; padding: 6px 10px; border: 0; border-radius: 999px; font-family: inherit; font-weight: bold; font-size: 0.85rem; cursor: pointer;
                    color: #fff; background: #48bb78; box-shadow: 0 3px 0 rgba(0,0,0,0.15); touch-action: manipulation; }
@@ -2913,7 +2916,17 @@
             rb.onclick = () => { setReads(!readsEnglish()); renderSettings(); };
             rrow.append(gEl("span", "", "אני יודע/ת לקרוא מילים באנגלית"), rb);
             rd.append(gEl("h3", "", "📖 קריאה באנגלית"), rrow, gEl("div", "set-note", "עוד לא: במשחקים המילה באנגלית כתובה ליד המשימה, והתשובות בעברית"));
-            body.replaceChildren(rd, head, all, ...QUIET_PLACES.map(p => {
+            // 🎉 prize sounds: off / normal / cool (tapping one plays it)
+            const ps = gEl("div", "set-sec"), prow = gEl("div", "set-row set-sfx");
+            prow.dataset.k = "prizeSfx";
+            for (const [v, label] of [["off", "🔇 שקט"], ["normal", "🔔 רגיל"], ["cool", "🎸 מגניב"]]) {
+                const b = gEl("button", "set-tog" + (prizeSfx() === v ? " on" : ""), label);
+                b.type = "button"; b.dataset.v = v; b.setAttribute("aria-pressed", String(prizeSfx() === v));
+                b.onclick = () => { settings.prizeSfx = v; saveSettings(); renderSettings(); playUnlockSound(); };
+                prow.append(b);
+            }
+            ps.append(gEl("h3", "", "🎉 צלילי פרסים"), prow, gEl("div", "set-note", "הצלילים כשמקבלים פרס, נקודות או מתנה"));
+            body.replaceChildren(rd, ps, head, all, ...QUIET_PLACES.map(p => {
                 const sec = gEl("div", "set-sec"); sec.append(gEl("h3", "", p.title));
                 for (const [k, label] of p.items) {
                     const row = gEl("div", "set-row"); row.dataset.k = k;
@@ -3826,7 +3839,62 @@
             if (!sfxMaster) { sfxMaster = audioCtx.createGain(); sfxMaster.gain.value = SFX_VOLUME; sfxMaster.connect(audioCtx.destination); }
             return sfxMaster;
         }
+        // 🎉 prize sounds (the jingle and the cash register): settings.prizeSfx = "off" | "normal" (the default) | "cool"
+        const prizeSfx = () => ["off", "cool"].includes(settings.prizeSfx) ? settings.prizeSfx : "normal";
+        function sfxStart() {
+            audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            return audioCtx.currentTime + 0.03;
+        }
+        // an echo on the way out (for the cool sounds)
+        function sfxEcho() {
+            const d = audioCtx.createDelay(), fb = audioCtx.createGain(), wet = audioCtx.createGain(), inp = audioCtx.createGain();
+            d.delayTime.value = 0.13; fb.gain.value = 0.32; wet.gain.value = 0.45;
+            inp.connect(sfxOut()); inp.connect(d); d.connect(fb).connect(d); d.connect(wet).connect(sfxOut());
+            return inp;
+        }
+        // a synth note: a wave through a filter that opens and closes (the "game" sound), with an optional pitch bend
+        function synthNote(out, type, freq, start, dur, vol, bendTo) {
+            const o = audioCtx.createOscillator(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+            o.type = type; o.frequency.setValueAtTime(freq, start);
+            if (bendTo) o.frequency.exponentialRampToValueAtTime(bendTo, start + dur);
+            f.type = "lowpass"; f.Q.value = 6;
+            f.frequency.setValueAtTime(800, start); f.frequency.exponentialRampToValueAtTime(5000, start + 0.04); f.frequency.exponentialRampToValueAtTime(1200, start + dur);
+            g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(vol, start + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+            o.connect(f).connect(g).connect(out);
+            o.start(start); o.stop(start + dur + 0.05);
+        }
+        // a short noise sweep (a "whoosh" up)
+        function sfxWhoosh(out, start, dur, vol) {
+            const len = Math.floor(audioCtx.sampleRate * dur), buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), d = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+            const n = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+            n.buffer = buf; f.type = "bandpass"; f.Q.value = 1.5;
+            f.frequency.setValueAtTime(400, start); f.frequency.exponentialRampToValueAtTime(6000, start + dur);
+            g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(vol, start + dur * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+            n.connect(f).connect(g).connect(out); n.start(start);
+        }
+        // 🎸 the cool jingle: a whoosh up, a fast two-octave power-up run, then a big shimmering chord with an echo
+        function coolUnlock() {
+            const t = sfxStart(), out = sfxEcho();
+            sfxWhoosh(out, t, 0.35, 0.09);
+            [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568, 2093].forEach((f, i) => synthNote(out, "square", f, t + 0.25 + i * 0.055, 0.12, 0.07));
+            const c = t + 0.68;
+            [[523.25, "sawtooth", 0.06], [659.25, "sawtooth", 0.05], [783.99, "sawtooth", 0.05], [1046.5, "square", 0.05], [2093, "triangle", 0.06]].forEach(([f, ty, v]) => {
+                synthNote(out, ty, f, c, 0.9, v); synthNote(out, ty, f * 1.006, c, 0.9, v * 0.7);   // two a little apart: a wide, shimmering chord
+            });
+            synthNote(out, "triangle", 130.8, c, 0.6, 0.12, 65.4);   // a low "boom" under it
+        }
+        // 🎸 the cool coin: an arcade coin (two quick high notes) and a bell sparkle, with an echo
+        function coolCoin() {
+            const t = sfxStart(), out = sfxEcho();
+            synthNote(out, "square", 987.8, t, 0.08, 0.08);
+            synthNote(out, "square", 1318.5, t + 0.07, 0.35, 0.08);
+            [2637, 3136, 3951].forEach((f, i) => synthNote(out, "sine", f, t + 0.12 + i * 0.05, 0.25, 0.05));
+        }
         function playUnlockSound() {
+            if (prizeSfx() === "off") return;
+            if (prizeSfx() === "cool") { try { coolUnlock(); } catch (e) {} return; }
             try {
                 audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
                 if (audioCtx.state === "suspended") audioCtx.resume();
@@ -3945,6 +4013,8 @@
         // a short money sound, like a cash register: "cha" (a metallic click) + "ching" (a bright bell); about 0.4 s,
         // played right when the surprise box is tapped
         function coinSound() {
+            if (prizeSfx() === "off") return;
+            if (prizeSfx() === "cool") { try { coolCoin(); } catch (e) {} return; }
             try {
                 audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
                 if (audioCtx.state === "suspended") audioCtx.resume();

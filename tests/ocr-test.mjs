@@ -3326,9 +3326,21 @@ async function testSettings() {
   await page.click('#settings-btn');
   check(await vis('settings-screen') && !(await vis('home-screen')), 'the ⚙️ square opens the settings page');
   const rows = await page.$$eval('#settings-body .set-row', rs => rs.map(r => r.dataset.k));
-  check(['reads', 'learn', 'games', 'chars', 'battleWord', 'battleWin'].every(k => rows.includes(k)) && rows.length === 6 && await page.$$eval('#settings-body .set-sec', x => x.length) === 5,
-    `reading English first, then 4 sections (learning, games, characters, battles), one switch per place, and one for all the games (${rows.join()})`);
-  check(await page.$$eval('#settings-body .set-tog', ts => ts.every(t => t.getAttribute('aria-pressed') === 'true')), 'everything is on at first');
+  check(['reads', 'prizeSfx', 'learn', 'games', 'chars', 'battleWord', 'battleWin'].every(k => rows.includes(k)) && rows.length === 7 && await page.$$eval('#settings-body .set-sec', x => x.length) === 6,
+    `reading English and prize sounds first, then 4 sections (learning, games, characters, battles), one switch per place, and one for all the games (${rows.join()})`);
+  check(await page.$$eval('#settings-body .set-tog:not(.set-sfx .set-tog)', ts => ts.every(t => t.getAttribute('aria-pressed') === 'true')), 'everything is on at first');
+  // 🎉 prize sounds: off / normal (the default) / cool
+  check(await page.$$eval('.set-sfx .set-tog', ts => ts.map(t => t.dataset.v + ':' + t.getAttribute('aria-pressed')).join()) === 'off:false,normal:true,cool:false', 'prize sounds: quiet / normal / cool, normal at first');
+  await page.evaluate(() => { window.cool = 0; window.coolUnlock = () => window.cool++; window.coolCoin = () => window.cool++; });
+  await page.click('.set-sfx [data-v="cool"]');
+  check(await page.evaluate(() => settings.prizeSfx === 'cool' && JSON.parse(localStorage.getItem(SETTINGS_KEY)).prizeSfx === 'cool' && window.cool === 1), 'choosing "cool" saves it and plays the cool jingle');
+  await page.evaluate(() => { coinSound(); playUnlockSound(); });
+  check(await page.evaluate(() => window.cool === 3), 'then the prizes use the cool sounds (the coin and the jingle)');
+  await page.click('.set-sfx [data-v="off"]');
+  const ctx0 = await page.evaluate(() => { window.cool = 0; const a = audioCtx; coinSound(); playUnlockSound(); return a === audioCtx && window.cool === 0; });
+  check(ctx0 && await page.evaluate(() => settings.prizeSfx === 'off'), 'quiet: no prize sounds at all');
+  await page.click('.set-sfx [data-v="normal"]');
+  check(await page.evaluate(() => settings.prizeSfx === 'normal' && window.cool === 0), 'back to normal');
   // turning off the learning cards' reading: a card is silent; the 🔊 button still reads
   await page.click('.set-row[data-k="learn"] .set-tog');
   check(await page.$eval('.set-row[data-k="learn"] .set-tog', t => t.getAttribute('aria-pressed') === 'false' && t.textContent.includes('כבוי')), 'a tap turns it off');
@@ -3355,9 +3367,9 @@ async function testSettings() {
   // turn off all / turn on all
   await page.evaluate(() => openSettings());
   await page.click('#set-all');
-  check(await page.$$eval('#settings-body .set-tog:not(#set-reads)', ts => ts.every(t => t.getAttribute('aria-pressed') === 'false')) && (await page.$eval('#set-all', b => b.textContent)).includes('הפעלת'), '"mute all" turns every place off (not the reading choice)');
+  check(await page.$$eval('#settings-body .set-tog:not(#set-reads):not(.set-sfx .set-tog)', ts => ts.every(t => t.getAttribute('aria-pressed') === 'false')) && (await page.$eval('#set-all', b => b.textContent)).includes('הפעלת'), '"mute all" turns every place off (not the reading choice or the prize sounds)');
   await page.click('#set-all');
-  check(await page.$$eval('#settings-body .set-tog', ts => ts.every(t => t.getAttribute('aria-pressed') === 'true')), 'and the same button turns them all on again');
+  check(await page.$$eval('#settings-body .set-tog:not(.set-sfx .set-tog)', ts => ts.every(t => t.getAttribute('aria-pressed') === 'true')), 'and the same button turns them all on again');
   await page.click('#settings-back');
   check(await vis('home-screen') && !(await vis('settings-screen')), 'back goes to the home screen');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
