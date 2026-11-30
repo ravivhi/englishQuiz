@@ -1744,8 +1744,8 @@ async function testFriends() {
   const ern = await rect('home-earned');
   const ernText = () => page.$eval('#home-earned', e => e.textContent);
   const e0 = await page.evaluate(() => earnedTotal);
-  check(tot.bottom <= ern.top + 2 && ern.bottom <= st.top + 2 && ern.height > 0 && (await ernText()) === `🏅 ניקוד כל הזמנים: ${e0}`,
-    `the home screen: the all-time points under the ⭐ points (${await ernText()})`);
+  check(ern.bottom <= tot.top + 2 && tot.bottom <= st.top + 2 && ern.height > 0 && (await ernText()) === `🏅 ניקוד כל הזמנים: ${e0}`,
+    `the home screen: the all-time points above the ⭐ points (${await ernText()})`);
   await page.evaluate(() => addEarned(7));
   check((await ernText()).includes(String(e0 + 7)), `the all-time points grow when points are earned (${await ernText()})`);
   await page.evaluate(n => { earnedTotal = n; localStorage.setItem(EARNED_KEY, String(n)); showEarned(); }, e0);
@@ -2669,7 +2669,9 @@ async function testGames() {
   check(opened.length === 2 && opened.every(o => !!o.en !== !!o.he && (o.en ? /[a-z]/i.test(o.en) : /[֐-׿]/.test(o.he))), `an open card shows either the English word or its meaning (${JSON.stringify(opened)})`);
   check((await page.$$eval('.mem-list .mem-pair', rs => rs.length)) === 6, 'the 6 words and their meanings are listed above the cards');
   await wait(1100);
-  check(await page.$$eval('.mem-card', bs => bs.every(b => !b.classList.contains('open'))), 'two cards that do not belong together turn back');
+  check((await page.$$('.mem-card.open')).length === 2, 'two cards that do not belong together stay open a little longer (still open after 1.1 seconds)');
+  await wait(700);
+  check(await page.$$eval('.mem-card', bs => bs.every(b => !b.classList.contains('open'))), 'then they turn back');
   for (let k = 0; k < 6; k++) { const [x, y] = idx(String(k)); await page.evaluate((x, y) => { const c = document.querySelectorAll('.mem-card'); c[x].click(); c[y].click(); }, x, y); }
   check(await page.$$eval('.mem-card', bs => bs.every(b => b.classList.contains('done'))), 'matching pairs stay open (green)');
   await page.waitForSelector('.game-end', { timeout: 3000 });
@@ -3324,8 +3326,8 @@ async function testSettings() {
   await page.click('#settings-btn');
   check(await vis('settings-screen') && !(await vis('home-screen')), 'the ⚙️ square opens the settings page');
   const rows = await page.$$eval('#settings-body .set-row', rs => rs.map(r => r.dataset.k));
-  check(['learn', 'games', 'chars', 'battleWord', 'battleWin'].every(k => rows.includes(k)) && rows.length === 5 && await page.$$eval('#settings-body .set-sec', x => x.length) === 4,
-    `4 sections (learning, games, characters, battles), one switch per place, and one for all the games (${rows.join()})`);
+  check(['reads', 'learn', 'games', 'chars', 'battleWord', 'battleWin'].every(k => rows.includes(k)) && rows.length === 6 && await page.$$eval('#settings-body .set-sec', x => x.length) === 5,
+    `reading English first, then 4 sections (learning, games, characters, battles), one switch per place, and one for all the games (${rows.join()})`);
   check(await page.$$eval('#settings-body .set-tog', ts => ts.every(t => t.getAttribute('aria-pressed') === 'true')), 'everything is on at first');
   // turning off the learning cards' reading: a card is silent; the 🔊 button still reads
   await page.click('.set-row[data-k="learn"] .set-tog');
@@ -3353,7 +3355,7 @@ async function testSettings() {
   // turn off all / turn on all
   await page.evaluate(() => openSettings());
   await page.click('#set-all');
-  check(await page.$$eval('#settings-body .set-tog', ts => ts.every(t => t.getAttribute('aria-pressed') === 'false')) && (await page.$eval('#set-all', b => b.textContent)).includes('הפעלת'), '"mute all" turns every place off');
+  check(await page.$$eval('#settings-body .set-tog:not(#set-reads)', ts => ts.every(t => t.getAttribute('aria-pressed') === 'false')) && (await page.$eval('#set-all', b => b.textContent)).includes('הפעלת'), '"mute all" turns every place off (not the reading choice)');
   await page.click('#set-all');
   check(await page.$$eval('#settings-body .set-tog', ts => ts.every(t => t.getAttribute('aria-pressed') === 'true')), 'and the same button turns them all on again');
   await page.click('#settings-back');
@@ -3362,7 +3364,64 @@ async function testSettings() {
   await page.close();
 }
 
-const TESTS = { fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, settings: testSettings };
+// 📖 reading English: asked the first time (and in the settings); not yet = the English word written in the games and
+// Hebrew answers; readers hear the meaning in Hebrew in "picture" and "bubbles". Home: 🏪 in the corner, 💜, all-time points on top
+async function testReading() {
+  console.log('\n[reading] reading English or not yet: the games change; the home screen has 🏪, 💜 and the all-time points first');
+  const page = await openPage();
+  await page.evaluate(() => { window.said = []; speechSynthesis.speak = u => { window.said.push([u.lang, u.text]); setTimeout(() => u.onend && u.onend(), 10); }; speechSynthesis.cancel = () => {}; });
+  // the home screen
+  await page.evaluate(() => { document.getElementById('name-dialog')?.remove(); learnPurple = { 1: [0, 1, 2] }; showGrandTotal(); showHome(); });
+  const home = await page.evaluate(() => { const b = document.getElementById('home-shop-btn').getBoundingClientRect(), s = document.getElementById('home-screen').getBoundingClientRect();
+    const e = document.getElementById('home-earned'), t = document.getElementById('home-total');
+    return { shop: b.width > 0 && b.left - s.left < 20 && b.top - s.top < 20, purple: document.getElementById('menu-purple').textContent, earnedFirst: !!(e.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
+  check(home.shop, 'the home screen has a 🏪 button in its top-left corner');
+  check(home.purple === '💜 3', `the home screen shows how many topics are purple (${home.purple})`);
+  check(home.earnedFirst, 'the all-time points are above the points to spend');
+  await page.click('#home-shop-btn');
+  check(await page.evaluate(() => getComputedStyle(document.getElementById('shop-screen')).display !== 'none'), 'the 🏪 button opens the shop');
+  // the first time: the name box asks about reading English too
+  await page.evaluate(() => { leaveToMenu(); showHome(); askName(false, true); });
+  check(!!(await page.$('#name-dialog [data-read="0"]')) && !!(await page.$('#name-dialog [data-read="1"]')), 'the first-time name box asks: can you read English words? (yes / not yet)');
+  await page.click('#name-dialog [data-read="0"]');
+  check(await page.evaluate(() => settings.reads === false && JSON.parse(localStorage.getItem(SETTINGS_KEY)).reads === false), '"not yet" is saved at once');
+  await page.click('#name-dialog [data-cancel]');
+  // the settings
+  await page.evaluate(() => openSettings());
+  check((await page.$eval('#set-reads', b => b.textContent)).includes('עוד לא'), 'the settings show it ("not yet")');
+  await page.click('#set-reads');
+  check(await page.evaluate(() => readsEnglish()) && (await page.$eval('#set-reads', b => b.textContent)).includes('כן'), 'and can change it (yes)');
+  await page.click('#set-reads');
+  check(await page.evaluate(() => !readsEnglish()), 'and back (not yet)');
+  const play = id => page.evaluate(async id => { leaveToMenu(); window.said = []; openGames(); startGame(GAMES.find(g => g.id === id)); await new Promise(r => setTimeout(r, 400)); }, id);
+  const isHe = t => /[֐-׿]/.test(t);
+  // not reading English yet
+  await play('spell');
+  check(await page.evaluate(() => document.querySelector('.spell-box .g-model')?.textContent === document.querySelector('.spell-box').dataset.word), 'not yet - spelling: the English word is written too');
+  await play('missing');
+  check(await page.evaluate(() => document.querySelector('.missing-box .g-model')?.textContent === document.querySelector('.missing-box').dataset.word), 'not yet - missing letter: the whole English word is written too');
+  for (const [id, box, ans] of [['listen', '.listen-box', '.listen-answers .btn-answer'], ['picture', '.pic-box', '.listen-answers .btn-answer'], ['bubbles', '.bub-box', '.bubble']]) {
+    await play(id);
+    const r = await page.evaluate((box, ans) => { const b = document.querySelector(box), w = b.dataset.word;
+      return { w, shown: b.textContent.includes(w), answers: [...document.querySelectorAll(ans)].map(x => x.textContent), said: window.said }; }, box, ans);
+    check(r.shown && r.answers.length >= 4 && r.answers.every(isHe) && new Set(r.answers).size === r.answers.length && r.said.some(([l, t]) => l === 'en-US' && t === r.w),
+      `not yet - ${id}: the English word is written (and said), the answers are meanings in Hebrew (${r.w}: ${r.answers.join(', ')})`);
+  }
+  // reading English: as before, and "picture" / "bubbles" read nothing aloud (and have no 🔊: it would say the answer)
+  await page.evaluate(() => setReads(true));
+  await play('spell');
+  check(!(await page.$('.spell-box .g-model')), 'reading English - spelling: no written word (as before)');
+  for (const [id, ans] of [['picture', '.listen-answers .btn-answer'], ['bubbles', '.bubble']]) {
+    await play(id);
+    await new Promise(res => setTimeout(res, 300));
+    const r = await page.evaluate(ans => ({ answers: [...document.querySelectorAll(ans)].map(x => x.textContent), said: window.said, he: document.querySelector('.spell-he').textContent, speak: !!document.querySelector('#games-body .g-speak') }), ans);
+    check(r.answers.every(a => !isHe(a)) && isHe(r.he) && !r.said.length && !r.speak, `reading English - ${id}: the meaning written, English answers, nothing read aloud and no 🔊 (${JSON.stringify(r.said)})`);
+  }
+  check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
+  await page.close();
+}
+
+const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, settings: testSettings };
 try {
   let ran = 0;
   for (const [name, run] of Object.entries(TESTS)) {

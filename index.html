@@ -414,6 +414,8 @@
         .bubble { width: 104px; height: 104px; border-radius: 50%; border: 3px solid #90cdf4; cursor: pointer; font-weight: bold; font-size: 1rem; color: #2a4365; padding: 4px;
                   background: radial-gradient(circle at 30% 28%, #fff 0 12%, #e6f6ff 30%, #bee3f8 75%, #90cdf4); box-shadow: 0 4px 10px rgba(49,130,206,0.25);
                   animation: bubFloat 2.8s ease-in-out infinite; overflow-wrap: anywhere; transition: transform 0.25s, opacity 0.25s; }
+        .bubble.he { font-size: 0.88rem; line-height: 1.15; }
+        .g-model { font-size: 1.6rem; font-weight: bold; color: #2b6cb0; letter-spacing: 2px; margin: 2px 0 6px; }   /* 📖 the English word, for who doesn't read English yet */
         .bubble.popped { transform: scale(0.2); opacity: 0; pointer-events: none; animation: none; }
         .bubble.good { border-color: #38a169; background: radial-gradient(circle at 30% 28%, #fff 0 12%, #f0fff4 30%, #c6f6d5 75%, #68d391); animation: none; transform: scale(1.12); }
         @keyframes bubFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
@@ -852,8 +854,16 @@
         .c-head > :nth-child(3) { justify-self: end; }
         #start-screen #menu-stats, #start-screen .path-head, #random-row { justify-content: flex-start !important; }   /* right-aligned on the inner pages */
         #menu-stats > :empty { display: none; }   /* (an empty counter would still leave a gap) */
-        #home-total { font-size: 1.7rem; font-weight: bold; color: #2b6cb0; margin: -2px 0 2px; }
-        #home-earned { font-size: 1rem; font-weight: bold; color: #276749; margin: 0 0 4px; }   /* 🏅 all the points ever earned */
+        #home-total { font-size: 1.7rem; font-weight: bold; color: #2b6cb0; margin: 0 0 4px; }
+        #home-earned { font-size: 1rem; font-weight: bold; color: #276749; margin: -2px 0 2px; }   /* 🏅 all the points ever earned (above the points to spend) */
+        /* 🏪 the shop in the home screen's top-left corner too (the 🏠 character is in the top-right one) */
+        #home-shop-btn { position: absolute; top: 0; left: 0; z-index: 5; width: 46px; height: 46px; padding: 0; border: none; border-radius: 50%;
+                    font-size: 1.55rem; line-height: 46px; cursor: pointer; background: linear-gradient(135deg, #f6ad55, #ed8936);
+                    box-shadow: 0 3px 0 rgba(0,0,0,0.18); animation: shopWiggle 4s ease-in-out infinite; }
+        #home-shop-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.18); }
+        #home-shop-btn[data-boxes]::after { content: attr(data-boxes); position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px;
+                    padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #e53e3e; color: #fff; font-size: 0.7rem;
+                    font-weight: bold; line-height: 18px; font-family: sans-serif; }
         #home-earned:empty { display: none; }
         #home-screen #grand-total { display: none; }   /* (on the home screen the total is the big line above the bar) */
         #mode-title { font-weight: bold; font-size: 1.15rem; flex: 1; text-align: center; }
@@ -1096,10 +1106,11 @@
         <!-- 🏠 the home screen: the name, the counters under it, and a big square for every part of the app -->
         <div id="home-screen">
             <button type="button" id="home-me" onclick="homeMeTap()" aria-label="הדמות שלי – לחצו עליה"></button>
+            <button type="button" id="home-shop-btn" onclick="openShop()" aria-label="חנות" title="חנות">🏪</button>
             <div id="avatar-bubble" role="status" onclick="avatarBubbleTap()"></div>
             <button type="button" id="player-name" onclick="askName()"></button>
-            <div id="home-total" title="נקודות"></div>
             <div id="home-earned" title="כל הנקודות שהרווחתם אי פעם – קניות בחנות לא מורידות מהן"></div>
+            <div id="home-total" title="נקודות"></div>
             <div id="home-stats-slot"></div>
             <div id="home-grid">
                 <button type="button" id="home-learn" class="home-sq" onclick="openMode('category')" style="--c:#68d391, #2f855a"><span class="hs-pic">📚</span><span class="hs-name">לימוד</span></button>
@@ -1124,6 +1135,7 @@
             <div id="menu-stats" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:-4px 0 6px;">
                 <div id="grand-total" style="font-weight:bold;color:#2b6cb0;"></div>
                 <div id="menu-topics" title="נושאים שהושלמו (ירוקים) בכל הרמות" style="font-weight:bold;color:#2f855a;white-space:nowrap;"></div>
+                <div id="menu-purple" title="נושאים סגולים (עברו אותם פעמיים) בכל הרמות" style="font-weight:bold;color:#6b46c1;white-space:nowrap;"></div>
                 <div id="menu-fire" title="ימים ברצף: כל יום שמשחקים (מסיימים בוחן) מוסיף 🔥. מ-10 ימים ברצף הנקודות בסוף כל בוחן כפולות!" style="font-weight:bold;color:#dd6b20;white-space:nowrap;"></div>
                 <div id="menu-ice" title="קוביות קרח: יום בלי בוחן משתמש בקוביה אחת, והימים ברצף 🔥 נשמרים" style="font-weight:bold;color:#2b6cb0;white-space:nowrap;"></div>
                 <div id="menu-wands" title="שרביטי קסמים: בבוחן כל אחד מוריד תשובה לא נכונה" style="font-weight:bold;color:#6b46c1;white-space:nowrap;"></div>
@@ -1818,6 +1830,9 @@
             let n = 0; try { n = topicsDone(); } catch (e) {}
             const tp = document.getElementById("menu-topics");
             if (tp) { tp.textContent = n ? `✅ ${n}` : ""; tp.setAttribute("aria-label", `${n} נושאים הושלמו`); }
+            let pn = 0; try { pn = purpleDone(); } catch (e) {}   // 💜 how many topics are purple
+            const pp = document.getElementById("menu-purple");
+            if (pp) { pp.textContent = pn ? `💜 ${pn}` : ""; pp.setAttribute("aria-label", `${pn} נושאים סגולים`); }
             showDaily();
         }
 
@@ -2145,7 +2160,7 @@
                         if (token !== gameToken) return;
                         for (const x of open) { x.classList.remove("open"); x.textContent = "❓"; }
                         open = [];
-                    }, 900);
+                    }, 1600);   // (a little longer to look at the two cards)
                 };
                 grid.append(b);
             }
@@ -2186,7 +2201,9 @@
                     };
                     tiles.append(b);
                 }
-                box.append(gEl("div", "g-progress", `${round + 1}/${words.length}`), gEl("div", "spell-pic", w.pic || ""), gEl("div", "spell-he", w.he), say, slots, tiles);
+                const model = readsEnglish() ? "" : gEl("div", "g-model", word);   // 📖 not reading English yet: the word is written too
+                if (model) model.dir = "ltr";
+                box.append(gEl("div", "g-progress", `${round + 1}/${words.length}`), gEl("div", "spell-pic", w.pic || ""), gEl("div", "spell-he", w.he), say, model, slots, tiles);
                 gBody().replaceChildren(box);
                 sayAuto("spell", [word]);   // the English word is said at the start of the round
             };
@@ -2202,13 +2219,14 @@
                 if (round === words.length) return gameOver(token, g, gameStars(points / words.length), `זיהיתם ${points} מתוך ${words.length} מילים בשמיעה`, (points / words.length) >= 1);
                 const w = words[round];
                 let first = true;
-                const others = shuffle(pool.filter(x => x !== w)).slice(0, 3);
+                const reads = readsEnglish();   // 📖 not reading English yet: the word is written, and the answers are its meanings
+                const others = reads ? shuffle(pool.filter(x => x !== w)).slice(0, 3) : gOthersHe(pool, w, 3);
                 const box = gEl("div", "listen-box");
                 box.dataset.word = w.en;
                 const say = gEl("button", "g-speak big", "🔊"); say.type = "button"; say.setAttribute("aria-label", "השמעה שוב"); say.onclick = () => speakText(w.en);
                 const answers = gEl("div", "listen-answers");
                 for (const x of shuffle([w, ...others])) {
-                    const b = gEl("button", "btn-answer", x.en); b.type = "button"; b.dir = "ltr";
+                    const b = gEl("button", "btn-answer", reads ? x.en : x.he); b.type = "button"; b.dir = reads ? "ltr" : "rtl";
                     b.onclick = () => {
                         if (token !== gameToken || b.disabled) return;
                         if (x !== w) { first = false; b.classList.add("wrong"); b.disabled = true; return; }
@@ -2220,7 +2238,9 @@
                     };
                     answers.append(b);
                 }
-                box.append(gEl("div", "g-progress", `${round + 1}/${words.length}`), gEl("p", "games-note", "הקשיבו ובחרו את המילה ששמעתם"), say, answers);
+                const model = reads ? "" : gEl("div", "g-model", w.en);
+                if (model) model.dir = "ltr";
+                box.append(gEl("div", "g-progress", `${round + 1}/${words.length}`), gEl("p", "games-note", reads ? "הקשיבו ובחרו את המילה ששמעתם" : "הקשיבו ובחרו מה פירוש המילה"), say, model, answers);
                 gBody().replaceChildren(box);
                 speakText(w.en);
             };
@@ -2229,6 +2249,8 @@
 
         // a few other words of the pool for the wrong answers (n at most), each with its own English word
         const gOthers = (pool, w, n) => shuffle(pool.filter(x => x !== w && x.en.toLowerCase() !== w.en.toLowerCase())).slice(0, n);
+        // the same, each with its own meaning too (for answers in Hebrew)
+        const gOthersHe = (pool, w, n) => { const seen = new Set([w.he]); return shuffle(pool.filter(x => x !== w && x.en.toLowerCase() !== w.en.toLowerCase())).filter(x => !seen.has(x.he) && seen.add(x.he)).slice(0, n); };
 
         // 🔗 Matching: English words on one side, their meanings on the other (mixed); tap a word and its meaning to
         // connect them. Up to 2 boards of 5 pairs. 6 ⭐ with no mistakes, 1 ⭐ with a mistake for every pair (or more).
@@ -2293,7 +2315,9 @@
                     };
                     answers.append(bt);
                 }
-                box.append(gEl("div", "g-progress", `${round + 1}/${words.length}`), gEl("div", "spell-pic", w.pic || ""), gEl("div", "spell-he", w.he), shown, answers);
+                const model = readsEnglish() ? "" : gEl("div", "g-model", word);   // 📖 not reading English yet: the whole word is written above
+                if (model) model.dir = "ltr";
+                box.append(gEl("div", "g-progress", `${round + 1}/${words.length}`), gEl("div", "spell-pic", w.pic || ""), gEl("div", "spell-he", w.he), model, shown, answers);
                 gBody().replaceChildren(box);
                 sayAuto("missing", [word]);   // the English word is said at the start of the round
             };
@@ -2310,11 +2334,14 @@
                 if (round === words.length) return gameOver(token, g, gameStars(points / words.length, SMALL_MAX), `זיהיתם ${points} מתוך ${words.length} תמונות`, (points / words.length) >= 1);
                 const w = words[round];
                 let first = true;
+                const reads = readsEnglish();   // 📖 reading English: the meaning written, English answers, nothing read aloud;
+                                                // not yet: the English word written (and said), the answers are meanings
                 const box = gEl("div", "pic-box"); box.dataset.word = w.en;
-                const he = gEl("div", "spell-he pic-he", w.he);
+                const he = gEl("div", "spell-he pic-he", reads ? w.he : w.en);
+                if (!reads) he.dir = "ltr";
                 const answers = gEl("div", "listen-answers");
-                for (const x of shuffle([w, ...gOthers(pool, w, 3)])) {
-                    const bt = gEl("button", "btn-answer", x.en); bt.type = "button"; bt.dir = "ltr";
+                for (const x of shuffle([w, ...(reads ? gOthers(pool, w, 3) : gOthersHe(pool, w, 3))])) {
+                    const bt = gEl("button", "btn-answer", reads ? x.en : x.he); bt.type = "button"; bt.dir = reads ? "ltr" : "rtl";
                     bt.onclick = () => {
                         if (token !== gameToken || bt.disabled) return;
                         if (x !== w) { first = false; bt.classList.add("wrong"); bt.disabled = true; return; }
@@ -2326,10 +2353,11 @@
                     };
                     answers.append(bt);
                 }
-                const say = gEl("button", "g-speak", "🔊"); say.type = "button"; say.setAttribute("aria-label", "השמעת המילה"); say.onclick = () => speakText(w.en);
+                const say = reads ? "" : gEl("button", "g-speak", "🔊");   // (reading English: no 🔊 - it would say the answer)
+                if (say) { say.type = "button"; say.setAttribute("aria-label", "השמעת המילה"); say.onclick = () => speakText(w.en); }
                 box.append(gEl("div", "g-progress", `${round + 1}/${words.length}`), gEl("div", "pic-big", w.pic), he, say, answers);
                 gBody().replaceChildren(box);
-                sayAuto("picture", [w.en]);   // the English word is said at the start of the round
+                if (!reads) sayAuto("picture", [w.en]);   // not reading English yet: the English word is said at the start of the round
             };
             next();
         }
@@ -2344,10 +2372,12 @@
                 if (round === ROUNDS) return gameOver(token, g, gameStars(points / ROUNDS, SMALL_MAX), `פוצצתם נכון ${points} מתוך ${ROUNDS} בועות`, (points / ROUNDS) >= 1);
                 const w = words[round];
                 let first = true;
+                const reads = readsEnglish();   // 📖 reading English: the meaning on top, English bubbles, nothing read aloud;
+                                                // not yet: the English word on top (and said), the bubbles are meanings
                 const box = gEl("div", "bub-box"); box.dataset.word = w.en;
                 const sky = gEl("div", "bub-sky");
-                shuffle([w, ...gOthers(pool, w, 4)]).forEach((x, i) => {
-                    const bt = gEl("button", "bubble", x.en); bt.type = "button"; bt.dir = "ltr";
+                shuffle([w, ...(reads ? gOthers(pool, w, 4) : gOthersHe(pool, w, 4))]).forEach((x, i) => {
+                    const bt = gEl("button", "bubble" + (reads ? "" : " he"), reads ? x.en : x.he); bt.type = "button"; bt.dir = reads ? "ltr" : "rtl";
                     bt.style.animationDelay = `${-i * 0.7}s`;
                     bt.onclick = () => {
                         if (token !== gameToken || bt.disabled) return;
@@ -2360,10 +2390,12 @@
                     };
                     sky.append(bt);
                 });
-                const say = gEl("button", "g-speak", "🔊"); say.type = "button"; say.setAttribute("aria-label", "השמעת המילה"); say.onclick = () => speakText(w.en);
-                box.append(gEl("div", "g-progress", `${round + 1}/${ROUNDS}`), gEl("p", "games-note", "פוצצו את הבועה של המילה באנגלית"), gEl("div", "spell-he bub-he", w.he), say, sky);
+                const say = reads ? "" : gEl("button", "g-speak", "🔊");   // (reading English: no 🔊 - it would say the answer)
+                if (say) { say.type = "button"; say.setAttribute("aria-label", "השמעת המילה"); say.onclick = () => speakText(w.en); }
+                const top = gEl("div", "spell-he bub-he", reads ? w.he : w.en); if (!reads) top.dir = "ltr";
+                box.append(gEl("div", "g-progress", `${round + 1}/${ROUNDS}`), gEl("p", "games-note", reads ? "פוצצו את הבועה של המילה באנגלית" : "פוצצו את הבועה של הפירוש"), top, say, sky);
                 gBody().replaceChildren(box);
-                sayAuto("bubbles", [w.en]);   // the English word is said at the start of the round
+                if (!reads) sayAuto("bubbles", [w.en]);   // not reading English yet: the English word is said at the start of the round
             };
             next();
         }
@@ -2581,6 +2613,10 @@
             bg.innerHTML = `<form dir="rtl" style="background:#fff;color:#1a202c;border-radius:16px;padding:22px 20px 16px;max-width:320px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3);">
                 <div style="font-size:1.25rem;font-weight:bold;margin-bottom:12px;">👋 איך קוראים לך?</div>
                 ${first ? '<div data-first style="margin:-4px 0 12px;color:#4a5568;">בחרו שם – הוא יופיע ברשימת 10 השחקנים המובילים 🏆</div>' : ""}
+                ${first ? `<div data-reads style="margin:0 0 12px;"><div style="font-weight:bold;margin-bottom:6px;">📖 יודעים לקרוא מילים באנגלית?</div>
+                    <div style="display:flex;gap:8px;justify-content:center;"><button type="button" data-read="1" style="flex:1;padding:8px;font-size:0.95rem;font-family:inherit;border:2px solid #cbd5e0;border-radius:10px;background:#fff;cursor:pointer;">✅ כן</button>
+                    <button type="button" data-read="0" style="flex:1;padding:8px;font-size:0.95rem;font-family:inherit;border:2px solid #cbd5e0;border-radius:10px;background:#fff;cursor:pointer;">❌ עוד לא</button></div>
+                    <div style="font-size:0.8rem;color:#718096;margin-top:4px;">אפשר לשנות אחר כך בהגדרות ⚙️</div></div>` : ""}
                 <input data-name type="text" maxlength="${NAME_MAX}" autocomplete="off" placeholder="השם שלך" aria-label="השם שלך"
                     style="width:100%;box-sizing:border-box;padding:10px;font-size:1.2rem;font-family:inherit;text-align:center;border:2px solid #b794f4;border-radius:10px;margin-bottom:14px;">
                 <div data-taken style="color:#e53e3e;font-weight:bold;margin:-6px 0 12px;"></div>
@@ -2609,6 +2645,11 @@
             };
             bg.querySelector("[data-cancel]").onclick = () => bg.remove();
             bg.onclick = e => { if (e.target === bg) bg.remove(); };
+            // 📖 the first time: reading English yes / not yet (saved at once, a tap on the other one changes it)
+            bg.querySelectorAll("[data-read]").forEach(b => b.onclick = () => {
+                setReads(b.dataset.read === "1");
+                bg.querySelectorAll("[data-read]").forEach(x => { const on = x === b; x.style.borderColor = on ? "#805ad5" : "#cbd5e0"; x.style.background = on ? "#faf5ff" : "#fff"; x.setAttribute("aria-pressed", String(on)); });
+            });
             document.body.appendChild(bg);
             input.focus();
         }
@@ -2834,6 +2875,10 @@
         try { const v = JSON.parse(localStorage.getItem(SETTINGS_KEY)); if (v && typeof v === "object") settings = v; } catch (e) {}
         if (!settings.quiet || typeof settings.quiet !== "object") settings.quiet = {};
         const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} };
+        // 📖 can the player read English words? (asked the first time; in the settings too). Not yet: the games show the
+        // English word next to the task and the answers in Hebrew. Unknown = yes (as before).
+        const readsEnglish = () => settings.reads !== false;
+        function setReads(v) { settings.reads = !!v; saveSettings(); }
         const QUIET_PLACES = [
             { title: "📖 לימוד", items: [["learn", "הקראת המילה בכל כרטיס לימוד"]] },
             { title: "🎮 משחקים", items: [["games", "הקראת המילים במשחקים (זיכרון, איות, התאמה, אות חסרה, מה בתמונה?, בועות)"]],
@@ -2860,7 +2905,13 @@
             all.type = "button"; all.id = "set-all";
             all.onclick = () => { for (const k of keys) settings.quiet[k] = !allOff; saveSettings(); renderSettings(); };
             const head = gEl("p", "set-note", "הקראה אוטומטית = המילה נשמעת לבד. כפתור ה-🔊 ליד מילה תמיד עובד.");
-            body.replaceChildren(head, all, ...QUIET_PLACES.map(p => {
+            // 📖 reading English
+            const rd = gEl("div", "set-sec"), rrow = gEl("div", "set-row"), rb = gEl("button", "set-tog", readsEnglish() ? "✅ כן" : "❌ עוד לא");
+            rrow.dataset.k = "reads"; rb.type = "button"; rb.id = "set-reads"; rb.setAttribute("aria-pressed", readsEnglish() ? "true" : "false");
+            rb.onclick = () => { setReads(!readsEnglish()); renderSettings(); };
+            rrow.append(gEl("span", "", "אני יודע/ת לקרוא מילים באנגלית"), rb);
+            rd.append(gEl("h3", "", "📖 קריאה באנגלית"), rrow, gEl("div", "set-note", "עוד לא: במשחקים המילה באנגלית כתובה ליד המשימה, והתשובות בעברית"));
+            body.replaceChildren(rd, head, all, ...QUIET_PLACES.map(p => {
                 const sec = gEl("div", "set-sec"); sec.append(gEl("h3", "", p.title));
                 for (const [k, label] of p.items) {
                     const row = gEl("div", "set-row"); row.dataset.k = k;
@@ -4595,7 +4646,7 @@
             putPic(document.getElementById("menu-avatar"), a);
             putPic(document.getElementById("home-me"), a);
             const sb = document.getElementById("shop-btn");   // a red count on the shop button while boxes wait to be opened
-            for (const b of [sb, document.getElementById("home-shop")]) if (shop.boxes > 0) b.dataset.boxes = shop.boxes; else delete b.dataset.boxes;
+            for (const b of [sb, document.getElementById("home-shop"), document.getElementById("home-shop-btn")]) if (shop.boxes > 0) b.dataset.boxes = shop.boxes; else delete b.dataset.boxes;
             putPic(document.getElementById("game-avatar"), a);
             showAvatarSky(a);
             showWands();
