@@ -3406,6 +3406,10 @@ async function testReading() {
       return { w, shown: b.textContent.includes(w), answers: [...document.querySelectorAll(ans)].map(x => x.textContent), said: window.said }; }, box, ans);
     check(r.shown && r.answers.length >= 4 && r.answers.every(isHe) && new Set(r.answers).size === r.answers.length && r.said.some(([l, t]) => l === 'en-US' && t === r.w),
       `not yet - ${id}: the English word is written (and said), the answers are meanings in Hebrew (${r.w}: ${r.answers.join(', ')})`);
+    if (id !== 'listen') {   // a tap on a Hebrew answer reads its English word
+      const t = await page.evaluate(ans => { const b = [...document.querySelectorAll(ans)].find(x => !x.disabled); window.said = []; b.click(); return window.said; }, ans);
+      check(t.length === 1 && t[0][0] === 'en-US' && !isHe(t[0][1]), `not yet - ${id}: tapping an answer reads its English word (${JSON.stringify(t)})`);
+    }
   }
   // reading English: as before, and "picture" / "bubbles" read nothing aloud (and have no 🔊: it would say the answer)
   await page.evaluate(() => setReads(true));
@@ -3416,6 +3420,12 @@ async function testReading() {
     await new Promise(res => setTimeout(res, 300));
     const r = await page.evaluate(ans => ({ answers: [...document.querySelectorAll(ans)].map(x => x.textContent), said: window.said, he: document.querySelector('.spell-he').textContent, speak: !!document.querySelector('#games-body .g-speak') }), ans);
     check(r.answers.every(a => !isHe(a)) && isHe(r.he) && !r.said.length && !r.speak, `reading English - ${id}: the meaning written, English answers, nothing read aloud and no 🔊 (${JSON.stringify(r.said)})`);
+    // a tap reads the tapped word in English (games' reading on), and nothing when it is off
+    const tapped = await page.evaluate(ans => { const b = [...document.querySelectorAll(ans)].find(x => !x.disabled); window.said = []; b.click(); return b.textContent; }, ans);
+    check(JSON.stringify(await page.evaluate(() => window.said)) === JSON.stringify([['en-US', tapped]]), `reading English - ${id}: tapping an answer reads its word in English (${tapped})`);
+    await page.evaluate(ans => { settings.quiet.games = true; const b = [...document.querySelectorAll(ans)].find(x => !x.disabled); window.said = []; if (b) b.click(); }, ans);
+    check(!(await page.evaluate(() => window.said.length)), `reading English - ${id}: with the games' reading off, a tap reads nothing`);
+    await page.evaluate(() => { settings.quiet.games = false; });
   }
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();

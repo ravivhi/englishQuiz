@@ -2344,6 +2344,7 @@
                     const bt = gEl("button", "btn-answer", reads ? x.en : x.he); bt.type = "button"; bt.dir = reads ? "ltr" : "rtl";
                     bt.onclick = () => {
                         if (token !== gameToken || bt.disabled) return;
+                        sayAuto("picture", [x.en]);   // 🔊 the tapped one's English word (when the games' reading is on)
                         if (x !== w) { first = false; bt.classList.add("wrong"); bt.disabled = true; return; }
                         bt.classList.add("correct");
                         answers.querySelectorAll("button").forEach(y => y.disabled = true);
@@ -2381,6 +2382,7 @@
                     bt.style.animationDelay = `${-i * 0.7}s`;
                     bt.onclick = () => {
                         if (token !== gameToken || bt.disabled) return;
+                        sayAuto("bubbles", [x.en]);   // 🔊 the tapped bubble's English word (when the games' reading is on)
                         if (x !== w) { first = false; bt.disabled = true; bt.classList.add("popped"); return; }
                         bt.classList.add("good");
                         sky.querySelectorAll("button").forEach(y => y.disabled = true);
