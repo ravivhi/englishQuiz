@@ -3273,12 +3273,12 @@ async function testDuel() {
         duelSet: (id, p) => __dSet(id, p), duelDelete: id => __dDel(id),
         duelWatch: (id, cb) => { let last = '?'; const t = setInterval(async () => { const d = await __dGet(id); const s = JSON.stringify(d); if (s !== last) { last = s; cb(d); } }, 120); return () => clearInterval(t); } };
       setInterval(async () => duelInvited(await __dInv(uid)), 250);
-      shop.owned = [av]; shop.avatar = av; saveShop(); setPlayerName(me); friends = [friend]; saveFriends(); showHome();
+      shop.owned = av.split(','); shop.avatar = shop.owned[0]; saveShop(); setPlayerName(me); friends = [friend]; saveFriends(); showHome();
     }, me, uid, friend, fuid, av);
   };
   const [p1, p2] = pages;
   await setup(p1, 'נועה', 'u1', 'דני', 'u2', 'dog');
-  await setup(p2, 'דני', 'u2', 'נועה', 'u1', 'dragon');
+  await setup(p2, 'דני', 'u2', 'נועה', 'u1', 'dragon,dog');
   const vis = (page, id) => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
   const until = async (page, fn, arg, ms = 8000) => { try { await page.waitForFunction(fn, { timeout: ms, polling: 100 }, arg); return true; } catch (e) { return false; } };
   const sq = await p1.$$eval('#house-menu .h-sq', bs => bs.map(b => b.id).join());
@@ -3306,12 +3306,21 @@ async function testDuel() {
   // ⚔️ a yes: the battle
   await p1.click('[data-game="battle"]');
   check(await until(p2, () => document.querySelector('#duel-ask')), 'invited again');
+  // ⚔️ the one invited to a battle chooses their character in the invitation (the one in use is marked)
+  const pick = () => p2.evaluate(() => ({ n: document.querySelectorAll('#duel-ask .gr-char').length, on: document.querySelector('#duel-ask .gr-char.on')?.dataset.id, name: document.querySelector('#duel-ask .dl-ask-name')?.textContent }));
+  let pk = await pick();
+  check(pk.n === 2 && pk.on === 'dragon' && pk.name.includes('דרקון'), `a battle invitation: your characters to choose from, the one in use marked (${JSON.stringify(pk)})`);
+  await p2.click('#duel-ask .gr-char[data-id="dog"]');
+  pk = await pick();
+  check(pk.on === 'dog' && pk.name.includes('כלב'), `a tap chooses another one (${pk.name})`);
   await p2.click('#duel-ask [data-ok]');
   const inArena = (page, sel = '.pk-field') => until(page, sel => document.querySelector('#duel-panel ' + sel) && getComputedStyle(document.getElementById('house-screen')).display !== 'none', sel);
   check(await inArena(p1) && await inArena(p2), 'a yes: both phones go to the arena (the friend from the home screen)');
   const names = pg => pg.$$eval('#duel-panel .pk-name > span:first-child', s => s.map(x => x.textContent).join('|'));
   check(await names(p1) === '🔵 נועה|🔴 דני' && await names(p2) === '🔵 דני|🔴 נועה', `each one sees their own character near (🔵) (${await names(p1)} / ${await names(p2)})`);
+  const g0 = await p1.evaluate(() => grandTotal);
   let id = Object.keys(store).find(k => store[k].state === 'play');
+  check(store[id].bAv === 'dog' && await p2.evaluate(() => duel.A.id) === 'dog', 'the character chosen in the invitation is the one that fights');
   const round = n => Promise.all(pages.map(pg => until(pg, n => window.duel && duel.round2 >= n && document.querySelectorAll('#duel-panel .pk-move').length >= 2, n, 9000)));
   const click = (pg, t) => pg.evaluate(t => [...document.querySelectorAll('#duel-panel .pk-move')].find(b => b.textContent === t).click(), t);
   // ⌛ nobody answers in 5 seconds: no point
@@ -3360,26 +3369,41 @@ async function testDuel() {
   check(store[id].state === 'end' && res[0].includes('נועה ניצח') && res[0].includes('5 : 0') && res[1].includes('נועה ניצח'),
     `first to 5 points wins (${res.join(' / ').replace(/\n/g, ' ')})`);
   check(await p1.evaluate(() => battleWins('dog')) === 1, 'a game doesn\'t change the characters\' 🏆');
+  check(res[0].includes('🪙 +1') && !res[1].includes('🪙') && await p1.evaluate(() => grandTotal) === g0 + 2, `the winner gets a coin: +1 ⭐ (a game, and the battle before it: ${await p1.evaluate(() => grandTotal) - g0})`);
+  // 🔁 a rematch, both asking at the same moment: one game, the same one
+  await Promise.all([p1.click('#duel-rematch'), p2.click('#duel-rematch')]);
+  check(await inArena(p1, '#duel-board') && await inArena(p2, '#duel-board'), 'a rematch, both tapped it: both are in the game again');
+  const plays = Object.values(store).filter(d => d.state === 'play');
+  check(plays.length === 1 && plays[0].game === 'truefalse' && !(await p1.$('#duel-ask')) && !(await p2.$('#duel-ask')), `...one game, the same kind, no question asked (${plays.map(d => d.game)})`);
   // 🏃 leaving in the middle: the friend wins
-  await p1.click('#duel-again');
-  await until(p1, () => document.querySelector('#duel-games'));
+  await p2.evaluate(() => houseBack());
+  check(await until(p2, () => document.querySelector('[data-dialog] [data-ok]')), 'back in the middle of a game asks first');
+  await p2.click('[data-dialog] [data-ok]');
+  check(await until(p1, () => document.querySelector('#duel-result') && document.querySelector('#duel-result').textContent.includes('יצא מהמשחק'), null, 8000), 'the friend left: you win');
+  check(await until(p2, () => document.querySelector('#duel-games'), null, 3000), 'the one who left is back at the games (with the same friend)');
+  // 🔁 a rematch only one asks for: the friend is asked
+  await p1.click('#duel-rematch');
+  check((await p1.$eval('#duel-panel', e => e.textContent)).includes('משחק חוזר'), 'a rematch: an invitation to the same game is sent');
+  check(await until(p2, () => document.querySelector('#duel-ask') && document.querySelector('#duel-ask').textContent.includes('נועה רוצה משחק חוזר')), 'the friend is asked: a rematch');
+  await p2.click('#duel-ask [data-cancel]');
+  check(await until(p1, () => document.querySelector('.dl-msg') && document.querySelector('#duel-games')), 'a "no" to the rematch: back at the games with the same friend');
+  // 👂 listening
   await p1.click('[data-game="listen"]');
   await until(p2, () => document.querySelector('#duel-ask'));
   await p2.click('#duel-ask [data-ok]');
   await inArena(p1, '#duel-board'); await inArena(p2, '#duel-board');
   await round(1);
   check(await p1.$('#duel-panel .dl-hear') !== null && (await p1.$$('#duel-panel .pk-move')).length === 4, 'listening: a big 🔊 and 4 English words');
-  await p2.evaluate(() => houseBack());
-  check(await until(p2, () => document.querySelector('[data-dialog] [data-ok]')), 'back in the middle of a game asks first');
-  await p2.click('[data-dialog] [data-ok]');
-  check(await until(p1, () => document.querySelector('#duel-result') && document.querySelector('#duel-result').textContent.includes('יצא מהמשחק'), null, 8000), 'the friend left: you win');
-  check(await vis(p2, 'duel-panel') && !!(await p2.$('#duel-friends')), 'the one who left is back at the friends');
-  // ← back: the result → the games → the friends → the home screen
+  // ← back: a game (asks first) → the games → the friends → the home screen
   await p1.evaluate(() => houseBack());
+  await until(p1, () => document.querySelector('[data-dialog] [data-ok]'));
+  await p1.click('[data-dialog] [data-ok]');
+  const games2 = await until(p1, () => document.querySelector('#duel-games'), null, 3000);
   await p1.evaluate(() => houseBack());
   const step = await p1.evaluate(() => !!document.querySelector('#duel-friends'));
   await p1.evaluate(() => houseBack());
-  check(step && await vis(p1, 'home-screen'), 'back: from a game to the friends, and from there to the home screen');
+  check(games2 && step && await vis(p1, 'home-screen'), 'back: from a game to the games, to the friends, and from there to the home screen');
+  check(await until(p2, () => document.querySelector('#duel-result') && document.querySelector('#duel-result').textContent.includes('יצא מהמשחק'), null, 8000), '(the friend sees you left)');
   for (const pg of pages) { check(pg.pageErrors.length === 0, `no page errors${pg.pageErrors.length ? ': ' + pg.pageErrors.join('; ') : ''}`); await pg.close(); }
 }
 async function testGear() {
