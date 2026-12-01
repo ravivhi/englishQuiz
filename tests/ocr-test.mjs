@@ -3309,17 +3309,23 @@ async function testDuel() {
   check(await p1.$('#duel-timer') !== null, 'a word: 4 meanings and a 5-second timer bar');
   const t0 = Date.now();
   check(await until(p1, () => duel.res >= 1, null, 9000) && store[id].lead === 0 && Date.now() - t0 > 4500, `nobody answered in 5 seconds: no point (${Date.now() - t0}ms)`);
-  // the faster right answer attacks; a wrong one never wins
+  // the first answer stops the time for both: right = attack, wrong = the friend attacks
   const click = (pg, t) => pg.evaluate(t => [...document.querySelectorAll('#duel-panel .pk-move')].find(b => b.textContent === t).click(), t);
   for (let n = 2; n <= 8; n++) {   // (-1, +1, then 5 in a row)
     await round(n);
     const r = store[id].r, wrong = r.opts.find(t => t !== r.he);
-    if (n === 2) { await click(p2, r.he); await new Promise(f => setTimeout(f, 150)); await click(p1, r.he); }
-    else if (n === 3) { await click(p2, wrong); await new Promise(f => setTimeout(f, 400)); check(await p2.evaluate(() => document.querySelector('#duel-timer .dl-tfill').getAnimations()[0].playState) === 'running', 'answered first: the ⏱️ bar keeps running while the friend can still answer'); }
+    if (n === 2) {
+      const t1 = Date.now();
+      await click(p2, r.he);
+      check(await p2.evaluate(() => document.querySelector('#duel-timer .dl-tfill').getAnimations()[0].playState) === 'paused', 'the first answer stops the ⏱️ at once on that phone');
+      check(await until(p1, () => document.querySelector('#duel-timer .dl-tfill').getAnimations()[0].playState === 'paused' && [...document.querySelectorAll('#duel-panel .pk-move')].every(b => b.disabled), null, 3000) && Date.now() - t1 < 2500,
+        `...and on the friend's phone too: the round is over, the friend can't answer (${Date.now() - t1}ms)`);
+    }
+    else if (n === 3) await click(p2, wrong);
     else { await click(p1, r.he); await click(p2, wrong); }
     await until(p1, n => duel.res >= n, n, 9000);
-    if (n === 2) check(store[id].lead === -1, `both right: the faster one (דני) gets the point (lead ${store[id].lead})`);
-    if (n === 3) check(store[id].lead === 0, `only a wrong answer: the point goes to the other one (lead ${store[id].lead})`);
+    if (n === 2) check(store[id].lead === -1, `the first one right (דני) gets the point (lead ${store[id].lead})`);
+    if (n === 3) check(store[id].lead === 0, `the first answer wrong: the point goes to the other one (lead ${store[id].lead})`);
   }
   const res = await Promise.all(pages.map(pg => until(pg, () => document.querySelector('#duel-result'), null, 10000).then(() => pg.$eval('#duel-result', e => e.textContent).catch(() => ''))));
   check(store[id] && store[id].state === 'end' && res[0].includes('נועה ניצח') && res[0].includes('🏆 +1') && res[1].includes('הפסיד'), `5 ahead wins: the winner gets 🏆 +1 and ❤️, the other loses a 🏆 (${res.join(' / ').replace(/\n/g, ' ')})`);

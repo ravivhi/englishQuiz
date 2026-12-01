@@ -5901,8 +5901,8 @@
             next();
         }
         // 👫 Duels: a live battle against a friend who has the app open now. You invite them (their phone shows an
-        // invitation); a word comes up on both phones at the same time, with 5 seconds to answer: the faster right answer
-        // hits the other one (+1). If neither is right, a wrong answer gives the point to the other one. 5 ahead wins.
+        // invitation); a word comes up on both phones at the same time, with 5 seconds to answer: the first one to answer
+        // ends the round for both - right: they hit the other one (+1); wrong: the other one gets the point. 5 ahead wins.
         // The duel lives in the cloud ("duels", see cloud.duelInvite); "a" invited, "b" accepted; "a" runs the rounds.
         const DUEL_TURN_MS = 5000, DUEL_WAIT_MS = 60000, DUEL_GONE_MS = 15000;
         var duel = null, duelChar = null, duelJoin = null, duelMsg = "";   // (var: leaving a page can ask before this line has run)
@@ -5948,7 +5948,7 @@
                 chars.append(b);
             }
             const list = gEl("ul", "dl-list"); list.id = "duel-friends";
-            panel.replaceChildren(gEl("p", "bt-note", "בוחרים דמות ומזמינים חבר שמחובר עכשיו 🟢\nלכל מילה יש 5 שניות – מי שעונה נכון הכי מהר תוקף!"), chars, msg, list);
+            panel.replaceChildren(gEl("p", "bt-note", "בוחרים דמות ומזמינים חבר שמחובר עכשיו 🟢\nלכל מילה יש 5 שניות – מי שעונה ראשון עוצר את הזמן:\nנכון – תוקף, טעות – החבר תוקף!"), chars, msg, list);
             if (!friends.length) { list.append(gEl("li", "dl-none", "עדיין אין חברים – הוסיפו חברים במסך החברים 👥")); return; }
             list.append(gEl("li", "dl-none", "⏳ טוען..."));
             let rows = null;
@@ -6094,15 +6094,13 @@
             duelSet(D, { r: { n, en: w.en, he: w.he, opts: shuffle([w.he, ...wrong]) } });
             D.timers.push(setTimeout(() => duelResolve(D, n), DUEL_TURN_MS + 1500));   // (a slow phone gets a little more time to send its answer)
         }
-        // (the one who invited) who won the round: the faster right answer; no right answer: a wrong one gives the point to the other
+        // (the one who invited) who won the round: the first answer (the faster one, if both came): right = its player, wrong = the other
         function duelResolve(D, n) {
             if (duel !== D || D.over || D.resolved >= n) return;
             D.resolved = n;
             const d = D.data || {}, pa = d.pa && d.pa.n === n ? d.pa : null, pb = d.pb && d.pb.n === n ? d.pb : null;
-            const right = [pa && pa.ok && ["a", pa.ms], pb && pb.ok && ["b", pb.ms]].filter(Boolean).sort((x, y) => x[1] - y[1]);
-            let w = right.length ? right[0][0] : "";
-            if (!w && pa && !pa.none && !(pb && !pb.none)) w = "b";
-            else if (!w && pb && !pb.none && !(pa && !pa.none)) w = "a";
+            const first = [pa && !pa.none && ["a", pa], pb && !pb.none && ["b", pb]].filter(Boolean).sort((x, y) => x[1].ms - y[1].ms)[0];
+            const w = !first ? "" : first[1].ok ? first[0] : first[0] === "a" ? "b" : "a";
             const lead = (d.lead || 0) + (w === "a" ? 1 : w === "b" ? -1 : 0), patch = { res: { n, w }, lead };
             if (Math.abs(lead) >= BATTLE_LEAD) Object.assign(patch, { state: "end", win: lead > 0 ? "a" : "b" });
             duelSet(D, patch);
@@ -6116,7 +6114,8 @@
             if (!D.arena) return;
             if (d["h" + his] !== prev["h" + his]) D.seen = Date.now();
             if (d.state === "left" && d.left === his) return duelEnd(D, 0, `${D.names[1]} יצא מהקרב`);
-            if (D.me === "a" && d.pa && d.pb && d.r && d.pa.n === d.r.n && d.pb.n === d.r.n) duelResolve(D, d.r.n);   // both answered
+            const got = p => p && d.r && p.n === d.r.n && !p.none;
+            if (D.me === "a" && (got(d.pa) || got(d.pb) || (d.pa && d.pb && d.r && d.pa.n === d.r.n && d.pb.n === d.r.n))) duelResolve(D, d.r.n);   // the first answer ends the round
             if (d.res && d.res.n > D.res) duelHit(D, d);
             else if (d.r && d.r.n > D.round2) duelAskWord(D, d.r);
         }
@@ -6134,10 +6133,10 @@
             const send = (t, b) => {
                 if (ans.dataset.done || duel !== D || D.round2 !== r.n) return;
                 ans.dataset.done = "1";
-                // (the ⏱️ bar keeps running: the friend may still answer; it stops when the round is decided)
+                fill.getAnimations().forEach(a => a.pause());   // ⏱️ the first answer stops the time (on the friend's phone too, a moment later)
                 const p = t == null ? { n: r.n, ok: false, none: true, ms: DUEL_TURN_MS } : { n: r.n, ok: t === r.he, ms: Date.now() - t0 };
                 if (b) b.classList.add("picked");
-                D.text.textContent = t == null ? "⌛ נגמר הזמן!" : `מחכים ל${D.names[1]}...`;
+                D.text.textContent = t == null ? "⌛ נגמר הזמן!" : "✋ עניתם ראשונים!";
                 duelSet(D, { ["p" + my]: p });
             };
             for (const t of r.opts) {
