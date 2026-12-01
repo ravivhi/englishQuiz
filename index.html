@@ -463,6 +463,8 @@
         .dl-list .fr-dot { width: 1.6rem; flex-shrink: 0; display: flex; justify-content: center; }
         .dl-list .fr-dot::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #a0aec0; }
         .dl-list li.on .fr-dot::before { background: #38a169; box-shadow: 0 0 0 3px rgba(56, 161, 105, 0.25); }
+        .dl-av { width: 40px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; position: relative; }
+        .dl-av img, .dl-av svg { max-width: 100%; max-height: 100%; }
         .dl-name { flex: 1; text-align: right; font-weight: bold; color: #2d3748; }
         .dl-go { border: 0; border-radius: 12px; padding: 6px 12px; font-weight: bold; font-family: inherit; font-size: 0.95rem; color: #fff; background: linear-gradient(135deg, #f6ad55, #dd6b20); cursor: pointer; touch-action: manipulation; }
         .dl-go:disabled { background: #e2e8f0; color: #718096; cursor: default; }
@@ -470,7 +472,7 @@
         .dl-msg { color: #c05621; font-weight: bold; min-height: 1.3em; }
         .dl-big { font-size: 3rem; margin-top: 16px; animation: pkIdle 1.6s ease-in-out infinite; }
         .dl-wait { font-weight: bold; color: #2d3748; margin: 10px 0 14px; font-size: 1.1rem; }
-        .dl-timer { height: 8px; border-radius: 4px; background: #e2e8f0; overflow: hidden; margin: 6px 0 8px; }   /* ⏱️ the turn's 5 seconds */
+        .dl-timer { height: 8px; border-radius: 4px; background: #e2e8f0; overflow: hidden; margin: 6px 0 8px; }   /* ⏱️ the turn's 15 seconds */
         .dl-tfill { height: 100%; width: 100%; background: linear-gradient(90deg, #f56565, #ecc94b, #48bb78); }
         .pk-moves .pk-move.picked { background: #fefcbf; }
         /* 🤝 playing with a friend: the games to choose, and the scoreboard of a game */
@@ -527,7 +529,7 @@
         .gr-pic { display: inline-block; font-size: 5rem; line-height: 1.05; height: 5.3rem; }
         .gr-pic .pic-img { height: 100%; width: auto; }
         .gr-name { font-weight: 900; font-size: 1.2rem; color: #2d3748; }
-        .gr-hp { font-weight: bold; color: #c53030; font-size: 1.1rem; }
+        .gr-hp { font-weight: bold; color: #2b6cb0; font-size: 1.1rem; }
         .gr-msg { color: #c53030; font-weight: bold; min-height: 1.3em; font-size: 0.9rem; }
         .gr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 38dvh; overflow-y: auto; padding: 4px; }
         .gr-item { position: relative; overflow: hidden; border: 3px solid #e2e8f0; background: #fff; border-radius: 14px; padding: 6px 2px; font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
@@ -558,10 +560,12 @@
         .bt-go { margin: 10px auto 0; display: block; border: 0; border-radius: 16px; padding: 10px 26px; font-size: 1.2rem; font-weight: bold; font-family: inherit; color: #fff; cursor: pointer;
                  background: linear-gradient(135deg, #f56565, #c53030); box-shadow: 0 4px 0 #9b2c2c; }
         .bt-go:disabled { opacity: 0.4; cursor: default; }
-        .bt-pick .bt-next { display: block; font-size: 0.75rem; color: #2f855a; font-weight: bold; }   /* 🧪 wins to the next potion */
-        .bt-hp { display: block; font-size: 0.95rem; color: #c53030; font-weight: bold; white-space: nowrap; }   /* ❤️ HP · 🪄 battle wands */
+        .bt-hp { display: block; font-size: 0.95rem; color: #2b6cb0; font-weight: bold; white-space: nowrap; }   /* 💎 diamonds · 🧪 potions */
         .pk-hp { font-size: 0.72rem; color: #c53030; margin-inline-start: 4px; }
         #battle-potion { border: 2px solid #68d391; background: #f0fff4; border-radius: 999px; font-size: 1.1rem; padding: 4px 10px; cursor: pointer; font-family: inherit; }
+        .pot-fly { position: fixed; z-index: 60; font-size: 2.2rem; pointer-events: none; filter: drop-shadow(0 0 8px #68d391); }
+        .pot-ring { position: fixed; z-index: 59; width: 90px; height: 90px; border-radius: 50%; border: 5px solid #68d391; box-shadow: 0 0 18px #68d391; pointer-events: none; }
+        .pot-plus { position: fixed; z-index: 60; font-size: 1.8rem; font-weight: bold; color: #2f855a; text-shadow: 0 0 6px #fff, 0 0 10px #9ae6b4; pointer-events: none; }
         #battle-potion:disabled { opacity: 0.45; cursor: default; }
         #battle-potion .n { font-size: 0.85rem; font-weight: bold; margin-inline-start: 3px; }
         .bt-pick.strong { box-shadow: 0 0 10px #f6e05e; }
@@ -1320,7 +1324,7 @@
                 <div id="house-title">🌍 עולם הדמויות</div>
                 <div id="house-stars"></div>
             </div>
-            <div id="house-menu"><button type="button" id="house-go-world" class="h-sq world" onclick="houseMode('world')"><span class="h-sq-pic">🌍</span><span class="h-sq-name">עולמות</span><span class="h-sq-sub">כל הדמויות שלכם בארצות שלהן</span></button><button type="button" id="house-go-battle" class="h-sq battle" onclick="houseMode('battle')"><span class="h-sq-pic">⚔️</span><span class="h-sq-name">קרבות</span><span class="h-sq-sub">שתי דמויות נלחמות – ומשתדרגות!</span></button><button type="button" id="house-go-gear" class="h-sq upgrades" onclick="houseMode('gear')"><span class="h-sq-pic">🛍️</span><span class="h-sq-name">חנות שדרוגים</span><span class="h-sq-sub">כובעים, משקפיים ועוד לדמויות – קונים ב־❤️</span></button></div>
+            <div id="house-menu"><button type="button" id="house-go-world" class="h-sq world" onclick="houseMode('world')"><span class="h-sq-pic">🌍</span><span class="h-sq-name">עולמות</span><span class="h-sq-sub">כל הדמויות שלכם בארצות שלהן</span></button><button type="button" id="house-go-battle" class="h-sq battle" onclick="houseMode('battle')"><span class="h-sq-pic">⚔️</span><span class="h-sq-name">קרבות</span><span class="h-sq-sub">שתי דמויות נלחמות – ומשתדרגות!</span></button><button type="button" id="house-go-gear" class="h-sq upgrades" onclick="houseMode('gear')"><span class="h-sq-pic">🛍️</span><span class="h-sq-name">חנות שדרוגים</span><span class="h-sq-sub">כובעים, משקפיים ועוד לדמויות – קונים ב־💎</span></button></div>
             <div id="battle-panel" style="display:none;"></div>
             <div id="gear-panel" style="display:none;"></div>
             <div id="duel-panel" style="display:none;"></div>
@@ -5643,13 +5647,13 @@
                 const b = gEl("button", "bt-pick"), pic = gEl("span", "pic");
                 b.type = "button"; b.dataset.id = a.id; b.setAttribute("aria-label", a.name);
                 putPic(pic, a); wearGear(pic, a.id);
-                b.append(gEl("span", "mark"), pic, gEl("span", "nm", a.name), gEl("span", "bt-hp", `❤️ ${battleHp(a.id)} · 🧪 ${battleWands(a.id)}`), gEl("span", "bt-next", potionNext(a.id).replace(" לשיקוי הבא", "")), gEl("span", "bt-tr", `🏆 ${battleWins(a.id)}`), gEl("span", "bt-lv", `Lv${battleLv(a.id)}`));
+                b.append(gEl("span", "mark"), pic, gEl("span", "nm", a.name), gEl("span", "bt-hp", `💎 ${battleGems(a.id)} · 🧪 ${battleWands(a.id)}`), gEl("span", "bt-tr", `🏆 ${battleWins(a.id)}`), gEl("span", "bt-lv", `Lv${battleLv(a.id)}`));
                 if (battleLv(a.id) > 1) { b.classList.add("strong"); b.style.boxShadow = `0 0 ${6 + battleLv(a.id)}px ${BATTLE_LOOK[battleLv(a.id)][0]}`; }
                 b.onclick = () => { battlePair = [a.id]; draw(); };   // tap: this one is 🔵
                 grid.append(b);
             }
             go.onclick = () => { if (battlePair.length === 1) { battleStart(); updateBackTrap(); } };
-            panel.replaceChildren(gEl("p", "bt-note", "בחרו את הדמות שלכם לקרב\nכל 10 🏆 = עולים לרמה הבאה 🌟\nכל 10 ניצחונות = 🧪 שיקוי קסם: נקודה בקרב"), grid, go);
+            panel.replaceChildren(gEl("p", "bt-note", "בחרו את הדמות שלכם לקרב\nכל 10 🏆 = עולים לרמה הבאה 🌟\nכל ניצחון = 💎 יהלום · 🧪 שיקוי קסם בחנות השדרוגים"), grid, go);
             draw();
         }
         // 🏆 Trophies: a win as 🔵 +1, a loss as 🔵 -1 (never below 0). Every BATTLE_STEP trophies the character goes up a level
@@ -5658,31 +5662,56 @@
         let battleSave = { wins: {}, lv: {} };
         try { battleSave = Object.assign(battleSave, JSON.parse(localStorage.getItem(BATTLE_KEY)) || {}); } catch (e) {}
         battleSave.lv = battleSave.lv || {};
-        // ❤️ HP: starts at the character's price, +BATTLE_HP_WIN every win. 🧪 potions (only for battles; saved as "wands"): price ÷ 400 at
-        // first, +1 every BATTLE_POTION_WINS wins (all its wins ever, saved in "won"). A tap on a potion gives a point in the battle (+1).
-        battleSave.hp = battleSave.hp || {}; battleSave.wands = battleSave.wands || {};
-        battleSave.gear = battleSave.gear || {}; battleSave.wear = battleSave.wear || {}; battleSave.won = battleSave.won || {};
-        const BATTLE_POTION_WINS = 10;
-        const potionLeft = id => BATTLE_POTION_WINS - (battleSave.won[id] || 0) % BATTLE_POTION_WINS;   // wins still missing for the next 🧪
-        const potionNext = id => { const n = potionLeft(id); return n === 1 ? "🧪 עוד ניצחון 1 לשיקוי הבא" : `🧪 עוד ${n} ניצחונות לשיקוי הבא`; };   // 🛍️ { id: [bought upgrades] }, { id: { slot: worn upgrade } }
-        const BATTLE_HP_WIN = 10;
+        // 💎 diamonds: a character starts with its price ÷ 10, +BATTLE_GEM_WIN every win; they buy upgrades and 🧪 potions in the
+        // upgrades store. 🧪 potions (only for battles; saved as "wands") are only bought now. A tap on a potion gives a point in a battle (+1).
+        // (the old ❤️ "hp" was 10× this: a saved hp becomes hp ÷ 10 diamonds, the first time it's needed)
+        battleSave.hp = battleSave.hp || {}; battleSave.wands = battleSave.wands || {}; battleSave.gems = battleSave.gems || {};
+        battleSave.gear = battleSave.gear || {}; battleSave.wear = battleSave.wear || {}; battleSave.won = battleSave.won || {};   // 🛍️ { id: [bought upgrades] }, { id: { slot: worn upgrade } }
+        const BATTLE_GEM_WIN = 1, POTION_PRICE = 30;
         const avPrice = id => (SHOP_AVATARS.find(a => a.id === id) || {}).price || 0;
-        const battleHp = id => battleSave.hp[id] ?? avPrice(id);
-        const battleWands = id => battleSave.wands[id] ?? Math.floor(avPrice(id) / 400);
+        const battleGems = id => battleSave.gems[id] ?? Math.floor((battleSave.hp[id] ?? avPrice(id)) / 10);
+        const battleWands = id => battleSave.wands[id] ?? 0;
+        // 🧪 drinking a potion (~0.8s): the bottle flies from the button to the character, spinning; a green flash and a ring,
+        // sparkles, the character grows and glows, and a "+1" floats up
+        function potionFx(from, fig) {
+            try {
+                const a = from.getBoundingClientRect(), b = fig.getBoundingClientRect();
+                const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + b.width / 2, y1 = b.top + b.height / 2;
+                const bottle = gEl("div", "pot-fly", "🧪"); bottle.style.left = x0 + "px"; bottle.style.top = y0 + "px";
+                document.body.append(bottle);
+                const fly = bottle.animate([
+                    { transform: "translate(-50%,-50%) scale(1) rotate(0deg)" },
+                    { transform: `translate(calc(-50% + ${(x1 - x0) / 2}px), calc(-50% + ${(y1 - y0) / 2 - 60}px)) scale(1.6) rotate(200deg)`, offset: 0.5 },
+                    { transform: `translate(calc(-50% + ${x1 - x0}px), calc(-50% + ${y1 - y0}px)) scale(0.6) rotate(400deg)`, opacity: 0.6 }], { duration: 420, easing: "ease-in" });
+                fly.onfinish = fly.oncancel = () => {
+                    bottle.remove();
+                    if (!fig.isConnected) return;
+                    const ring = gEl("div", "pot-ring"); ring.style.left = x1 + "px"; ring.style.top = y1 + "px";
+                    const plus = gEl("div", "pot-plus", "+1"); plus.style.left = x1 + "px"; plus.style.top = (b.top + 4) + "px";
+                    document.body.append(ring, plus);
+                    ring.animate([{ transform: "translate(-50%,-50%) scale(0.2)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(2.4)", opacity: 0 }], { duration: 500, easing: "ease-out" }).onfinish = () => ring.remove();
+                    plus.animate([{ transform: "translate(-50%,0) scale(0.6)", opacity: 0 }, { transform: "translate(-50%,-20px) scale(1.3)", opacity: 1, offset: 0.3 }, { transform: "translate(-50%,-60px) scale(1)", opacity: 0 }], { duration: 800, easing: "ease-out" }).onfinish = () => plus.remove();
+                    fig.animate([{ transform: "scale(1)", filter: "brightness(1)" }, { transform: "scale(1.25)", filter: "brightness(2) drop-shadow(0 0 16px #68d391)", offset: 0.35 }, { transform: "scale(1)", filter: "brightness(1)" }], { duration: 550, easing: "ease-out" });
+                    avatarBurst(["✨", "💚", "⭐", "🧪"], 14, fig, true);
+                    try { playUnlockSound(); } catch (e) {}
+                };
+            } catch (e) {}
+        }
         const saveBattle = () => { try { localStorage.setItem(BATTLE_KEY, JSON.stringify(battleSave)); } catch (e) {} };
-        // 🛍️ The upgrades store: things a character wears, bought with ITS ❤️ (the HP goes down). One upgrade per place
+        // 🛍️ The upgrades store: things a character wears, bought with ITS 💎 (and 🧪 potions for battles). One upgrade per place
         // (head, face, neck, hand); a tap on a bought one puts it on or takes it off. Seen in the worlds and the battles.
         const GEAR = [
-            { id: "cap", pic: "🧢", name: "כובע מצחייה", price: 20, slot: "head" }, { id: "bow", pic: "🎀", name: "סרט", price: 25, slot: "head" },
-            { id: "tophat", pic: "🎩", name: "מגבעת", price: 40, slot: "head" }, { id: "grad", pic: "🎓", name: "כובע סיום", price: 60, slot: "head" },
-            { id: "helmet", pic: "⛑️", name: "קסדה", price: 80, slot: "head" }, { id: "crown", pic: "👑", name: "כתר", price: 150, slot: "head" },
-            { id: "glasses", pic: "👓", name: "משקפיים", price: 20, slot: "face" }, { id: "sunglasses", pic: "🕶️", name: "משקפי שמש", price: 35, slot: "face" },
-            { id: "goggles", pic: "🥽", name: "משקפי צלילה", price: 50, slot: "face" },
-            { id: "scarf", pic: "🧣", name: "צעיף", price: 30, slot: "neck" }, { id: "medal", pic: "🏅", name: "מדליה", price: 70, slot: "neck" },
-            { id: "balloon", pic: "🎈", name: "בלון", price: 15, slot: "hand" }, { id: "flower", pic: "🌹", name: "פרח", price: 20, slot: "hand" },
-            { id: "shield", pic: "🛡️", name: "מגן", price: 90, slot: "hand" }, { id: "sword", pic: "🗡️", name: "חרב", price: 120, slot: "hand" },
+            { id: "cap", pic: "🧢", name: "כובע מצחייה", price: 2, slot: "head" }, { id: "bow", pic: "🎀", name: "סרט", price: 3, slot: "head" },
+            { id: "tophat", pic: "🎩", name: "מגבעת", price: 4, slot: "head" }, { id: "grad", pic: "🎓", name: "כובע סיום", price: 6, slot: "head" },
+            { id: "helmet", pic: "⛑️", name: "קסדה", price: 8, slot: "head" }, { id: "crown", pic: "👑", name: "כתר", price: 15, slot: "head" },
+            { id: "glasses", pic: "👓", name: "משקפיים", price: 2, slot: "face" }, { id: "sunglasses", pic: "🕶️", name: "משקפי שמש", price: 4, slot: "face" },
+            { id: "goggles", pic: "🥽", name: "משקפי צלילה", price: 5, slot: "face" },
+            { id: "scarf", pic: "🧣", name: "צעיף", price: 3, slot: "neck" }, { id: "medal", pic: "🏅", name: "מדליה", price: 7, slot: "neck" },
+            { id: "balloon", pic: "🎈", name: "בלון", price: 2, slot: "hand" }, { id: "flower", pic: "🌹", name: "פרח", price: 2, slot: "hand" },
+            { id: "shield", pic: "🛡️", name: "מגן", price: 9, slot: "hand" }, { id: "sword", pic: "🗡️", name: "חרב", price: 12, slot: "hand" },
         ];
         const GEAR_SLOTS = ["head", "face", "neck", "hand"];
+        const POTION = { id: "potion", pic: "🧪", name: "שיקוי קסם", price: POTION_PRICE, potion: true };   // 🧪 sold in the store: can be bought again and again
         function wearGear(el, id) {   // puts a character's worn upgrades over its picture (el: the picture's element)
             el.querySelectorAll(".worn").forEach(x => x.remove());
             const w = battleSave.wear[id] || {};
@@ -5697,7 +5726,7 @@
             const panel = document.getElementById("gear-panel"), mine = SHOP_AVATARS.filter(a => shop.owned.includes(a.id));
             if (!mine.length) { panel.replaceChildren(gEl("p", "bt-note", "🛍️ כדי לקנות שדרוגים צריך דמות. קנו דמות בעולמות או בחנות!")); return; }
             if (!mine.some(a => a.id === gearChar)) gearChar = mine.some(a => a.id === shop.avatar) ? shop.avatar : mine[0].id;
-            const a = SHOP_AVATARS.find(x => x.id === gearChar), hp = battleHp(a.id);
+            const a = SHOP_AVATARS.find(x => x.id === gearChar), hp = battleGems(a.id);
             const chars = gEl("div", "gr-chars");
             for (const c of mine) {   // whose upgrades: tap a character
                 const b = gEl("button", "gr-char" + (c.id === a.id ? " on" : "")), p = gEl("span", "pic");
@@ -5708,18 +5737,18 @@
             }
             const big = gEl("div", "gr-big"), pic = gEl("span", "gr-pic");
             putPic(pic, a); wearGear(pic, a.id);
-            big.append(pic, gEl("div", "gr-name", a.name), gEl("div", "gr-hp", `❤️ ${hp}`), gEl("div", "gr-msg", gearMsg));
+            big.append(pic, gEl("div", "gr-name", a.name), gEl("div", "gr-hp", `💎 ${hp} · 🧪 ${battleWands(a.id)}`), gEl("div", "gr-msg", gearMsg));
             const grid = gEl("div", "gr-grid"), owned = battleSave.gear[a.id] || [], wear = battleSave.wear[a.id] || {};
-            for (const g of GEAR) {
+            for (const g of [POTION, ...GEAR]) {
                 const have = owned.includes(g.id), on = wear[g.slot] === g.id, ask = gearConfirm === g.id;
                 const b = gEl("button", "gr-item" + (on ? " on" : have ? " have" : ask ? " ask" : hp < g.price ? " poor" : ""));
                 b.type = "button"; b.dataset.id = g.id;
-                b.append(gEl("span", "gi-pic", g.pic), gEl("span", "gi-name", g.name), gEl("span", "gi-sub", on ? "✅ לבוש" : have ? "👕 ללבוש" : ask ? "✋ החזיקו לקנייה" : `❤️ ${g.price}`));
+                b.append(gEl("span", "gi-pic", g.pic), gEl("span", "gi-name", g.name), gEl("span", "gi-sub", on ? "✅ לבוש" : have ? "👕 ללבוש" : ask ? "✋ החזיקו לקנייה" : `💎 ${g.price}`));
                 b.onclick = () => gearTap(a, g);
                 if (ask) { b.prepend(gEl("div", "hold-fill")); holdButton(b, () => { heldAt = Date.now(); heldId = g.id; gearBuy(a, g); }); }
                 grid.append(b);
             }
-            panel.replaceChildren(gEl("p", "bt-note", "קונים לדמות שדרוגים עם ה־❤️ שלה\nלחיצה על שדרוג שקניתם – ללבוש או להוריד"), chars, big, grid);
+            panel.replaceChildren(gEl("p", "bt-note", "קונים לדמות שדרוגים ו־🧪 שיקויים עם ה־💎 שלה (💎 לכל ניצחון)\nלחיצה על שדרוג שקניתם – ללבוש או להוריד"), chars, big, grid);
         }
         function gearTap(a, g) {
             if (heldId === g.id && Date.now() - heldAt < 800) return;   // the click that ends a finished hold (it lands on the just-bought one)
@@ -5729,27 +5758,30 @@
                 if (wear[g.slot] === g.id) delete wear[g.slot]; else wear[g.slot] = g.id;
                 saveBattle(); gearConfirm = null; return gearShop();
             }
-            const hp = battleHp(a.id);
-            if (hp < g.price) { gearConfirm = null; gearMsg = `חסרים עוד ❤️ ${g.price - hp} – נצחו בקרבות!`; return gearShop(); }
+            const hp = battleGems(a.id);
+            if (hp < g.price) { gearConfirm = null; gearMsg = `חסרים עוד 💎 ${g.price - hp} – נצחו בקרבות!`; return gearShop(); }
             if (gearConfirm !== g.id) {   // the first tap asks; then holding it for a second buys (like the ⭐ shop), so a quick double tap never buys
-                gearConfirm = g.id; gearMsg = `לקנות ${g.name} ב־❤️ ${g.price}? החזיקו לחוץ שנייה ✋`; gearShop();
+                gearConfirm = g.id; gearMsg = `לקנות ${g.name} ב־💎 ${g.price}? החזיקו לחוץ שנייה ✋`; gearShop();
                 return;
             }
             gearMsg = `✋ כדי לקנות ${g.name} צריך להחזיק לחוץ שנייה אחת`; gearShop();
             document.querySelector(`.gr-item[data-id="${g.id}"]`)?.animate([{ transform: "translateX(0)" }, { transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "translateX(0)" }], { duration: 250 });
         }
         function gearBuy(a, g) {   // held for a second: bought, and worn at once
-            const owned = battleSave.gear[a.id] || (battleSave.gear[a.id] = []), wear = battleSave.wear[a.id] || (battleSave.wear[a.id] = {}), hp = battleHp(a.id);
+            const owned = battleSave.gear[a.id] || (battleSave.gear[a.id] = []), wear = battleSave.wear[a.id] || (battleSave.wear[a.id] = {}), hp = battleGems(a.id);
             if (gearConfirm !== g.id || owned.includes(g.id) || hp < g.price || houseView !== "gear") return;
             gearConfirm = null; gearMsg = "";
-            battleSave.hp[a.id] = hp - g.price; owned.push(g.id); wear[g.slot] = g.id;
+            battleSave.gems[a.id] = hp - g.price;
+            if (g.potion) { battleSave.wands[a.id] = battleWands(a.id) + 1; gearMsg = `🧪 +1 שיקוי קסם! (יש ${battleWands(a.id)})`; }
+            else { owned.push(g.id); wear[g.slot] = g.id; }
             saveBattle();
             gearShop();
             try { playUnlockSound(); avatarBurst(["✨", "⭐", g.pic], 12, document.querySelector("#gear-panel .gr-pic"), true); } catch (e) {}
         }
-        if (battleSave.wv !== 2 && Object.keys(battleSave.wands).length) {   // the first version gave price ÷ 4 wands: count them again (price ÷ 400 + the hundreds passed since)
-            for (const id in battleSave.wands) battleSave.wands[id] = Math.floor(avPrice(id) / 400) + Math.max(0, Math.floor(battleHp(id) / 100) - Math.floor(avPrice(id) / 100));
-            battleSave.wv = 2;
+        if (battleSave.wv !== 3) {   // 🧪 potions aren't given anymore: the ones a character had by default (price ÷ 400, never saved) are kept
+            if (battleSave.wv !== 2) for (const id in battleSave.wands) battleSave.wands[id] = Math.floor(avPrice(id) / 400) + Math.max(0, Math.floor((battleSave.hp[id] ?? avPrice(id)) / 100) - Math.floor(avPrice(id) / 100));
+            for (const id of shop.owned) if (battleSave.wands[id] === undefined && Math.floor(avPrice(id) / 400)) battleSave.wands[id] = Math.floor(avPrice(id) / 400);
+            battleSave.wv = 3;
             saveBattle();
         }
         const battleWins = id => battleSave.wins[id] || 0;
@@ -5804,7 +5836,7 @@
                 const box = gEl("div", "pk-box " + (k ? "foe" : "me")), bar = gEl("div", "pk-bar"), fill = gEl("div", "pk-fill"), num = gEl("div", "pk-num");
                 bar.append(fill);
                 const top = gEl("div", "pk-name"); top.dir = "rtl";
-                const lvHp = gEl("span", "pk-lv", `Lv${lvs[k]}`), hpEl = gEl("span", "pk-hp", `❤️${battleHp(c.id)}`);
+                const lvHp = gEl("span", "pk-lv", `Lv${lvs[k]}`), hpEl = gEl("span", "pk-hp", `💎${battleGems(c.id)}`);
                 lvHp.append(hpEl);
                 top.append(gEl("span", "", (k ? "🔴 " : "🔵 ") + c.name), lvHp);
                 box.append(top, gEl("div", "pk-hpl", "🏁"), bar, num);
@@ -5851,26 +5883,23 @@
                 avatarBurst(["🏆", "🎉", "⭐", "✨"], 18, side[w].fig, true);
                 sayAuto("battleWin", [AVATAR_FX[win.id]?.say || "I win!"]);
                 const lines = [`🏆 ${win.name} ניצח${w ? " 🔴" : " 🔵"}!`];   // the result: a sentence a line
-                if (w === 0) {   // 🔵 won: +1 🏆, toward its next level; +10 ❤️; every 10 wins a 🧪
+                if (w === 0) {   // 🔵 won: +1 🏆, toward its next level; +1 💎
                     const before = battleLv(A.id);
                     battleSave.wins[A.id] = battleWins(A.id) + 1;
                     const after = battleLv(A.id);
                     battleSave.lv[A.id] = after;
-                    const hp1 = battleHp(A.id) + BATTLE_HP_WIN, won = (battleSave.won[A.id] || 0) + 1, gotP = won % BATTLE_POTION_WINS === 0 ? 1 : 0;
-                    battleSave.won[A.id] = won; battleSave.hp[A.id] = hp1;
-                    if (gotP) battleSave.wands[A.id] = battleWands(A.id) + gotP;
+                    const hp1 = battleGems(A.id) + BATTLE_GEM_WIN;
+                    battleSave.won[A.id] = (battleSave.won[A.id] || 0) + 1; battleSave.gems[A.id] = hp1;
                     saveBattle();
-                    side[0].hpEl.textContent = `❤️${hp1}`;
+                    side[0].hpEl.textContent = `💎${hp1}`;
                     if (after > before) { await battleEvolve(side[0], A, after, say); if (!alive()) return; lines[0] = `🌟 ${A.name} השתדרג לרמה ${after}!`; }
-                    lines.push(`🏆 +1 (${battleWins(A.id)})`, `❤️ +${BATTLE_HP_WIN} (${hp1})`);
-                    if (gotP) lines.push(`🧪 +${gotP} שיקוי!`);
+                    lines.push(`🏆 +1 (${battleWins(A.id)})`, `💎 +${BATTLE_GEM_WIN} (${hp1})`);
                     if (after === before && after < BATTLE_MAX) lines.push(`עוד ${BATTLE_STEP * after - battleWins(A.id)} ניצחונות לרמה ${after + 1}`);
-                    lines.push(potionNext(A.id));
                 } else {   // 🔵 lost: -1 🏆 (its level stays)
                     battleSave.lv[A.id] = battleLv(A.id);
                     battleSave.wins[A.id] = Math.max(0, battleWins(A.id) - 1);
                     try { localStorage.setItem(BATTLE_KEY, JSON.stringify(battleSave)); } catch (e) {}
-                    lines.push(`${A.name} הפסיד: 🏆 −1 (${battleWins(A.id)})`, potionNext(A.id));
+                    lines.push(`${A.name} הפסיד: 🏆 −1 (${battleWins(A.id)})`);
                 }
                 const line = lines.join("\n");
                 text.textContent = lines[0];
@@ -5900,9 +5929,8 @@
                     battleSave.wands[A.id] = battleWands(A.id) - 1; saveBattle();
                     wn.textContent = String(battleWands(A.id)); wand.disabled = true;
                     lead++; showLead();
-                    avatarBurst(["🧪", "✨", "💚"], 10, side[0].fig, true);
-                    side[0].fig.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.8) drop-shadow(0 0 12px #68d391)" }, { filter: "brightness(1)" }], { duration: 700 });
-                    if (lead >= BATTLE_LEAD) { ans.dataset.done = "1"; setTimeout(() => alive() && end(), 600); }
+                    potionFx(wand, side[0].fig);
+                    if (lead >= BATTLE_LEAD) { ans.dataset.done = "1"; setTimeout(() => alive() && end(), 900); }
                 };
                 for (const t of shuffle([w.he, ...wrong])) {
                     const b = gEl("button", "btn-answer pk-move", t); b.type = "button";
@@ -5933,10 +5961,10 @@
         // You choose a friend who is online (the list is checked again every 5 seconds), then a game, and invite them
         // (their phone shows an invitation). The same question comes up on both phones at the same time, with 5 seconds to
         // answer: the first one to answer stops the time for both - right: their point; wrong: the friend's point.
-        // ⚔️ the character battle: the points are hits, 5 ahead wins (with a battle's 🏆/❤️); the other games: first to 5.
+        // ⚔️ the character battle: the points are hits, 5 ahead wins (with a battle's 🏆/💎); the other games: first to 5.
         // The game lives in the cloud ("duels", see cloud.duelInvite); "a" invited, "b" accepted; "a" runs the rounds.
         const DUEL_COIN = 1;   // 🪙 the winner's prize, in every game with a friend (added to the ⭐ points)
-        const DUEL_TURN_MS = 5000, DUEL_WAIT_MS = 60000, DUEL_GONE_MS = 15000, DUEL_LIST_MS = 5000, DUEL_WIN_PTS = 5;
+        const DUEL_TURN_MS = 15000, DUEL_WAIT_MS = 60000, DUEL_GONE_MS = 15000, DUEL_LIST_MS = 5000, DUEL_WIN_PTS = 5;
         const TF_YES = "✔️ נכון", TF_NO = "✖️ לא נכון";
         const DUEL_GAMES = [
             { id: "battle", pic: "⚔️", name: "קרב דמויות", desc: "הדמויות נלחמות – מוביל ב־5 מנצח", ok: w => true },
@@ -5983,7 +6011,7 @@
             if (duelFriend) return duelGames();
             const msg = gEl("p", "dl-msg", duelMsg), list = gEl("ul", "dl-list");
             duelMsg = ""; list.id = "duel-friends";
-            panel.replaceChildren(gEl("p", "bt-note", "בוחרים חבר שמחובר עכשיו 🟢 ואז משחק\nלכל שאלה 5 שניות – מי שעונה ראשון עוצר את הזמן:\nנכון – נקודה לו, טעות – נקודה לחבר!"), msg, list);
+            panel.replaceChildren(gEl("p", "bt-note", "בוחרים חבר שמחובר עכשיו 🟢 ואז משחק\nלכל שאלה 15 שניות – מי שעונה ראשון עוצר את הזמן:\nנכון – נקודה לו, טעות – נקודה לחבר!"), msg, list);
             if (!friends.length) { list.append(gEl("li", "dl-none", "עדיין אין חברים – הוסיפו חברים במסך החברים 👥")); return; }
             list.append(gEl("li", "dl-none", "⏳ טוען..."));
             const draw = async () => {
@@ -5997,7 +6025,9 @@
                     const li = gEl("li", p.online ? "on" : ""), go = gEl("button", "dl-go", p.online ? "🎮 לשחק" : "לא מחובר");
                     go.type = "button"; go.disabled = !p.online || !p.uid;
                     go.onclick = () => { duelFriend = { name: p.name, uid: p.uid }; duelMenu(); };
-                    li.append(gEl("span", "fr-dot"), gEl("span", "dl-name", p.name), go);
+                    const av = gEl("span", "dl-av"), ch = SHOP_AVATARS.find(a => a.id === p.avatar);   // 🧑 the friend's character (the one in use)
+                    if (ch) { putPic(av, ch); av.title = ch.name; } else av.textContent = "🙂";
+                    li.append(gEl("span", "fr-dot"), av, gEl("span", "dl-name", p.name), go);
                     list.append(li);
                 }
             };
@@ -6010,18 +6040,28 @@
         function duelGames() {
             const panel = document.getElementById("duel-panel"), f = duelFriend, c = duelMyChar(), msg = gEl("p", "dl-msg", duelMsg);
             duelMsg = "";
+            // the words: 📚 by level / 📷 from my photo (the same choice as in the games; the one who invites picks the words)
+            const pw = pictureWords(), src = gEl("div", "games-src dl-src");
+            for (const [k, label] of [["level", "📚 מילים לפי רמה"], ["picture", `📷 מילים מהתמונה שלי (${pw.length})`]]) {
+                const b = gEl("button", "gsrc-btn" + (gameSrc === k ? " on" : ""), label);
+                b.type = "button"; b.id = "dsrc-" + k; b.setAttribute("aria-pressed", String(gameSrc === k));
+                b.onclick = () => { gameSrc = k; try { localStorage.setItem(GSRC_KEY, k); } catch (e) {} duelGames(); };
+                src.append(b);
+            }
+            const photo = gameSrc === "picture";
             const grid = gEl("div", "dl-games"); grid.id = "duel-games";
             for (const g of DUEL_GAMES) {
                 const b = gEl("button", "dl-game"); b.type = "button"; b.dataset.game = g.id;
-                const noChar = g.id === "battle" && !c;
-                b.append(gEl("span", "dl-gpic", g.pic), gEl("span", "dl-gname", g.name), gEl("span", "dl-gsub", noChar ? "צריך דמות – קונים בעולמות או בחנות" : g.desc));
-                b.disabled = noChar;
+                const noChar = g.id === "battle" && !c, few = photo && pw.filter(g.ok).length < 4;
+                b.append(gEl("span", "dl-gpic", g.pic), gEl("span", "dl-gname", g.name), gEl("span", "dl-gsub", noChar ? "צריך דמות – קונים בעולמות או בחנות"
+                    : few ? (pw.length ? "לא מתאים למילים מהתמונה" : "אין מילים מתמונה – צלמו דף 📷") : g.desc));
+                b.disabled = noChar || few;
                 b.onclick = () => duelInvite(f, g.id);
                 grid.append(b);
             }
             const back = gEl("button", "action-btn", "👥 חבר אחר"); back.type = "button"; back.id = "duel-other";
             back.onclick = () => { duelFriend = null; duelMenu(); };
-            const parts = [gEl("div", "dl-wait", `🎮 עם ${f.name} – באיזה משחק?`), msg, grid];
+            const parts = [gEl("div", "dl-wait", `🎮 עם ${f.name} – באיזה משחק?`), msg, src, grid];
             if (c) {   // ⚔️ your character for a battle
                 const chars = gEl("div", "gr-chars");
                 for (const a of duelMine()) {
@@ -6057,7 +6097,7 @@
                 D.timers.push(setTimeout(tick, 1000));
             };
             tick();
-            const data = { game, aName: playerName, bName: p.name, again };
+            const data = { game, aName: playerName, bName: p.name, again, src: gameSrc === "picture" ? "picture" : "level" };
             if (c) Object.assign(data, { aAv: c.id, aLv: battleLv(c.id), aWear: battleSave.wear[c.id] || {} });
             try { D.id = await cloud.duelInvite(p.uid, data); }
             catch (e) { if (duel === D) { duelMsg = "אין חיבור לאינטרנט, נסו שוב אחר כך"; duel = null; duelMenu(); } return; }
@@ -6097,7 +6137,8 @@
             }
             const busy = (D && D.arena && !D.over) || (battle && !duelMyChar()) || document.querySelector("[data-duel-ask]");
             if (busy) { cloud.duelSet(v.id, { state: "no" }).catch(() => {}); return; }
-            const ask = askConfirm(v.again ? `🔁 ${v.aName} רוצה משחק חוזר${battle ? " בקרב דמויות" : " ב" + g.name}! להצטרף?` : `${g.pic} ${v.aName} מזמין אותך ל${battle ? "קרב דמויות" : "משחק " + g.name}! להצטרף?`, "🎮 להצטרף", "#38a169");
+            const ask = askConfirm((v.again ? `🔁 ${v.aName} רוצה משחק חוזר${battle ? " בקרב דמויות" : " ב" + g.name}! להצטרף?` : `${g.pic} ${v.aName} מזמין אותך ל${battle ? "קרב דמויות" : "משחק " + g.name}! להצטרף?`) + (v.src === "picture" ? `
+📷 במילים מהתמונה של ${v.aName}` : ""), "🎮 להצטרף", "#38a169");
             const bg = [...document.querySelectorAll("[data-dialog]")].pop();
             bg.dataset.duelAsk = v.id; bg.id = "duel-ask";
             if (battle) {   // ⚔️ which of your characters fights: chosen here (the last one chosen is marked)
@@ -6154,7 +6195,7 @@
                     const box = gEl("div", "pk-box " + (k ? "foe" : "me")), bar = gEl("div", "pk-bar"), fill = gEl("div", "pk-fill"), num = gEl("div", "pk-num");
                     bar.append(fill);
                     const top = gEl("div", "pk-name"); top.dir = "rtl";
-                    const hpEl = gEl("span", "pk-hp", k ? "" : `❤️${battleHp(c.id)}`), lv = gEl("span", "pk-lv", `Lv${lvs[k]}`); lv.append(hpEl);
+                    const hpEl = gEl("span", "pk-hp", k ? "" : `💎${battleGems(c.id)}`), lv = gEl("span", "pk-lv", `Lv${lvs[k]}`); lv.append(hpEl);
                     top.append(gEl("span", "", (k ? "🔴 " : "🔵 ") + D.names[k]), lv);
                     box.append(top, gEl("div", "pk-hpl", "🏁"), bar, num);
                     field.append(spot, box);
@@ -6190,8 +6231,11 @@
             // the one who invited picks the words (a battle: from the level of the weaker character; a game: the games' level) and runs the rounds
             const g = duelGame(D.game), seen = new Set(), pool = [];
             const add = ws => { for (const w of ws) { const k = w.en.toLowerCase(); if (!w.he || seen.has(k) || !g.ok(w)) continue; seen.add(k); pool.push(w); } };
-            try { add(await loadLevel(battle ? Math.min(D.lvs[0], D.lvs[1], LEVEL_COUNT) : await gameLevel())); } catch (e) {}
-            for (let l = 1; pool.length < 8 && l <= LEVEL_COUNT; l++) try { add(await loadLevel(l)); } catch (e) {}   // (too few: words from the first levels too)
+            if (d.src === "picture") add(pictureWords());   // 📷 the words from my photo (only them)
+            else {
+                try { add(await loadLevel(battle ? Math.min(D.lvs[0], D.lvs[1], LEVEL_COUNT) : await gameLevel())); } catch (e) {}
+                for (let l = 1; pool.length < 8 && l <= LEVEL_COUNT; l++) try { add(await loadLevel(l)); } catch (e) {}   // (too few: words from the first levels too)
+            }
             D.words = shuffle(pool);
             if (duel !== D) return;
             if (D.words.length < 4) { duelSet(D, { state: "left", left: "a" }); return duelEnd(D, -1, "לא נמצאו מילים למשחק"); }
@@ -6347,22 +6391,19 @@
             const lines = [why || (win ? `🏆 ${D.names[0]} ניצח!` : `${D.names[1]} ניצח 😵`)];
             if (!battle && how > 0) lines.push(`${D.sc[0]} : ${D.sc[1]}`);
             if (win && !battle) { avatarBurst(["🏆", "🎉", "⭐", "✨"], 18, s[0].box, true); playUnlockSound(); }
-            if (win && battle) {   // as a battle won: +1 🏆, +10 ❤️, toward the next 🧪
+            if (win && battle) {   // as a battle won: +1 🏆, +1 💎
                 s[0].fig.animate([{ transform: "translateY(0)" }, { transform: "translateY(-26px)" }, { transform: "translateY(0)" }], { duration: 450, iterations: 3 });
                 avatarBurst(["🏆", "🎉", "⭐", "✨"], 18, s[0].fig, true);
                 sayAuto("battleWin", [AVATAR_FX[A.id]?.say || "I win!"]);
                 const before = battleLv(A.id);
                 battleSave.wins[A.id] = battleWins(A.id) + 1;
                 const after = battleSave.lv[A.id] = battleLv(A.id);
-                const hp1 = battleHp(A.id) + BATTLE_HP_WIN, won = (battleSave.won[A.id] || 0) + 1, gotP = won % BATTLE_POTION_WINS === 0 ? 1 : 0;
-                battleSave.won[A.id] = won; battleSave.hp[A.id] = hp1;
-                if (gotP) battleSave.wands[A.id] = battleWands(A.id) + gotP;
+                const hp1 = battleGems(A.id) + BATTLE_GEM_WIN;
+                battleSave.won[A.id] = (battleSave.won[A.id] || 0) + 1; battleSave.gems[A.id] = hp1;
                 saveBattle();
-                s[0].hpEl.textContent = `❤️${hp1}`;
+                s[0].hpEl.textContent = `💎${hp1}`;
                 if (after > before) lines.push(`🌟 ${A.name} השתדרג לרמה ${after}!`);
-                lines.push(`🏆 +1 (${battleWins(A.id)})`, `❤️ +${BATTLE_HP_WIN} (${hp1})`);
-                if (gotP) lines.push(`🧪 +${gotP} שיקוי!`);
-                lines.push(potionNext(A.id));
+                lines.push(`🏆 +1 (${battleWins(A.id)})`, `💎 +${BATTLE_GEM_WIN} (${hp1})`);
             } else if (battle && how === 2) {   // lost: -1 🏆 (the level stays)
                 battleSave.lv[A.id] = battleLv(A.id);
                 battleSave.wins[A.id] = Math.max(0, battleWins(A.id) - 1);
