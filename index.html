@@ -1443,8 +1443,10 @@
         // service worker only replaces its own file cache). Chrome decides without a prompt.
         try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } catch (e) {}
         // 🔄 New versions: an app left open in the background never loads a new version by itself, so every time it
-        // comes back to the screen it asks for one. Once the new version has taken over, the page reloads itself - only
-        // on the main menu, with no pop-up open and nothing being typed (never in the middle of a quiz or a game).
+        // comes back to the screen it asks for one. Once the new version has taken over, the page reloads itself - on the
+        // main menu or one of its pages (the shop, the friends, the top 10, the settings, the games' list, the characters'
+        // pages), with no pop-up open and nothing being typed; never in the middle of a quiz, learning, a game, a battle or a
+        // game with a friend. The page it was on opens again after the reload (the saved session).
         // The progress is all in localStorage, so nothing is lost. The very first install (no old version) never reloads.
         // 👋 the very first time the app is opened (nothing of it saved on the device yet - checked here, before the
         // app saves anything): it suggests picking a name
@@ -1453,9 +1455,14 @@
         let updateReady = false, updateTimer = 0;
         function reloadIfReady() {
             if (!updateReady) return;
-            const start = document.getElementById("start-screen"), a = document.activeElement;
-            const home = document.getElementById("home-screen");
-            if (!start || (getComputedStyle(start).display === "none" && getComputedStyle(home).display === "none") || document.querySelector("[data-dialog]")) return;
+            const a = document.activeElement, on = id => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== "none"; };
+            try {
+                const calm = on("start-screen") || on("home-screen") || on("settings-screen") || on("shop-screen") || on("top-screen") || on("friends-screen")
+                    || (on("games-screen") && !curGame)   // the games' list (not a game being played)
+                    || (on("house-screen") && !duel && !battleOn);   // the characters' pages (not a battle, nor a game with a friend or an invitation)
+                if (!calm) return;
+            } catch (e) { return; }
+            if (document.querySelector("[data-dialog]")) return;
             if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA")) return;
             updateReady = false; clearInterval(updateTimer);
             location.reload();
@@ -5723,14 +5730,14 @@
         // 🛍️ The upgrades store: things a character wears, bought with ITS 💎 (and 🧪 potions for battles). One upgrade per place
         // (head, face, neck, hand); a tap on a bought one puts it on or takes it off. Seen in the worlds and the battles.
         const GEAR = [
-            { id: "cap", pic: "🧢", name: "כובע מצחייה", price: 2, slot: "head" }, { id: "bow", pic: "🎀", name: "סרט", price: 3, slot: "head" },
-            { id: "tophat", pic: "🎩", name: "מגבעת", price: 4, slot: "head" }, { id: "grad", pic: "🎓", name: "כובע סיום", price: 6, slot: "head" },
-            { id: "helmet", pic: "⛑️", name: "קסדה", price: 8, slot: "head" }, { id: "crown", pic: "👑", name: "כתר", price: 15, slot: "head" },
-            { id: "glasses", pic: "👓", name: "משקפיים", price: 2, slot: "face" }, { id: "sunglasses", pic: "🕶️", name: "משקפי שמש", price: 4, slot: "face" },
-            { id: "goggles", pic: "🥽", name: "משקפי צלילה", price: 5, slot: "face" },
-            { id: "scarf", pic: "🧣", name: "צעיף", price: 3, slot: "neck" }, { id: "medal", pic: "🏅", name: "מדליה", price: 7, slot: "neck" },
-            { id: "balloon", pic: "🎈", name: "בלון", price: 2, slot: "hand" }, { id: "flower", pic: "🌹", name: "פרח", price: 2, slot: "hand" },
-            { id: "shield", pic: "🛡️", name: "מגן", price: 9, slot: "hand" }, { id: "sword", pic: "🗡️", name: "חרב", price: 12, slot: "hand" },
+            { id: "cap", pic: "🧢", name: "כובע מצחייה", price: 20, slot: "head" }, { id: "bow", pic: "🎀", name: "סרט", price: 30, slot: "head" },
+            { id: "tophat", pic: "🎩", name: "מגבעת", price: 40, slot: "head" }, { id: "grad", pic: "🎓", name: "כובע סיום", price: 60, slot: "head" },
+            { id: "helmet", pic: "⛑️", name: "קסדה", price: 80, slot: "head" }, { id: "crown", pic: "👑", name: "כתר", price: 150, slot: "head" },
+            { id: "glasses", pic: "👓", name: "משקפיים", price: 20, slot: "face" }, { id: "sunglasses", pic: "🕶️", name: "משקפי שמש", price: 40, slot: "face" },
+            { id: "goggles", pic: "🥽", name: "משקפי צלילה", price: 50, slot: "face" },
+            { id: "scarf", pic: "🧣", name: "צעיף", price: 30, slot: "neck" }, { id: "medal", pic: "🏅", name: "מדליה", price: 70, slot: "neck" },
+            { id: "balloon", pic: "🎈", name: "בלון", price: 20, slot: "hand" }, { id: "flower", pic: "🌹", name: "פרח", price: 20, slot: "hand" },
+            { id: "shield", pic: "🛡️", name: "מגן", price: 90, slot: "hand" }, { id: "sword", pic: "🗡️", name: "חרב", price: 120, slot: "hand" },
         ];
         const GEAR_SLOTS = ["head", "face", "neck", "hand"];
         const POTION = { id: "potion", pic: "🧪", name: "שיקוי קסם", price: POTION_PRICE, potion: true };   // 🧪 sold in the store: can be bought again and again

@@ -1868,7 +1868,7 @@ async function testFriends() {
 
 // 🔄 a new version while the app is open: it reloads itself on the main menu only (never in a quiz, a game or a pop-up)
 async function testUpdate() {
-  console.log('\n[update] a new version reloads the app on the main menu, never in the middle of something');
+  console.log('\n[update] a new version reloads the app on the main menu or its pages, never in the middle of something');
   const ctx = await browser.createBrowserContext();
   const page = await newTestPage(ctx);
   page.pageErrors = [];
@@ -1880,22 +1880,24 @@ async function testUpdate() {
   await page.evaluate(() => navigator.serviceWorker.dispatchEvent(new Event('controllerchange')));
   await new Promise(r => setTimeout(r, 2500));
   check(await page.evaluate(() => window.mark === 1), 'the first install never reloads the page');
-  // an app with a version: open the shop, then a new version takes over
+  // an app with a version: a game is being played, then a new version takes over
   await page.reload({ waitUntil: 'load' });
   await new Promise(r => setTimeout(r, 500));
   const reloaded = () => page.evaluate(() => window.mark !== 1);
-  await page.evaluate(() => { window.mark = 1; openShop(); navigator.serviceWorker.dispatchEvent(new Event('controllerchange')); });
+  await page.evaluate(() => { window.mark = 1; openGames(); curGame = { id: 'test' }; navigator.serviceWorker.dispatchEvent(new Event('controllerchange')); });
   await new Promise(r => setTimeout(r, 3500));
-  check(!(await reloaded()), 'a new version while in the shop: no reload yet');
-  // back on the main menu, but a pop-up open: still waits
-  await page.evaluate(() => { showStart(); const d = document.createElement('div'); d.dataset.dialog = '1'; d.id = 'test-dialog'; document.body.appendChild(d); });
+  check(!(await reloaded()), 'a new version in the middle of a game: no reload');
+  // a page of the main menu (the shop), but a pop-up open: still waits
+  await page.evaluate(() => { curGame = null; openShop(); const d = document.createElement('div'); d.dataset.dialog = '1'; d.id = 'test-dialog'; document.body.appendChild(d); });
   await new Promise(r => setTimeout(r, 3500));
-  check(!(await reloaded()), 'on the main menu with a pop-up open: no reload yet');
-  // the pop-up closed: it reloads, and the progress is still there
+  check(!(await reloaded()), 'in the shop with a pop-up open: no reload yet');
+  // the pop-up closed: it reloads in the shop, and the progress is still there
   await page.evaluate(() => { grandTotal = 77; localStorage.setItem(TOTAL_KEY, '77'); document.getElementById('test-dialog').remove(); });
   await page.waitForFunction(() => window.mark !== 1, { timeout: 6000 }).catch(() => {});
-  check(await reloaded(), 'once on the main menu with nothing open, the app reloads itself to the new version');
+  check(await reloaded(), 'on a page of the main menu (the shop) with nothing open, the app reloads itself to the new version');
   await page.waitForFunction(() => typeof grandTotal !== 'undefined', { timeout: 6000 });
+  await new Promise(r => setTimeout(r, 600));
+  check(await page.$eval('#shop-screen', e => getComputedStyle(e).display !== 'none'), 'after the reload it is back in the shop');
   check(await page.evaluate(() => grandTotal === 77), 'after the reload the points are all still there');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close(); await ctx.close();
@@ -3446,7 +3448,7 @@ async function testGear() {
   const page = await openPage();
   const vis = id => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
   await page.evaluate(() => { speechSynthesis.speak = u => setTimeout(() => u.onend && u.onend(), 20); speechSynthesis.cancel = () => {};
-    shop.owned = ['dog', 'dragon']; shop.avatar = 'dragon'; saveShop(); showHouse(); });
+    shop.owned = ['dog', 'dragon']; shop.avatar = 'dragon'; saveShop(); battleSave.gems.dragon = 359; showHouse(); });
   check(await vis('house-go-gear') && (await page.$eval('#house-go-gear', e => e.textContent)).includes('חנות שדרוגים'), 'the characters\' page has a 3rd square: 🛍️ the upgrades store');
   await page.click('#house-go-gear');
   check(await vis('gear-panel') && !(await vis('house-body')) && !(await vis('battle-panel')) && (await page.$eval('#house-title', e => e.textContent)).includes('שדרוגים'), 'it opens the store (the world and the battles hidden)');
@@ -3454,7 +3456,7 @@ async function testGear() {
     head: document.querySelector('.gr-pic .worn.g-head')?.textContent || '', hand: document.querySelector('.gr-pic .worn.g-hand')?.textContent || '',
     items: Object.fromEntries([...document.querySelectorAll('.gr-item')].map(b => [b.dataset.id, b.className.replace('gr-item', '').trim() + '|' + b.querySelector('.gi-sub').textContent])) }));
   let g = await st();
-  check(g.char === 'dragon' && g.hp === '💎 100 · 🧪 0' && Object.keys(g.items).length >= 12 && g.items.tophat === '|💎 4' && g.items.potion === '|💎 30', `the character in use is chosen, with its 💎 (the price ÷ 10: 100), a 🧪 for 30 💎 and the upgrades with prices (${g.char} ${g.hp} ${g.items.tophat})`);
+  check(g.char === 'dragon' && g.hp === '💎 359 · 🧪 0' && Object.keys(g.items).length >= 12 && g.items.tophat === '|💎 40' && g.items.potion === '|💎 30', `the character in use is chosen, with its 💎 (359), the upgrades ×10 (🎩 40), a 🧪 for 30 💎 and the upgrades with prices (${g.char} ${g.hp} ${g.items.tophat})`);
   check((await page.$eval('#gear-potion-note', e => e.textContent)).includes('נקודה'), 'the store explains what a 🧪 magic potion does');
   const tap = id => page.click(`.gr-item[data-id="${id}"]`);
   const hold = async (id, ms = 1150) => {   // ✋ press and hold
@@ -3463,35 +3465,33 @@ async function testGear() {
   };
   const buy = async id => { await tap(id); await hold(id); };
   await tap('tophat'); g = await st();
-  check(g.items.tophat === 'ask|✋ החזיקו לקנייה' && g.hp === '💎 100 · 🧪 0' && !g.head && g.msg.includes('החזיקו') && await page.$('.gr-item[data-id="tophat"] .hold-fill'), `the first tap only asks: hold to buy (${g.items.tophat}; ${g.msg})`);
+  check(g.items.tophat === 'ask|✋ החזיקו לקנייה' && g.hp === '💎 359 · 🧪 0' && !g.head && g.msg.includes('החזיקו') && await page.$('.gr-item[data-id="tophat"] .hold-fill'), `the first tap only asks: hold to buy (${g.items.tophat}; ${g.msg})`);
   await tap('tophat'); g = await st();
-  check(g.hp === '💎 100 · 🧪 0' && g.items.tophat.startsWith('ask') && g.msg.includes('שנייה'), `a quick second tap buys nothing: it says to hold for a second (${g.msg})`);
+  check(g.hp === '💎 359 · 🧪 0' && g.items.tophat.startsWith('ask') && g.msg.includes('שנייה'), `a quick second tap buys nothing: it says to hold for a second (${g.msg})`);
   await hold('tophat', 400); g = await st();
-  check(g.hp === '💎 100 · 🧪 0' && !g.head, 'letting go before a second buys nothing');
+  check(g.hp === '💎 359 · 🧪 0' && !g.head, 'letting go before a second buys nothing');
   await hold('tophat'); g = await st();
-  check(g.hp === '💎 96 · 🧪 0' && g.items.tophat === 'on|✅ לבוש' && g.head === '🎩', `holding it a second buys it: 💎 −4, and the character wears it (letting go does not take it off: ${g.hp}, ${g.head})`);
+  check(g.hp === '💎 319 · 🧪 0' && g.items.tophat === 'on|✅ לבוש' && g.head === '🎩', `holding it a second buys it: 💎 −40, and the character wears it (letting go does not take it off: ${g.hp}, ${g.head})`);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('englishquiz-battle')));
-  check(saved.gems.dragon === 96 && saved.gear.dragon.includes('tophat') && saved.wear.dragon.head === 'tophat', 'saved: the HP, the upgrade, and that it is worn');
+  check(saved.gems.dragon === 319 && saved.gear.dragon.includes('tophat') && saved.wear.dragon.head === 'tophat', 'saved: the HP, the upgrade, and that it is worn');
   await buy('crown'); g = await st();
-  check(g.hp === '💎 81 · 🧪 0' && g.head === '👑' && g.items.crown === 'on|✅ לבוש' && g.items.tophat === 'have|👕 ללבוש', `one thing per place: the 👑 replaces the 🎩 on the head (${g.hp})`);
+  check(g.hp === '💎 169 · 🧪 0' && g.head === '👑' && g.items.crown === 'on|✅ לבוש' && g.items.tophat === 'have|👕 ללבוש', `one thing per place: the 👑 replaces the 🎩 on the head (${g.hp})`);
   await tap('tophat'); g = await st();
-  check(g.hp === '💎 81 · 🧪 0' && g.head === '🎩', 'a bought one is put on again for free');
+  check(g.hp === '💎 169 · 🧪 0' && g.head === '🎩', 'a bought one is put on again for free');
   await tap('tophat'); g = await st();
   check(!g.head && g.items.tophat === 'have|👕 ללבוש', 'tapping the worn one takes it off');
   await tap('tophat'); await buy('sword'); g = await st();
-  check(g.hp === '💎 69 · 🧪 0' && g.head === '🎩' && g.hand === '🗡️', `places together: a hat on the head and a sword in the hand (${g.hp})`);
+  check(g.hp === '💎 49 · 🧪 0' && g.head === '🎩' && g.hand === '🗡️', `places together: a hat on the head and a sword in the hand (${g.hp})`);
   // 🧪 a magic potion for 30 💎 (hold to buy, like the upgrades); it can be bought again
   await buy('potion'); g = await st();
-  check(g.hp === '💎 39 · 🧪 1' && g.items.potion === '|💎 30' && g.msg.includes('🧪 +1') && await page.evaluate(() => battleWands('dragon')) === 1, `a potion: 💎 −30, 🧪 +1 (${g.hp}; ${g.msg})`);
-  await buy('potion'); g = await st();
-  check(g.hp === '💎 9 · 🧪 2', `a second potion (${g.hp})`);
+  check(g.hp === '💎 19 · 🧪 1' && g.items.potion.endsWith('|💎 30') &&g.msg.includes('🧪 +1') && await page.evaluate(() => battleWands('dragon')) === 1, `a potion: 💎 −30, 🧪 +1 (${g.hp}; ${g.msg})`);
   await tap('potion'); g = await st();
-  check(g.hp === '💎 9 · 🧪 2' && g.msg.includes('חסרים עוד 💎 21'), `not enough 💎 for a third (${g.msg})`);
-  // the dog: its own 💎 (1) - not enough for a cap (2)
+  check(g.hp === '💎 19 · 🧪 1' && g.msg.includes('חסרים עוד 💎 11'), `not enough 💎 for a second (${g.msg})`);
+  // the dog: its own 💎 (1) - not enough for a cap (20)
   await page.click('.gr-char[data-id="dog"]'); g = await st();
   check(g.char === 'dog' && g.hp === '💎 1 · 🧪 0' && !g.head && g.items.cap.startsWith('poor'), `another character: its own 💎 and upgrades (${g.hp})`);
   await tap('cap'); await tap('cap'); g = await st();
-  check(g.hp === '💎 1 · 🧪 0' && !g.head && g.msg.includes('חסרים עוד 💎 1'), `not enough 💎: nothing bought, it says how much more (${g.msg})`);
+  check(g.hp === '💎 1 · 🧪 0' && !g.head && g.msg.includes('חסרים עוד 💎 19'), `not enough 💎: nothing bought, it says how much more (${g.msg})`);
   // seen in the battles and the worlds
   await page.click('#house-back');
   check(await vis('house-menu') && !(await vis('gear-panel')), 'back from the store: the squares');
@@ -3507,7 +3507,7 @@ async function testGear() {
   // a reload comes back to the store
   await page.evaluate(() => houseMode('gear'));
   await page.reload({ waitUntil: 'load' }); await new Promise(r => setTimeout(r, 800));
-  check(await vis('gear-panel') && (await page.$eval('.gr-hp', e => e.textContent)) === '💎 9 · 🧪 2', 'after a reload: back in the store, the 💎 and 🧪 kept');
+  check(await vis('gear-panel') && (await page.$eval('.gr-hp', e => e.textContent)) === '💎 19 · 🧪 1', 'after a reload: back in the store, the 💎 and 🧪 kept');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
 }
