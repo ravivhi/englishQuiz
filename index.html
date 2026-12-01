@@ -643,6 +643,7 @@
         #home-me:empty { display: none; }
         #home-me:disabled { opacity: 1; cursor: default; }
         #house-stars:empty { visibility: hidden; }
+        #house-stars.gems { color: #2b6cb0; background: #ebf8ff; border-color: #90cdf4; }
         #house-stars { font-weight: bold; color: #b7791f; background: #fffbeb; border: 2px solid #f6e05e; border-radius: 12px; padding: 2px 8px; font-size: 0.9rem; white-space: nowrap; }
         #house-count { text-align: center; font-weight: bold; color: #553c9a; margin: 2px 0 4px; font-size: 0.95rem; }
         #house-count .hc-bar { height: 10px; border-radius: 6px; background: #e9d8fd; overflow: hidden; margin: 3px auto; max-width: 280px; }
@@ -1184,7 +1185,7 @@
                 <button type="button" id="friends-btn" class="home-sq" onclick="showFriends()" style="--c:#68d391, #38a169"><span class="hs-pic">👫</span><span class="hs-name">חברים</span></button>
                 <button type="button" id="top-btn" class="home-sq" onclick="showTop()" style="--c:#f6e05e, #d69e2e"><span class="hs-pic">🏆</span><span class="hs-name">המובילים</span></button>
                 <button type="button" id="settings-btn" class="home-sq" onclick="openSettings()" style="--c:#a0aec0, #4a5568"><span class="hs-pic">⚙️</span><span class="hs-name">הגדרות</span></button>
-                <button type="button" id="home-duel" class="home-sq" onclick="duelFriend = null; showHouse('duel')" style="--c:#4fd1c5, #3182ce"><span class="hs-pic">🤝</span><span class="hs-name">משחק עם חבר</span></button>
+                <button type="button" id="home-duel" class="home-sq" onclick="duelFriend = null; showHouse('duel')" style="--c:#4fd1c5, #3182ce"><span class="hs-pic">🆚</span><span class="hs-name">משחק עם חבר</span></button>
             </div>
         </div>
 
@@ -1197,6 +1198,7 @@
             <button type="button" id="shop-btn" onclick="openShop()" aria-label="חנות" title="חנות">🏪</button>
             <div id="menu-stats" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:-4px 0 6px;">
                 <div id="grand-total" style="font-weight:bold;color:#2b6cb0;"></div>
+                <div id="menu-gems" title="היהלומים של הדמות שלכם: 💎 לכל ניצחון בקרב או במשחק עם חבר" style="font-weight:bold;color:#2b6cb0;white-space:nowrap;"></div>
                 <div id="menu-topics" title="נושאים שהושלמו (ירוקים) בכל הרמות" style="font-weight:bold;color:#2f855a;white-space:nowrap;"></div>
                 <div id="menu-purple" title="נושאים סגולים (עברו אותם פעמיים) בכל הרמות" style="font-weight:bold;color:#6b46c1;white-space:nowrap;"></div>
                 <div id="menu-fire" title="ימים ברצף: כל יום שמשחקים (מסיימים בוחן) מוסיף 🔥. מ-10 ימים ברצף הנקודות בסוף כל בוחן כפולות!" style="font-weight:bold;color:#dd6b20;white-space:nowrap;"></div>
@@ -1713,6 +1715,8 @@
             const ice = shop.ice || 0, mi = document.getElementById("menu-ice"), si = document.getElementById("shop-ice");   // 🧊 the same way
             if (mi) mi.textContent = ice ? `🧊 ${ice}` : "";
             if (si) si.textContent = `🧊 × ${ice}`;
+            const mg = document.getElementById("menu-gems");   // 💎 the diamonds of the character in use (none chosen: nothing)
+            if (mg) try { const id = shop.owned.includes(shop.avatar) ? shop.avatar : null; mg.textContent = id ? `💎 ${battleGems(id)}` : ""; } catch (e) { mg.textContent = ""; }
         }
         function updateWandBtn() {
             const b = document.getElementById("wand-btn"), n = shop.wands || 0;
@@ -2960,6 +2964,7 @@
             leaveToMenu();
             placeStats("home-stats-slot");
             document.getElementById("home-screen").style.display = "flex";
+            showWands();
             saveSession("home");
         }
         // ⚙️ settings: which places read aloud by themselves (each can be turned off)
@@ -5344,7 +5349,7 @@
             const plan = worldPlan(), spots = worldSaved(), ws = worldScale();
             const owned = new Set(shop.owned), me = SHOP_AVATARS.find(a => a.id === shop.avatar);
             const mine = SHOP_AVATARS.filter(a => owned.has(a.id)), can = SHOP_AVATARS.filter(a => !owned.has(a.id) && a.price <= grandTotal);
-            document.getElementById("house-stars").textContent = `⭐ ${grandTotal}`;
+            houseBadge();
             // how many collected, and the next goal
             const count = document.getElementById("house-count"), next = SHOP_AVATARS.find(a => !owned.has(a.id));
             count.innerHTML = '<div class="hc-text"></div><div class="hc-bar"><div class="hc-fill"></div></div><div class="hc-goal"></div>';
@@ -5608,7 +5613,18 @@
                 renderHouse(from !== "world");
                 const hint = document.getElementById("house-hint");
                 hint.style.animation = "none"; void hint.offsetWidth; hint.style.animation = "";
-            } else document.getElementById("house-stars").textContent = `⭐ ${grandTotal}`;
+            }
+            houseBadge();
+        }
+        // 🔝 the badge at the top: the 💎 of the character in play on all the characters' pages (the worlds: the character in use)
+        function houseBadge() {
+            const el = document.getElementById("house-stars");
+            if (!el) return;
+            const own = id => id && shop.owned.includes(id) ? id : null;
+            const id = houseView === "battle" ? own(battlePair[0]) : houseView === "gear" ? own(gearChar) : houseView === "duel" ? (duel && duel.A ? duel.A.id : duelMyChar()?.id)
+                : own(shop.avatar) || shop.owned.find(x => SHOP_AVATARS.some(a => a.id === x));
+            el.textContent = id ? `💎 ${battleGems(id)}` : "";
+            el.classList.add("gems");
         }
         // ← back: from a battle to choosing the characters, from choosing (or the worlds) to the two squares, from there to the main screen
         function houseBack() {
@@ -5636,6 +5652,7 @@
             const grid = gEl("div", "bt-grid"), go = gEl("button", "bt-go", "⚔️ לקרב!");
             go.type = "button"; go.id = "battle-go";
             const draw = () => {
+                houseBadge();
                 grid.querySelectorAll(".bt-pick").forEach(b => {
                     const k = battlePair.indexOf(b.dataset.id);
                     b.classList.toggle("a", k === 0);
@@ -5748,6 +5765,7 @@
                 if (ask) { b.prepend(gEl("div", "hold-fill")); holdButton(b, () => { heldAt = Date.now(); heldId = g.id; gearBuy(a, g); }); }
                 grid.append(b);
             }
+            houseBadge();
             panel.replaceChildren(gEl("p", "bt-note", "קונים לדמות שדרוגים ו־🧪 שיקויים עם ה־💎 שלה (💎 לכל ניצחון)\nלחיצה על שדרוג שקניתם – ללבוש או להוריד"), chars, big, grid);
         }
         function gearTap(a, g) {
@@ -5891,7 +5909,7 @@
                     const hp1 = battleGems(A.id) + BATTLE_GEM_WIN;
                     battleSave.won[A.id] = (battleSave.won[A.id] || 0) + 1; battleSave.gems[A.id] = hp1;
                     saveBattle();
-                    side[0].hpEl.textContent = `💎${hp1}`;
+                    side[0].hpEl.textContent = `💎${hp1}`; houseBadge();
                     if (after > before) { await battleEvolve(side[0], A, after, say); if (!alive()) return; lines[0] = `🌟 ${A.name} השתדרג לרמה ${after}!`; }
                     lines.push(`🏆 +1 (${battleWins(A.id)})`, `💎 +${BATTLE_GEM_WIN} (${hp1})`);
                     if (after === before && after < BATTLE_MAX) lines.push(`עוד ${BATTLE_STEP * after - battleWins(A.id)} ניצחונות לרמה ${after + 1}`);
@@ -5963,7 +5981,6 @@
         // answer: the first one to answer stops the time for both - right: their point; wrong: the friend's point.
         // ⚔️ the character battle: the points are hits, 5 ahead wins (with a battle's 🏆/💎); the other games: first to 5.
         // The game lives in the cloud ("duels", see cloud.duelInvite); "a" invited, "b" accepted; "a" runs the rounds.
-        const DUEL_COIN = 1;   // 🪙 the winner's prize, in every game with a friend (added to the ⭐ points)
         const DUEL_TURN_MS = 15000, DUEL_WAIT_MS = 60000, DUEL_GONE_MS = 15000, DUEL_LIST_MS = 5000, DUEL_WIN_PTS = 5;
         const TF_YES = "✔️ נכון", TF_NO = "✖️ לא נכון";
         const DUEL_GAMES = [
@@ -6068,7 +6085,7 @@
                     const b = gEl("button", "gr-char" + (a.id === c.id ? " on" : "")), p = gEl("span", "pic");
                     b.type = "button"; b.dataset.id = a.id; b.setAttribute("aria-label", a.name);
                     putPic(p, a); wearGear(p, a.id); b.append(p);
-                    b.onclick = () => { duelChar = a.id; chars.querySelectorAll(".gr-char").forEach(x => x.classList.toggle("on", x === b)); };
+                    b.onclick = () => { duelChar = a.id; chars.querySelectorAll(".gr-char").forEach(x => x.classList.toggle("on", x === b)); houseBadge(); };
                     chars.append(b);
                 }
                 parts.push(gEl("p", "bt-note", "⚔️ הדמות שלכם לקרב:"), chars);
@@ -6076,6 +6093,7 @@
             parts.push(back);
             panel.replaceChildren(...parts);
             updateBackTrap();
+            houseBadge();
         }
         // 📨 invite the friend to a game: wait (up to a minute) for their answer
         async function duelInvite(p, game, again = false) {
@@ -6410,7 +6428,9 @@
                 saveBattle();
                 lines.push(`${A.name} הפסיד: 🏆 −1 (${battleWins(A.id)})`);
             }
-            if (win) { pendingCoins += DUEL_COIN; savePending(); collectCoins(); lines.splice(1, 0, `🪙 +${DUEL_COIN} נקודה לניצחון (⭐ ${grandTotal})`); }
+            const mc = battle ? A : duelMyChar();   // 💎 the winner's prize, in every game with a friend: +1 diamond to the character in play (a battle: given above)
+            if (win && !battle && mc) { battleSave.gems[mc.id] = battleGems(mc.id) + BATTLE_GEM_WIN; saveBattle(); lines.push(`💎 +${BATTLE_GEM_WIN} ל${mc.name} (${battleGems(mc.id)})`); }
+            houseBadge();
             D.text.textContent = lines[0];
             const res = gEl("div", "bt-end", lines.join("\n")); res.id = "duel-result";
             const again = gEl("button", "action-btn", "🎮 משחק אחר"); again.type = "button"; again.id = "duel-again";

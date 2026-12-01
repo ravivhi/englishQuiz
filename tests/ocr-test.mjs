@@ -3289,7 +3289,11 @@ async function testDuel() {
   const sq = await p1.$$eval('#house-menu .h-sq', bs => bs.map(b => b.id).join());
   check(sq === 'house-go-world,house-go-battle,house-go-gear', `the characters' page keeps its 3 squares (${sq})`);
   // 🤝 the square on the home screen: the friends, the online ones can be chosen; checked again every 5 seconds
-  await p1.evaluate(() => { fOn = false; });
+  const hm = await p1.evaluate(() => { showHome(); return { pic: document.querySelector('#home-duel .hs-pic').textContent, gems: document.getElementById('menu-gems').textContent, want: battleGems(shop.avatar) }; });
+  check(hm.pic === '🆚' && hm.gems === `💎 ${hm.want}`, `the home screen: a 🆚 competition square, and the 💎 of the character in use (${hm.pic} ${hm.gems})`);
+  await p1.evaluate(() => houseMode('world'));
+  check(await p1.$eval('#house-stars', e => e.textContent) === `💎 ${hm.want}`, 'the worlds page shows the 💎 at the top, not the ⭐');
+  await p1.evaluate(() => { showHome(); fOn = false; });
   await p1.click('#home-duel');
   check(await until(p1, () => document.querySelector('#duel-friends .dl-go')) && await p1.$eval('#duel-friends .dl-go', b => b.disabled) && (await p1.$eval('#house-title', e => e.textContent)).includes('משחק עם חבר')
     && !(await vis(p1, 'house-body')), 'the 🤝 square on the home screen: the friends list; a friend who is not online can\'t be chosen');
@@ -3325,7 +3329,7 @@ async function testDuel() {
   check(await inArena(p1) && await inArena(p2), 'a yes: both phones go to the arena (the friend from the home screen)');
   const names = pg => pg.$$eval('#duel-panel .pk-name > span:first-child', s => s.map(x => x.textContent).join('|'));
   check(await names(p1) === '🔵 נועה|🔴 דני' && await names(p2) === '🔵 דני|🔴 נועה', `each one sees their own character near (🔵) (${await names(p1)} / ${await names(p2)})`);
-  const g0 = await p1.evaluate(() => grandTotal);
+  const g0 = await p1.evaluate(() => grandTotal), gm0 = await p1.evaluate(() => battleGems('dog'));
   let id = Object.keys(store).find(k => store[k].state === 'play');
   check(store[id].bAv === 'dog' && await p2.evaluate(() => duel.A.id) === 'dog', 'the character chosen in the invitation is the one that fights');
   const round = n => Promise.all(pages.map(pg => until(pg, n => window.duel && duel.round2 >= n && document.querySelectorAll('#duel-panel .pk-move').length >= 2, n, 9000)));
@@ -3386,7 +3390,9 @@ async function testDuel() {
   check(store[id].state === 'end' && res[0].includes('נועה ניצח') && res[0].includes('5 : 0') && res[1].includes('נועה ניצח'),
     `first to 5 points wins (${res.join(' / ').replace(/\n/g, ' ')})`);
   check(await p1.evaluate(() => battleWins('dog')) === 1, 'a game doesn\'t change the characters\' 🏆');
-  check(res[0].includes('🪙 +1') && !res[1].includes('🪙') && await p1.evaluate(() => grandTotal) === g0 + 2, `the winner gets a coin: +1 ⭐ (a game, and the battle before it: ${await p1.evaluate(() => grandTotal) - g0})`);
+  const gm = await p1.evaluate(() => ({ g: battleGems('dog'), t: grandTotal, badge: document.getElementById('house-stars').textContent }));
+  check(res[0].includes('💎 +1') && !res[1].includes('💎') && !res[0].includes('🪙') && gm.g === gm0 + 2 && gm.t === g0, `the winner gets only 💎 +1 (a game, and the battle before it: ${gm0} → ${gm.g}), no coins (⭐ ${g0} → ${gm.t})`);
+  check(gm.badge === `💎 ${gm.g}`, `the badge at the top shows the character's 💎, not the ⭐ (${gm.badge})`);
   // 🔁 a rematch, both asking at the same moment: one game, the same one
   await Promise.all([p1.click('#duel-rematch'), p2.click('#duel-rematch')]);
   check(await inArena(p1, '#duel-board') && await inArena(p2, '#duel-board'), 'a rematch, both tapped it: both are in the game again');
