@@ -3315,7 +3315,7 @@ async function testDuel() {
     await round(n);
     const r = store[id].r, wrong = r.opts.find(t => t !== r.he);
     if (n === 2) { await click(p2, r.he); await new Promise(f => setTimeout(f, 150)); await click(p1, r.he); }
-    else if (n === 3) await click(p2, wrong);
+    else if (n === 3) { await click(p2, wrong); await new Promise(f => setTimeout(f, 400)); check(await p2.evaluate(() => document.querySelector('#duel-timer .dl-tfill').getAnimations()[0].playState) === 'running', 'answered first: the ⏱️ bar keeps running while the friend can still answer'); }
     else { await click(p1, r.he); await click(p2, wrong); }
     await until(p1, n => duel.res >= n, n, 9000);
     if (n === 2) check(store[id].lead === -1, `both right: the faster one (דני) gets the point (lead ${store[id].lead})`);

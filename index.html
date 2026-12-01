@@ -6134,7 +6134,7 @@
             const send = (t, b) => {
                 if (ans.dataset.done || duel !== D || D.round2 !== r.n) return;
                 ans.dataset.done = "1";
-                fill.getAnimations().forEach(a => a.pause());
+                // (the ⏱️ bar keeps running: the friend may still answer; it stops when the round is decided)
                 const p = t == null ? { n: r.n, ok: false, none: true, ms: DUEL_TURN_MS } : { n: r.n, ok: t === r.he, ms: Date.now() - t0 };
                 if (b) b.classList.add("picked");
                 D.text.textContent = t == null ? "⌛ נגמר הזמן!" : `מחכים ל${D.names[1]}...`;
@@ -6145,7 +6145,7 @@
                 b.onclick = () => send(t, b);
                 ans.append(b);
             }
-            D.ans = ans; D.q.dataset.word = r.en;
+            D.ans = ans; D.tfill = fill; D.q.dataset.word = r.en;
             D.q.replaceChildren(head, timer, ans);
             fill.animate([{ width: "100%" }, { width: "0%" }], { duration: DUEL_TURN_MS, fill: "forwards" });
             D.timers.push(setTimeout(() => send(null), DUEL_TURN_MS));
@@ -6157,7 +6157,7 @@
             D.res = res.n;
             const my = D.me === "a" ? "a" : "b", from = res.w === my ? 0 : res.w ? 1 : -1, r = d.r || {};
             if (D.ans && D.round2 === res.n) {
-                D.ans.dataset.done = "1";
+                D.ans.dataset.done = "1"; D.tfill.getAnimations().forEach(a => a.pause());
                 [...D.ans.children].forEach(b => { b.disabled = true; if (b.textContent === r.he) b.classList.add("correct"); else if (b.classList.contains("picked")) b.classList.add("wrong"); });
             }
             const wait = ms => new Promise(f => D.timers.push(setTimeout(f, ms)));
