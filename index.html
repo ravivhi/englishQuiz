@@ -456,8 +456,7 @@
         .h-sq:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
         .h-sq.world { background: linear-gradient(160deg, #63b3ed, #48bb78); }
         .h-sq.battle { background: linear-gradient(160deg, #f6ad55, #e53e3e); }
-        .h-sq.upgrades { background: linear-gradient(160deg, #f687b3, #9f7aea); }   /* 🛍️ the upgrades store */
-        .h-sq.duel { background: linear-gradient(160deg, #4fd1c5, #3182ce); }   /* 👫 a live battle against a friend */
+        .h-sq.upgrades { background: linear-gradient(160deg, #f687b3, #9f7aea); grid-column: 1 / -1; aspect-ratio: auto; padding: 14px; }   /* 🛍️ the upgrades store: a wide one under the two */
         #duel-panel { text-align: center; }
         .dl-list { list-style: none; padding: 0; margin: 6px 0; max-height: 40dvh; overflow-y: auto; }
         .dl-list li { display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-bottom: 1px solid #e2e8f0; }
@@ -474,6 +473,32 @@
         .dl-timer { height: 8px; border-radius: 4px; background: #e2e8f0; overflow: hidden; margin: 6px 0 8px; }   /* ⏱️ the turn's 5 seconds */
         .dl-tfill { height: 100%; width: 100%; background: linear-gradient(90deg, #f56565, #ecc94b, #48bb78); }
         .pk-moves .pk-move.picked { background: #fefcbf; }
+        /* 🤝 playing with a friend: the games to choose, and the scoreboard of a game */
+        .dl-games { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 12px; }
+        .dl-game { border: 0; border-radius: 16px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: inherit; color: #fff; cursor: pointer; touch-action: manipulation;
+                   background: linear-gradient(160deg, #7f9cf5, #5a67d8); box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
+        .dl-game[data-game="battle"] { grid-column: 1 / -1; background: linear-gradient(160deg, #f6ad55, #dd6b20); }
+        .dl-game[data-game="listen"] { background: linear-gradient(160deg, #63b3ed, #3182ce); }
+        .dl-game[data-game="truefalse"] { background: linear-gradient(160deg, #68d391, #38a169); }
+        .dl-game[data-game="picture"] { background: linear-gradient(160deg, #fc8181, #e53e3e); }
+        .dl-game[data-game="missing"] { background: linear-gradient(160deg, #4fd1c5, #319795); }
+        .dl-game:disabled { filter: grayscale(0.9); opacity: 0.6; cursor: default; }
+        .dl-gpic { font-size: 2rem; line-height: 1.1; }
+        .dl-gname { font-weight: 900; font-size: 1rem; }
+        .dl-gsub { font-size: 0.75rem; opacity: 0.95; }
+        .dl-board { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0; }
+        .dl-side { flex: 1; border-radius: 16px; padding: 8px 4px; background: #ebf8ff; border: 3px solid #63b3ed; }
+        .dl-side.foe { background: #fff5f5; border-color: #fc8181; }
+        .dl-who { font-weight: bold; color: #2d3748; font-size: 0.95rem; }
+        .dl-sc { font-size: 2.4rem; font-weight: 900; color: #2d3748; line-height: 1.1; }
+        .dl-vs { font-size: 2rem; }
+        .dl-pic { font-size: 4.5rem; line-height: 1.1; }
+        .g-speak.dl-hear { font-size: 2.6rem; padding: 10px 26px; }
+        .dl-pair { display: flex; flex-direction: column; align-items: center; }
+        .dl-he { font-size: 1.3rem; font-weight: bold; color: #2b6cb0; }
+        .dl-miss { letter-spacing: 4px; }
+        .pk-moves.dl-two { grid-template-columns: 1fr 1fr; }
+        #home-duel { grid-column: 1 / -1; aspect-ratio: auto; flex-direction: row; gap: 10px; padding: 10px; }   /* 🤝 a wide one under the squares */
         .h-sq-pic { font-size: 3.6rem; line-height: 1; animation: pkIdle 1.8s ease-in-out infinite; }
         .h-sq-name { font-size: 1.4rem; font-weight: 900; text-shadow: 0 2px 2px rgba(0,0,0,0.25); }
         .h-sq-sub { font-size: 0.8rem; font-weight: bold; opacity: 0.95; }
@@ -1153,6 +1178,7 @@
                 <button type="button" id="friends-btn" class="home-sq" onclick="showFriends()" style="--c:#68d391, #38a169"><span class="hs-pic">👫</span><span class="hs-name">חברים</span></button>
                 <button type="button" id="top-btn" class="home-sq" onclick="showTop()" style="--c:#f6e05e, #d69e2e"><span class="hs-pic">🏆</span><span class="hs-name">המובילים</span></button>
                 <button type="button" id="settings-btn" class="home-sq" onclick="openSettings()" style="--c:#a0aec0, #4a5568"><span class="hs-pic">⚙️</span><span class="hs-name">הגדרות</span></button>
+                <button type="button" id="home-duel" class="home-sq" onclick="duelFriend = null; showHouse('duel')" style="--c:#4fd1c5, #3182ce"><span class="hs-pic">🤝</span><span class="hs-name">משחק עם חבר</span></button>
             </div>
         </div>
 
@@ -1292,7 +1318,7 @@
                 <div id="house-title">🌍 עולם הדמויות</div>
                 <div id="house-stars"></div>
             </div>
-            <div id="house-menu"><button type="button" id="house-go-world" class="h-sq world" onclick="houseMode('world')"><span class="h-sq-pic">🌍</span><span class="h-sq-name">עולמות</span><span class="h-sq-sub">כל הדמויות שלכם בארצות שלהן</span></button><button type="button" id="house-go-battle" class="h-sq battle" onclick="houseMode('battle')"><span class="h-sq-pic">⚔️</span><span class="h-sq-name">קרבות</span><span class="h-sq-sub">שתי דמויות נלחמות – ומשתדרגות!</span></button><button type="button" id="house-go-duel" class="h-sq duel" onclick="houseMode('duel')"><span class="h-sq-pic">👫</span><span class="h-sq-name">קרב זוגי</span><span class="h-sq-sub">קרב חי נגד חבר שמחובר עכשיו</span></button><button type="button" id="house-go-gear" class="h-sq upgrades" onclick="houseMode('gear')"><span class="h-sq-pic">🛍️</span><span class="h-sq-name">חנות שדרוגים</span><span class="h-sq-sub">כובעים, משקפיים ועוד לדמויות – קונים ב־❤️</span></button></div>
+            <div id="house-menu"><button type="button" id="house-go-world" class="h-sq world" onclick="houseMode('world')"><span class="h-sq-pic">🌍</span><span class="h-sq-name">עולמות</span><span class="h-sq-sub">כל הדמויות שלכם בארצות שלהן</span></button><button type="button" id="house-go-battle" class="h-sq battle" onclick="houseMode('battle')"><span class="h-sq-pic">⚔️</span><span class="h-sq-name">קרבות</span><span class="h-sq-sub">שתי דמויות נלחמות – ומשתדרגות!</span></button><button type="button" id="house-go-gear" class="h-sq upgrades" onclick="houseMode('gear')"><span class="h-sq-pic">🛍️</span><span class="h-sq-name">חנות שדרוגים</span><span class="h-sq-sub">כובעים, משקפיים ועוד לדמויות – קונים ב־❤️</span></button></div>
             <div id="battle-panel" style="display:none;"></div>
             <div id="gear-panel" style="display:none;"></div>
             <div id="duel-panel" style="display:none;"></div>
@@ -5559,7 +5585,7 @@
             const scr = document.getElementById("house-screen");
             if (shownEl("house-screen")) saveSession("house");   // reopening the app comes back to the same part
             scr.classList.toggle("battle", m === "battle"); scr.classList.toggle("menu", m === "menu"); scr.classList.toggle("gear", m === "gear"); scr.classList.toggle("duel", m === "duel");
-            document.getElementById("house-title").textContent = m === "battle" ? "⚔️ זירת הקרבות" : m === "world" ? "🌍 עולם הדמויות" : m === "gear" ? "🛍️ חנות שדרוגים" : m === "duel" ? "👫 קרב זוגי" : "🏠 הדמויות שלי";
+            document.getElementById("house-title").textContent = m === "battle" ? "⚔️ זירת הקרבות" : m === "world" ? "🌍 עולם הדמויות" : m === "gear" ? "🛍️ חנות שדרוגים" : m === "duel" ? "🤝 משחק עם חבר" : "🏠 הדמויות שלי";
             document.getElementById("duel-panel").style.display = m === "duel" ? "" : "none";
             if (m !== "duel") duelLeave();
             document.getElementById("battle-panel").style.display = m === "battle" ? "" : "none";
@@ -5581,11 +5607,12 @@
         // ← back: from a battle to choosing the characters, from choosing (or the worlds) to the two squares, from there to the main screen
         function houseBack() {
             if (houseView === "menu") return showHome();
-            if (houseView === "duel" && duel) {   // 👫 from a duel: back to the friends (leaving a duel on asks first: the friend wins it)
+            if (houseView === "duel") {   // 🤝 playing with a friend: a game → the friends; the games → the friends → the home screen
                 const D = duel;
+                if (!D) { if (duelFriend) { duelFriend = null; return duelMenu(); } return showHome(); }
                 if (!D.arena || D.over) return duelMenu();
-                if (document.querySelector("[data-dialog]")) return;
-                askConfirm(`לצאת מהקרב? הניצחון יילך ל${D.names[1]}`, "🏃 לצאת", "#e53e3e").then(ok => { if (ok && duel === D) duelMenu(); });
+                if (document.querySelector("[data-dialog]")) return;   // (leaving in the middle asks first: the friend wins)
+                askConfirm(`לצאת מהמשחק? הניצחון יילך ל${D.names[1]}`, "🏃 לצאת", "#e53e3e").then(ok => { if (ok && duel === D) duelMenu(); });
                 return;
             }
             if (houseView === "battle" && battleOn) { battleToken++; try { speechSynthesis.cancel(); } catch (e) {} battlePick(); updateBackTrap(); }
@@ -5900,12 +5927,23 @@
             };
             next();
         }
-        // 👫 Duels: a live battle against a friend who has the app open now. You invite them (their phone shows an
-        // invitation); a word comes up on both phones at the same time, with 5 seconds to answer: the first one to answer
-        // ends the round for both - right: they hit the other one (+1); wrong: the other one gets the point. 5 ahead wins.
-        // The duel lives in the cloud ("duels", see cloud.duelInvite); "a" invited, "b" accepted; "a" runs the rounds.
-        const DUEL_TURN_MS = 5000, DUEL_WAIT_MS = 60000, DUEL_GONE_MS = 15000;
-        var duel = null, duelChar = null, duelJoin = null, duelMsg = "";   // (var: leaving a page can ask before this line has run)
+        // 🤝 Playing with a friend (the square on the home screen): live games against a friend who has the app open now.
+        // You choose a friend who is online (the list is checked again every 5 seconds), then a game, and invite them
+        // (their phone shows an invitation). The same question comes up on both phones at the same time, with 5 seconds to
+        // answer: the first one to answer stops the time for both - right: their point; wrong: the friend's point.
+        // ⚔️ the character battle: the points are hits, 5 ahead wins (with a battle's 🏆/❤️); the other games: first to 5.
+        // The game lives in the cloud ("duels", see cloud.duelInvite); "a" invited, "b" accepted; "a" runs the rounds.
+        const DUEL_TURN_MS = 5000, DUEL_WAIT_MS = 60000, DUEL_GONE_MS = 15000, DUEL_LIST_MS = 5000, DUEL_WIN_PTS = 5;
+        const TF_YES = "✔️ נכון", TF_NO = "✖️ לא נכון";
+        const DUEL_GAMES = [
+            { id: "battle", pic: "⚔️", name: "קרב דמויות", desc: "הדמויות נלחמות – מוביל ב־5 מנצח", ok: w => true },
+            { id: "listen", pic: "👂", name: "שמיעה", desc: "שומעים מילה ובוחרים אותה", ok: w => /^[a-z][a-z' -]{1,14}$/i.test(w.en) },
+            { id: "truefalse", pic: "⚡", name: "נכון או לא?", desc: "הפירוש נכון?", ok: w => w.he.length <= 22 },
+            { id: "picture", pic: "🖼️", name: "מה בתמונה?", desc: "רואים תמונה ובוחרים מילה", ok: w => !!w.pic && /^[a-z][a-z' -]{1,14}$/i.test(w.en) },
+            { id: "missing", pic: "🧩", name: "אות חסרה", desc: "איזו אות חסרה במילה?", ok: w => /^[a-z]{3,8}$/i.test(w.en) },
+        ];
+        const duelGame = id => DUEL_GAMES.find(g => g.id === id) || DUEL_GAMES[0];
+        var duel = null, duelChar = null, duelJoin = null, duelMsg = "", duelFriend = null, duelListTimer = 0;   // (var: leaving a page can ask before this line has run)
         const duelSeen = new Set();   // invitations already shown
         const duelMine = () => SHOP_AVATARS.filter(a => shop.owned.includes(a.id));
         function duelMyChar() {
@@ -5914,8 +5952,10 @@
             return SHOP_AVATARS.find(a => a.id === duelChar) || null;
         }
         const duelOk = () => window.cloud && cloud.duelInvite && cloud.duelWatch;
-        // leave the duel on now: waiting → the invitation is cancelled; in the arena → the friend wins; over → it's removed
+        const duelShown = () => shownEl("house-screen") && houseView === "duel";
+        // leave the game on now: waiting → the invitation is cancelled; in the middle → the friend wins; over → it's removed
         function duelLeave() {
+            clearInterval(duelListTimer);
             const D = duel;
             if (!D) return;
             duel = null;
@@ -5924,56 +5964,87 @@
             try { speechSynthesis.cancel(); } catch (e) {}
             const set = p => cloud.duelSet(D.id, p).catch(() => {});
             if (D.over) cloud.duelDelete && cloud.duelDelete(D.id).catch(() => {});
-            else if (D.arena) {   // left in the middle: the friend wins, and yours loses a 🏆 as in a lost duel
+            else if (D.arena) {   // left in the middle: the friend wins (a battle: yours loses a 🏆, as in a lost battle)
                 set({ state: "left", left: D.me });
                 if (D.A) { battleSave.lv[D.A.id] = battleLv(D.A.id); battleSave.wins[D.A.id] = Math.max(0, battleWins(D.A.id) - 1); saveBattle(); }
             }
             else if (D.me === "a" && D.id) set({ state: "cancel" });
         }
-        // the friends to invite (the ones playing now first) and your character for the duel
+        // step 1: the friends (the ones online first, checked again every 5 seconds); step 2 (a friend chosen): the games
         async function duelMenu() {
             duelLeave();
             const panel = document.getElementById("duel-panel");
             if (duelJoin) { const j = duelJoin; duelJoin = null; return duelOpen(j.id, "b", j.data); }
-            const c = duelMyChar(), msg = gEl("p", "dl-msg", duelMsg);
-            duelMsg = "";
-            if (!c) { panel.replaceChildren(gEl("p", "bt-note", "👫 לקרב זוגי צריך דמות. קנו דמות בעולמות או בחנות!")); return; }
-            if (!playerName) { panel.replaceChildren(gEl("p", "bt-note", "👫 כדי לשחק עם חברים צריך שם – בחרו שם במסך הראשי")); return; }
-            const chars = gEl("div", "gr-chars");
-            for (const a of duelMine()) {
-                const b = gEl("button", "gr-char" + (a.id === c.id ? " on" : "")), p = gEl("span", "pic");
-                b.type = "button"; b.dataset.id = a.id; b.setAttribute("aria-label", a.name);
-                putPic(p, a); wearGear(p, a.id); b.append(p);
-                b.onclick = () => { duelChar = a.id; chars.querySelectorAll(".gr-char").forEach(x => x.classList.toggle("on", x === b)); };
-                chars.append(b);
-            }
-            const list = gEl("ul", "dl-list"); list.id = "duel-friends";
-            panel.replaceChildren(gEl("p", "bt-note", "בוחרים דמות ומזמינים חבר שמחובר עכשיו 🟢\nלכל מילה יש 5 שניות – מי שעונה ראשון עוצר את הזמן:\nנכון – תוקף, טעות – החבר תוקף!"), chars, msg, list);
+            updateBackTrap();
+            if (!playerName) { panel.replaceChildren(gEl("p", "bt-note", "🤝 כדי לשחק עם חברים צריך שם – בחרו שם במסך הראשי")); return; }
+            if (duelFriend) return duelGames();
+            const msg = gEl("p", "dl-msg", duelMsg), list = gEl("ul", "dl-list");
+            duelMsg = ""; list.id = "duel-friends";
+            panel.replaceChildren(gEl("p", "bt-note", "בוחרים חבר שמחובר עכשיו 🟢 ואז משחק\nלכל שאלה 5 שניות – מי שעונה ראשון עוצר את הזמן:\nנכון – נקודה לו, טעות – נקודה לחבר!"), msg, list);
             if (!friends.length) { list.append(gEl("li", "dl-none", "עדיין אין חברים – הוסיפו חברים במסך החברים 👥")); return; }
             list.append(gEl("li", "dl-none", "⏳ טוען..."));
-            let rows = null;
-            try { rows = duelOk() && cloud.friends ? await friendsLookup(false) : null; } catch (e) {}
-            if (!shownEl("house-screen") || houseView !== "duel" || duel || !list.isConnected) return;
-            if (!rows) { list.replaceChildren(gEl("li", "dl-none", "אין חיבור לאינטרנט, נסו שוב אחר כך")); return; }
-            const all = friends.map(n => rows.find(p => sameName(p.name, n)) || { name: n }).sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0));
-            list.replaceChildren();
-            for (const p of all) {
-                const li = gEl("li", p.online ? "on" : ""), go = gEl("button", "dl-go", p.online ? "⚔️ הזמנה" : "לא מחובר");
-                go.type = "button"; go.disabled = !p.online || !p.uid;
-                go.onclick = () => duelInvite(p);
-                li.append(gEl("span", "fr-dot"), gEl("span", "dl-name", p.name), go);
-                list.append(li);
-            }
+            const draw = async () => {
+                let rows = null;
+                try { rows = duelOk() && cloud.friends ? await friendsLookup(false) : null; } catch (e) {}
+                if (!duelShown() || duel || duelFriend || !list.isConnected) return;
+                if (!rows) { list.replaceChildren(gEl("li", "dl-none", "אין חיבור לאינטרנט, נסו שוב אחר כך")); return; }
+                const all = friends.map(n => rows.find(p => sameName(p.name, n)) || { name: n }).sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0));
+                list.replaceChildren();
+                for (const p of all) {
+                    const li = gEl("li", p.online ? "on" : ""), go = gEl("button", "dl-go", p.online ? "🎮 לשחק" : "לא מחובר");
+                    go.type = "button"; go.disabled = !p.online || !p.uid;
+                    go.onclick = () => { duelFriend = { name: p.name, uid: p.uid }; duelMenu(); };
+                    li.append(gEl("span", "fr-dot"), gEl("span", "dl-name", p.name), go);
+                    list.append(li);
+                }
+            };
+            await draw();
+            // someone may come online while the page is open: checked again every 5 seconds
+            clearInterval(duelListTimer);
+            duelListTimer = setInterval(() => { if (!duelShown() || duel || duelFriend || !list.isConnected) return clearInterval(duelListTimer); draw(); }, DUEL_LIST_MS);
         }
-        // ⚔️ invite a friend: wait (up to a minute) for their answer
-        async function duelInvite(p) {
-            const c = duelMyChar();
-            if (!c || duel) return;
-            const D = duel = { me: "a", id: "", names: [playerName, p.name], timers: [], arena: false, over: false };
+        // step 2: which game to play with the friend (the battle needs a character: choose it here)
+        function duelGames() {
+            const panel = document.getElementById("duel-panel"), f = duelFriend, c = duelMyChar(), msg = gEl("p", "dl-msg", duelMsg);
+            duelMsg = "";
+            const grid = gEl("div", "dl-games"); grid.id = "duel-games";
+            for (const g of DUEL_GAMES) {
+                const b = gEl("button", "dl-game"); b.type = "button"; b.dataset.game = g.id;
+                const noChar = g.id === "battle" && !c;
+                b.append(gEl("span", "dl-gpic", g.pic), gEl("span", "dl-gname", g.name), gEl("span", "dl-gsub", noChar ? "צריך דמות – קונים בעולמות או בחנות" : g.desc));
+                b.disabled = noChar;
+                b.onclick = () => duelInvite(f, g.id);
+                grid.append(b);
+            }
+            const back = gEl("button", "action-btn", "👥 חבר אחר"); back.type = "button"; back.id = "duel-other";
+            back.onclick = () => { duelFriend = null; duelMenu(); };
+            const parts = [gEl("div", "dl-wait", `🎮 עם ${f.name} – באיזה משחק?`), msg, grid];
+            if (c) {   // ⚔️ your character for a battle
+                const chars = gEl("div", "gr-chars");
+                for (const a of duelMine()) {
+                    const b = gEl("button", "gr-char" + (a.id === c.id ? " on" : "")), p = gEl("span", "pic");
+                    b.type = "button"; b.dataset.id = a.id; b.setAttribute("aria-label", a.name);
+                    putPic(p, a); wearGear(p, a.id); b.append(p);
+                    b.onclick = () => { duelChar = a.id; chars.querySelectorAll(".gr-char").forEach(x => x.classList.toggle("on", x === b)); };
+                    chars.append(b);
+                }
+                parts.push(gEl("p", "bt-note", "⚔️ הדמות שלכם לקרב:"), chars);
+            }
+            parts.push(back);
+            panel.replaceChildren(...parts);
+            updateBackTrap();
+        }
+        // 📨 invite the friend to a game: wait (up to a minute) for their answer
+        async function duelInvite(p, game) {
+            const c = game === "battle" ? duelMyChar() : null, g = duelGame(game);
+            if ((game === "battle" && !c) || duel) return;
+            clearInterval(duelListTimer);
+            const D = duel = { me: "a", id: "", game, names: [playerName, p.name], timers: [], arena: false, over: false };
             const panel = document.getElementById("duel-panel"), secs = gEl("div", "dl-wait"), cancel = gEl("button", "action-btn", "✖️ ביטול");
             cancel.type = "button"; cancel.id = "duel-cancel"; cancel.onclick = () => duelMenu();
-            const fig = gEl("div", "dl-big"), pic = gEl("span", "pk-pic"); putPic(pic, c); wearGear(pic, c.id); fig.append(pic);
-            panel.replaceChildren(fig, gEl("div", "dl-wait", `📨 הזמנה נשלחה ל${p.name}`), secs, cancel);
+            const fig = gEl("div", "dl-big");
+            if (c) { const pic = gEl("span", "pk-pic"); putPic(pic, c); wearGear(pic, c.id); fig.append(pic); } else fig.textContent = g.pic;
+            panel.replaceChildren(fig, gEl("div", "dl-wait", `📨 הזמנה ל${g.name} נשלחה ל${p.name}`), secs, cancel);
             updateBackTrap();
             const t0 = Date.now(), tick = () => {
                 if (duel !== D || D.arena) return;
@@ -5983,9 +6054,10 @@
                 D.timers.push(setTimeout(tick, 1000));
             };
             tick();
-            try {
-                D.id = await cloud.duelInvite(p.uid, { aName: playerName, bName: p.name, aAv: c.id, aLv: battleLv(c.id), aWear: battleSave.wear[c.id] || {} });
-            } catch (e) { if (duel === D) { duelMsg = "אין חיבור לאינטרנט, נסו שוב אחר כך"; duel = null; duelMenu(); } return; }
+            const data = { game, aName: playerName, bName: p.name };
+            if (c) Object.assign(data, { aAv: c.id, aLv: battleLv(c.id), aWear: battleSave.wear[c.id] || {} });
+            try { D.id = await cloud.duelInvite(p.uid, data); }
+            catch (e) { if (duel === D) { duelMsg = "אין חיבור לאינטרנט, נסו שוב אחר כך"; duel = null; duelMenu(); } return; }
             if (duel !== D) { cloud.duelSet(D.id, { state: "cancel" }).catch(() => {}); return; }
             D.unsub = cloud.duelWatch(D.id, d => {
                 if (duel !== D || D.arena) return duelData(D, d);
@@ -6009,72 +6081,89 @@
             });
         };
         async function duelAsk(v) {
-            const busy = (duel && duel.arena && !duel.over) || !duelMyChar() || document.querySelector("[data-duel-ask]");
+            const battle = (v.game || "battle") === "battle", g = duelGame(v.game || "battle");
+            const busy = (duel && duel.arena && !duel.over) || (battle && !duelMyChar()) || document.querySelector("[data-duel-ask]");
             if (busy) { cloud.duelSet(v.id, { state: "no" }).catch(() => {}); return; }
-            const ask = askConfirm(`⚔️ ${v.aName} מזמין אותך לקרב זוגי! להצטרף?`, "⚔️ להצטרף", "#38a169");
+            const ask = askConfirm(`${g.pic} ${v.aName} מזמין אותך ל${battle ? "קרב דמויות" : "משחק " + g.name}! להצטרף?`, "🎮 להצטרף", "#38a169");
             const bg = [...document.querySelectorAll("[data-dialog]")].pop();
             bg.dataset.duelAsk = v.id; bg.id = "duel-ask";
             const ok = await ask;
             if (bg.dataset.gone) return;
             if (!ok) { cloud.duelSet(v.id, { state: "no" }).catch(() => {}); return; }
-            const c = duelMyChar();
-            const mine = { state: "play", bName: playerName || v.bName, bAv: c.id, bLv: battleLv(c.id), bWear: battleSave.wear[c.id] || {} };
+            const mine = { state: "play", bName: playerName || v.bName };
+            if (battle) { const c = duelMyChar(); Object.assign(mine, { bAv: c.id, bLv: battleLv(c.id), bWear: battleSave.wear[c.id] || {} }); }
             try { await cloud.duelSet(v.id, mine); } catch (e) { return; }
             leaveToMenu();
             duelJoin = { id: v.id, data: { ...v, ...mine } };
             showHouse("duel");
         }
         function duelOpen(id, me, d) {
-            const D = duel = { me, id, names: [d.bName, d.aName], timers: [], arena: false, over: false };
+            const D = duel = { me, id, game: d.game || "battle", names: [d.bName, d.aName], timers: [], arena: false, over: false };
             D.unsub = cloud.duelWatch(id, x => duelData(D, x));
             duelArena(D, d);
         }
-        // 🏟️ the arena: yours near (🔵), the friend's far (🔴); the same as a battle
+        // 🏟️ the game: a battle - the arena, yours near (🔵), the friend's far (🔴); the other games - a scoreboard
         async function duelArena(D, d) {
             D.arena = true;
             updateBackTrap();
-            const host = D.me === "a", my = host ? "a" : "b", his = host ? "b" : "a";
-            const A = SHOP_AVATARS.find(a => a.id === d[my + "Av"]) || duelMyChar(), B = SHOP_AVATARS.find(a => a.id === d[his + "Av"]) || SHOP_AVATARS[0];
-            D.A = A; D.B = B; D.names = [d[my + "Name"], d[his + "Name"]];
-            const lvs = D.lvs = [battleLv(A.id), Math.max(1, Math.min(BATTLE_MAX, d[his + "Lv"] || 1))];
-            D.lead = 0; D.round = 0; D.round2 = 0; D.res = 0; D.data = D.data || d; D.seen = Date.now(); D.h = null;
-            const panel = document.getElementById("duel-panel"), field = gEl("div", "pk-field"); field.dir = "ltr";
-            const mk = (c, k) => {
-                const spot = gEl("div", "pk-spot " + (k ? "foe" : "me")), fig = battleFig(c, lvs[k]);
-                if (k) wearFrom(fig.querySelector(".pk-pic"), d[his + "Wear"]);
-                spot.append(gEl("div", "pk-base"), fig);
-                const box = gEl("div", "pk-box " + (k ? "foe" : "me")), bar = gEl("div", "pk-bar"), fill = gEl("div", "pk-fill"), num = gEl("div", "pk-num");
-                bar.append(fill);
-                const top = gEl("div", "pk-name"); top.dir = "rtl";
-                const hpEl = gEl("span", "pk-hp", k ? "" : `❤️${battleHp(c.id)}`), lv = gEl("span", "pk-lv", `Lv${lvs[k]}`); lv.append(hpEl);
-                top.append(gEl("span", "", (k ? "🔴 " : "🔵 ") + D.names[k]), lv);
-                box.append(top, gEl("div", "pk-hpl", "🏁"), bar, num);
-                field.append(spot, box);
-                return { spot, fig, fill, num, box, hpEl };
-            };
-            D.side = [mk(A, 0), mk(B, 1)];
-            D.field = field; D.text = gEl("div", "pk-text"); D.q = gEl("div", "bt-q");
-            panel.replaceChildren(field, D.text, D.q);
-            duelShowLead(D);
-            D.side[0].spot.animate([{ transform: "translateX(-140%)" }, { transform: "translateX(0)" }], { duration: 700, easing: "cubic-bezier(.2,.8,.3,1.2)" });
-            D.side[1].spot.animate([{ transform: "translateX(140%)" }, { transform: "translateX(0)" }], { duration: 700, easing: "cubic-bezier(.2,.8,.3,1.2)" });
-            D.text.textContent = `👫 קרב! ${D.names[0]} נגד ${D.names[1]}!`;
-            // 💓 still here: each one marks the duel every 3 seconds; no mark from the friend for 15 seconds = they left
+            const host = D.me === "a", my = host ? "a" : "b", his = host ? "b" : "a", battle = D.game === "battle";
+            D.names = [d[my + "Name"], d[his + "Name"]];
+            D.lead = 0; D.sc = [0, 0]; D.round = 0; D.round2 = 0; D.res = 0; D.data = D.data || d; D.seen = Date.now();
+            const panel = document.getElementById("duel-panel");
+            D.text = gEl("div", "pk-text"); D.q = gEl("div", "bt-q");
+            if (battle) {
+                const A = SHOP_AVATARS.find(a => a.id === d[my + "Av"]) || duelMyChar(), B = SHOP_AVATARS.find(a => a.id === d[his + "Av"]) || SHOP_AVATARS[0];
+                D.A = A;
+                const lvs = D.lvs = [battleLv(A.id), Math.max(1, Math.min(BATTLE_MAX, d[his + "Lv"] || 1))];
+                const field = gEl("div", "pk-field"); field.dir = "ltr";
+                const mk = (c, k) => {
+                    const spot = gEl("div", "pk-spot " + (k ? "foe" : "me")), fig = battleFig(c, lvs[k]);
+                    if (k) wearFrom(fig.querySelector(".pk-pic"), d[his + "Wear"]);
+                    spot.append(gEl("div", "pk-base"), fig);
+                    const box = gEl("div", "pk-box " + (k ? "foe" : "me")), bar = gEl("div", "pk-bar"), fill = gEl("div", "pk-fill"), num = gEl("div", "pk-num");
+                    bar.append(fill);
+                    const top = gEl("div", "pk-name"); top.dir = "rtl";
+                    const hpEl = gEl("span", "pk-hp", k ? "" : `❤️${battleHp(c.id)}`), lv = gEl("span", "pk-lv", `Lv${lvs[k]}`); lv.append(hpEl);
+                    top.append(gEl("span", "", (k ? "🔴 " : "🔵 ") + D.names[k]), lv);
+                    box.append(top, gEl("div", "pk-hpl", "🏁"), bar, num);
+                    field.append(spot, box);
+                    return { spot, fig, fill, num, box, hpEl };
+                };
+                D.side = [mk(A, 0), mk(B, 1)];
+                D.field = field;
+                panel.replaceChildren(field, D.text, D.q);
+                duelShowLead(D);
+                D.side[0].spot.animate([{ transform: "translateX(-140%)" }, { transform: "translateX(0)" }], { duration: 700, easing: "cubic-bezier(.2,.8,.3,1.2)" });
+                D.side[1].spot.animate([{ transform: "translateX(140%)" }, { transform: "translateX(0)" }], { duration: 700, easing: "cubic-bezier(.2,.8,.3,1.2)" });
+                D.text.textContent = `👫 קרב! ${D.names[0]} נגד ${D.names[1]}!`;
+            } else {   // 🔵 you : 🔴 the friend, first to 5
+                const board = gEl("div", "dl-board"); board.id = "duel-board";
+                D.side = [0, 1].map(k => {
+                    const box = gEl("div", "dl-side " + (k ? "foe" : "me")), sc = gEl("div", "dl-sc", "0");
+                    box.append(gEl("div", "dl-who", (k ? "🔴 " : "🔵 ") + D.names[k]), sc);
+                    board.append(box);
+                    return { box, sc };
+                });
+                board.insertBefore(gEl("div", "dl-vs", duelGame(D.game).pic), board.children[1]);
+                panel.replaceChildren(board, D.text, D.q);
+                D.text.textContent = `${duelGame(D.game).pic} ${duelGame(D.game).name}: ${D.names[0]} נגד ${D.names[1]}! הראשון ל־${DUEL_WIN_PTS} נקודות מנצח`;
+            }
+            // 💓 still here: each one marks the game every 3 seconds; no mark from the friend for 15 seconds = they left
             const beat = () => {
                 if (duel !== D || D.over) return clearInterval(D.hb);
                 if (document.visibilityState !== "hidden") duelSet(D, { ["h" + my]: Date.now() });
-                if (Date.now() - D.seen > DUEL_GONE_MS) duelEnd(D, 0, `${D.names[1]} יצא מהקרב`);
+                if (Date.now() - D.seen > DUEL_GONE_MS) duelEnd(D, 0, `${D.names[1]} יצא מהמשחק`);
             };
             D.hb = setInterval(beat, 3000); beat();
             if (!host) return;
-            // the one who invited picks the words (from the level of the weaker character) and runs the rounds
-            const level = Math.min(lvs[0], lvs[1], LEVEL_COUNT);
-            let words;
-            try { words = await loadLevel(level); } catch (e) { words = []; }
-            const seen = new Set();
-            D.words = shuffle(words.filter(w => { const k = w.en.toLowerCase(); if (seen.has(k) || !w.he) return false; seen.add(k); return true; }));
+            // the one who invited picks the words (a battle: from the level of the weaker character; a game: the games' level) and runs the rounds
+            const g = duelGame(D.game), seen = new Set(), pool = [];
+            const add = ws => { for (const w of ws) { const k = w.en.toLowerCase(); if (!w.he || seen.has(k) || !g.ok(w)) continue; seen.add(k); pool.push(w); } };
+            try { add(await loadLevel(battle ? Math.min(D.lvs[0], D.lvs[1], LEVEL_COUNT) : await gameLevel())); } catch (e) {}
+            for (let l = 1; pool.length < 8 && l <= LEVEL_COUNT; l++) try { add(await loadLevel(l)); } catch (e) {}   // (too few: words from the first levels too)
+            D.words = shuffle(pool);
             if (duel !== D) return;
-            if (D.words.length < 4) { duelSet(D, { state: "left", left: "a" }); return duelEnd(D, -1, "לא נמצאו מילים לקרב"); }
+            if (D.words.length < 4) { duelSet(D, { state: "left", left: "a" }); return duelEnd(D, -1, "לא נמצאו מילים למשחק"); }
             D.timers.push(setTimeout(() => duelRound(D), 1300));
         }
         function duelShowLead(D) {
@@ -6086,12 +6175,21 @@
                 x.box.dataset.lead = n;
             });
         }
-        // (the one who invited) a new word for both
+        // (the one who invited) a new question for both: { n, the question's parts, opts: the 4 (or 2) answers, ans: the right one }
         function duelRound(D) {
             if (duel !== D || D.over) return;
-            const n = ++D.round, w = D.words[Math.floor(Math.random() * D.words.length)], wrong = [];
-            for (const t of shuffle([...new Set(D.words.map(x => x.he))])) if (wrong.length < 3 && t !== w.he) wrong.push(t);
-            duelSet(D, { r: { n, en: w.en, he: w.he, opts: shuffle([w.he, ...wrong]) } });
+            const n = ++D.round, ws = D.words, w = ws[Math.floor(Math.random() * ws.length)];
+            const others = (f, k) => shuffle([...new Set(ws.map(f))]).filter(t => t !== f(w)).slice(0, k);
+            let r;
+            if (D.game === "listen" || D.game === "picture") r = { en: w.en, pic: D.game === "picture" ? w.pic : "", ans: w.en, opts: shuffle([w.en, ...others(x => x.en, 3)]) };
+            else if (D.game === "truefalse") {
+                const yes = Math.random() < 0.5, he = yes ? w.he : others(x => x.he, 1)[0] || w.he;
+                r = { en: w.en, he, ans: he === w.he ? TF_YES : TF_NO, opts: [TF_YES, TF_NO] };
+            } else if (D.game === "missing") {
+                const word = w.en.toLowerCase(), at = Math.floor(Math.random() * word.length), ch = word[at];
+                r = { en: word, he: w.he, at, ans: ch, opts: shuffle([ch, ...shuffle([..."abcdefghijklmnopqrstuvwxyz"].filter(x => x !== ch)).slice(0, 3)]) };
+            } else r = { en: w.en, ans: w.he, opts: shuffle([w.he, ...others(x => x.he, 3)]) };
+            duelSet(D, { r: { n, ...r } });
             D.timers.push(setTimeout(() => duelResolve(D, n), DUEL_TURN_MS + 1500));   // (a slow phone gets a little more time to send its answer)
         }
         // (the one who invited) who won the round: the first answer (the faster one, if both came): right = its player, wrong = the other
@@ -6101,46 +6199,66 @@
             const d = D.data || {}, pa = d.pa && d.pa.n === n ? d.pa : null, pb = d.pb && d.pb.n === n ? d.pb : null;
             const first = [pa && !pa.none && ["a", pa], pb && !pb.none && ["b", pb]].filter(Boolean).sort((x, y) => x[1].ms - y[1].ms)[0];
             const w = !first ? "" : first[1].ok ? first[0] : first[0] === "a" ? "b" : "a";
-            const lead = (d.lead || 0) + (w === "a" ? 1 : w === "b" ? -1 : 0), patch = { res: { n, w }, lead };
-            if (Math.abs(lead) >= BATTLE_LEAD) Object.assign(patch, { state: "end", win: lead > 0 ? "a" : "b" });
+            const patch = { res: { n, w, by: first ? first[0] : "", ok: !!(first && first[1].ok) } };
+            if (D.game === "battle") {
+                const lead = patch.lead = (d.lead || 0) + (w === "a" ? 1 : w === "b" ? -1 : 0);
+                if (Math.abs(lead) >= BATTLE_LEAD) Object.assign(patch, { state: "end", win: lead > 0 ? "a" : "b" });
+            } else {
+                const sa = patch.sa = (d.sa || 0) + (w === "a" ? 1 : 0), sb = patch.sb = (d.sb || 0) + (w === "b" ? 1 : 0);
+                if (Math.max(sa, sb) >= DUEL_WIN_PTS) Object.assign(patch, { state: "end", win: sa > sb ? "a" : "b" });
+            }
             duelSet(D, patch);
         }
-        // a change in the duel (from the cloud), on both phones
+        // a change in the game (from the cloud), on both phones
         function duelData(D, d) {
             if (duel !== D) return;
-            if (!d) { if (!D.over) duelEnd(D, -1, "הקרב הופסק"); return; }
+            if (!d) { if (!D.over) duelEnd(D, -1, "המשחק הופסק"); return; }
             const prev = D.data || {}, my = D.me === "a" ? "a" : "b", his = my === "a" ? "b" : "a";
             D.data = d;
             if (!D.arena) return;
             if (d["h" + his] !== prev["h" + his]) D.seen = Date.now();
-            if (d.state === "left" && d.left === his) return duelEnd(D, 0, `${D.names[1]} יצא מהקרב`);
+            if (d.state === "left" && d.left === his) return duelEnd(D, 0, `${D.names[1]} יצא מהמשחק`);
             const got = p => p && d.r && p.n === d.r.n && !p.none;
             if (D.me === "a" && (got(d.pa) || got(d.pb) || (d.pa && d.pb && d.r && d.pa.n === d.r.n && d.pb.n === d.r.n))) duelResolve(D, d.r.n);   // the first answer ends the round
             if (d.res && d.res.n > D.res) duelHit(D, d);
             else if (d.r && d.r.n > D.round2) duelAskWord(D, d.r);
         }
-        // the word: 4 meanings, 5 seconds
+        // the question, 5 seconds
         function duelAskWord(D, r) {
             if (D.over || r.n <= (D.round2 || 0)) return;
             D.round2 = r.n;
-            const my = D.me === "a" ? "a" : "b", t0 = Date.now();
-            D.text.textContent = `מה הפירוש? הכי מהיר שעונה נכון – תוקף!`;
-            const word = gEl("div", "bt-word", r.en), sayB = gEl("button", "g-speak", "🔊");
-            sayB.type = "button"; sayB.setAttribute("aria-label", "השמעת המילה"); sayB.onclick = () => speakText(r.en);
-            const head = gEl("div", "pk-ask"); head.append(word, sayB);
+            const my = D.me === "a" ? "a" : "b", t0 = Date.now(), game = D.game;
+            const sayB = gEl("button", "g-speak", "🔊"); sayB.type = "button"; sayB.setAttribute("aria-label", "השמעת המילה"); sayB.onclick = () => speakText(r.en);
+            const head = gEl("div", "pk-ask");
+            let ask = "מה הפירוש? מי שעונה ראשון עוצר את הזמן!", ltr = false;
+            if (game === "listen") { ask = "👂 איזו מילה שמעתם?"; sayB.classList.add("dl-hear"); head.append(sayB); ltr = true; }
+            else if (game === "picture") { ask = "🖼️ מה בתמונה?"; head.append(gEl("div", "dl-pic", r.pic)); ltr = true; }
+            else if (game === "truefalse") {
+                ask = "⚡ הפירוש נכון?";
+                const pair = gEl("div", "dl-pair"), en = gEl("div", "bt-word", r.en); en.dir = "ltr";
+                pair.append(en, gEl("div", "dl-he", `= ${r.he}`));
+                head.append(pair, sayB);
+            } else if (game === "missing") {
+                ask = `🧩 איזו אות חסרה? (${r.he})`; ltr = true;
+                const shown = gEl("div", "bt-word dl-miss"); shown.dir = "ltr";
+                [...r.en].forEach((c, i) => shown.append(gEl("span", i === r.at ? "missing-slot" : "", i === r.at ? "_" : c)));
+                head.append(shown);
+            } else { const word = gEl("div", "bt-word", r.en); head.append(word, sayB); }
+            D.text.textContent = ask;
             const timer = gEl("div", "dl-timer"), fill = gEl("div", "dl-tfill"); timer.append(fill); timer.id = "duel-timer";
-            const ans = gEl("div", "bt-ans pk-moves");
+            const ans = gEl("div", "bt-ans pk-moves" + (r.opts.length === 2 ? " dl-two" : ""));
             const send = (t, b) => {
                 if (ans.dataset.done || duel !== D || D.round2 !== r.n) return;
                 ans.dataset.done = "1";
                 fill.getAnimations().forEach(a => a.pause());   // ⏱️ the first answer stops the time (on the friend's phone too, a moment later)
-                const p = t == null ? { n: r.n, ok: false, none: true, ms: DUEL_TURN_MS } : { n: r.n, ok: t === r.he, ms: Date.now() - t0 };
+                const p = t == null ? { n: r.n, ok: false, none: true, ms: DUEL_TURN_MS } : { n: r.n, ok: t === r.ans, ms: Date.now() - t0 };
                 if (b) b.classList.add("picked");
                 D.text.textContent = t == null ? "⌛ נגמר הזמן!" : "✋ עניתם ראשונים!";
                 duelSet(D, { ["p" + my]: p });
             };
             for (const t of r.opts) {
                 const b = gEl("button", "btn-answer pk-move", t); b.type = "button";
+                if (ltr) b.dir = "ltr";
                 b.onclick = () => send(t, b);
                 ans.append(b);
             }
@@ -6148,21 +6266,30 @@
             D.q.replaceChildren(head, timer, ans);
             fill.animate([{ width: "100%" }, { width: "0%" }], { duration: DUEL_TURN_MS, fill: "forwards" });
             D.timers.push(setTimeout(() => send(null), DUEL_TURN_MS));
-            sayAuto("battleWord", [r.en]);
+            if (game === "listen") speakText(r.en);   // 👂 the word is the question: always said
+            else if (game !== "picture") sayAuto("battleWord", [r.en]);
         }
-        // the round's result: the right meaning lights up, the winner attacks
+        // the round's result: the right answer lights up; a battle: the winner attacks; a game: the point is added
         async function duelHit(D, d) {
             const res = d.res;
             D.res = res.n;
             const my = D.me === "a" ? "a" : "b", from = res.w === my ? 0 : res.w ? 1 : -1, r = d.r || {};
             if (D.ans && D.round2 === res.n) {
                 D.ans.dataset.done = "1"; D.tfill.getAnimations().forEach(a => a.pause());
-                [...D.ans.children].forEach(b => { b.disabled = true; if (b.textContent === r.he) b.classList.add("correct"); else if (b.classList.contains("picked")) b.classList.add("wrong"); });
+                [...D.ans.children].forEach(b => { b.disabled = true; if (b.textContent === r.ans) b.classList.add("correct"); else if (b.classList.contains("picked")) b.classList.add("wrong"); });
             }
             const wait = ms => new Promise(f => D.timers.push(setTimeout(f, ms)));
-            if (from < 0) { D.text.textContent = "אף אחד לא צדק – אין נקודה"; await wait(1200); }
-            else {
-                D.text.textContent = `${D.names[from]} תוקף!`;
+            const by = res.by === my ? 0 : 1;
+            if (from < 0) { D.text.textContent = "אף אחד לא ענה – אין נקודה"; await wait(1200); }
+            else if (D.game !== "battle") {
+                D.text.textContent = res.ok ? `✅ ${D.names[by]} צדק! נקודה ל${D.names[from]}` : `❌ ${D.names[by]} טעה – נקודה ל${D.names[from]}`;
+                D.sc = my === "a" ? [d.sa || 0, d.sb || 0] : [d.sb || 0, d.sa || 0];
+                D.side.forEach((x, k) => x.sc.textContent = String(D.sc[k]));
+                D.side[from].sc.animate([{ transform: "scale(1)" }, { transform: "scale(1.6)" }, { transform: "scale(1)" }], { duration: 500 });
+                avatarBurst(from ? ["💨"] : ["⭐", "✨"], 6, D.side[from].box, true);
+                await wait(1300);
+            } else {
+                D.text.textContent = res.ok ? `${D.names[from]} תוקף!` : `${D.names[by]} טעה – ${D.names[from]} תוקף!`;
                 const dx = from ? -1 : 1, dy = from ? 1 : -1, s = D.side;
                 await s[from].fig.animate([{ transform: "translate(0,0) scale(1)" }, { transform: `translate(${dx * 30}px, ${dy * 10}px) scale(1.15)`, offset: 0.3 },
                     { transform: `translate(${dx * 120}px, ${dy * 55}px) scale(1.1)`, offset: 0.55 }, { transform: "translate(0,0) scale(1)" }], { duration: 650, easing: "ease-in-out" }).finished.catch(() => {});
@@ -6170,24 +6297,26 @@
                 const flash = gEl("div", "pk-flash"); D.field.append(flash); setTimeout(() => flash.remove(), 300);
                 s[1 - from].fig.animate([{ opacity: 1 }, { opacity: 0.1 }, { opacity: 1 }, { opacity: 0.1 }, { opacity: 1 }], { duration: 500 });
                 avatarBurst(D.lvs[from] >= 6 ? ["🔥", "💥", "⭐"] : D.lvs[from] >= 3 ? ["⚡", "💥", "⭐"] : ["💥", "⭐", "💫"], 9, s[1 - from].fig, true);
+                D.lead = my === "a" ? d.lead : -d.lead; duelShowLead(D);
             }
             if (duel !== D) return;
-            D.lead = my === "a" ? d.lead : -d.lead; duelShowLead(D);
             if (d.state === "end") return duelEnd(D, d.win === my ? 1 : 2);
             if (D.me === "a") D.timers.push(setTimeout(() => duelRound(D), 600));
-            else if (D.data.r && D.data.r.n > D.round2) duelAskWord(D, D.data.r);   // (the next word came during the attack)
+            else if (D.data.r && D.data.r.n > D.round2) duelAskWord(D, D.data.r);   // (the next question came meanwhile)
         }
         // the end: won = 1 (or 0: the friend left), lost = 2, -1: stopped (nothing changes)
         async function duelEnd(D, how, why) {
             if (D.over || duel !== D) return;
             D.over = true;
             D.timers.forEach(clearTimeout); clearInterval(D.hb);
-            const A = D.A, win = how === 0 || how === 1, s = D.side;
-            if (how === 2) await s[0].fig.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(60px)", opacity: 0 }], { duration: 700, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
-            if (how === 1) await s[1].fig.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(60px)", opacity: 0 }], { duration: 700, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
+            const A = D.A, win = how === 0 || how === 1, s = D.side, battle = D.game === "battle";
+            if (battle && how === 2) await s[0].fig.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(60px)", opacity: 0 }], { duration: 700, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
+            if (battle && how === 1) await s[1].fig.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(60px)", opacity: 0 }], { duration: 700, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
             if (duel !== D) return;
             const lines = [why || (win ? `🏆 ${D.names[0]} ניצח!` : `${D.names[1]} ניצח 😵`)];
-            if (win) {   // as a battle won: +1 🏆, +10 ❤️, toward the next 🧪
+            if (!battle && how > 0) lines.push(`${D.sc[0]} : ${D.sc[1]}`);
+            if (win && !battle) { avatarBurst(["🏆", "🎉", "⭐", "✨"], 18, s[0].box, true); playUnlockSound(); }
+            if (win && battle) {   // as a battle won: +1 🏆, +10 ❤️, toward the next 🧪
                 s[0].fig.animate([{ transform: "translateY(0)" }, { transform: "translateY(-26px)" }, { transform: "translateY(0)" }], { duration: 450, iterations: 3 });
                 avatarBurst(["🏆", "🎉", "⭐", "✨"], 18, s[0].fig, true);
                 sayAuto("battleWin", [AVATAR_FX[A.id]?.say || "I win!"]);
@@ -6203,7 +6332,7 @@
                 lines.push(`🏆 +1 (${battleWins(A.id)})`, `❤️ +${BATTLE_HP_WIN} (${hp1})`);
                 if (gotP) lines.push(`🧪 +${gotP} שיקוי!`);
                 lines.push(potionNext(A.id));
-            } else if (how === 2) {   // lost: -1 🏆 (the level stays)
+            } else if (battle && how === 2) {   // lost: -1 🏆 (the level stays)
                 battleSave.lv[A.id] = battleLv(A.id);
                 battleSave.wins[A.id] = Math.max(0, battleWins(A.id) - 1);
                 saveBattle();
@@ -6211,8 +6340,9 @@
             }
             D.text.textContent = lines[0];
             const res = gEl("div", "bt-end", lines.join("\n")); res.id = "duel-result";
-            const again = gEl("button", "action-btn", "👫 לקרב נוסף"); again.type = "button"; again.id = "duel-again";
-            again.onclick = () => duelMenu();
+            const again = gEl("button", "action-btn", `🎮 עוד משחק עם ${D.names[1]}`); again.type = "button"; again.id = "duel-again";
+            const his = D.me === "a" ? "b" : "a";
+            again.onclick = () => { duelFriend = { name: D.names[1], uid: (D.data || {})[his] || "" }; duelMenu(); };
             const btns = gEl("div", "bt-btns"); btns.append(again);
             D.q.replaceChildren(res, btns);
             updateBackTrap();
@@ -6526,7 +6656,7 @@
             let n = fromMode() ? 2 : 1;
             if (shownEl("house-screen") && (houseView === "world" || houseView === "gear")) n = 2;
             else if (shownEl("house-screen") && houseView === "battle") n = battleOn ? 3 : 2;
-            else if (shownEl("house-screen") && houseView === "duel") n = duel ? 3 : 2;   // 👫 waiting for a friend / in a duel: back to the friends first
+            else if (shownEl("house-screen") && houseView === "duel") n = duel ? 3 : duelFriend ? 2 : 1;   // 🤝 in a game (or waiting): back to the friends; choosing a game: back to the friends
             else if (shownEl("games-screen") && curGame) n = 2;   // 🎮 a game: one step back to the list (added during the tap)
             return n;   // (a pop-up on another screen uses the same entry, as before)
         }
