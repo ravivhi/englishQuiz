@@ -19,5 +19,16 @@ service cloud.firestore {
       allow get, delete: if request.auth != null && resource.data.uid == request.auth.uid;
       allow list: if request.auth != null && request.query.limit <= 10;
     }
+    // 👫 live duels: one document per duel; "a" (who invited) and "b" are the two players' sign-in ids.
+    // Only they can read it or change it, and they can't change who the players are.
+    match /duels/{id} {
+      function player() {
+        return request.auth != null && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid);
+      }
+      allow create: if request.auth != null && request.resource.data.a == request.auth.uid
+        && request.resource.data.b is string && request.resource.data.state == 'invite';
+      allow get, list, delete: if player();
+      allow update: if player() && request.resource.data.a == resource.data.a && request.resource.data.b == resource.data.b;
+    }
   }
 }

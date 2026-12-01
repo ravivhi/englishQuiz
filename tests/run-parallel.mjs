@@ -25,7 +25,7 @@ const unknown = picks.filter(p => !['all', 'fast', 'slow', 'core'].includes(p) &
 if (unknown.length || !chosen.length) { console.error(`Unknown or empty selection: ${unknown.join(', ') || selection} (known: ${names.join(', ')})`); process.exit(2); }
 
 // seconds each test took on the computer (2026-11-29), to split them into groups of about the same length
-const SECS = { fire: 18, random: 3, layout: 6, back: 4, tabs: 4, streak: 12, pairs: 400, list: 200, translation: 10, practice: 7, chooser: 3, learn: 17, purple: 8, shop: 12, box: 11, phoneback: 8, avatar: 17, celebrate: 26, boxextra: 6, wand: 3, pictures: 9, name: 11, top: 4, listlearn: 5, games: 26, shapes: 3, ice: 7, games2: 29, update: 12, house: 10, battle: 42, gear: 12 };
+const SECS = { fire: 18, random: 3, layout: 6, back: 4, tabs: 4, streak: 12, pairs: 400, list: 200, translation: 10, practice: 7, chooser: 3, learn: 17, purple: 8, shop: 12, box: 11, phoneback: 8, avatar: 17, celebrate: 26, boxextra: 6, wand: 3, pictures: 9, name: 11, top: 4, listlearn: 5, games: 26, shapes: 3, ice: 7, games2: 29, update: 12, house: 10, battle: 42, gear: 12, duel: 40 };
 const groups = Array.from({ length: Math.min(jobs, chosen.length) }, () => ({ names: [], secs: 0 }));
 for (const n of [...chosen].sort((a, b) => (SECS[b] || 3) - (SECS[a] || 3))) {
   const g = groups.reduce((a, b) => (b.secs < a.secs ? b : a));

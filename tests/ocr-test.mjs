@@ -3253,6 +3253,93 @@ async function testBattle() {
 }
 
 // 🛍️ the upgrades store: things for your characters (hats, glasses...), bought with the character's ❤️
+// 👫 a live duel: two phones (two pages) share a fake cloud here in the test; one invites, the other gets the invitation
+async function testDuel() {
+  console.log('\n[duel] 👫 a live battle against a friend: an invitation, 5 seconds a word, the faster right answer attacks');
+  const store = {}; let nid = 0;
+  const pages = [await openPage(), await openPage()];
+  const setup = async (page, me, uid, friend, fuid, av) => {
+    await page.exposeFunction('__dCreate', d => { const id = 'd' + (++nid); store[id] = d; return id; });
+    await page.exposeFunction('__dSet', (id, p) => { if (!store[id]) throw new Error('no such duel'); Object.assign(store[id], p); return true; });
+    await page.exposeFunction('__dDel', id => { delete store[id]; return true; });
+    await page.exposeFunction('__dGet', id => store[id] || null);
+    await page.exposeFunction('__dInv', u => Object.entries(store).filter(([, d]) => d.b === u && d.state === 'invite').map(([id, d]) => ({ id, ...d })));
+    await page.evaluate((me, uid, friend, fuid, av) => {
+      speechSynthesis.speak = u => setTimeout(() => u.onend && u.onend(), 20); speechSynthesis.cancel = () => {};
+      window.cloud = { sync() {}, claim: async () => 'ok', top: async () => [], search: async () => [],
+        friends: async names => names.map(n => ({ name: n, uid: n === friend ? fuid : '', online: n === friend, points: 10 })),
+        duelInvite: (to, data) => __dCreate({ ...data, a: uid, b: to, state: 'invite', at: Date.now() }),
+        duelSet: (id, p) => __dSet(id, p), duelDelete: id => __dDel(id),
+        duelWatch: (id, cb) => { let last = '?'; const t = setInterval(async () => { const d = await __dGet(id); const s = JSON.stringify(d); if (s !== last) { last = s; cb(d); } }, 120); return () => clearInterval(t); } };
+      setInterval(async () => duelInvited(await __dInv(uid)), 250);
+      shop.owned = [av]; shop.avatar = av; saveShop(); setPlayerName(me); friends = [friend]; saveFriends(); showHouse();
+    }, me, uid, friend, fuid, av);
+  };
+  const [p1, p2] = pages;
+  await setup(p1, 'נועה', 'u1', 'דני', 'u2', 'dog');
+  await setup(p2, 'דני', 'u2', 'נועה', 'u1', 'dragon');
+  const vis = (page, id) => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
+  const until = async (page, fn, arg, ms = 8000) => { try { await page.waitForFunction(fn, { timeout: ms, polling: 100 }, arg); return true; } catch (e) { return false; } };
+  const sq = await p1.$$eval('#house-menu .h-sq', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
+  check(sq.map(q => q.id).join() === 'house-go-world,house-go-battle,house-go-duel,house-go-gear' && new Set(sq.map(q => Math.round(q.top))).size === 2
+    && sq.every(q => Math.abs(q.width - sq[0].width) < 1), `the characters' page: 4 squares, 2 in a row - 👫 a duel is the 3rd (${sq.map(q => q.id).join()})`);
+  await p1.click('#house-go-duel');
+  check(await until(p1, () => document.querySelector('#duel-friends li.on .dl-go:not(:disabled)')) && (await p1.$eval('#house-title', e => e.textContent)).includes('קרב זוגי')
+    && !(await vis(p1, 'house-body')), 'the 👫 square: the friends, the one playing now (🟢) can be invited');
+  // ✖️ a "no"
+  await p1.click('#duel-friends .dl-go');
+  check((await p1.$eval('#duel-panel', e => e.textContent)).includes('הזמנה נשלחה לדני'), 'invited: it waits for the friend');
+  check(await until(p2, () => document.querySelector('#duel-ask') && document.querySelector('#duel-ask').textContent.includes('נועה מזמין אותך')), 'the friend gets the invitation, on top of what is open');
+  await p2.click('#duel-ask [data-cancel]');
+  check(await until(p1, () => document.querySelector('.dl-msg') && document.querySelector('.dl-msg').textContent.includes('לא יכול')), 'a "no": the one who invited is told, and is back at the friends');
+  // ⚔️ a yes
+  await until(p1, () => document.querySelector('#duel-friends .dl-go:not(:disabled)'));
+  await p1.click('#duel-friends .dl-go');
+  check(await until(p2, () => document.querySelector('#duel-ask')), 'invited again');
+  await p2.evaluate(() => showHome());
+  await p2.click('#duel-ask [data-ok]');
+  const inArena = page => until(page, () => document.querySelector('#duel-panel .pk-field') && getComputedStyle(document.getElementById('house-screen')).display !== 'none');
+  check(await inArena(p1) && await inArena(p2), 'a yes: both phones go to the arena (the friend from another screen)');
+  const names = pg => pg.$$eval('#duel-panel .pk-name > span:first-child', s => s.map(x => x.textContent).join('|'));
+  check(await names(p1) === '🔵 נועה|🔴 דני' && await names(p2) === '🔵 דני|🔴 נועה', `each one sees their own character near (🔵) (${await names(p1)} / ${await names(p2)})`);
+  const id = Object.keys(store).find(k => store[k].state === 'play');
+  const round = n => Promise.all(pages.map(pg => until(pg, n => window.duel && duel.round2 >= n && document.querySelectorAll('#duel-panel .pk-move').length === 4, n, 9000)));
+  // ⌛ nobody answers in 5 seconds: no point
+  await round(1);
+  check(await p1.$('#duel-timer') !== null, 'a word: 4 meanings and a 5-second timer bar');
+  const t0 = Date.now();
+  check(await until(p1, () => duel.res >= 1, null, 9000) && store[id].lead === 0 && Date.now() - t0 > 4500, `nobody answered in 5 seconds: no point (${Date.now() - t0}ms)`);
+  // the faster right answer attacks; a wrong one never wins
+  const click = (pg, t) => pg.evaluate(t => [...document.querySelectorAll('#duel-panel .pk-move')].find(b => b.textContent === t).click(), t);
+  for (let n = 2; n <= 8; n++) {   // (-1, +1, then 5 in a row)
+    await round(n);
+    const r = store[id].r, wrong = r.opts.find(t => t !== r.he);
+    if (n === 2) { await click(p2, r.he); await new Promise(f => setTimeout(f, 150)); await click(p1, r.he); }
+    else if (n === 3) await click(p2, wrong);
+    else { await click(p1, r.he); await click(p2, wrong); }
+    await until(p1, n => duel.res >= n, n, 9000);
+    if (n === 2) check(store[id].lead === -1, `both right: the faster one (דני) gets the point (lead ${store[id].lead})`);
+    if (n === 3) check(store[id].lead === 0, `only a wrong answer: the point goes to the other one (lead ${store[id].lead})`);
+  }
+  const res = await Promise.all(pages.map(pg => until(pg, () => document.querySelector('#duel-result'), null, 10000).then(() => pg.$eval('#duel-result', e => e.textContent).catch(() => ''))));
+  check(store[id] && store[id].state === 'end' && res[0].includes('נועה ניצח') && res[0].includes('🏆 +1') && res[1].includes('הפסיד'), `5 ahead wins: the winner gets 🏆 +1 and ❤️, the other loses a 🏆 (${res.join(' / ').replace(/\n/g, ' ')})`);
+  check(await p1.evaluate(() => battleWins('dog')) === 1, 'the win counts like a battle: 🏆 1');
+  // 🏃 leaving in the middle: the friend wins
+  await p1.click('#duel-again');
+  await until(p1, () => document.querySelector('#duel-friends .dl-go:not(:disabled)'));
+  check(!store[id], 'the duel is removed from the cloud when it is over');
+  await p1.click('#duel-friends .dl-go');
+  await until(p2, () => document.querySelector('#duel-ask'));
+  await p2.click('#duel-ask [data-ok]');
+  await inArena(p1); await inArena(p2);
+  await p2.evaluate(() => houseBack());
+  check(await until(p2, () => document.querySelector('[data-dialog] [data-ok]')), 'back in the middle of a duel asks first');
+  await p2.click('[data-dialog] [data-ok]');
+  check(await until(p1, () => document.querySelector('#duel-result') && document.querySelector('#duel-result').textContent.includes('יצא מהקרב'), null, 8000)
+    && await p1.evaluate(() => battleWins('dog')) === 2, 'the friend left: you win');
+  check(await vis(p2, 'duel-panel') && !!(await p2.$('#duel-friends')), 'the one who left is back at the friends');
+  for (const pg of pages) { check(pg.pageErrors.length === 0, `no page errors${pg.pageErrors.length ? ': ' + pg.pageErrors.join('; ') : ''}`); await pg.close(); }
+}
 async function testGear() {
   console.log('\n[gear] 🛍️ the upgrades store: hats and more for your characters, bought with their ❤️');
   const page = await openPage();
@@ -3466,7 +3553,7 @@ async function testReading() {
   await page.close();
 }
 
-const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, settings: testSettings };
+const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, duel: testDuel, settings: testSettings };
 try {
   let ran = 0;
   for (const [name, run] of Object.entries(TESTS)) {
