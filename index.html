@@ -500,6 +500,7 @@
         .dl-he { font-size: 1.3rem; font-weight: bold; color: #2b6cb0; }
         .dl-miss { letter-spacing: 4px; }
         .pk-moves.dl-two { grid-template-columns: 1fr 1fr; }
+        .dl-gems { font-size: 0.85rem; font-weight: bold; color: #2b6cb0; }
         .dl-ask-name { font-weight: bold; color: #2d3748; margin-bottom: 4px; }
         .dl-ask-chars { margin: 0 0 14px; justify-content: center; }
         #home-duel { grid-column: 1 / -1; aspect-ratio: auto; flex-direction: row; gap: 10px; padding: 10px; }   /* 🤝 a wide one under the squares */
@@ -539,6 +540,7 @@
         .gr-item.have { border-color: #9ae6b4; } .gr-item.have .gi-sub { color: #2f855a; }
         .gr-item.on { border-color: #38a169; background: #f0fff4; } .gr-item.on .gi-sub { color: #2f855a; }
         .gr-item.poor { opacity: 0.5; }
+        .gr-pot-note { margin-top: 10px; color: #2f855a; background: #f0fff4; border: 2px solid #9ae6b4; border-radius: 12px; padding: 6px 10px; }
         .gr-item.ask { border-color: #d53f8c; background: #fff5f7; animation: wPulse 1s ease-in-out infinite; }
         .gr-item > * { position: relative; }   /* (over the bar that fills) */
         .gr-item .hold-fill { position: absolute; inset: auto 0 0 0; height: 0; background: rgba(213, 63, 140, 0.3); pointer-events: none; }
@@ -562,10 +564,11 @@
         .bt-go:disabled { opacity: 0.4; cursor: default; }
         .bt-hp { display: block; font-size: 0.95rem; color: #2b6cb0; font-weight: bold; white-space: nowrap; }   /* 💎 diamonds · 🧪 potions */
         .pk-hp { font-size: 0.72rem; color: #c53030; margin-inline-start: 4px; }
-        #battle-potion { border: 2px solid #68d391; background: #f0fff4; border-radius: 999px; font-size: 1.1rem; padding: 4px 10px; cursor: pointer; font-family: inherit; }
+        #battle-potion, .bt-potion { border: 2px solid #68d391; background: #f0fff4; border-radius: 999px; font-size: 1.1rem; padding: 4px 10px; cursor: pointer; font-family: inherit; }
         .pot-fly { position: fixed; z-index: 60; font-size: 2.2rem; pointer-events: none; filter: drop-shadow(0 0 8px #68d391); }
         .pot-ring { position: fixed; z-index: 59; width: 90px; height: 90px; border-radius: 50%; border: 5px solid #68d391; box-shadow: 0 0 18px #68d391; pointer-events: none; }
         .pot-plus { position: fixed; z-index: 60; font-size: 1.8rem; font-weight: bold; color: #2f855a; text-shadow: 0 0 6px #fff, 0 0 10px #9ae6b4; pointer-events: none; }
+        .bt-potion:disabled { opacity: 0.45; cursor: default; } .bt-potion .n { font-size: 0.85rem; font-weight: bold; margin-inline-start: 3px; }
         #battle-potion:disabled { opacity: 0.45; cursor: default; }
         #battle-potion .n { font-size: 0.85rem; font-weight: bold; margin-inline-start: 3px; }
         .bt-pick.strong { box-shadow: 0 0 10px #f6e05e; }
@@ -1326,7 +1329,7 @@
                 <div id="house-title">🌍 עולם הדמויות</div>
                 <div id="house-stars"></div>
             </div>
-            <div id="house-menu"><button type="button" id="house-go-world" class="h-sq world" onclick="houseMode('world')"><span class="h-sq-pic">🌍</span><span class="h-sq-name">עולמות</span><span class="h-sq-sub">כל הדמויות שלכם בארצות שלהן</span></button><button type="button" id="house-go-battle" class="h-sq battle" onclick="houseMode('battle')"><span class="h-sq-pic">⚔️</span><span class="h-sq-name">קרבות</span><span class="h-sq-sub">שתי דמויות נלחמות – ומשתדרגות!</span></button><button type="button" id="house-go-gear" class="h-sq upgrades" onclick="houseMode('gear')"><span class="h-sq-pic">🛍️</span><span class="h-sq-name">חנות שדרוגים</span><span class="h-sq-sub">כובעים, משקפיים ועוד לדמויות – קונים ב־💎</span></button></div>
+            <div id="house-menu"><button type="button" id="house-go-world" class="h-sq world" onclick="houseMode('world')"><span class="h-sq-pic">🌍</span><span class="h-sq-name">עולמות</span><span class="h-sq-sub">כל הדמויות שלכם בארצות שלהן</span></button><button type="button" id="house-go-battle" class="h-sq battle" onclick="houseMode('battle')"><span class="h-sq-pic">⚔️</span><span class="h-sq-name">קרב</span><span class="h-sq-sub">הדמות נלחמת, משתדרגת ומרוויחה 💎 יהלומים!</span></button><button type="button" id="house-go-gear" class="h-sq upgrades" onclick="houseMode('gear')"><span class="h-sq-pic">🛍️</span><span class="h-sq-name">חנות שדרוגים</span><span class="h-sq-sub">כובעים, משקפיים ועוד לדמויות – קונים ב־💎</span></button></div>
             <div id="battle-panel" style="display:none;"></div>
             <div id="gear-panel" style="display:none;"></div>
             <div id="duel-panel" style="display:none;"></div>
@@ -5596,7 +5599,7 @@
             const scr = document.getElementById("house-screen");
             if (shownEl("house-screen")) saveSession("house");   // reopening the app comes back to the same part
             scr.classList.toggle("battle", m === "battle"); scr.classList.toggle("menu", m === "menu"); scr.classList.toggle("gear", m === "gear"); scr.classList.toggle("duel", m === "duel");
-            document.getElementById("house-title").textContent = m === "battle" ? "⚔️ זירת הקרבות" : m === "world" ? "🌍 עולם הדמויות" : m === "gear" ? "🛍️ חנות שדרוגים" : m === "duel" ? "🤝 משחק עם חבר" : "🏠 הדמויות שלי";
+            document.getElementById("house-title").textContent = m === "battle" ? "⚔️ זירת הקרב" : m === "world" ? "🌍 עולם הדמויות" : m === "gear" ? "🛍️ חנות שדרוגים" : m === "duel" ? "🤝 משחק עם חבר" : "🏠 הדמויות שלי";
             document.getElementById("duel-panel").style.display = m === "duel" ? "" : "none";
             if (m !== "duel") duelLeave();
             document.getElementById("battle-panel").style.display = m === "battle" ? "" : "none";
@@ -5768,7 +5771,9 @@
                 grid.append(b);
             }
             houseBadge();
-            panel.replaceChildren(gEl("p", "bt-note", "קונים לדמות שדרוגים ו־🧪 שיקויים עם ה־💎 שלה (💎 לכל ניצחון)\nלחיצה על שדרוג שקניתם – ללבוש או להוריד"), chars, big, grid);
+            const potNote = gEl("p", "bt-note gr-pot-note", "🧪 שיקוי קסם: בקרב (גם בקרב עם חבר) לוחצים על 🧪 ליד המילה – והדמות שלכם מקבלת נקודה בלי לענות! אחד בכל שאלה");
+            potNote.id = "gear-potion-note";
+            panel.replaceChildren(gEl("p", "bt-note", "קונים לדמות שדרוגים ו־🧪 שיקויים עם ה־💎 שלה (💎 לכל ניצחון)\nלחיצה על שדרוג שקניתם – ללבוש או להוריד"), chars, big, grid, potNote);
         }
         function gearTap(a, g) {
             if (heldId === g.id && Date.now() - heldAt < 800) return;   // the click that ends a finished hold (it lands on the just-bought one)
@@ -6001,6 +6006,7 @@
             if (!mine.some(a => a.id === duelChar)) duelChar = mine.some(a => a.id === shop.avatar) ? shop.avatar : mine[0]?.id || null;
             return SHOP_AVATARS.find(a => a.id === duelChar) || null;
         }
+        const duelGems = () => { const c = duelMyChar(); return c ? battleGems(c.id) : 0; };   // 💎 at stake: the character in play's diamonds
         const duelOk = () => window.cloud && cloud.duelInvite && cloud.duelWatch;
         const duelShown = () => shownEl("house-screen") && houseView === "duel";
         // leave the game on now: waiting → the invitation is cancelled; in the middle → the friend wins; over → it's removed
@@ -6017,6 +6023,7 @@
             else if (D.arena) {   // left in the middle: the friend wins (a battle: yours loses a 🏆, as in a lost battle)
                 set({ state: "left", left: D.me });
                 if (D.A) { battleSave.lv[D.A.id] = battleLv(D.A.id); battleSave.wins[D.A.id] = Math.max(0, battleWins(D.A.id) - 1); saveBattle(); }
+                if (D.mc && battleGems(D.mc.id) > 0) { battleSave.gems[D.mc.id] = battleGems(D.mc.id) - 1; saveBattle(); }   // (and its 💎 goes to the friend)
             }
             else if (D.me === "a" && D.id) set({ state: "cancel" });
         }
@@ -6080,7 +6087,7 @@
             }
             const back = gEl("button", "action-btn", "👥 חבר אחר"); back.type = "button"; back.id = "duel-other";
             back.onclick = () => { duelFriend = null; duelMenu(); };
-            const parts = [gEl("div", "dl-wait", `🎮 עם ${f.name} – באיזה משחק?`), msg, src, grid];
+            const parts = [gEl("div", "dl-wait", `🎮 עם ${f.name} – באיזה משחק?`), gEl("p", "bt-note dl-stake", "💎 משחקים על יהלום: המנצח לוקח 💎 אחד מהחבר\nאין לכם יהלומים? אפשר לשחק בכל זאת – לא מפסידים כלום"), msg, src, grid];
             if (c) {   // ⚔️ your character for a battle
                 const chars = gEl("div", "gr-chars");
                 for (const a of duelMine()) {
@@ -6117,7 +6124,7 @@
                 D.timers.push(setTimeout(tick, 1000));
             };
             tick();
-            const data = { game, aName: playerName, bName: p.name, again, src: gameSrc === "picture" ? "picture" : "level" };
+            const data = { game, aName: playerName, bName: p.name, again, src: gameSrc === "picture" ? "picture" : "level", aGems: duelGems() };
             if (c) Object.assign(data, { aAv: c.id, aLv: battleLv(c.id), aWear: battleSave.wear[c.id] || {} });
             try { D.id = await cloud.duelInvite(p.uid, data); }
             catch (e) { if (duel === D) { duelMsg = "אין חיבור לאינטרנט, נסו שוב אחר כך"; duel = null; duelMenu(); } return; }
@@ -6182,7 +6189,7 @@
         async function duelAccept(v) {
             const battle = (v.game || "battle") === "battle";
             document.querySelectorAll("[data-duel-ask]").forEach(bg => { bg.dataset.gone = "1"; bg.querySelector("[data-cancel]").click(); });
-            const mine = { state: "play", bName: playerName || v.bName };
+            const mine = { state: "play", bName: playerName || v.bName, bGems: duelGems() };
             if (battle) { const c = duelMyChar(); Object.assign(mine, { bAv: c.id, bLv: battleLv(c.id), bWear: battleSave.wear[c.id] || {} }); }
             try { await cloud.duelSet(v.id, mine); } catch (e) { return; }
             leaveToMenu();
@@ -6201,6 +6208,8 @@
             const host = D.me === "a", my = host ? "a" : "b", his = host ? "b" : "a", battle = D.game === "battle";
             D.names = [d[my + "Name"], d[his + "Name"]];
             D.lead = 0; D.sc = [0, 0]; D.round = 0; D.round2 = 0; D.res = 0; D.data = D.data || d; D.seen = Date.now();
+            D.hl = 0; D.used = { a: 0, b: 0 }; D.pots = 0;   // (the one who invited: the lead it keeps; the 🧪 potions used, each side)
+            D.hisGems = typeof d[his + "Gems"] === "number" ? d[his + "Gems"] : null;
             const panel = document.getElementById("duel-panel");
             D.text = gEl("div", "pk-text"); D.q = gEl("div", "bt-q");
             if (battle) {
@@ -6215,7 +6224,7 @@
                     const box = gEl("div", "pk-box " + (k ? "foe" : "me")), bar = gEl("div", "pk-bar"), fill = gEl("div", "pk-fill"), num = gEl("div", "pk-num");
                     bar.append(fill);
                     const top = gEl("div", "pk-name"); top.dir = "rtl";
-                    const hpEl = gEl("span", "pk-hp", k ? "" : `💎${battleGems(c.id)}`), lv = gEl("span", "pk-lv", `Lv${lvs[k]}`); lv.append(hpEl);
+                    const hpEl = gEl("span", "pk-hp", k ? (D.hisGems == null ? "" : `💎${D.hisGems}`) : `💎${battleGems(c.id)}`), lv = gEl("span", "pk-lv", `Lv${lvs[k]}`); lv.append(hpEl);
                     top.append(gEl("span", "", (k ? "🔴 " : "🔵 ") + D.names[k]), lv);
                     box.append(top, gEl("div", "pk-hpl", "🏁"), bar, num);
                     field.append(spot, box);
@@ -6232,7 +6241,8 @@
                 const board = gEl("div", "dl-board"); board.id = "duel-board";
                 D.side = [0, 1].map(k => {
                     const box = gEl("div", "dl-side " + (k ? "foe" : "me")), sc = gEl("div", "dl-sc", "0");
-                    box.append(gEl("div", "dl-who", (k ? "🔴 " : "🔵 ") + D.names[k]), sc);
+                    const gm = k ? D.hisGems : (duelMyChar() ? battleGems(duelMyChar().id) : 0);
+                    box.append(gEl("div", "dl-who", (k ? "🔴 " : "🔵 ") + D.names[k]), sc, gEl("div", "dl-gems", gm == null ? "" : `💎 ${gm}`));
                     board.append(box);
                     return { box, sc };
                 });
@@ -6240,6 +6250,7 @@
                 panel.replaceChildren(board, D.text, D.q);
                 D.text.textContent = `${duelGame(D.game).pic} ${duelGame(D.game).name}: ${D.names[0]} נגד ${D.names[1]}! הראשון ל־${DUEL_WIN_PTS} נקודות מנצח`;
             }
+            D.mc = battle ? D.A : duelMyChar();   // 💎 the character playing for the diamond
             // 💓 still here: each one marks the game every 3 seconds; no mark from the friend for 15 seconds = they left
             const beat = () => {
                 if (duel !== D || D.over) return clearInterval(D.hb);
@@ -6296,7 +6307,7 @@
             const w = !first ? "" : first[1].ok ? first[0] : first[0] === "a" ? "b" : "a";
             const patch = { res: { n, w, by: first ? first[0] : "", ok: !!(first && first[1].ok) } };
             if (D.game === "battle") {
-                const lead = patch.lead = (d.lead || 0) + (w === "a" ? 1 : w === "b" ? -1 : 0);
+                const lead = patch.lead = D.hl = D.hl + (w === "a" ? 1 : w === "b" ? -1 : 0);
                 if (Math.abs(lead) >= BATTLE_LEAD) Object.assign(patch, { state: "end", win: lead > 0 ? "a" : "b" });
             } else {
                 const sa = patch.sa = (d.sa || 0) + (w === "a" ? 1 : 0), sb = patch.sb = (d.sb || 0) + (w === "b" ? 1 : 0);
@@ -6313,12 +6324,30 @@
             if (!D.arena) return;
             if (d["h" + his] !== prev["h" + his]) D.seen = Date.now();
             if (d.state === "left" && d.left === his) return duelEnd(D, 0, `${D.names[1]} יצא מהמשחק`);
+            if (D.me === "a" && D.game === "battle" && d.state === "play") for (const k of ["a", "b"]) while (D.used[k] < (d["u" + k] || 0)) {   // 🧪 a potion: +1 for its side
+                D.used[k]++;
+                D.hl += k === "a" ? 1 : -1;
+                const patch = { lead: D.hl, pot: { n: ++D.pots, by: k } };
+                if (Math.abs(D.hl) >= BATTLE_LEAD) Object.assign(patch, { state: "end", win: D.hl > 0 ? "a" : "b" });
+                duelSet(D, patch);
+                if (patch.state) break;
+            }
+            if (d.pot && d.pot.n > (D.potSeen || 0)) duelPot(D, d);
             const got = p => p && d.r && p.n === d.r.n && !p.none;
             if (D.me === "a" && (got(d.pa) || got(d.pb) || (d.pa && d.pb && d.r && d.pa.n === d.r.n && d.pb.n === d.r.n))) duelResolve(D, d.r.n);   // the first answer ends the round
             if (d.res && d.res.n > D.res) duelHit(D, d);
             else if (d.r && d.r.n > D.round2) duelAskWord(D, d.r);
         }
-        // the question, 5 seconds
+        // 🧪 a potion was used (on both phones): the bottle flies to that character, the lead changes; 5 ahead ends the battle
+        async function duelPot(D, d) {
+            D.potSeen = d.pot.n;
+            const my = D.me === "a" ? "a" : "b", k = d.pot.by === my ? 0 : 1, s = D.side;
+            D.text.textContent = `🧪 ${D.names[k]} השתמש בשיקוי קסם! +1`;
+            potionFx(k ? s[1].box : (document.getElementById("duel-potion") || s[0].box), s[k].fig);
+            D.lead = my === "a" ? d.lead : -d.lead; duelShowLead(D);
+            if (d.state === "end") { await new Promise(f => setTimeout(f, 900)); if (duel === D) duelEnd(D, d.win === my ? 1 : 2); }
+        }
+        // the question, 15 seconds
         function duelAskWord(D, r) {
             if (D.over || r.n <= (D.round2 || 0)) return;
             D.round2 = r.n;
@@ -6339,6 +6368,19 @@
                 [...r.en].forEach((c, i) => shown.append(gEl("span", i === r.at ? "missing-slot" : "", i === r.at ? "_" : c)));
                 head.append(shown);
             } else { const word = gEl("div", "bt-word", r.en); head.append(word, sayB); }
+            if (game === "battle" && D.A) {   // 🧪 a potion: +1 point for yours (bought in the upgrades store)
+                const wand = gEl("button", "", "🧪"), wn = gEl("span", "n", String(battleWands(D.A.id)));
+                wand.type = "button"; wand.id = "duel-potion"; wand.className = "bt-potion"; wand.setAttribute("aria-label", "שיקוי קסם: נקודה בקרב"); wand.append(wn);
+                wand.disabled = !battleWands(D.A.id);
+                wand.onclick = () => {
+                    if (wand.disabled || D.over || duel !== D || !battleWands(D.A.id)) return;
+                    battleSave.wands[D.A.id] = battleWands(D.A.id) - 1; saveBattle();
+                    wn.textContent = String(battleWands(D.A.id)); wand.disabled = true;
+                    D.myPots = (D.myPots || 0) + 1;
+                    duelSet(D, { ["u" + my]: D.myPots });
+                };
+                head.append(wand);
+            }
             D.text.textContent = ask;
             const timer = gEl("div", "dl-timer"), fill = gEl("div", "dl-tfill"); timer.append(fill); timer.id = "duel-timer";
             const ans = gEl("div", "bt-ans pk-moves" + (r.opts.length === 2 ? " dl-two" : ""));
@@ -6411,27 +6453,33 @@
             const lines = [why || (win ? `🏆 ${D.names[0]} ניצח!` : `${D.names[1]} ניצח 😵`)];
             if (!battle && how > 0) lines.push(`${D.sc[0]} : ${D.sc[1]}`);
             if (win && !battle) { avatarBurst(["🏆", "🎉", "⭐", "✨"], 18, s[0].box, true); playUnlockSound(); }
-            if (win && battle) {   // as a battle won: +1 🏆, +1 💎
+            if (win && battle) {   // as a battle won: +1 🏆 (the 💎: below)
                 s[0].fig.animate([{ transform: "translateY(0)" }, { transform: "translateY(-26px)" }, { transform: "translateY(0)" }], { duration: 450, iterations: 3 });
                 avatarBurst(["🏆", "🎉", "⭐", "✨"], 18, s[0].fig, true);
                 sayAuto("battleWin", [AVATAR_FX[A.id]?.say || "I win!"]);
                 const before = battleLv(A.id);
                 battleSave.wins[A.id] = battleWins(A.id) + 1;
                 const after = battleSave.lv[A.id] = battleLv(A.id);
-                const hp1 = battleGems(A.id) + BATTLE_GEM_WIN;
-                battleSave.won[A.id] = (battleSave.won[A.id] || 0) + 1; battleSave.gems[A.id] = hp1;
+                battleSave.won[A.id] = (battleSave.won[A.id] || 0) + 1;
                 saveBattle();
-                s[0].hpEl.textContent = `💎${hp1}`;
                 if (after > before) lines.push(`🌟 ${A.name} השתדרג לרמה ${after}!`);
-                lines.push(`🏆 +1 (${battleWins(A.id)})`, `💎 +${BATTLE_GEM_WIN} (${hp1})`);
+                lines.push(`🏆 +1 (${battleWins(A.id)})`);
             } else if (battle && how === 2) {   // lost: -1 🏆 (the level stays)
                 battleSave.lv[A.id] = battleLv(A.id);
                 battleSave.wins[A.id] = Math.max(0, battleWins(A.id) - 1);
                 saveBattle();
                 lines.push(`${A.name} הפסיד: 🏆 −1 (${battleWins(A.id)})`);
             }
-            const mc = battle ? A : duelMyChar();   // 💎 the winner's prize, in every game with a friend: +1 diamond to the character in play (a battle: given above)
-            if (win && !battle && mc) { battleSave.gems[mc.id] = battleGems(mc.id) + BATTLE_GEM_WIN; saveBattle(); lines.push(`💎 +${BATTLE_GEM_WIN} ל${mc.name} (${battleGems(mc.id)})`); }
+            // 💎 played for a diamond: the winner takes 1 from the friend (a friend with none: nothing to take); the one who lost gives 1 (none: loses nothing)
+            const mc = D.mc;
+            if (win && mc) {
+                if (D.hisGems === 0) lines.push(`💎 ל${D.names[1]} אין יהלומים – אין מה לקחת`);
+                else { battleSave.gems[mc.id] = battleGems(mc.id) + 1; saveBattle(); lines.push(`💎 +1 מ${D.names[1]} (ל${mc.name} יש ${battleGems(mc.id)})`); }
+            } else if (how === 2 && mc) {
+                if (battleGems(mc.id) > 0) { battleSave.gems[mc.id] = battleGems(mc.id) - 1; saveBattle(); lines.push(`💎 −1 ל${D.names[1]} (ל${mc.name} נשארו ${battleGems(mc.id)})`); }
+                else lines.push("💎 לא היו לכם יהלומים – לא הפסדתם כלום");
+            }
+            if (battle && mc) s[0].hpEl.textContent = `💎${battleGems(mc.id)}`;
             if (win) lines.push(winCoin());
             houseBadge();
             D.text.textContent = lines[0];

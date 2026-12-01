@@ -3103,7 +3103,7 @@ async function testBattle() {
   const page = await openPage();
   await page.evaluate(() => { speechSynthesis.speak = u => setTimeout(() => u.onend && u.onend(), 20); speechSynthesis.cancel = () => {}; shop.owned = [SHOP_AVATARS[0].id]; saveShop(); showHouse(); });
   const vis = id => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
-  check((await page.$eval('#house-go-world', e => e.textContent)).includes('עולמות') && (await page.$eval('#house-go-battle', e => e.textContent)).includes('קרבות') && !(await vis('house-body')) && !(await vis('battle-panel')), 'the characters\' page opens on two squares: 🌍 worlds and ⚔️ battles');
+  check((await page.$eval('#house-go-world', e => e.textContent)).includes('עולמות') && (await page.$eval('#house-go-battle', e => e.textContent)).includes('קרב') && (await page.$eval('#house-go-battle', e => e.textContent)).includes('💎') && !(await vis('house-body')) && !(await vis('battle-panel')), 'the characters\' page opens on two squares: 🌍 worlds and ⚔️ battles');
   await page.click('#house-go-world');
   check(await vis('house-body') && !(await vis('house-menu')), 'the 🌍 square opens the worlds');
   await page.click('#house-back');
@@ -3330,6 +3330,7 @@ async function testDuel() {
   const names = pg => pg.$$eval('#duel-panel .pk-name > span:first-child', s => s.map(x => x.textContent).join('|'));
   check(await names(p1) === '🔵 נועה|🔴 דני' && await names(p2) === '🔵 דני|🔴 נועה', `each one sees their own character near (🔵) (${await names(p1)} / ${await names(p2)})`);
   const g0 = await p1.evaluate(() => grandTotal), gm0 = await p1.evaluate(() => battleGems('dog'));
+  await p1.evaluate(() => { battleSave.wands.dog = 1; });   // (a potion, to try it in a battle with a friend)
   let id = Object.keys(store).find(k => store[k].state === 'play');
   check(store[id].bAv === 'dog' && await p2.evaluate(() => duel.A.id) === 'dog', 'the character chosen in the invitation is the one that fights');
   const round = n => Promise.all(pages.map(pg => until(pg, n => window.duel && duel.round2 >= n && document.querySelectorAll('#duel-panel .pk-move').length >= 2, n, 9000)));
@@ -3340,9 +3341,17 @@ async function testDuel() {
   const t1 = Date.now();
   check(await until(p1, () => duel.res >= 1, null, 21000) && store[id].lead === 0 && Date.now() - t1 > 14500, `nobody answered in 15 seconds: no point (${Date.now() - t1}ms)`);
   // the first answer stops the time for both: right = attack, wrong = the friend attacks
-  for (let n = 2; n <= 8; n++) {   // (-1, +1, then 5 in a row)
+  for (let n = 2; n <= 8; n++) {   // (-1, +1, then a 🧪 and right answers)
+    if (store[id] && store[id].state === 'end') break;
     await round(n);
     const r = store[id].r, wrong = r.opts.find(t => t !== r.ans);
+    if (n === 4) {   // 🧪 a potion in a battle with a friend: +1 for yours, on both phones
+      check(await p1.$eval('#duel-potion', b => b.textContent === '🧪1' && !b.disabled), 'a battle with a friend: the 🧪 button by the word, with your potions');
+      await p1.click('#duel-potion');
+      check(await until(p1, () => duel.lead === 1) && await until(p2, () => duel.lead === -1 && document.querySelector('.pk-text').textContent.includes('שיקוי')) && store[id].ua === 1,
+        `the potion gives a point: the lead is 1, the friend sees it (${store[id].lead})`);
+      check(await p1.evaluate(() => battleWands('dog')) === 0 && await p1.$eval('#duel-potion', b => b.disabled), 'the potion is used up (one a question)');
+    }
     if (n === 2) {
       const t2 = Date.now();
       await click(p2, r.ans);
@@ -3359,6 +3368,8 @@ async function testDuel() {
   let res = await Promise.all(pages.map(pg => until(pg, () => document.querySelector('#duel-result'), null, 10000).then(() => pg.$eval('#duel-result', e => e.textContent).catch(() => ''))));
   check(store[id] && store[id].state === 'end' && res[0].includes('נועה ניצח') && res[0].includes('🏆 +1') && res[1].includes('הפסיד'), `5 ahead wins: the winner gets 🏆 +1 and 💎, the other loses a 🏆 (${res.join(' / ').replace(/\n/g, ' ')})`);
   check(await p1.evaluate(() => battleWins('dog')) === 1, 'the battle counts like a battle: 🏆 1');
+  const gB = await Promise.all([p1.evaluate(() => battleGems('dog')), p2.evaluate(() => battleGems('dog'))]);
+  check(res[0].includes('💎 +1 מדני') && res[1].includes('💎 −1') && gB[0] === gm0 + 1 && gB[1] === 0, `played for a 💎: the winner takes 1 from the friend (${gB.join(' / ')}; ${res.join(' / ').replace(/\n/g, ' ')})`);
   // ⚡ another game with the same friend: true or false, first to 5 points
   await p1.click('#duel-again');
   check(await until(p1, () => document.querySelector('#duel-games')) && !store[id], '"another game": the games again (with the same friend); the last one is removed from the cloud');
@@ -3391,7 +3402,8 @@ async function testDuel() {
     `first to 5 points wins (${res.join(' / ').replace(/\n/g, ' ')})`);
   check(await p1.evaluate(() => battleWins('dog')) === 1, 'a game doesn\'t change the characters\' 🏆');
   const gm = await p1.evaluate(() => ({ g: battleGems('dog'), t: grandTotal, badge: document.getElementById('house-stars').textContent }));
-  check(res[0].includes('💎 +1') && res[0].includes('🪙 +1') && !res[1].includes('💎') && !res[1].includes('🪙') && gm.g === gm0 + 2 && gm.t === g0 + 2, `the winner gets 💎 +1 and 🪙 +1 (a game, and the battle before it: ${gm0} → ${gm.g}, ⭐ ${g0} → ${gm.t})`);
+  check(res[0].includes('אין יהלומים') && res[0].includes('🪙 +1') && res[1].includes('לא הפסדתם כלום') && !res[1].includes('🪙') && gm.g === gm0 + 1 && gm.t === g0 + 2,
+    `a friend with no 💎 can play: the winner takes none, the one who lost loses none; the coin still (${gm0} → ${gm.g}, ⭐ ${g0} → ${gm.t})`);
   check(gm.badge === `💎 ${gm.g}`, `the badge at the top shows the character's 💎, not the ⭐ (${gm.badge})`);
   // 🔁 a rematch, both asking at the same moment: one game, the same one
   await Promise.all([p1.click('#duel-rematch'), p2.click('#duel-rematch')]);
@@ -3443,6 +3455,7 @@ async function testGear() {
     items: Object.fromEntries([...document.querySelectorAll('.gr-item')].map(b => [b.dataset.id, b.className.replace('gr-item', '').trim() + '|' + b.querySelector('.gi-sub').textContent])) }));
   let g = await st();
   check(g.char === 'dragon' && g.hp === '💎 100 · 🧪 0' && Object.keys(g.items).length >= 12 && g.items.tophat === '|💎 4' && g.items.potion === '|💎 30', `the character in use is chosen, with its 💎 (the price ÷ 10: 100), a 🧪 for 30 💎 and the upgrades with prices (${g.char} ${g.hp} ${g.items.tophat})`);
+  check((await page.$eval('#gear-potion-note', e => e.textContent)).includes('נקודה'), 'the store explains what a 🧪 magic potion does');
   const tap = id => page.click(`.gr-item[data-id="${id}"]`);
   const hold = async (id, ms = 1150) => {   // ✋ press and hold
     const r = await page.$eval(`.gr-item[data-id="${id}"]`, e => { e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
