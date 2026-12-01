@@ -3178,10 +3178,10 @@ async function testBattle() {
   check(rights === 3 && await lead() === '5:+5 0:', `5 ahead ends the battle (3 more right answers, ${await lead()})`);
   check(res.includes(name) && res.includes('🏆 +1 (1)') && res.includes('עוד 9'), `right answers: 🔵 wins, +1 🏆, 9 more wins to level 2 ("${res}")`);
   const resLines = await page.$eval('#battle-result', e => e.innerText.split('\n').filter(Boolean));
-  check(resLines.length === 4 && resLines[0].includes(name) && resLines[1] === '🏆 +1 (1)' && resLines[2].startsWith('💎 +1') && resLines[3].includes('עוד 9'), `the result: each sentence on its own line (${resLines.join(' | ')})`);
+  check(resLines.length === 5 && resLines[0].includes(name) && resLines[1] === '🏆 +1 (1)' && resLines[2].startsWith('💎 +1') && resLines[3].startsWith('🪙 +1') && resLines[4].includes('עוד 9'), `the result: each sentence on its own line (${resLines.join(' | ')})`);
   check(res.includes(`💎 +1 (${gems + 1})`) && await page.evaluate(id => battleGems(id), ids[1]) === gems + 1 && (await page.$eval('.pk-box.me .pk-hp', e => e.textContent)) === `💎${gems + 1}`,
     `a win: 💎 +1 diamond (${gems} → ${gems + 1})`);
-  check((await page.evaluate(() => grandTotal)) === total0, 'a battle gives no prize');
+  check((await page.evaluate(() => grandTotal)) === total0 + 1 && res.includes('🪙 +1'), 'a won battle also gives 1 coin (+1 ⭐)');
   check((await page.evaluate(id => JSON.parse(localStorage.getItem('englishquiz-battle')).wins[id], ids[1])) === 1, 'the win is saved for 🔵');
   // the opponent: drawn from ALL the characters, not only yours, again every battle
   const last = await page.evaluate(() => SHOP_AVATARS[SHOP_AVATARS.length - 1].name);
@@ -3391,7 +3391,7 @@ async function testDuel() {
     `first to 5 points wins (${res.join(' / ').replace(/\n/g, ' ')})`);
   check(await p1.evaluate(() => battleWins('dog')) === 1, 'a game doesn\'t change the characters\' 🏆');
   const gm = await p1.evaluate(() => ({ g: battleGems('dog'), t: grandTotal, badge: document.getElementById('house-stars').textContent }));
-  check(res[0].includes('💎 +1') && !res[1].includes('💎') && !res[0].includes('🪙') && gm.g === gm0 + 2 && gm.t === g0, `the winner gets only 💎 +1 (a game, and the battle before it: ${gm0} → ${gm.g}), no coins (⭐ ${g0} → ${gm.t})`);
+  check(res[0].includes('💎 +1') && res[0].includes('🪙 +1') && !res[1].includes('💎') && !res[1].includes('🪙') && gm.g === gm0 + 2 && gm.t === g0 + 2, `the winner gets 💎 +1 and 🪙 +1 (a game, and the battle before it: ${gm0} → ${gm.g}, ⭐ ${g0} → ${gm.t})`);
   check(gm.badge === `💎 ${gm.g}`, `the badge at the top shows the character's 💎, not the ⭐ (${gm.badge})`);
   // 🔁 a rematch, both asking at the same moment: one game, the same one
   await Promise.all([p1.click('#duel-rematch'), p2.click('#duel-rematch')]);

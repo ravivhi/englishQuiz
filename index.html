@@ -5684,7 +5684,9 @@
         // (the old ❤️ "hp" was 10× this: a saved hp becomes hp ÷ 10 diamonds, the first time it's needed)
         battleSave.hp = battleSave.hp || {}; battleSave.wands = battleSave.wands || {}; battleSave.gems = battleSave.gems || {};
         battleSave.gear = battleSave.gear || {}; battleSave.wear = battleSave.wear || {}; battleSave.won = battleSave.won || {};   // 🛍️ { id: [bought upgrades] }, { id: { slot: worn upgrade } }
-        const BATTLE_GEM_WIN = 1, POTION_PRICE = 30;
+        const BATTLE_GEM_WIN = 1, POTION_PRICE = 30, WIN_COIN = 1;
+        // 🪙 a win (a battle, or any game with a friend) also gives WIN_COIN to the ⭐ points; returns its line for the result
+        function winCoin() { pendingCoins += WIN_COIN; savePending(); collectCoins(); return `🪙 +${WIN_COIN} נקודה (⭐ ${grandTotal})`; }
         const avPrice = id => (SHOP_AVATARS.find(a => a.id === id) || {}).price || 0;
         const battleGems = id => battleSave.gems[id] ?? Math.floor((battleSave.hp[id] ?? avPrice(id)) / 10);
         const battleWands = id => battleSave.wands[id] ?? 0;
@@ -5911,7 +5913,7 @@
                     saveBattle();
                     side[0].hpEl.textContent = `💎${hp1}`; houseBadge();
                     if (after > before) { await battleEvolve(side[0], A, after, say); if (!alive()) return; lines[0] = `🌟 ${A.name} השתדרג לרמה ${after}!`; }
-                    lines.push(`🏆 +1 (${battleWins(A.id)})`, `💎 +${BATTLE_GEM_WIN} (${hp1})`);
+                    lines.push(`🏆 +1 (${battleWins(A.id)})`, `💎 +${BATTLE_GEM_WIN} (${hp1})`, winCoin());
                     if (after === before && after < BATTLE_MAX) lines.push(`עוד ${BATTLE_STEP * after - battleWins(A.id)} ניצחונות לרמה ${after + 1}`);
                 } else {   // 🔵 lost: -1 🏆 (its level stays)
                     battleSave.lv[A.id] = battleLv(A.id);
@@ -6430,6 +6432,7 @@
             }
             const mc = battle ? A : duelMyChar();   // 💎 the winner's prize, in every game with a friend: +1 diamond to the character in play (a battle: given above)
             if (win && !battle && mc) { battleSave.gems[mc.id] = battleGems(mc.id) + BATTLE_GEM_WIN; saveBattle(); lines.push(`💎 +${BATTLE_GEM_WIN} ל${mc.name} (${battleGems(mc.id)})`); }
+            if (win) lines.push(winCoin());
             houseBadge();
             D.text.textContent = lines[0];
             const res = gEl("div", "bt-end", lines.join("\n")); res.id = "duel-result";
