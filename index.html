@@ -4610,6 +4610,14 @@
             earnedTotal = grandTotal + [...SHOP_AVATARS, ...SHOP_THEMES].filter(it => shop.owned.includes(it.id)).reduce((s, it) => s + (it.price || 0), 0);
             try { localStorage.setItem(EARNED_KEY, String(earnedTotal)); } catch (e) {}
         }
+        // 🐶 everyone has the puppy (no need to buy it), and it is always yours. Once per device: whoever has no character
+        // in use gets it in use (taking it off later stays off)
+        if (!shop.owned.includes("dog")) shop.owned.push("dog");
+        if (!shop.dogFree) {
+            if (!shop.avatar) shop.avatar = "dog";
+            shop.dogFree = 1;
+            try { localStorage.setItem(SHOP_KEY, JSON.stringify(shop)); } catch (e) {}
+        }
         function addEarned(n) {
             earnedTotal += n;
             try { localStorage.setItem(EARNED_KEY, String(earnedTotal)); } catch (e) {}
