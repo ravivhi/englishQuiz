@@ -2520,11 +2520,23 @@ async function testHistory() {
   await page.click('#home-history');
   const h = await page.evaluate(() => ({ sum: document.getElementById('history-sum').textContent, day: document.querySelector('.hi-day').textContent,
     ok: [...document.querySelectorAll('.hi-quiz .hi-w.ok')].map(e => e.textContent).join(), no: [...document.querySelectorAll('.hi-quiz .hi-w.no')].map(e => e.textContent).join(),
-    game: document.querySelector('.hi-game')?.textContent || '', all: document.getElementById('history-body').textContent }));
+    game: document.querySelector('.hi-game')?.textContent || '', all: document.getElementById('history-body').textContent,
+    qc: document.querySelector('.hi-quiz .hi-coins')?.textContent || '', week: document.getElementById('history-coins').textContent,
+    want: (() => { const q = histLog.find(x => x.k === 'quiz'); return q.coins; })() }));
   check(h.day === 'היום' && h.sum.includes('2 מתוך 3') && h.sum.includes('67%'), `a week summary on top, then today (${h.sum})`);
   check(h.ok.includes('cat – חתול') && h.ok.includes('sun') && h.no === 'dog – כלב', `the quiz shows the words right and wrong (${h.ok} / ${h.no})`);
-  check(h.game.includes('זיכרון') && h.game.includes('+6 🪙') && h.game.includes('מצוין'), `the game shows its coins and result (${h.game})`);
+  check(h.game.includes('זיכרון') && h.game.includes('🪙 +6 מטבעות') && h.game.includes('מצוין'), `the game shows its coins and result (${h.game})`);
   check(!h.all.includes('ישן מאוד'), 'older than a week: not shown');
+  check(h.want > 0 && h.qc.includes(`🪙 +${h.want}`) && h.week.includes(`🪙 +${h.want + 6}`), `every line shows its coins, and the week's coins on top (${h.qc} / ${h.week})`);
+  // 🔁 a quiz on the words that were answered wrong
+  check((await page.$eval('#history-quiz', b => b.textContent)).includes('(1)'), 'a button for a quiz on the words answered wrong (1)');
+  await page.click('#history-quiz');
+  const rq = await page.evaluate(() => ({ words: wordsData.map(w => w.word + '=' + w.correct + ':' + w.dynamics.length).join(), game: getComputedStyle(document.getElementById('game-screen')).display !== 'none', hist: getComputedStyle(document.getElementById('history-screen')).display !== 'none' }));
+  check(rq.words === 'dog=כלב:3' && rq.game && !rq.hist, `it starts a quiz with just those words (${rq.words})`);
+  await page.evaluate(() => { missed = []; correctFirstTryCount = 1; showSummary(); });
+  const last = await page.evaluate(() => histLog[histLog.length - 1]);
+  check(last.k === 'quiz' && last.name.includes('המילים שטעיתי') && last.right === 1, `its history line says it was the wrong words quiz (${last.name})`);
+  await page.evaluate(() => { showHome(); showHistory(); });
   await page.reload({ waitUntil: 'load' });
   await page.waitForFunction(() => document.getElementById('history-screen').style.display === 'flex', { timeout: 5000 }).catch(() => {});
   check(await shown('history-screen'), 'after a reload it stays on the history page');

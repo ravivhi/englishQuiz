@@ -518,6 +518,9 @@
         .hi-sub { color: #4a5568; font-size: 0.82rem; margin-top: 2px; }
         .hi-words { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
         .hi-w { border-radius: 8px; padding: 1px 6px; font-size: 0.8rem; } .hi-w.ok { background: #c6f6d5; color: #22543d; } .hi-w.no { background: #fed7d7; color: #742a2a; }
+        .hi-wide { grid-column: 1 / -1; }
+        .hi-coins { margin-top: 4px; font-weight: bold; font-size: 0.85rem; color: #b7791f; }
+        #history-quiz { display: block; width: 100%; margin: 0 0 6px; }
         .hi-empty { background: #fff; border-radius: 12px; padding: 14px; text-align: center; color: #4a5568; }
         .dl-gems { font-size: 0.85rem; font-weight: bold; color: #2b6cb0; }
         .dl-ask-name { font-weight: bold; color: #2d3748; margin-bottom: 4px; }
@@ -1842,13 +1845,14 @@
                 title = praise("עבודה מצוינת");
             }
 
-            histQuiz();
+            let dayCoin = 0;
             const bonusContainer = document.getElementById("bonus-container");
             bonusContainer.innerHTML = "";
             totalScore = Math.max(0, totalScore);
             // 🔥 a day of playing; from 10 days in a row the quiz's points are doubled
             if (countDailyPlay()) {
-                const gift = dayGift(), g = document.createElement("div");   // 🎁 the first quiz of the day
+                const gift = dayGift(), g = document.createElement("div");
+                dayCoin = 1;   // 🎁 the first quiz of the day
                 g.className = "bonus-badge"; g.id = "day-gift"; g.innerText = gift;
                 bonusContainer.appendChild(g);
                 const b = document.createElement("div");
@@ -1869,6 +1873,7 @@
             // 🎁 the points (and maybe a bonus, 🔥 doubled too from 10 days in a row) wait in the surprise box until it is opened
             pendingCoins = totalScore + boxExtraFor(successRate) * (pointsDoubled() ? 2 : 1);
             savePending();
+            histQuiz(pendingCoins + dayCoin);
             summaryWands = boxWand * (pointsDoubled() ? 2 : 1);   // 🪄 the lucky quiz's wand: given right away (never lost), shown when the box opens
             if (summaryWands) { shop.wands = (shop.wands || 0) + summaryWands; saveShop(); showWands(); }
 
@@ -3005,22 +3010,51 @@
         const HISTORY_KEY = "englishquiz-history", HISTORY_DAYS = 30;
         let histLog = [];
         try { const v = JSON.parse(localStorage.getItem(HISTORY_KEY)); if (Array.isArray(v)) histLog = v; } catch (e) {}
+        const histSave = () => { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(histLog)); } catch (e) {} };
         function histAdd(e) {
-            try {
-                const now = Date.now();
-                histLog = histLog.filter(x => now - x.t < HISTORY_DAYS * 864e5).slice(-499);
-                histLog.push({ t: now, ...e });
-                localStorage.setItem(HISTORY_KEY, JSON.stringify(histLog));
-            } catch (e) {}
+            const now = Date.now(), x = { t: now, ...e };
+            histLog = histLog.filter(x => now - x.t < HISTORY_DAYS * 864e5).slice(-499);
+            histLog.push(x);
+            histSave();
+            return x;
+        }
+        let histRetry = null;   // the words of the "words I got wrong" quiz (so its history line says so)
+        // 🔁 every word answered wrong in the week's quizzes (once each)
+        function histMissed(list) {
+            const out = new Map();
+            for (const x of list) if (x.k === "quiz") for (const s of x.no || []) {
+                const i = s.indexOf(" – ");
+                if (i > 0 && !out.has(s.slice(0, i).toLowerCase())) out.set(s.slice(0, i).toLowerCase(), [s.slice(0, i), s.slice(i + 3)]);
+            }
+            return [...out.values()];
+        }
+        function histQuizMissed() {
+            const ws = histMissed(histWeek());
+            if (!ws.length) return;
+            const res = parseWords(ws.map(w => w.join("\t")).join("\n"));
+            if (!res.words) return;
+            stepQuiz = null;
+            histRetry = res.words;
+            document.getElementById("history-screen").style.display = "none";
+            beginGame(res.words);
+        }
+        const histWeek = () => { const n = new Date(), week = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime() - 6 * 864e5; return histLog.filter(x => x.t >= week).sort((a, b) => b.t - a.t); };
+        // the coins (and 💎) an entry gave: "🪙 +5", "🪙 −10 · 💎 +1"; "" for old entries that did not keep them
+        function histCoins(x) {
+            const c = x.k === "game" ? x.pts : x.coins, out = [];
+            const sg = n => n > 0 ? "+" + n : n < 0 ? "−" + -n : "0";
+            if (c != null) out.push(`🪙 ${sg(c)} ${Math.abs(c) === 1 ? "מטבע" : "מטבעות"}`);
+            if (x.gems) out.push(`💎 ${sg(x.gems)}`);
+            return out.join(" · ");
         }
         // a finished quiz: what it was, and every word - right on the first try or not
-        function histQuiz() {
+        function histQuiz(coins) {
             try {
                 const sq = stepQuiz && stepQuiz.steps ? stepQuiz.steps[stepQuiz.index] : null;
-                const name = sq ? `${catEmoji(sq.name)} ${stepLabel(sq)}` : MODE_TITLES[mode] || "📝 בוחן";
+                const name = sq ? `${catEmoji(sq.name)} ${stepLabel(sq)}` : histRetry && fullWords === histRetry ? "🔁 המילים שטעיתי" : MODE_TITLES[mode] || "📝 בוחן";
                 const w = x => `${x.word} – ${x.correct}`;
                 histAdd({ k: "quiz", name, lv: sq ? stepQuiz.level : 0, right: correctFirstTryCount, total: wordsData.length,
-                    ok: wordsData.filter(x => !missed.includes(x)).map(w).slice(0, 40), no: missed.map(w).slice(0, 40) });
+                    ok: wordsData.filter(x => !missed.includes(x)).map(w).slice(0, 40), no: missed.map(w).slice(0, 40), coins });
             } catch (e) {}
         }
         function showHistory() {
@@ -3028,8 +3062,7 @@
             document.getElementById("history-screen").style.display = "flex";
             saveSession("history");
             const body = document.getElementById("history-body"), now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-            const week = today.getTime() - 6 * 864e5;
-            const list = histLog.filter(x => x.t >= week).sort((a, b) => b.t - a.t);
+            const list = histWeek();
             body.replaceChildren();
             if (!list.length) { body.append(gEl("div", "hi-empty", "עוד אין כאן כלום השבוע – כל בוחן, לימוד ומשחק יופיעו כאן 📅")); return; }
             // 📊 the week in numbers
@@ -3041,7 +3074,18 @@
                 [g.length, `🎮 משחקים (${g.filter(x => x.ok).length} מצוינים)`], [d.length, `🆚 נגד חבר (${d.filter(x => x.ok).length} ניצחונות)`]]) {
                 const b = gEl("div", "hi-stat"); b.append(gEl("b", "", String(n)), gEl("span", "", t)); sum.append(b);
             }
+            const coins = list.reduce((n, x) => n + ((x.k === "game" ? x.pts : x.coins) || 0), 0), cb = gEl("div", "hi-stat hi-wide");
+            cb.id = "history-coins";
+            cb.append(gEl("b", "", `🪙 ${coins < 0 ? "−" + -coins : "+" + coins}`), gEl("span", "", "מטבעות השבוע"));
+            sum.append(cb);
             body.append(sum);
+            // 🔁 a quiz on every word that was answered wrong this week
+            const miss = histMissed(list);
+            if (miss.length) {
+                const b = gEl("button", "action-btn", `🔁 בוחן על המילים שטעיתי (${miss.length})`);
+                b.type = "button"; b.id = "history-quiz"; b.onclick = histQuizMissed;
+                body.append(b);
+            }
             // each day, the newest first
             const days = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
             let day = -1;
@@ -3065,11 +3109,13 @@
                     head.append(gEl("span", "", `📖 לימוד: ${x.name}${lv}`), gEl("span", "hi-res", `${x.n} מילים`)); it.append(head);
                 } else if (x.k === "game") {
                     head.append(gEl("span", "", `${x.pic} משחק: ${x.name}`), gEl("span", "hi-res " + (x.ok ? "ok" : ""), x.ok ? "✅ מצוין" : "💪 אפשר יותר")); it.append(head);
-                    it.append(gEl("div", "hi-sub", `${x.text || ""}${x.pts ? ` · +${x.pts} 🪙` : ""}`));
+                    if (x.text) it.append(gEl("div", "hi-sub", x.text));
                 } else if (x.k === "duel") {
                     head.append(gEl("span", "", `${x.pic} ${x.name} נגד ${x.vs}`), gEl("span", "hi-res " + (x.ok ? "ok" : "no"), x.ok ? "🏆 ניצחון" : "😵 הפסד")); it.append(head);
                     if (x.sc || x.left) it.append(gEl("div", "hi-sub", x.left ? `${x.vs} יצא מהמשחק` : `תוצאה ${x.sc}`));
                 } else continue;
+                const c = histCoins(x);
+                if (c) it.append(gEl("div", "hi-coins", c));
                 body.append(it);
             }
         }
@@ -3993,7 +4039,7 @@
 
         function finishLearning() {
             const { index, steps } = learn;
-            histAdd({ k: "learn", name: learn.list ? "📖 המילים שלי" : `${catEmoji(steps[index].name)} ${stepLabel(steps[index])}`, lv: learn.list ? 0 : learn.level, n: learn.step.words.length });
+            histAdd({ k: "learn", name: learn.list ? "📖 המילים שלי" : `${catEmoji(steps[index].name)} ${stepLabel(steps[index])}`, lv: learn.list ? 0 : learn.level, n: learn.step.words.length, coins: 0 });
             try { speechSynthesis.cancel(); } catch (e) {}
             document.getElementById("learn-screen").style.display = "none";
             document.getElementById("learn-done-screen").style.display = "block";
@@ -6677,7 +6723,9 @@
             if (D.over || duel !== D) return;
             D.over = true;
             D.timers.forEach(clearTimeout); clearInterval(D.hb); clearTimeout(D.memTimer);
-            if (how !== -1) { const dg = duelGame(D.game); histAdd({ k: "duel", name: dg.name, pic: dg.pic, vs: D.names[1], ok: how === 0 || how === 1, left: how === 0,
+            const g0 = grandTotal, m0 = D.mc ? battleGems(D.mc.id) : 0;
+            let he = null;
+            if (how !== -1) { const dg = duelGame(D.game); he = histAdd({ k: "duel", name: dg.name, pic: dg.pic, vs: D.names[1], ok: how === 0 || how === 1, left: how === 0,
                 sc: D.game === "battle" || !D.sc ? "" : `${D.sc[0]} : ${D.sc[1]}` }); }
             const A = D.A, win = how === 0 || how === 1, s = D.side, battle = D.game === "battle";
             if (battle && how === 2) await s[0].fig.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(60px)", opacity: 0 }], { duration: 700, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
@@ -6718,6 +6766,7 @@
             }
             if (battle && mc) s[0].hpEl.textContent = `💎${battleGems(mc.id)}`;
             if (win && !D.coins) lines.push(winCoin());
+            if (he) { he.coins = grandTotal - g0; he.gems = mc ? battleGems(mc.id) - m0 : 0; histSave(); }
             houseBadge();
             D.text.textContent = lines[0];
             const res = gEl("div", "bt-end", lines.join("\n")); res.id = "duel-result";
