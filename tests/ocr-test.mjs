@@ -1731,7 +1731,7 @@ async function testFriends() {
   // 🏠 the home screen: the name, the counters under it, and 9 big squares, 3 in a row, all the same size
   await page.evaluate(() => { shop.owned.push('dog'); shop.avatar = 'dog'; applyShop(); setPlayerName('נועה'); showHome(); });
   await new Promise(r => setTimeout(r, 500));   // the screen comes in with a short animation (it scales the buttons)
-  const sqs = await page.$$eval('#home-grid .home-sq:not(#home-duel)', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
+  const sqs = await page.$$eval('#home-grid .home-sq:not(#home-duel):not(#home-history)', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
   const sqRows = [...new Set(sqs.map(q => Math.round(q.top)))];
   check(sqs.map(q => q.id).join() === 'home-learn,home-random,home-picture,games-btn,home-chars,home-shop,friends-btn,top-btn,settings-btn' && sqRows.length === 3
     && sqs.every(q => Math.abs(q.width - sqs[0].width) < 1 && Math.abs(q.width - q.height) < 2 && q.width > 80 && q.right <= 360),
@@ -2492,6 +2492,42 @@ async function testName() {
 }
 
 // 🏆 The top 10 players: a trophy button under the cart opens their page (the cloud is a stand-in: tests never reach Firebase)
+async function testHistory() {
+  console.log('\n[history] the 📅 square: what was done in the last week - quizzes with the words right / wrong, games');
+  const page = await openPage();
+  const shown = id => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
+  await page.evaluate(() => showHome());
+  const [du, hi] = await Promise.all(['home-duel', 'home-history'].map(id => page.$eval('#' + id, b => b.getBoundingClientRect().toJSON())));
+  check(Math.abs(du.top - hi.top) < 2 && hi.width > 60 && du.width > hi.width && hi.right <= 360, 'the home screen: a 📅 square next to the 🆚 one');
+  await page.click('#home-history');
+  check((await shown('history-screen')) && !(await shown('home-screen')) && (await page.$eval('#history-body', e => e.textContent)).includes('עוד אין'), 'nothing yet: the page says so');
+  await page.click('#history-back');
+  check((await shown('home-screen')) && !(await shown('history-screen')), 'the back button goes back home');
+  // a quiz with one word wrong, a game, and an old entry (10 days ago) that is not shown
+  await page.evaluate(() => {
+    stepQuiz = null; mode = 'random';
+    wordsData = [{ word: 'cat', correct: 'חתול' }, { word: 'dog', correct: 'כלב' }, { word: 'sun', correct: 'שמש' }];
+    missed = [wordsData[1]]; correctFirstTryCount = 2;
+    showSummary();
+    histAdd({ k: 'game', name: 'זיכרון', pic: '🃏', pts: 6, ok: true, text: 'כל הכבוד' });
+    histLog.unshift({ t: Date.now() - 10 * 864e5, k: 'game', name: 'ישן מאוד', pic: '🕰️', pts: 1, ok: false, text: '' });
+    showHome();
+  });
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('englishquiz-history')).map(x => x.k).join());
+  check(saved === 'quiz,game', `the history is saved (${saved})`);
+  await page.click('#home-history');
+  const h = await page.evaluate(() => ({ sum: document.getElementById('history-sum').textContent, day: document.querySelector('.hi-day').textContent,
+    ok: [...document.querySelectorAll('.hi-quiz .hi-w.ok')].map(e => e.textContent).join(), no: [...document.querySelectorAll('.hi-quiz .hi-w.no')].map(e => e.textContent).join(),
+    game: document.querySelector('.hi-game')?.textContent || '', all: document.getElementById('history-body').textContent }));
+  check(h.day === 'היום' && h.sum.includes('2 מתוך 3') && h.sum.includes('67%'), `a week summary on top, then today (${h.sum})`);
+  check(h.ok.includes('cat – חתול') && h.ok.includes('sun') && h.no === 'dog – כלב', `the quiz shows the words right and wrong (${h.ok} / ${h.no})`);
+  check(h.game.includes('זיכרון') && h.game.includes('+6 🪙') && h.game.includes('מצוין'), `the game shows its coins and result (${h.game})`);
+  check(!h.all.includes('ישן מאוד'), 'older than a week: not shown');
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForFunction(() => document.getElementById('history-screen').style.display === 'flex', { timeout: 5000 }).catch(() => {});
+  check(await shown('history-screen'), 'after a reload it stays on the history page');
+  await page.close();
+}
 async function testTop() {
   console.log('\n[top] the 🏆 button opens a page with the 10 players with the most points');
   const page = await openPage();
@@ -3736,7 +3772,7 @@ async function testReading() {
   await page.close();
 }
 
-const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, duel: testDuel, settings: testSettings };
+const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, duel: testDuel, settings: testSettings };
 try {
   let ran = 0;
   for (const [name, run] of Object.entries(TESTS)) {
