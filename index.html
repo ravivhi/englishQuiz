@@ -1180,7 +1180,7 @@
             <div id="avatar-bubble" role="status" onclick="avatarBubbleTap()"></div>
             <button type="button" id="player-name" onclick="askName()"></button>
             <div id="home-earned" title="כל הנקודות שהרווחתם אי פעם – קניות בחנות לא מורידות מהן"></div>
-            <div id="home-total" title="נקודות"></div>
+            <div id="home-total" title="מטבעות"></div>
             <div id="home-stats-slot"></div>
             <div id="home-grid">
                 <button type="button" id="home-learn" class="home-sq" onclick="openMode('category')" style="--c:#68d391, #2f855a"><span class="hs-pic">📚</span><span class="hs-name">לימוד</span></button>
@@ -1192,7 +1192,7 @@
                 <button type="button" id="friends-btn" class="home-sq" onclick="showFriends()" style="--c:#68d391, #38a169"><span class="hs-pic">👫</span><span class="hs-name">חברים</span></button>
                 <button type="button" id="top-btn" class="home-sq" onclick="showTop()" style="--c:#f6e05e, #d69e2e"><span class="hs-pic">🏆</span><span class="hs-name">המובילים</span></button>
                 <button type="button" id="settings-btn" class="home-sq" onclick="openSettings()" style="--c:#a0aec0, #4a5568"><span class="hs-pic">⚙️</span><span class="hs-name">הגדרות</span></button>
-                <button type="button" id="home-duel" class="home-sq" onclick="duelFriend = null; showHouse('duel')" style="--c:#4fd1c5, #3182ce"><span class="hs-pic">🆚</span><span class="hs-name">משחק עם חבר</span></button>
+                <button type="button" id="home-duel" class="home-sq" onclick="duelFriend = null; showHouse('duel')" style="--c:#4fd1c5, #3182ce"><span class="hs-pic">🆚</span><span class="hs-name">משחק נגד חבר</span></button>
             </div>
         </div>
 
@@ -1906,9 +1906,9 @@
 
         function showGrandTotal() {
             const el = document.getElementById("grand-total");
-            if (el) { el.innerText = grandTotal ? `⭐ ${grandTotal}` : ""; el.title = "נקודות"; }   // just the star and the number
+            if (el) { el.innerText = grandTotal ? `🪙 ${grandTotal}` : ""; el.title = "מטבעות"; }   // just the coin and the number
             const ht = document.getElementById("home-total");
-            if (ht) ht.textContent = `⭐ ${grandTotal} נקודות`;
+            if (ht) ht.textContent = `🪙 ${grandTotal} מטבעות`;
             showEarned();
             // ✅ how many topics are green, in all the levels (before the progress is read at startup: nothing yet)
             let n = 0; try { n = topicsDone(); } catch (e) {}
@@ -2196,7 +2196,7 @@
             confetti();
             const end = gEl("div", "game-end");
             end.append(gEl("div", "g-end-pic", "🎉"), gEl("div", "g-end-title", praise("כל הכבוד")), gEl("p", "g-end-text", text));
-            end.append(gEl("div", "g-end-points", points > 0 ? `+${points - bonus} ⭐` : "בפעם הבאה יהיו נקודות 💪"));
+            end.append(gEl("div", "g-end-points", points > 0 ? `+${points - bonus} 🪙` : "בפעם הבאה יהיו מטבעות 💪"));
             if (bonus) end.append(gEl("div", "g-end-bonus", `🎁 בונוס! ${GOOD_GAMES} משחקים טובים: +${bonus} מטבעות`));
             else end.append(gEl("p", "games-note g-good", goodText()));
             const again = gEl("button", "btn-restart", "🔁 עוד פעם"), menu = gEl("button", "btn-restart", "🎮 משחקים");
@@ -4286,7 +4286,7 @@
             if (extra || summaryWands) {   // 🎉 the lucky box: a bigger burst, a second sound and a note
                 avatarBurst(extra ? ["💰", "🪙", "🎉", "⭐"] : ["🪄", "✨", "🎉", "💫"], 26, pic, true);
                 setTimeout(playUnlockSound, 250);
-                showToast(extra ? `🎉 הפתעה! בקופסה יש עוד ${extra} נקודות בונוס!` : `🎉 הפתעה! בקופסה יש ${summaryWands === 2 ? "2 שרביטי קסמים" : "שרביט קסמים"} 🪄 (יש לכם ${shop.wands})`, 3500);
+                showToast(extra ? `🎉 הפתעה! בקופסה יש עוד ${extra} מטבעות בונוס!` : `🎉 הפתעה! בקופסה יש ${summaryWands === 2 ? "2 שרביטי קסמים" : "שרביט קסמים"} 🪄 (יש לכם ${shop.wands})`, 3500);
                 await new Promise(r => setTimeout(r, 600));
             }
             await new Promise(r => setTimeout(r, 650));
@@ -4667,7 +4667,7 @@
                 it = { id: "ice", pic: "🧊", name: x2 === 2 ? "2 קוביות קרח" : "קוביית קרח", ice: true, chance: 20 };
             } else {         // 40%: 50 coins, 40%: 100 coins (🔥 100 / 200)
                 const coins = (r < 0.4 ? 50 : 100) * x2;
-                it = { id: "coins", pic: "💰", name: `${coins} נקודות`, coins, chance: 40 };
+                it = { id: "coins", pic: "💰", name: `${coins} מטבעות`, coins, chance: 40 };
                 grandTotal += coins;
                 addEarned(coins);
                 try { localStorage.setItem(TOTAL_KEY, String(grandTotal)); } catch (e) {} window.cloud && cloud.sync();
@@ -4701,8 +4701,8 @@
             pop.innerHTML = `<div class="br-card"><div class="br-top">🎉 בקופסה הייתה הפתעה!</div>
                 <div class="br-pic">${it.pic}</div><div class="br-big"></div><div class="br-sub"></div><div class="br-chance"></div>
                 ${x2 ? '<div class="br-fire">🔥 כפול בזכות הימים ברצף!</div>' : ""}<div class="br-tap">לחצו להמשך</div></div>`;
-            pop.querySelector(".br-big").textContent = it.coins ? `+${it.coins} נקודות` : it.ice ? (n === 2 ? "2 קוביות קרח!" : "קוביית קרח!") : n === 2 ? "2 שרביטי קסמים!" : "שרביט קסמים!";
-            pop.querySelector(".br-sub").textContent = it.coins ? `עכשיו יש לכם ⭐ ${grandTotal} נקודות לקניות בחנות`
+            pop.querySelector(".br-big").textContent = it.coins ? `+${it.coins} מטבעות` : it.ice ? (n === 2 ? "2 קוביות קרח!" : "קוביית קרח!") : n === 2 ? "2 שרביטי קסמים!" : "שרביט קסמים!";
+            pop.querySelector(".br-sub").textContent = it.coins ? `עכשיו יש לכם 🪙 ${grandTotal} מטבעות לקניות בחנות`
                 : it.ice ? `יום בלי בוחן משתמש בקוביה אחת, והימים ברצף 🔥 נשמרים. יש לכם עכשיו ${shop.ice}`
                 : `בבוחן לוחצים על 🪄 והוא מוריד תשובה לא נכונה. יש לכם עכשיו ${shop.wands}`;
             // 🎲 how likely this prize was
@@ -5379,8 +5379,8 @@
             count.querySelector(".hc-text").textContent = `🏠 אספתם ${mine.length} מתוך ${SHOP_AVATARS.length} דמויות`;
             count.querySelector(".hc-fill").style.width = (100 * mine.length / SHOP_AVATARS.length) + "%";
             const goal = count.querySelector(".hc-goal");
-            if (can.length) { goal.classList.add("can"); goal.textContent = can.length === 1 ? "❗ יש לכם ⭐ לדמות חדשה! חפשו את הצל שזוהר" : `❗ יש לכם ⭐ ל-${can.length} דמויות חדשות! חפשו את הזוהרים`; }
-            else if (next) goal.textContent = `🎯 עוד ${next.price - grandTotal} ⭐ ותוכלו להביא את ${next.name}!`;
+            if (can.length) { goal.classList.add("can"); goal.textContent = can.length === 1 ? "❗ יש לכם 🪙 לדמות חדשה! חפשו את הצל שזוהר" : `❗ יש לכם 🪙 ל-${can.length} דמויות חדשות! חפשו את הזוהרים`; }
+            else if (next) goal.textContent = `🎯 עוד ${next.price - grandTotal} 🪙 ותוכלו להביא את ${next.name}!`;
             else goal.textContent = "🎉 אספתם את כל הדמויות! העולם מלא!";
             // the lands, and a button for each one in the row above
             const world = gEl("div", "w-world"), chips = document.getElementById("house-lands");
@@ -5444,8 +5444,8 @@
                     if (i % 3 === 2 || ["sloth", "turtle", "snowman", "owl"].includes(a.id)) b.classList.add("still");   // some just stay and do their thing
                     worldDrag(b, a);
                 } else {
-                    walk.append(gEl("span", "w-q", can.includes(a) ? "❗" : "?"), gEl("span", "w-tag", `⭐ ${a.price}`));
-                    b.setAttribute("aria-label", `${a.name}: ${a.price} ⭐`);
+                    walk.append(gEl("span", "w-q", can.includes(a) ? "❗" : "?"), gEl("span", "w-tag", `🪙 ${a.price}`));
+                    b.setAttribute("aria-label", `${a.name}: ${a.price} 🪙`);
                     b.onclick = () => openHouseCard(a);
                 }
                 b.append(walk);
@@ -5593,11 +5593,11 @@
             putPic(pic, a);
             bar.append(fill);
             fill.style.width = Math.min(100, 100 * grandTotal / a.price) + "%";
-            const msg = gEl("div", "hk-msg", can ? `יש לכם ⭐ ${grandTotal} – מספיק! 🎉` : `יש לכם ⭐ ${grandTotal} – חסרים עוד ${a.price - grandTotal} ⭐`);
+            const msg = gEl("div", "hk-msg", can ? `יש לכם 🪙 ${grandTotal} – מספיק! 🎉` : `יש לכם 🪙 ${grandTotal} – חסרים עוד ${a.price - grandTotal} 🪙`);
             const btn = gEl("button", "hk-btn" + (can ? "" : " play"));
             btn.type = "button";
-            if (can) { btn.append(gEl("span", "hk-hold"), gEl("span", "", `✋ החזיקו לחוץ – לקנות ב-⭐ ${a.price}`)); holdButton(btn, () => houseBuy(a)); }
-            else { btn.append(gEl("span", "", "🎮 לשחק ולאסוף עוד ⭐")); btn.onclick = () => { closeHouseCard(); showStart(); }; }
+            if (can) { btn.append(gEl("span", "hk-hold"), gEl("span", "", `✋ החזיקו לחוץ – לקנות ב-🪙 ${a.price}`)); holdButton(btn, () => houseBuy(a)); }
+            else { btn.append(gEl("span", "", "🎮 לשחק ולאסוף עוד 🪙")); btn.onclick = () => { closeHouseCard(); showStart(); }; }
             box.append(x, pic, gEl("div", "hk-who", `מי זה? ${a.name}!`), gEl("div", "hk-land", `הבית: ${land.name}`), bar, msg, btn);
             card.replaceChildren(box);
             card.onclick = e => { if (e.target === card) closeHouseCard(); };
@@ -5619,7 +5619,7 @@
             const scr = document.getElementById("house-screen");
             if (shownEl("house-screen")) saveSession("house");   // reopening the app comes back to the same part
             scr.classList.toggle("battle", m === "battle"); scr.classList.toggle("menu", m === "menu"); scr.classList.toggle("gear", m === "gear"); scr.classList.toggle("duel", m === "duel");
-            document.getElementById("house-title").textContent = m === "battle" ? "⚔️ זירת הקרב" : m === "world" ? "🌍 עולם הדמויות" : m === "gear" ? "🛍️ חנות שדרוגים" : m === "duel" ? "🤝 משחק עם חבר" : "🏠 הדמויות שלי";
+            document.getElementById("house-title").textContent = m === "battle" ? "⚔️ זירת הקרב" : m === "world" ? "🌍 עולם הדמויות" : m === "gear" ? "🛍️ חנות שדרוגים" : m === "duel" ? "🤝 משחק נגד חבר" : "🏠 הדמויות שלי";
             document.getElementById("duel-panel").style.display = m === "duel" ? "" : "none";
             if (m !== "duel") duelLeave();
             document.getElementById("battle-panel").style.display = m === "battle" ? "" : "none";
@@ -5709,7 +5709,7 @@
         battleSave.gear = battleSave.gear || {}; battleSave.wear = battleSave.wear || {}; battleSave.won = battleSave.won || {};   // 🛍️ { id: [bought upgrades] }, { id: { slot: worn upgrade } }
         const BATTLE_GEM_WIN = 1, POTION_PRICE = 30, WIN_COIN = 1;
         // 🪙 a win (a battle, or any game with a friend) also gives WIN_COIN to the ⭐ points; returns its line for the result
-        function winCoin() { pendingCoins += WIN_COIN; savePending(); collectCoins(); return `🪙 +${WIN_COIN} נקודה (⭐ ${grandTotal})`; }
+        function winCoin() { pendingCoins += WIN_COIN; savePending(); collectCoins(); return `🪙 +${WIN_COIN} מטבע (🪙 ${grandTotal})`; }
         const avPrice = id => (SHOP_AVATARS.find(a => a.id === id) || {}).price || 0;
         const battleGems = id => battleSave.gems[id] ?? Math.floor((battleSave.hp[id] ?? avPrice(id)) / 10);
         const battleWands = id => battleSave.wands[id] ?? 0;
@@ -6035,7 +6035,7 @@
             grandTotal -= n;
             try { localStorage.setItem(TOTAL_KEY, String(grandTotal)); } catch (e) {} window.cloud && cloud.sync();
             showGrandTotal();
-            return `🪙 −${n} מטבעות (⭐ ${grandTotal})`;
+            return `🪙 −${n} מטבעות (🪙 ${grandTotal})`;
         }
         const duelGems = () => { const c = duelMyChar(); return c ? battleGems(c.id) : 0; };   // 💎 at stake: the character in play's diamonds
         const duelOk = () => window.cloud && cloud.duelInvite && cloud.duelWatch;
@@ -6594,7 +6594,7 @@
             // 🪙 (one of the two had no 💎): for DUEL_COINS coins instead - the winner gets them, the one who lost loses them (as many as they have)
             const mc = D.mc;
             if (D.coins) {
-                if (win) { pendingCoins += DUEL_COINS; savePending(); collectCoins(); lines.push(`🪙 +${DUEL_COINS} מטבעות מ${D.names[1]} (⭐ ${grandTotal})`); }
+                if (win) { pendingCoins += DUEL_COINS; savePending(); collectCoins(); lines.push(`🪙 +${DUEL_COINS} מטבעות מ${D.names[1]} (🪙 ${grandTotal})`); }
                 else if (how === 2) lines.push(duelPay());
             } else if (win && mc) {
                 if (D.hisGems === 0) lines.push(`💎 ל${D.names[1]} אין יהלומים – אין מה לקחת`);
@@ -6701,7 +6701,7 @@
         }
 
         function renderShop() {
-            document.getElementById("shop-balance").textContent = `⭐ ${grandTotal}`;
+            document.getElementById("shop-balance").textContent = `🪙 ${grandTotal}`;
             document.getElementById("shop-earned").textContent = `🏅 ניקוד: ${earnedTotal}`;
             const boxes = shop.boxes || 0;
             document.getElementById("box-count").textContent = boxes ? `יש לכם ${boxes} ${boxes === 1 ? "קופסה" : "קופסאות"}!` : "אין לכם קופסה עדיין";
@@ -6737,7 +6737,7 @@
                     name.className = "shop-name"; name.textContent = it.name;
                     const price = document.createElement("div");
                     price.className = "shop-price";
-                    price.textContent = active ? "✔ בשימוש" : owned ? "שלי – לבחירה" : shopConfirm === it.id ? "✋ החזיקו לקנייה" : `⭐ ${it.price}`;
+                    price.textContent = active ? "✔ בשימוש" : owned ? "שלי – לבחירה" : shopConfirm === it.id ? "✋ החזיקו לקנייה" : `🪙 ${it.price}`;
                     b.append(pic, name, price);
                     b.onclick = () => shopTap(it, kind);
                     if (shopConfirm === it.id) holdToBuy(b, it, kind);
@@ -6763,11 +6763,11 @@
             } else if (grandTotal < it.price) {
                 shopConfirm = null;
                 msg.style.color = "#c05621";
-                msg.textContent = look + `חסרות עוד ${it.price - grandTotal} נקודות ל${it.name} – המשיכו לשחק! 💪`;
+                msg.textContent = look + `חסרים עוד ${it.price - grandTotal} מטבעות ל${it.name} – המשיכו לשחק! 💪`;
             } else if (shopConfirm !== it.id) {   // first tap: ask (a background is already shown for a try)
                 shopConfirm = it.id;
                 msg.style.color = "#c05621";
-                msg.textContent = look + `לקנות ${it.name} ב-${it.price} נקודות? החזיקו לחוץ שנייה אחת לאישור ✋`;
+                msg.textContent = look + `לקנות ${it.name} ב-${it.price} מטבעות? החזיקו לחוץ שנייה אחת לאישור ✋`;
             } else {   // a short second tap: buying needs a 1-second hold (holdToBuy), so a quick double tap never buys
                 msg.style.color = "#c05621";
                 msg.textContent = `✋ כדי לקנות ${it.name} צריך להחזיק לחוץ שנייה אחת`;

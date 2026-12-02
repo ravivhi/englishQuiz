@@ -1159,7 +1159,7 @@ async function testShop() {
   check((await cls('shop-avatars', 'dog')).includes('active') && (await text('menu-avatar')) === '🐶', `everyone has the 🐶 puppy without buying it, and it is in use from the start (${await cls('shop-avatars', 'dog')} / ${await text('menu-avatar')})`);
   check((await text('shop-balance')).includes('0') && (await cls('shop-avatars', 'cat')).includes('poor'), 'with 0 points everything costs more than you have');
   await page.click(item('shop-avatars', 'cat'));
-  check((await text('shop-msg')).includes('חסרות') && (await total()) === 0, 'tapping an item you cannot afford says how many points are missing and buys nothing');
+  check((await text('shop-msg')).includes('חסרים') && (await total()) === 0, 'tapping an item you cannot afford says how many points are missing and buys nothing');
   check((await cls('shop-themes', 'purple')).includes('active'), 'the purple background is free and in use');
 
   // 55 points
@@ -1199,7 +1199,7 @@ async function testShop() {
   const bgNow = () => page.evaluate(() => getComputedStyle(document.body).backgroundImage);
   const savedTheme = () => page.evaluate(() => JSON.parse(localStorage.getItem('englishquiz-shop')).theme);
   await page.click(item('shop-themes', 'forest'));
-  check((await bgNow()).includes('19, 78, 94') && (await cls('shop-themes', 'forest')).includes('preview') && (await text('shop-msg')).includes('👀') && (await text('shop-msg')).includes('חסרות'),
+  check((await bgNow()).includes('19, 78, 94') && (await cls('shop-themes', 'forest')).includes('preview') && (await text('shop-msg')).includes('👀') && (await text('shop-msg')).includes('חסרים'),
     'a background you cannot afford yet: the first tap shows how it looks, and says how many points are missing');
   check((await savedTheme()) === 'ocean' && (await cls('shop-themes', 'ocean')).includes('active') && (await total()) === 20, 'the try buys nothing and the sea is still the one in use');
   await page.click(item('shop-themes', 'purple'));
@@ -1341,7 +1341,7 @@ async function testBox() {
   check((await text('box-pic')) === '💰' && (await page.evaluate(() => window.unlockSounds)) === 2, 'the box shows what was inside, with the happy sound');
   check((await text('shop-wands')) === '🪄 × 0', 'the wand counts stay at 0');
   let rv = await reveal();
-  check(rv && rv.cls === 'coins' && rv.pic === '💰' && rv.big === '+50 נקודות' && rv.fits, `a big pop-up says clearly what was inside: ${rv && rv.pic} "${rv && rv.big}" - ${rv && rv.sub}`);
+  check(rv && rv.cls === 'coins' && rv.pic === '💰' && rv.big === '+50 מטבעות' && rv.fits, `a big pop-up says clearly what was inside: ${rv && rv.pic} "${rv && rv.big}" - ${rv && rv.sub}`);
   await new Promise(r => setTimeout(r, 600)); await page.click('#box-reveal');   // (taps in its first half second are ignored: a quick double tap doesn't close it unseen)
   check(!(await page.$('#box-reveal')), 'a tap closes it');
   check(await page.$eval('#box-open', e => e.disabled) && (await page.$eval('#shop-btn', e => e.dataset.boxes)) === undefined, 'no boxes left: the button is off and the red count is gone');
@@ -1360,9 +1360,9 @@ async function testBox() {
     await new Promise(res => setTimeout(res, 900));
     const after = await page.evaluate(() => ({ total: grandTotal, saved: +localStorage.getItem(TOTAL_KEY), wands: shop.wands, boxes: shop.boxes }));
     check(after.total === before.total + coins && after.saved === after.total && after.wands === before.wands && after.boxes === 0, `a box can give ${coins} coins instead (saved: ${after.total})`);
-    check((await text('box-pic')) === '💰' && (await text('shop-msg')).includes(`${coins} נקודות`) && (await text('shop-balance')).includes(String(after.total)), `it shows 💰 "${coins} נקודות" and the new balance`);
+    check((await text('box-pic')) === '💰' && (await text('shop-msg')).includes(`${coins} מטבעות`) && (await text('shop-balance')).includes(String(after.total)), `it shows 💰 "${coins} מטבעות" and the new balance`);
     rv = await reveal();
-    check(rv && rv.cls === 'coins' && rv.big === `+${coins} נקודות` && rv.sub.includes(String(after.total)) && !rv.fire, `the pop-up: ${rv && rv.pic} "${rv && rv.big}" - ${rv && rv.sub}`);
+    check(rv && rv.cls === 'coins' && rv.big === `+${coins} מטבעות` && rv.sub.includes(String(after.total)) && !rv.fire, `the pop-up: ${rv && rv.pic} "${rv && rv.big}" - ${rv && rv.sub}`);
     await new Promise(r => setTimeout(r, 600)); await page.click('#box-reveal');   // (taps in its first half second are ignored: a quick double tap doesn't close it unseen)
   }
   const odds = await page.evaluate(() => { const out = { wand: 0, 50: 0, 100: 0, ice: 0 }; const real = Math.random;
@@ -1624,7 +1624,7 @@ async function testHouse() {
       all: chars.map(b => b.dataset.id).sort().join() === SHOP_AVATARS.map(a => a.id).sort().join(), landed: SHOP_AVATARS.every(a => a.id in LAND_OF),
       owned: chars.filter(b => !b.classList.contains('locked')).map(b => b.dataset.id).sort().join(),
       moving: chars.filter(b => !b.classList.contains('locked')).every(b => b.querySelector('.w-pic').getAnimations().length > 0),
-      locked: chars.filter(b => b.classList.contains('locked')).every(b => /⭐ \d+/.test(b.querySelector('.w-tag').textContent) && getComputedStyle(b.querySelector('.w-pic')).filter.includes('brightness(0)')),
+      locked: chars.filter(b => b.classList.contains('locked')).every(b => /🪙 \d+/.test(b.querySelector('.w-tag').textContent) && getComputedStyle(b.querySelector('.w-pic')).filter.includes('brightness(0)')),
       can: chars.filter(b => b.classList.contains('can')).map(b => b.dataset.id).sort().join(), canWant: SHOP_AVATARS.filter(a => !shop.owned.includes(a.id) && a.price <= 40).map(a => a.id).sort().join(),
       lands: document.querySelectorAll('#house-body .w-land').length, chips: document.querySelectorAll('#house-lands .w-chip').length, landsWant: WORLD_LANDS.length,
       me: document.getElementById('home-me').textContent, meGone: !document.getElementById('house-me'),
@@ -1737,7 +1737,7 @@ async function testFriends() {
     && sqs.every(q => Math.abs(q.width - sqs[0].width) < 1 && Math.abs(q.width - q.height) < 2 && q.width > 80 && q.right <= 360),
     `the home screen: 9 squares (learning, random words, from a picture, games, characters, shop, friends, top 10, settings), 3 in a row, the same size (${sqs.map(q => q.id).join()})`);
   const [nm, st, tot] = await Promise.all(['player-name', 'menu-stats', 'home-total'].map(rect));
-  check(nm.bottom <= tot.top + 2 && tot.bottom <= st.top + 2 && (await page.$eval('#home-total', e => e.textContent)).includes('⭐')
+  check(nm.bottom <= tot.top + 2 && tot.bottom <= st.top + 2 && (await page.$eval('#home-total', e => e.textContent)).includes('🪙')
     && !(await page.$eval('#grand-total', e => e.getBoundingClientRect().width > 0)), 'the home screen: the total points, big, between the name and the counters (not twice)');
   // 🏅 the all-time points: under the ⭐ points, above the counters; they grow with the points and buying never lowers them
   const ern = await rect('home-earned');
@@ -2357,7 +2357,7 @@ async function testFire() {
   check((await page.evaluate(() => grandTotal)) - t0 === 100, '🔥 the shop box coins are doubled (50 → 100)');
   await page.waitForSelector('#box-reveal', { timeout: 3000 }).catch(() => {});
   const fr = await page.evaluate(() => { const p = document.getElementById('box-reveal'); return p && { big: p.querySelector('.br-big').textContent, fire: (p.querySelector('.br-fire') || {}).textContent }; });
-  check(fr && fr.big === '+100 נקודות' && (fr.fire || '').includes('כפול'), `the box pop-up says it was doubled thanks to the days in a row (${fr && fr.big}, ${fr && fr.fire})`);
+  check(fr && fr.big === '+100 מטבעות' && (fr.fire || '').includes('כפול'), `the box pop-up says it was doubled thanks to the days in a row (${fr && fr.big}, ${fr && fr.fire})`);
   await page.evaluate(() => document.getElementById('box-reveal')?.remove());
   const odds = await page.evaluate(() => { const out = { wand: 0, ice: 0, 50: 0, 100: 0, 200: 0 };
     for (let k = 0; k < 600; k++) { const r = k / 600; Math.random = () => r; shop.boxes = 1; const t = grandTotal, w = shop.wands || 0, i = shop.ice || 0; openBox();
@@ -2695,7 +2695,7 @@ async function testGames() {
   check(await page.$$eval('.mem-card', bs => bs.every(b => b.classList.contains('done'))), 'matching pairs stay open (green)');
   await page.waitForSelector('.game-end', { timeout: 3000 });
   let [t1, e1] = await money();
-  check(t1 === t0 + 6 && e1 === e0 + 6 && (await page.$eval('.g-end-points', e => e.textContent)) === '+6 ⭐', `all pairs found in 7 tries: +6 ⭐ (in the total and the earned points) (${t0} -> ${t1})`);
+  check(t1 === t0 + 6 && e1 === e0 + 6 && (await page.$eval('.g-end-points', e => e.textContent)) === '+6 🪙', `all pairs found in 7 tries: +6 ⭐ (in the total and the earned points) (${t0} -> ${t1})`);
 
   // 🔤 spelling: 5 words; a wrong letter shakes and is not placed; a word with no mistakes is 2 ⭐, with one 1 ⭐
   await page.click('#game-again');   // "again" = the same game; go to the list and take the next one
@@ -2765,7 +2765,7 @@ async function testGames() {
   await page.evaluate(() => gameOver(gameToken, GAMES[0], 6, 'test'));   // a 6 ⭐ game
   await page.waitForSelector('.game-end', { timeout: 3000 });
   [t1] = await money();
-  check(t1 === t0 + 16 && (await page.$eval('.g-end-bonus', e => e.textContent)).includes('+10') && (await page.$eval('.g-end-points', e => e.textContent)) === '+6 ⭐', `the 10th good game: +6 ⭐ and a 🎁 +10 bonus (${t1 - t0})`);
+  check(t1 === t0 + 16 && (await page.$eval('.g-end-bonus', e => e.textContent)).includes('+10') && (await page.$eval('.g-end-points', e => e.textContent)) === '+6 🪙', `the 10th good game: +6 ⭐ and a 🎁 +10 bonus (${t1 - t0})`);
   check((await page.evaluate(() => localStorage.getItem('englishquiz-good-games'))) === '10', 'the count is saved on the device');
   await page.evaluate(() => { goodGames = 0; });
   await page.click('#game-menu');
@@ -3314,7 +3314,7 @@ async function testDuel() {
   check(await p1.$eval('#house-stars', e => e.textContent) === `💎 ${hm.want}`, 'the worlds page shows the 💎 at the top, not the ⭐');
   await p1.evaluate(() => { showHome(); fOn = false; });
   await p1.click('#home-duel');
-  check(await until(p1, () => document.querySelector('#duel-friends .dl-go')) && await p1.$eval('#duel-friends .dl-go', b => b.disabled) && (await p1.$eval('#house-title', e => e.textContent)).includes('משחק עם חבר')
+  check(await until(p1, () => document.querySelector('#duel-friends .dl-go')) && await p1.$eval('#duel-friends .dl-go', b => b.disabled) && (await p1.$eval('#house-title', e => e.textContent)).includes('משחק נגד חבר')
     && !(await vis(p1, 'house-body')), 'the 🤝 square on the home screen: the friends list; a friend who is not online can\'t be chosen');
   const a0 = await p1.evaluate(() => asks), t0 = Date.now();
   await p1.evaluate(() => { fOn = true; });
