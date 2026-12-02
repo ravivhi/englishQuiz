@@ -6110,23 +6110,25 @@
             const grid = gEl("div", "dl-games"); grid.id = "duel-games";
             for (const g of DUEL_GAMES) {
                 const b = gEl("button", "dl-game"); b.type = "button"; b.dataset.game = g.id;
-                const noChar = g.id === "battle" && !c, few = photo && pw.filter(g.ok).length < 4;
+                const noChar = g.id === "battle" && !c, few = photo && pw.filter(g.ok).length < 4, noGem = g.id === "battle" && c && battleGems(c.id) === 0;
                 b.append(gEl("span", "dl-gpic", g.pic), gEl("span", "dl-gname", g.name), gEl("span", "dl-gsub", noChar ? "צריך דמות – קונים בעולמות או בחנות"
+                    : noGem ? `ל${c.name} אין 💎 – אי אפשר לשחק קרב`
+
                     : few ? (pw.length ? "לא מתאים למילים מהתמונה" : "אין מילים מתמונה – צלמו דף 📷") : g.desc));
-                b.disabled = noChar || few;
+                b.disabled = noChar || few || noGem;
                 b.onclick = () => duelInvite(f, g.id);
                 grid.append(b);
             }
             const back = gEl("button", "action-btn", "👥 חבר אחר"); back.type = "button"; back.id = "duel-other";
             back.onclick = () => { duelFriend = null; duelMenu(); };
-            const parts = [gEl("div", "dl-wait", `🎮 עם ${f.name} – באיזה משחק?`), gEl("p", "bt-note dl-stake", "🪙 המשחקים: על 10 מטבעות – המנצח מקבל 10, המפסיד מפסיד 10\n⚔️ קרב דמויות: על 💎 יהלום – המנצח לוקח 💎 אחד מהחבר (ומקבל גם 🪙 1). לאחד מכם אין יהלומים? אפשר בכל זאת, ואז גם הקרב על 10 מטבעות"), msg, src, grid];
+            const parts = [gEl("div", "dl-wait", `🎮 עם ${f.name} – באיזה משחק?`), gEl("p", "bt-note dl-stake", "🪙 המשחקים: על 10 מטבעות – המנצח מקבל 10, המפסיד מפסיד 10\n⚔️ קרב דמויות: על 💎 יהלום – המנצח לוקח 💎 אחד מהחבר (ומקבל גם 🪙 1). אם לכם או לחבר אין יהלומים – אי אפשר לשחק קרב"), msg, src, grid];
             if (c) {   // ⚔️ your character for a battle
                 const chars = gEl("div", "gr-chars");
                 for (const a of duelMine()) {
                     const b = gEl("button", "gr-char" + (a.id === c.id ? " on" : "")), p = gEl("span", "pic");
                     b.type = "button"; b.dataset.id = a.id; b.setAttribute("aria-label", a.name);
                     putPic(p, a); wearGear(p, a.id); b.append(p);
-                    b.onclick = () => { duelChar = a.id; chars.querySelectorAll(".gr-char").forEach(x => x.classList.toggle("on", x === b)); houseBadge(); };
+                    b.onclick = () => { duelChar = a.id; duelGames(); };   // (the ⚔️ button: can this one fight - does it have 💎?)
                     chars.append(b);
                 }
                 parts.push(gEl("p", "bt-note", "⚔️ הדמות שלכם לקרב:"), chars);
@@ -6140,6 +6142,7 @@
         async function duelInvite(p, game, again = false) {
             const c = game === "battle" ? duelMyChar() : null, g = duelGame(game);
             if ((game === "battle" && !c) || duel) return;
+            if (c && battleGems(c.id) === 0) { duelFriend = p; duelMsg = `ל${c.name} אין 💎 – אי אפשר לשחק קרב`; return duelMenu(); }
             clearInterval(duelListTimer);
             const D = duel = { me: "a", id: "", game, toUid: p.uid, names: [playerName, p.name], timers: [], arena: false, over: false };
             const panel = document.getElementById("duel-panel"), secs = gEl("div", "dl-wait"), cancel = gEl("button", "action-btn", "✖️ ביטול");
@@ -6165,7 +6168,7 @@
                 if (d && d.a) D.myUid = d.a;   // (my sign-in id: for two invitations at the same moment, see duelAsk)
                 if (duel !== D || D.arena) return duelData(D, d);
                 if (!d || d.state === "cancel") { duelMsg = "ההזמנה בוטלה"; duel = null; return duelMenu(); }
-                if (d.state === "no") { duelMsg = `${p.name} לא יכול לשחק עכשיו`; D.over = true; return duelMenu(); }   // (D.over: leaving removes it)
+                if (d.state === "no") { duelMsg = d.why === "gems" ? `ל${p.name} אין יהלומים – אי אפשר לשחק קרב` : `${p.name} לא יכול לשחק עכשיו`; D.over = true; return duelMenu(); }   // (D.over: leaving removes it)
                 if (d.state === "play") { D.data = d; duelArena(D, d); }
             });
         }
@@ -6194,6 +6197,11 @@
                 if (v.a < D.myUid) duelAccept(v);
                 return;
             }
+            if (battle && duelMyChar() && !duelMine().some(a => battleGems(a.id) > 0)) {   // ⚔️ no 💎: can't play a battle
+                cloud.duelSet(v.id, { state: "no", why: "gems" }).catch(() => {});
+                return showToast(`⚔️ ${v.aName} הזמין אתכם לקרב, אבל אין לכם 💎 – אי אפשר לשחק קרב`);
+            }
+            if (battle && duelMyChar() && battleGems(duelMyChar().id) === 0) duelChar = duelMine().find(a => battleGems(a.id) > 0).id;
             const busy = (D && D.arena && !D.over) || (battle && !duelMyChar()) || document.querySelector("[data-duel-ask]");
             if (busy) { cloud.duelSet(v.id, { state: "no" }).catch(() => {}); return; }
             const ask = askConfirm((v.again ? `🔁 ${v.aName} רוצה משחק חוזר${battle ? " בקרב דמויות" : " ב" + g.name}! להצטרף?` : `${g.pic} ${v.aName} מזמין אותך ל${battle ? "קרב דמויות" : "משחק " + g.name}! להצטרף?`) + (v.src === "picture" ? `
@@ -6202,7 +6210,7 @@
             bg.dataset.duelAsk = v.id; bg.id = "duel-ask";
             if (battle) {   // ⚔️ which of your characters fights: chosen here (the last one chosen is marked)
                 const c = duelMyChar(), chars = gEl("div", "gr-chars dl-ask-chars"), name = gEl("div", "dl-ask-name", `⚔️ הדמות שלך: ${c.name}`);
-                for (const a of duelMine()) {
+                for (const a of duelMine().filter(a => battleGems(a.id) > 0)) {   // (only one with 💎 can fight)
                     const b = gEl("button", "gr-char" + (a.id === c.id ? " on" : "")), p = gEl("span", "pic");
                     b.type = "button"; b.dataset.id = a.id; b.setAttribute("aria-label", a.name);
                     putPic(p, a); wearGear(p, a.id); b.append(p);
@@ -6220,6 +6228,10 @@
         // join the game the friend invited to (it leaves anything open, also a game you invited them to)
         async function duelAccept(v) {
             const battle = (v.game || "battle") === "battle";
+            if (battle && (!duelMyChar() || battleGems(duelMyChar().id) === 0)) {   // ⚔️ (a rematch after the last 💎 was lost)
+                cloud.duelSet(v.id, { state: "no", why: "gems" }).catch(() => {});
+                duelFriend = { name: v.aName, uid: v.a }; duelMsg = "אין לכם 💎 – אי אפשר לשחק קרב"; return duelMenu();
+            }
             document.querySelectorAll("[data-duel-ask]").forEach(bg => { bg.dataset.gone = "1"; bg.querySelector("[data-cancel]").click(); });
             const mine = { state: "play", bName: playerName || v.bName, bGems: duelGems() };
             if (battle) { const c = duelMyChar(); Object.assign(mine, { bAv: c.id, bLv: battleLv(c.id), bWear: battleSave.wear[c.id] || {} }); }
@@ -6284,7 +6296,7 @@
             D.mc = battle ? D.A : duelMyChar();   // 💎 the character playing for the diamond
             // 🪙 the games are on DUEL_COINS coins; ⚔️ a battle is on a 💎 - unless one of the two has none: then on coins too
             // (both phones know both counts)
-            D.coins = !battle || D.hisGems === 0 || !D.mc || battleGems(D.mc.id) === 0;
+            D.coins = !battle || D.hisGems === 0 || !D.mc || battleGems(D.mc.id) === 0;   // (a battle without 💎 is not started; just in case)
             const stake = gEl("div", "dl-on", !D.coins ? "💎 משחקים על יהלום" : `🪙 משחקים על ${DUEL_COINS} מטבעות${battle ? " (לאחד מכם אין יהלומים)" : ""}`);
             stake.id = "duel-stake"; panel.insertBefore(stake, D.text);
             // 💓 still here: each one marks the game every 3 seconds; no mark from the friend for 15 seconds = they left

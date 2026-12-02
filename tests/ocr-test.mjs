@@ -3447,6 +3447,16 @@ async function testDuel() {
   check(await until(p2, () => document.querySelector('#duel-ask') && document.querySelector('#duel-ask').textContent.includes('נועה רוצה משחק חוזר')), 'the friend is asked: a rematch');
   await p2.click('#duel-ask [data-cancel]');
   check(await until(p1, () => document.querySelector('.dl-msg') && document.querySelector('#duel-games')), 'a "no" to the rematch: back at the games with the same friend');
+  // ⚔️ a battle is on a 💎: without one (you or the friend) it can't be played
+  await p1.evaluate(() => { battleSave.gems.dog = 0; duelGames(); });
+  const nb = await p1.$eval('[data-game="battle"]', b => ({ d: b.disabled, t: b.textContent }));
+  check(nb.d && nb.t.includes('אין 💎') && nb.t.includes('אי אפשר'), `your character has no 💎: the battle can't be chosen, and it says why (${nb.t})`);
+  await p1.evaluate(() => { battleSave.gems.dog = 2; duelGames(); });
+  const g2 = await p2.evaluate(() => { const g = { ...battleSave.gems }; battleSave.gems.dog = 0; battleSave.gems.dragon = 0; return g; });
+  await p1.click('[data-game="battle"]');
+  check(await until(p1, () => document.querySelector('.dl-msg') && document.querySelector('.dl-msg').textContent.includes('אין יהלומים') && document.querySelector('#duel-games'), null, 8000)
+    && !(await p2.$('#duel-ask')), 'the friend has no 💎: no battle - the one who invited is told it cannot be played because of that');
+  await p2.evaluate(g => { battleSave.gems = { ...battleSave.gems, ...g }; }, g2);
   // 🃏 memory: one board, in turns; a pair = a point and another turn, not a pair = the friend's turn
   await p1.click('[data-game="memory"]');
   await until(p2, () => document.querySelector('#duel-ask'));
