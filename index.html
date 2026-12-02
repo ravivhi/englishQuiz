@@ -6119,7 +6119,7 @@
             }
             const back = gEl("button", "action-btn", "👥 חבר אחר"); back.type = "button"; back.id = "duel-other";
             back.onclick = () => { duelFriend = null; duelMenu(); };
-            const parts = [gEl("div", "dl-wait", `🎮 עם ${f.name} – באיזה משחק?`), gEl("p", "bt-note dl-stake", "💎 משחקים על יהלומים, לא על מטבעות: המנצח לוקח 💎 אחד מהחבר (ומקבל גם 🪙 1)\nלאחד מכם אין יהלומים? אפשר להזמין בכל זאת – אז אף אחד לא מקבל יהלומים, והמשחק על 🪙 10 מטבעות: המנצח מקבל 10, המפסיד מפסיד 10"), msg, src, grid];
+            const parts = [gEl("div", "dl-wait", `🎮 עם ${f.name} – באיזה משחק?`), gEl("p", "bt-note dl-stake", "🪙 המשחקים: על 10 מטבעות – המנצח מקבל 10, המפסיד מפסיד 10\n⚔️ קרב דמויות: על 💎 יהלום – המנצח לוקח 💎 אחד מהחבר (ומקבל גם 🪙 1). לאחד מכם אין יהלומים? אפשר בכל זאת, ואז גם הקרב על 10 מטבעות"), msg, src, grid];
             if (c) {   // ⚔️ your character for a battle
                 const chars = gEl("div", "gr-chars");
                 for (const a of duelMine()) {
@@ -6273,8 +6273,7 @@
                 const board = gEl("div", "dl-board"); board.id = "duel-board";
                 D.side = [0, 1].map(k => {
                     const box = gEl("div", "dl-side " + (k ? "foe" : "me")), sc = gEl("div", "dl-sc", "0");
-                    const gm = k ? D.hisGems : (duelMyChar() ? battleGems(duelMyChar().id) : 0);
-                    box.append(gEl("div", "dl-who", (k ? "🔴 " : "🔵 ") + D.names[k]), sc, gEl("div", "dl-gems", gm == null ? "" : `💎 ${gm}`));
+                    box.append(gEl("div", "dl-who", (k ? "🔴 " : "🔵 ") + D.names[k]), sc);   // (the games are on coins: no 💎 here)
                     board.append(box);
                     return { box, sc };
                 });
@@ -6283,9 +6282,10 @@
                 D.text.textContent = `${duelGame(D.game).pic} ${duelGame(D.game).name}: ${D.names[0]} נגד ${D.names[1]}! ${D.game === "memory" ? "מי שמוצא יותר זוגות מנצח" : `הראשון ל־${DUEL_WIN_PTS} נקודות מנצח`}`;
             }
             D.mc = battle ? D.A : duelMyChar();   // 💎 the character playing for the diamond
-            // 🪙 one of the two has no 💎: no diamonds this time, the game is on DUEL_COINS coins (both phones know both counts)
-            D.coins = D.hisGems === 0 || !D.mc || battleGems(D.mc.id) === 0;
-            const stake = gEl("div", "dl-on", D.coins ? `🪙 משחקים על ${DUEL_COINS} מטבעות (לאחד מכם אין יהלומים)` : "💎 משחקים על יהלום");
+            // 🪙 the games are on DUEL_COINS coins; ⚔️ a battle is on a 💎 - unless one of the two has none: then on coins too
+            // (both phones know both counts)
+            D.coins = !battle || D.hisGems === 0 || !D.mc || battleGems(D.mc.id) === 0;
+            const stake = gEl("div", "dl-on", !D.coins ? "💎 משחקים על יהלום" : `🪙 משחקים על ${DUEL_COINS} מטבעות${battle ? " (לאחד מכם אין יהלומים)" : ""}`);
             stake.id = "duel-stake"; panel.insertBefore(stake, D.text);
             // 💓 still here: each one marks the game every 3 seconds; no mark from the friend for 15 seconds = they left
             const beat = () => {
@@ -6534,6 +6534,7 @@
                 D.ans.dataset.done = "1"; D.tfill.getAnimations().forEach(a => a.pause());
                 [...D.ans.children].forEach(b => { b.disabled = true; if (b.textContent === r.ans) b.classList.add("correct"); else if (b.classList.contains("picked")) b.classList.add("wrong"); });
             }
+            if (D.game === "picture" && r.ans) sayAuto("picture", [r.ans]);   // 🖼️ the answer is read aloud once the round is over
             const wait = ms => new Promise(f => D.timers.push(setTimeout(f, ms)));
             const by = res.by === my ? 0 : 1;
             if (from < 0) { D.text.textContent = "אף אחד לא ענה – אין נקודה"; await wait(1200); }
