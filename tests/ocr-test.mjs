@@ -2499,6 +2499,8 @@ async function testHistory() {
   await page.evaluate(() => showHome());
   const [du, hi] = await Promise.all(['home-duel', 'home-history'].map(id => page.$eval('#' + id, b => b.getBoundingClientRect().toJSON())));
   check(Math.abs(du.top - hi.top) < 2 && hi.width > 60 && du.width > hi.width && hi.right <= 360, 'the home screen: a 📅 square next to the 🆚 one');
+  const gr = await page.$eval('#home-grid', g => { const r = g.getBoundingClientRect(), p = g.parentElement.getBoundingClientRect(); return { over: g.scrollWidth - g.clientWidth, l: r.left - p.left, r: p.right - r.right }; });
+  check(gr.over <= 0 && Math.abs(gr.l - gr.r) < 2, `the squares are in the middle, not wider than the screen (${JSON.stringify(gr)})`);
   await page.click('#home-history');
   check((await shown('history-screen')) && !(await shown('home-screen')) && (await page.$eval('#history-body', e => e.textContent)).includes('עוד אין'), 'nothing yet: the page says so');
   await page.click('#history-back');
