@@ -503,6 +503,7 @@
         .dl-side.turn { box-shadow: 0 0 0 3px #f6e05e; }
         .dl-mem { grid-template-columns: repeat(4, 1fr); gap: 6px; } .dl-mem .mem-card { min-height: 58px; font-size: 0.95rem; }
         .dl-mem .mem-card:disabled { cursor: default; } .dl-mem .mem-card.done { background: #f0fff4; border-color: #68d391; }
+        .dl-on { text-align: center; font-weight: bold; color: #2b6cb0; font-size: 0.9rem; margin: 2px 0; }
         .dl-gems { font-size: 0.85rem; font-weight: bold; color: #2b6cb0; }
         .dl-ask-name { font-weight: bold; color: #2d3748; margin-bottom: 4px; }
         .dl-ask-chars { margin: 0 0 14px; justify-content: center; }
@@ -6026,6 +6027,16 @@
             if (!mine.some(a => a.id === duelChar)) duelChar = mine.some(a => a.id === shop.avatar) ? shop.avatar : mine[0]?.id || null;
             return SHOP_AVATARS.find(a => a.id === duelChar) || null;
         }
+        const DUEL_COINS = 10;
+        // 🪙 lost a game on coins: DUEL_COINS off the points (as many as there are); returns its line for the result
+        function duelPay() {
+            const n = Math.min(DUEL_COINS, grandTotal);
+            if (!n) return "🪙 לא היו לכם מטבעות – לא הפסדתם כלום";
+            grandTotal -= n;
+            try { localStorage.setItem(TOTAL_KEY, String(grandTotal)); } catch (e) {} window.cloud && cloud.sync();
+            showGrandTotal();
+            return `🪙 −${n} מטבעות (⭐ ${grandTotal})`;
+        }
         const duelGems = () => { const c = duelMyChar(); return c ? battleGems(c.id) : 0; };   // 💎 at stake: the character in play's diamonds
         const duelOk = () => window.cloud && cloud.duelInvite && cloud.duelWatch;
         const duelShown = () => shownEl("house-screen") && houseView === "duel";
@@ -6043,7 +6054,8 @@
             else if (D.arena) {   // left in the middle: the friend wins (a battle: yours loses a 🏆, as in a lost battle)
                 set({ state: "left", left: D.me });
                 if (D.A) { battleSave.lv[D.A.id] = battleLv(D.A.id); battleSave.wins[D.A.id] = Math.max(0, battleWins(D.A.id) - 1); saveBattle(); }
-                if (D.mc && battleGems(D.mc.id) > 0) { battleSave.gems[D.mc.id] = battleGems(D.mc.id) - 1; saveBattle(); }   // (and its 💎 goes to the friend)
+                if (D.coins) duelPay();   // (and its 🪙 / 💎 go to the friend)
+                else if (D.mc && battleGems(D.mc.id) > 0) { battleSave.gems[D.mc.id] = battleGems(D.mc.id) - 1; saveBattle(); }
             }
             else if (D.me === "a" && D.id) cloud.duelDelete(D.id).catch(() => {});   // (its question on the friend's phone goes away)
         }
@@ -6107,7 +6119,7 @@
             }
             const back = gEl("button", "action-btn", "👥 חבר אחר"); back.type = "button"; back.id = "duel-other";
             back.onclick = () => { duelFriend = null; duelMenu(); };
-            const parts = [gEl("div", "dl-wait", `🎮 עם ${f.name} – באיזה משחק?`), gEl("p", "bt-note dl-stake", "💎 משחקים על יהלום: המנצח לוקח 💎 אחד מהחבר\nאין לכם יהלומים? אפשר לשחק בכל זאת – לא מפסידים כלום"), msg, src, grid];
+            const parts = [gEl("div", "dl-wait", `🎮 עם ${f.name} – באיזה משחק?`), gEl("p", "bt-note dl-stake", "💎 משחקים על יהלומים, לא על מטבעות: המנצח לוקח 💎 אחד מהחבר (ומקבל גם 🪙 1)\nלאחד מכם אין יהלומים? אפשר להזמין בכל זאת – אז אף אחד לא מקבל יהלומים, והמשחק על 🪙 10 מטבעות: המנצח מקבל 10, המפסיד מפסיד 10"), msg, src, grid];
             if (c) {   // ⚔️ your character for a battle
                 const chars = gEl("div", "gr-chars");
                 for (const a of duelMine()) {
@@ -6271,6 +6283,10 @@
                 D.text.textContent = `${duelGame(D.game).pic} ${duelGame(D.game).name}: ${D.names[0]} נגד ${D.names[1]}! ${D.game === "memory" ? "מי שמוצא יותר זוגות מנצח" : `הראשון ל־${DUEL_WIN_PTS} נקודות מנצח`}`;
             }
             D.mc = battle ? D.A : duelMyChar();   // 💎 the character playing for the diamond
+            // 🪙 one of the two has no 💎: no diamonds this time, the game is on DUEL_COINS coins (both phones know both counts)
+            D.coins = D.hisGems === 0 || !D.mc || battleGems(D.mc.id) === 0;
+            const stake = gEl("div", "dl-on", D.coins ? `🪙 משחקים על ${DUEL_COINS} מטבעות (לאחד מכם אין יהלומים)` : "💎 משחקים על יהלום");
+            stake.id = "duel-stake"; panel.insertBefore(stake, D.text);
             // 💓 still here: each one marks the game every 3 seconds; no mark from the friend for 15 seconds = they left
             const beat = () => {
                 if (duel !== D || D.over) return clearInterval(D.hb);
@@ -6386,7 +6402,13 @@
                 D.memTurnN = m.turn + m.n;
                 fill.animate([{ width: "100%" }, { width: "0%" }], { duration: DUEL_TURN_MS, fill: "forwards" });
             } else fill.style.width = "0%";
-            D.q.replaceChildren(timer, grid);
+            const list = gEl("div", "mem-list");   // every word and its meaning, as in the game alone
+            for (const c of m.cards) if (c.en) {
+                const he = m.cards.find(x => !x.en && x.k === c.k), row = gEl("div", "mem-pair"), en = gEl("span", "mem-en", c.t); en.dir = "ltr";
+                row.append(en, gEl("span", "", " – "), gEl("span", "mem-he", he ? he.t : "")); list.append(row);
+            }
+            list.id = "duel-mem-list";
+            D.q.replaceChildren(timer, list, grid);
         }
         // (the one who invited) who won the round: the first answer (the faster one, if both came): right = its player, wrong = the other
         function duelResolve(D, n) {
@@ -6568,8 +6590,12 @@
                 lines.push(`${A.name} הפסיד: 🏆 −1 (${battleWins(A.id)})`);
             }
             // 💎 played for a diamond: the winner takes 1 from the friend (a friend with none: nothing to take); the one who lost gives 1 (none: loses nothing)
+            // 🪙 (one of the two had no 💎): for DUEL_COINS coins instead - the winner gets them, the one who lost loses them (as many as they have)
             const mc = D.mc;
-            if (win && mc) {
+            if (D.coins) {
+                if (win) { pendingCoins += DUEL_COINS; savePending(); collectCoins(); lines.push(`🪙 +${DUEL_COINS} מטבעות מ${D.names[1]} (⭐ ${grandTotal})`); }
+                else if (how === 2) lines.push(duelPay());
+            } else if (win && mc) {
                 if (D.hisGems === 0) lines.push(`💎 ל${D.names[1]} אין יהלומים – אין מה לקחת`);
                 else { battleSave.gems[mc.id] = battleGems(mc.id) + 1; saveBattle(); lines.push(`💎 +1 מ${D.names[1]} (ל${mc.name} יש ${battleGems(mc.id)})`); }
             } else if (how === 2 && mc) {
@@ -6577,7 +6603,7 @@
                 else lines.push("💎 לא היו לכם יהלומים – לא הפסדתם כלום");
             }
             if (battle && mc) s[0].hpEl.textContent = `💎${battleGems(mc.id)}`;
-            if (win) lines.push(winCoin());
+            if (win && !D.coins) lines.push(winCoin());
             houseBadge();
             D.text.textContent = lines[0];
             const res = gEl("div", "bt-end", lines.join("\n")); res.id = "duel-result";

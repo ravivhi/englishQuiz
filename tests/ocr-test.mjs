@@ -3353,6 +3353,7 @@ async function testDuel() {
   await p1.evaluate(() => { battleSave.wands.dog = 1; });   // (a potion, to try it in a battle with a friend)
   let id = Object.keys(store).find(k => store[k].state === 'play');
   check(store[id].bAv === 'dog' && await p2.evaluate(() => duel.A.id) === 'dog', 'the character chosen in the invitation is the one that fights');
+  check((await p1.$eval('#duel-stake', e => e.textContent)).includes('💎') && (await p1.$eval('#duel-panel', e => e.textContent)).length > 0, 'both have 💎: the game is on a 💎');
   const round = n => Promise.all(pages.map(pg => until(pg, n => window.duel && duel.round2 >= n && document.querySelectorAll('#duel-panel .pk-move').length >= 2, n, 9000)));
   const click = (pg, t) => pg.evaluate(t => [...document.querySelectorAll('#duel-panel .pk-move')].find(b => b.textContent === t).click(), t);
   // ⌛ nobody answers in 15 seconds: no point
@@ -3406,6 +3407,9 @@ async function testDuel() {
   check(await until(p2, () => document.querySelector('#duel-ask') && document.querySelector('#duel-ask').textContent.includes('נכון או לא') && document.querySelector('#duel-ask').textContent.includes('📷')), 'the invitation says which game (and that the words are from a photo)');
   await p2.click('#duel-ask [data-ok]');
   check(await inArena(p1, '#duel-board') && await inArena(p2, '#duel-board'), 'a game: both phones show the scoreboard');
+  const stk = await Promise.all(pages.map(pg => pg.$eval('#duel-stake', e => e.textContent)));
+  check(stk.every(x => x.includes('🪙') && x.includes('10')), `the friend has no 💎: both see the game is on 🪙 10 coins (${stk.join(' / ')})`);
+  await p2.evaluate(() => { grandTotal = 25; localStorage.setItem('englishquiz-total-points', '25'); });
   id = Object.keys(store).find(k => store[k].state === 'play');
   for (let n = 1; n <= 5; n++) {
     await round(n);
@@ -3422,8 +3426,9 @@ async function testDuel() {
     `first to 5 points wins (${res.join(' / ').replace(/\n/g, ' ')})`);
   check(await p1.evaluate(() => battleWins('dog')) === 1, 'a game doesn\'t change the characters\' 🏆');
   const gm = await p1.evaluate(() => ({ g: battleGems('dog'), t: grandTotal, badge: document.getElementById('house-stars').textContent }));
-  check(res[0].includes('אין יהלומים') && res[0].includes('🪙 +1') && res[1].includes('לא הפסדתם כלום') && !res[1].includes('🪙') && gm.g === gm0 + 1 && gm.t === g0 + 2,
-    `a friend with no 💎 can play: the winner takes none, the one who lost loses none; the coin still (${gm0} → ${gm.g}, ⭐ ${g0} → ${gm.t})`);
+  const t2 = await p2.evaluate(() => grandTotal);
+  check(res[0].includes('🪙 +10') && !res[0].includes('💎') && res[1].includes('🪙 −10') && !res[1].includes('💎') && gm.g === gm0 + 1 && gm.t === g0 + 11 && t2 === 15,
+    `on coins: no 💎 for anyone; the winner gets 🪙 10, the one who lost loses 10 (💎 ${gm0} → ${gm.g}, ⭐ ${g0} → ${gm.t}; the friend 25 → ${t2})`);
   check(gm.badge === `💎 ${gm.g}`, `the badge at the top shows the character's 💎, not the ⭐ (${gm.badge})`);
   // 🔁 a rematch, both asking at the same moment: one game, the same one
   await Promise.all([p1.click('#duel-rematch'), p2.click('#duel-rematch')]);
@@ -3449,6 +3454,8 @@ async function testDuel() {
   check(await inArena(p1, '#duel-mem') && await inArena(p2, '#duel-mem'), 'memory: both phones show the same board of cards');
   id = Object.keys(store).find(k => store[k].state === 'play');
   const M = () => store[id].mem, P = M().cards.length / 2;
+  const ml = await p2.$$eval('#duel-mem-list .mem-pair', rs => rs.map(x => x.textContent));
+  check(ml.length === 5 && ml.every(x => x.includes(' – ')), `memory with a friend: the words and their meanings are written above the cards, as in the game alone (${ml.join(', ')})`);
   check(P === 5 && M().cards.filter(c => c.en).length === P, `an odd number of pairs (5 photo words: 5 pairs), each an English word and its meaning (${P})`);
   const flip = async (pg, i) => {
     await until(pg, i => { const b = document.querySelector(`#duel-mem [data-i="${i}"]`); return b && !b.disabled; }, i, 5000);
