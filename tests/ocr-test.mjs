@@ -2330,10 +2330,17 @@ async function testFire() {
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('englishquiz-daily-streak')));
 
   check((await fire()) === '🔥 1' && (await page.evaluate(() => { openShop(); const t = document.getElementById('shop-fire').textContent; showStart(); return t; })) === '🔥 × 1', 'before playing the first day already shows 🔥 1 (main screen and shop)');
+  await page.evaluate(() => { if (!shop.owned.includes('dog')) shop.owned.push('dog'); shop.avatar = 'dog'; saveShop(); applyShop(); });
+  const gift = () => page.evaluate(() => ({ gift: document.getElementById('day-gift')?.innerText || '', gems: battleGems('dog'), coins: grandTotal + pendingCoins }));
+  const g0 = await gift();
   let r = await finishQuiz();
+  let g1 = await gift();
   check(r.points === 6 && r.badges.length === 1 && r.badges[0].includes('יום ראשון') && (await fire()) === '🔥 1', `the first quiz of the day: 🔥 1 (${r.badges.join(' | ')})`);
+  check(g1.gift.includes('💎 +1') && g1.gift.includes('🪙 +1') && g1.gems === g0.gems + 1 && g1.coins >= g0.coins + 1, `🎁 the first quiz of the day: 💎 +1 to the character in use and 🪙 +1 (${g1.gift}; 💎 ${g0.gems} → ${g1.gems})`);
   r = await finishQuiz();
+  const g2 = await gift();
   check(r.badges.length === 0 && (await fire()) === '🔥 1' && (await saved()).days === 1, 'another quiz the same day adds nothing');
+  check(!g2.gift && g2.gems === g1.gems, 'the 🎁 comes only with the first quiz of the day');
   for (let d = 1; d <= 8; d++) { await setDay(d); r = await finishQuiz(); }
   const shopRow = () => page.evaluate(() => { openShop(); const o = { n: document.getElementById('shop-fire').textContent, info: document.getElementById('fire-info').textContent }; showStart(); return o; });
   let sr = await shopRow();
@@ -2388,6 +2395,17 @@ async function testFire() {
   check(q && q.level === 2 && q.index === 2, `its button opens the first topic not passed yet in the easiest level that has one (level 1 all green: level 2, topic 3) (${JSON.stringify(q)})`);
   await page.reload({ waitUntil: 'load' }); await new Promise(res => setTimeout(res, 2200));
   check(!(await page.$('[data-dialog]')), 'it comes once a day');
+  // from another page (the shop): the quiz opens on its own page, the shop does not stay on the screen
+  await page.evaluate(() => { localStorage.setItem('englishquiz-fire-ask', '2000-01-01'); daily = { last: yesterdayStr(), days: 5 }; leaveToMenu(); openShop(); fireReminder(); });
+  await page.waitForSelector('[data-dialog] [data-ok]', { timeout: 5000 }).catch(() => {});
+  await page.click('[data-dialog] [data-ok]');
+  await page.waitForFunction(() => stepQuiz && getComputedStyle(document.getElementById('game-screen')).display !== 'none', { timeout: 5000 }).catch(() => {});
+  const vis = await page.evaluate(() => [...document.querySelectorAll('body > div[id$="-screen"], #app > div[id$="-screen"], [id$="-screen"]')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.id));
+  check(vis.includes('game-screen') && !vis.includes('shop-screen') && !vis.includes('start-screen'), `the reminder's quiz from the shop: only the quiz page is shown (${vis.join(', ')})`);
+  await page.evaluate(() => { localStorage.setItem('englishquiz-fire-ask', '2000-01-01'); leaveToMenu(); showHouse(); battleOn = true; fireReminder(); battleOn = false; });
+  await new Promise(res => setTimeout(res, 300));
+  check(!(await page.$('[data-dialog]')), 'no reminder in the middle of a battle');
+  await page.evaluate(() => { leaveToMenu(); localStorage.setItem('englishquiz-fire-ask', dayStr()); });
   await page.evaluate(() => { localStorage.setItem('englishquiz-fire-ask', '2000-01-01'); daily = { last: dayStr(), days: 6 }; localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); localStorage.setItem('englishquiz-session', 'null'); });
   await page.reload({ waitUntil: 'load' }); await new Promise(res => setTimeout(res, 2200));
   check(!(await page.$('[data-dialog]')), 'not on a day a quiz was already done');
@@ -3307,7 +3325,7 @@ async function testDuel() {
   check(fav.t === await p1.evaluate(() => SHOP_AVATARS.find(a => a.id === 'robot').name) && (fav.img || fav.txt), `the friend's character is shown next to their name (${JSON.stringify(fav)})`);
   await p1.click('#duel-friends .dl-go');
   const games = await p1.$$eval('#duel-games .dl-game', bs => bs.map(b => b.dataset.game + (b.disabled ? '-' : '')).join());
-  check(games === 'battle,listen,truefalse,picture,missing' && (await p1.$eval('#duel-panel', e => e.textContent)).includes('עם דני'),
+  check(games === 'battle,listen,truefalse,picture,missing,memory' && (await p1.$eval('#duel-panel', e => e.textContent)).includes('עם דני'),
     `a friend chosen: the games to play with them (${games})`);
   // ✖️ a "no"
   await p1.click('[data-game="battle"]');
@@ -3424,6 +3442,45 @@ async function testDuel() {
   check(await until(p2, () => document.querySelector('#duel-ask') && document.querySelector('#duel-ask').textContent.includes('נועה רוצה משחק חוזר')), 'the friend is asked: a rematch');
   await p2.click('#duel-ask [data-cancel]');
   check(await until(p1, () => document.querySelector('.dl-msg') && document.querySelector('#duel-games')), 'a "no" to the rematch: back at the games with the same friend');
+  // 🃏 memory: one board, in turns; a pair = a point and another turn, not a pair = the friend's turn
+  await p1.click('[data-game="memory"]');
+  await until(p2, () => document.querySelector('#duel-ask'));
+  await p2.click('#duel-ask [data-ok]');
+  check(await inArena(p1, '#duel-mem') && await inArena(p2, '#duel-mem'), 'memory: both phones show the same board of cards');
+  id = Object.keys(store).find(k => store[k].state === 'play');
+  const M = () => store[id].mem, P = M().cards.length / 2;
+  check(P === 5 && M().cards.filter(c => c.en).length === P, `an odd number of pairs (5 photo words: 5 pairs), each an English word and its meaning (${P})`);
+  const flip = async (pg, i) => {
+    await until(pg, i => { const b = document.querySelector(`#duel-mem [data-i="${i}"]`); return b && !b.disabled; }, i, 5000);
+    await pg.click(`#duel-mem [data-i="${i}"]`);
+    await until(pg, i => duel.data.mem.open.includes(i), i, 5000);
+  };
+  const who = () => M().turn === 'a' ? [p1, p2] : [p2, p1];
+  let [tp, op] = who(), t0m = M().turn;
+  const en = await Promise.all([tp, op].map(pg => pg.$$eval('#duel-mem .mem-card', bs => bs.filter(b => !b.disabled).length)));
+  check(en[0] === 2 * P && en[1] === 0 && await tp.$eval('.dl-side.me', e => e.classList.contains('turn')) && await op.$eval('.dl-side.foe', e => e.classList.contains('turn')),
+    `only the one whose turn it is can turn cards, both see whose turn it is (${en.join(' / ')})`);
+  // not a pair: the turn passes
+  const cs = M().cards, c0 = 0, b0 = cs.findIndex(c => c.k !== cs[0].k);
+  await flip(tp, c0);
+  check(await until(op, t => [...document.querySelectorAll('#duel-mem .mem-card.open')].some(b => b.textContent === t), cs[c0].t, 4000), `a turned card shows on the friend's phone too (${cs[c0].t})`);
+  await flip(tp, b0);
+  check(await until(p1, t => duel.data.mem.turn !== t && duel.data.mem.open.length === 0, t0m, 5000) && (store[id].sa || 0) + (store[id].sb || 0) === 0, "not a pair: the cards turn back and it is the friend's turn, no point");
+  // pairs: a point each and another turn, until more than half the pairs
+  [tp, op] = who();
+  const pts0 = M().turn, nm = pts0 === 'a' ? 'נועה' : 'דני';
+  for (let k = 0; k < 3; k++) {
+    const pair = M().cards.map((c, i) => [c, i]).filter(([c]) => c.k === k).map(([, i]) => i), n0 = M().n;
+    await flip(tp, pair[0]); await flip(tp, pair[1]);
+    await until(p1, n0 => duel.data.mem.n >= n0 + 3, n0, 5000);
+    if (k === 0) check(store[id]['s' + pts0] === 1 && M().turn === pts0 && M().done.length === 2 && await until(op, () => document.querySelectorAll('#duel-mem .mem-card.done').length === 2, null, 3000),
+      `a pair: a point, it stays found on both phones, and the same player turns again (${store[id].sa}:${store[id].sb})`);
+  }
+  res = await Promise.all(pages.map(pg => until(pg, () => document.querySelector('#duel-result'), null, 10000).then(() => pg.$eval('#duel-result', e => e.textContent).catch(() => ''))));
+  check(store[id].state === 'end' && store[id].win === pts0 && res.every(t => t.includes(nm + ' ניצח')) && res.some(t => t.includes('3 : 0')),
+    `more than half the pairs (3 of 5) wins (${res.join(' / ').replace(/\n/g, ' ')})`);
+  await p1.click('#duel-again');
+  await until(p1, () => document.querySelector('#duel-games'));
   // 👂 listening
   await p1.click('[data-game="listen"]');
   await until(p2, () => document.querySelector('#duel-ask'));

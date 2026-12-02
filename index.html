@@ -500,6 +500,9 @@
         .dl-he { font-size: 1.3rem; font-weight: bold; color: #2b6cb0; }
         .dl-miss { letter-spacing: 4px; }
         .pk-moves.dl-two { grid-template-columns: 1fr 1fr; }
+        .dl-side.turn { box-shadow: 0 0 0 3px #f6e05e; }
+        .dl-mem { grid-template-columns: repeat(4, 1fr); gap: 6px; } .dl-mem .mem-card { min-height: 58px; font-size: 0.95rem; }
+        .dl-mem .mem-card:disabled { cursor: default; } .dl-mem .mem-card.done { background: #f0fff4; border-color: #68d391; }
         .dl-gems { font-size: 0.85rem; font-weight: bold; color: #2b6cb0; }
         .dl-ask-name { font-weight: bold; color: #2d3748; margin-bottom: 4px; }
         .dl-ask-chars { margin: 0 0 14px; justify-content: center; }
@@ -1561,6 +1564,13 @@
             showToast(missed === 1 ? `🧊 יום בלי בוחן: השתמשנו בקוביית קרח, ו-🔥 ${daily.days} ימים ברצף נשמרו!` : `🧊 ${missed} ימים בלי בוחן: השתמשנו ב-${missed} קוביות קרח, ו-🔥 ${daily.days} ימים ברצף נשמרו!`, 4500);
             return missed;
         }
+        // 🎁 the first quiz finished in a day: +1 💎 to the character in use (none: only the coin) and +1 🪙; returns its line
+        function dayGift() {
+            const c = shop.owned.includes(shop.avatar) ? SHOP_AVATARS.find(a => a.id === shop.avatar) : null;
+            pendingCoins += 1; savePending(); collectCoins();
+            if (c) { battleSave.gems[c.id] = battleGems(c.id) + 1; saveBattle(); showWands(); }
+            return `🎁 הבוחן הראשון היום: ${c ? `💎 +1 ל${c.name} · ` : ""}🪙 +1`;
+        }
         // called when a quiz is finished: returns true if today was just added
         function countDailyPlay() {
             useIce();
@@ -1580,6 +1590,7 @@
             let asked = ""; try { asked = localStorage.getItem(FIRE_ASK_KEY) || ""; } catch (e) {}
             if (asked === today || document.querySelector("[data-dialog]")) return;
             if (["game-screen", "learn-screen", "summary-screen"].some(shownEl)) return;   // not in the middle of something
+            if ((shownEl("games-screen") && curGame) || (shownEl("house-screen") && (duel || battleOn))) return;
             try { localStorage.setItem(FIRE_ASK_KEY, today); } catch (e) {}
             const n = daily.last === yesterdayStr() ? daily.days : 0;
             askConfirm(n ? `🔥 יש לכם ${n} ${n === 1 ? "יום" : "ימים"} ברצף! עשו היום בוחן כדי להמשיך את הרצף`
@@ -1594,10 +1605,10 @@
                 const marks = done(lv), i = learnSteps(words).findIndex((st, k) => !marks.has(k));
                 if (i < 0) continue;
                 document.getElementById("level-select").value = String(lv); saveLevel();
-                setMode("category");
+                leaveToMenu(); setMode("category");   // (the page it was on closes: the quiz is the only thing on the screen)
                 return quizStep(lv, i);
             }
-            setMode("category"); quizStep(1, 0);
+            leaveToMenu(); setMode("category"); quizStep(1, 0);
         }
         function showDaily() {
             useIce();
@@ -1822,6 +1833,9 @@
             totalScore = Math.max(0, totalScore);
             // 🔥 a day of playing; from 10 days in a row the quiz's points are doubled
             if (countDailyPlay()) {
+                const gift = dayGift(), g = document.createElement("div");   // 🎁 the first quiz of the day
+                g.className = "bonus-badge"; g.id = "day-gift"; g.innerText = gift;
+                bonusContainer.appendChild(g);
                 const b = document.createElement("div");
                 b.className = "bonus-badge fire-badge";
                 const n = dailyDays();
@@ -6003,6 +6017,7 @@
             { id: "truefalse", pic: "⚡", name: "נכון או לא?", desc: "הפירוש נכון?", ok: w => w.he.length <= 22 },
             { id: "picture", pic: "🖼️", name: "מה בתמונה?", desc: "רואים תמונה ובוחרים מילה", ok: w => !!w.pic && /^[a-z][a-z' -]{1,14}$/i.test(w.en) },
             { id: "missing", pic: "🧩", name: "אות חסרה", desc: "איזו אות חסרה במילה?", ok: w => /^[a-z]{3,8}$/i.test(w.en) },
+            { id: "memory", pic: "🃏", name: "זיכרון", desc: "בתורות: הופכים 2 קלפים, זוג = נקודה ועוד תור", ok: w => w.en.length <= 9 && w.he.length <= 14 },
         ];
         const duelGame = id => DUEL_GAMES.find(g => g.id === id) || DUEL_GAMES[0];
         var duel = null, duelChar = null, duelJoin = null, duelMsg = "", duelFriend = null, duelListTimer = 0;   // (var: leaving a page can ask before this line has run)
@@ -6022,7 +6037,7 @@
             const D = duel;
             if (!D) return;
             duel = null;
-            D.timers.forEach(clearTimeout); clearInterval(D.hb);
+            D.timers.forEach(clearTimeout); clearInterval(D.hb); clearTimeout(D.memTimer);
             try { D.unsub && D.unsub(); } catch (e) {}
             try { speechSynthesis.cancel(); } catch (e) {}
             const set = p => cloud.duelSet(D.id, p).catch(() => {});
@@ -6255,7 +6270,7 @@
                 });
                 board.insertBefore(gEl("div", "dl-vs", duelGame(D.game).pic), board.children[1]);
                 panel.replaceChildren(board, D.text, D.q);
-                D.text.textContent = `${duelGame(D.game).pic} ${duelGame(D.game).name}: ${D.names[0]} נגד ${D.names[1]}! הראשון ל־${DUEL_WIN_PTS} נקודות מנצח`;
+                D.text.textContent = `${duelGame(D.game).pic} ${duelGame(D.game).name}: ${D.names[0]} נגד ${D.names[1]}! ${D.game === "memory" ? "מי שמוצא יותר זוגות מנצח" : `הראשון ל־${DUEL_WIN_PTS} נקודות מנצח`}`;
             }
             D.mc = battle ? D.A : duelMyChar();   // 💎 the character playing for the diamond
             // 💓 still here: each one marks the game every 3 seconds; no mark from the friend for 15 seconds = they left
@@ -6277,6 +6292,7 @@
             D.words = shuffle(pool);
             if (duel !== D) return;
             if (D.words.length < 4) { duelSet(D, { state: "left", left: "a" }); return duelEnd(D, -1, "לא נמצאו מילים למשחק"); }
+            if (D.game === "memory") return D.timers.push(setTimeout(() => duelMemStart(D), 1300));
             D.timers.push(setTimeout(() => duelRound(D), 1300));
         }
         function duelShowLead(D) {
@@ -6304,6 +6320,75 @@
             } else r = { en: w.en, ans: w.he, opts: shuffle([w.he, ...others(x => x.he, 3)]) };
             duelSet(D, { r: { n, ...r } });
             D.timers.push(setTimeout(() => duelResolve(D, n), DUEL_TURN_MS + 1500));   // (a slow phone gets a little more time to send its answer)
+        }
+        // 🃏 memory with a friend: one board for both; in turns, the one whose turn it is turns 2 cards (an English word and
+        // its meaning are a pair). A pair = a point and another turn; not a pair = the friend's turn. An odd number of pairs
+        // (up to 7), so more than half wins (no tie). 15 seconds a turn, or it passes to the friend.
+        // The cloud keeps mem: { cards: [{ k: pair, t: text, en }], done: [found cards], open: [turned now], turn: "a"/"b", n: moves }
+        function duelMemStart(D) {
+            if (duel !== D || D.over) return;
+            let P = Math.min(7, D.words.length); if (P % 2 === 0) P--;
+            const cards = shuffle(D.words.slice(0, P).flatMap((w, k) => [{ k, t: w.en, en: true }, { k, t: w.he, en: false }]));
+            duelSet(D, { mem: { cards, done: [], open: [], turn: Math.random() < 0.5 ? "a" : "b", n: 1 }, sa: 0, sb: 0 });
+        }
+        // (the one who invited) after each change: 2 turned = a pair or not (a moment to look); nothing done in a turn = it passes
+        function duelMemHost(D, m) {
+            if (duel !== D || D.over || D.memSeen === m.n) return;
+            D.memSeen = m.n;
+            clearTimeout(D.memTimer);
+            if (m.open.length === 2) return void (D.memTimer = setTimeout(() => {
+                if (duel !== D || D.over || D.data.mem.n !== m.n) return;
+                const d = D.data, [i, j] = m.open, pair = m.cards[i].k === m.cards[j].k, half = (m.cards.length / 2 + 1) / 2;
+                const mem = { ...m, open: [], n: m.n + 1, last: { by: m.turn, pair, cards: [i, j] } }, patch = { mem };
+                if (pair) {
+                    mem.done = [...m.done, i, j];
+                    const sc = patch["s" + m.turn] = (d["s" + m.turn] || 0) + 1;
+                    if (sc >= half || mem.done.length === m.cards.length) Object.assign(patch, { state: "end", win: (m.turn === "a" ? sc : d.sa || 0) > (m.turn === "b" ? sc : d.sb || 0) ? "a" : "b" });
+                } else mem.turn = m.turn === "a" ? "b" : "a";
+                duelSet(D, patch);
+            }, pair_ms(m)));
+            D.memTimer = setTimeout(() => {   // ⌛ the turn's time is over: the friend's turn
+                if (duel !== D || D.over || D.data.mem.n !== m.n) return;
+                duelSet(D, { mem: { ...m, open: [], n: m.n + 1, turn: m.turn === "a" ? "b" : "a", last: { by: m.turn, late: true } } });
+            }, DUEL_TURN_MS + 1500);
+        }
+        const pair_ms = m => m.cards[m.open[0]].k === m.cards[m.open[1]].k ? 900 : 1600;   // (a little longer to look at two that don't match)
+        // on both phones: the board as it is now
+        function duelMemDraw(D, d) {
+            const m = d.mem, my = D.me === "a" ? "a" : "b", mine = m.turn === my;
+            D.sc = my === "a" ? [d.sa || 0, d.sb || 0] : [d.sb || 0, d.sa || 0];
+            D.side.forEach((x, k) => { x.sc.textContent = String(D.sc[k]); x.box.classList.toggle("turn", (k === 0) === mine); });
+            if (D.memShown !== undefined && m.last && m.last.pair && m.n !== D.memShown) {   // a pair was found: the point jumps
+                const k = m.last.by === my ? 0 : 1;
+                D.side[k].sc.animate([{ transform: "scale(1)" }, { transform: "scale(1.6)" }, { transform: "scale(1)" }], { duration: 500 });
+                avatarBurst(k ? ["💨"] : ["⭐", "✨"], 6, D.side[k].box, true);
+            }
+            const before = D.memOpen || [];
+            D.memShown = m.n; D.memOpen = m.open;
+            D.text.textContent = m.open.length === 2 ? (m.cards[m.open[0]].k === m.cards[m.open[1]].k ? `✅ זוג! נקודה ל${D.names[mine ? 0 : 1]}` : "❌ לא זוג")
+                : (m.last && m.last.late ? "⌛ נגמר הזמן – " : "") + (mine ? "🃏 התור שלכם: הופכים 2 קלפים" : `⏳ התור של ${D.names[1]}`);
+            const grid = gEl("div", "mem-grid dl-mem"); grid.id = "duel-mem";
+            m.cards.forEach((c, i) => {
+                const done = m.done.includes(i), open = m.open.includes(i);
+                const b = gEl("button", "mem-card" + (done ? " done open" : open ? " open" : ""));
+                b.type = "button"; b.dataset.i = i;
+                if (done || open) { const t = gEl("span", c.en ? "mem-en" : "mem-he", c.t); if (c.en) t.dir = "ltr"; b.append(t); } else b.textContent = "❓";
+                if (open && c.en && !before.includes(i)) sayAuto("memory", [c.t]);
+                b.disabled = !mine || done || open || m.open.length >= 2;
+                b.onclick = () => {   // my turn: turn this card
+                    const now = D.data.mem;
+                    if (duel !== D || D.over || now.turn !== my || now.n !== m.n || now.open.length >= 2) return;
+                    b.disabled = true;
+                    duelSet(D, { mem: { ...now, open: [...now.open, i], n: now.n + 1 } });
+                };
+                grid.append(b);
+            });
+            const timer = gEl("div", "dl-timer"), fill = gEl("div", "dl-tfill"); timer.append(fill); timer.id = "duel-timer";
+            if (m.open.length < 2 && D.memTurnN !== m.turn + m.n) {   // ⏱️ the turn's 15 seconds (a new turn or a new move: from the start)
+                D.memTurnN = m.turn + m.n;
+                fill.animate([{ width: "100%" }, { width: "0%" }], { duration: DUEL_TURN_MS, fill: "forwards" });
+            } else fill.style.width = "0%";
+            D.q.replaceChildren(timer, grid);
         }
         // (the one who invited) who won the round: the first answer (the faster one, if both came): right = its player, wrong = the other
         function duelResolve(D, n) {
@@ -6340,6 +6425,13 @@
                 if (patch.state) break;
             }
             if (d.pot && d.pot.n > (D.potSeen || 0)) duelPot(D, d);
+            if (D.game === "memory") {
+                if (!d.mem) return;
+                if (d.mem.n !== D.memShown) duelMemDraw(D, d);
+                if (D.me === "a" && d.state === "play") duelMemHost(D, d.mem);
+                if (d.state === "end") { const my = D.me === "a" ? "a" : "b"; D.timers.push(setTimeout(() => duel === D && duelEnd(D, d.win === my ? 1 : 2), 900)); }
+                return;
+            }
             const got = p => p && d.r && p.n === d.r.n && !p.none;
             if (D.me === "a" && (got(d.pa) || got(d.pb) || (d.pa && d.pb && d.r && d.pa.n === d.r.n && d.pb.n === d.r.n))) duelResolve(D, d.r.n);   // the first answer ends the round
             if (d.res && d.res.n > D.res) duelHit(D, d);
@@ -6452,7 +6544,7 @@
         async function duelEnd(D, how, why) {
             if (D.over || duel !== D) return;
             D.over = true;
-            D.timers.forEach(clearTimeout); clearInterval(D.hb);
+            D.timers.forEach(clearTimeout); clearInterval(D.hb); clearTimeout(D.memTimer);
             const A = D.A, win = how === 0 || how === 1, s = D.side, battle = D.game === "battle";
             if (battle && how === 2) await s[0].fig.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(60px)", opacity: 0 }], { duration: 700, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
             if (battle && how === 1) await s[1].fig.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(60px)", opacity: 0 }], { duration: 700, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
