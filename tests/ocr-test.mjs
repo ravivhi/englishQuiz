@@ -3334,6 +3334,7 @@ async function testDuel() {
   await p2.click('#duel-ask [data-cancel]');
   check(await until(p1, () => document.querySelector('.dl-msg') && document.querySelector('.dl-msg').textContent.includes('לא יכול') && document.querySelector('#duel-games')),
     'a "no": the one who invited is told, and can choose a game again');
+  check(await until(p1, () => true) && !Object.values(store).some(d => d.state === 'no'), `...and the turned-down invitation is removed from the cloud (${Object.values(store).map(d => d.state)})`);
   // ⚔️ a yes: the battle
   await p1.click('[data-game="battle"]');
   check(await until(p2, () => document.querySelector('#duel-ask')), 'invited again');

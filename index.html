@@ -6045,7 +6045,7 @@
                 if (D.A) { battleSave.lv[D.A.id] = battleLv(D.A.id); battleSave.wins[D.A.id] = Math.max(0, battleWins(D.A.id) - 1); saveBattle(); }
                 if (D.mc && battleGems(D.mc.id) > 0) { battleSave.gems[D.mc.id] = battleGems(D.mc.id) - 1; saveBattle(); }   // (and its 💎 goes to the friend)
             }
-            else if (D.me === "a" && D.id) set({ state: "cancel" });
+            else if (D.me === "a" && D.id) cloud.duelDelete(D.id).catch(() => {});   // (its question on the friend's phone goes away)
         }
         // step 1: the friends (the ones online first, checked again every 5 seconds); step 2 (a friend chosen): the games
         async function duelMenu() {
@@ -6139,7 +6139,7 @@
             const t0 = Date.now(), tick = () => {
                 if (duel !== D || D.arena) return;
                 const left = Math.ceil((DUEL_WAIT_MS - (Date.now() - t0)) / 1000);
-                if (left <= 0) { duelSet(D, { state: "gone" }); duelMsg = `⌛ ${p.name} לא ענה. נסו שוב אחר כך`; D.id = ""; return duelMenu(); }
+                if (left <= 0) { D.id && cloud.duelDelete(D.id).catch(() => {}); duelMsg = `⌛ ${p.name} לא ענה. נסו שוב אחר כך`; D.id = ""; return duelMenu(); }
                 secs.textContent = `⏳ מחכים שיענה... ${left}`;
                 D.timers.push(setTimeout(tick, 1000));
             };
@@ -6148,12 +6148,12 @@
             if (c) Object.assign(data, { aAv: c.id, aLv: battleLv(c.id), aWear: battleSave.wear[c.id] || {} });
             try { D.id = await cloud.duelInvite(p.uid, data); }
             catch (e) { if (duel === D) { duelMsg = "אין חיבור לאינטרנט, נסו שוב אחר כך"; duel = null; duelMenu(); } return; }
-            if (duel !== D) { cloud.duelSet(D.id, { state: "cancel" }).catch(() => {}); return; }
+            if (duel !== D) { cloud.duelDelete(D.id).catch(() => {}); return; }
             D.unsub = cloud.duelWatch(D.id, d => {
                 if (d && d.a) D.myUid = d.a;   // (my sign-in id: for two invitations at the same moment, see duelAsk)
                 if (duel !== D || D.arena) return duelData(D, d);
                 if (!d || d.state === "cancel") { duelMsg = "ההזמנה בוטלה"; duel = null; return duelMenu(); }
-                if (d.state === "no") { duelMsg = `${p.name} לא יכול לשחק עכשיו`; D.over = true; return duelMenu(); }
+                if (d.state === "no") { duelMsg = `${p.name} לא יכול לשחק עכשיו`; D.over = true; return duelMenu(); }   // (D.over: leaving removes it)
                 if (d.state === "play") { D.data = d; duelArena(D, d); }
             });
         }
@@ -6951,7 +6951,7 @@
         // its own points under apps.<app name>. Without a network the game works as before.
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, serverTimestamp, collection, query, orderBy, limit, getDocs, where, documentId, startAt, endAt, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, serverTimestamp, Timestamp, collection, query, orderBy, limit, getDocs, where, documentId, startAt, endAt, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
         const APP = "englishQuiz";
         const app = initializeApp({
             apiKey: "AIzaSyCGMszu_Wg7ttVZNehGT5wTyVnKQFRQopo",
@@ -7053,10 +7053,12 @@
         setInterval(() => { if (document.visibilityState === "visible") sync(); }, 30000);
         document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync(); });
         // ⚔️👫 live duels (see duelMenu): one entry per duel in "duels"; only its two players ("a" invites "b", by their
-        // sign-in ids) can see or change it. The one who invited removes it when the duel is over.
+        // sign-in ids) can see or change it. It is removed once nobody needs it: the game is over, or the invitation was
+        // cancelled, not answered or turned down.
         async function duelInvite(toUid, data) {
             const u = await user(), r = doc(collection(db, "duels"));
-            await setDoc(r, { ...data, a: u.uid, b: toUid, state: "invite", at: serverTimestamp() });
+            // expireAt: a day later Firestore removes it by itself (a TTL policy on "duels" / "expireAt"), if no phone did
+            await setDoc(r, { ...data, a: u.uid, b: toUid, state: "invite", at: serverTimestamp(), expireAt: Timestamp.fromMillis(Date.now() + 864e5) });
             return r.id;
         }
         const duelSet = (id, patch) => updateDoc(doc(db, "duels", id), patch);
