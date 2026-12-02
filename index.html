@@ -1204,12 +1204,9 @@
             <button type="button" id="shop-btn" onclick="openShop()" aria-label="חנות" title="חנות">🏪</button>
             <div id="menu-stats" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:-4px 0 6px;">
                 <div id="grand-total" style="font-weight:bold;color:#2b6cb0;"></div>
-                <div id="menu-gems" title="היהלומים של הדמות שלכם: 💎 לכל ניצחון בקרב או במשחק עם חבר" style="font-weight:bold;color:#2b6cb0;white-space:nowrap;"></div>
                 <div id="menu-topics" title="נושאים שהושלמו (ירוקים) בכל הרמות" style="font-weight:bold;color:#2f855a;white-space:nowrap;"></div>
                 <div id="menu-purple" title="נושאים סגולים (עברו אותם פעמיים) בכל הרמות" style="font-weight:bold;color:#6b46c1;white-space:nowrap;"></div>
                 <div id="menu-fire" title="ימים ברצף: כל יום שמשחקים (מסיימים בוחן) מוסיף 🔥. מ-10 ימים ברצף הנקודות בסוף כל בוחן כפולות!" style="font-weight:bold;color:#dd6b20;white-space:nowrap;"></div>
-                <div id="menu-ice" title="קוביות קרח: יום בלי בוחן משתמש בקוביה אחת, והימים ברצף 🔥 נשמרים" style="font-weight:bold;color:#2b6cb0;white-space:nowrap;"></div>
-                <div id="menu-wands" title="שרביטי קסמים: בבוחן כל אחד מוריד תשובה לא נכונה" style="font-weight:bold;color:#6b46c1;white-space:nowrap;"></div>
                 <div id="menu-streak" aria-hidden="true" style="font-size:1.6rem;line-height:1.2;"></div>
             </div>
             <div class="tabs" role="tablist">
@@ -1726,16 +1723,11 @@
         // 🪄 The magic wand: one tap takes away one wrong answer (it fades and cannot be tapped). The word then gives no point
         // and takes none away, the streak stays as it is, and it goes to "practise the words I got wrong".
         let wandUsed = false;
-        // how many wands: on the main screen (next to the points, only once there are any) and in the shop
+        // how many wands and ice cubes: in the shop (not on the main screen's bar)
         function showWands() {
-            const n = shop.wands || 0, menu = document.getElementById("menu-wands"), sh = document.getElementById("shop-wands");
-            if (menu) menu.textContent = n ? `🪄 ${n}` : "";
-            if (sh) sh.textContent = `🪄 × ${n}`;
-            const ice = shop.ice || 0, mi = document.getElementById("menu-ice"), si = document.getElementById("shop-ice");   // 🧊 the same way
-            if (mi) mi.textContent = ice ? `🧊 ${ice}` : "";
-            if (si) si.textContent = `🧊 × ${ice}`;
-            const mg = document.getElementById("menu-gems");   // 💎 the diamonds of the character in use (none chosen: nothing)
-            if (mg) try { const id = shop.owned.includes(shop.avatar) ? shop.avatar : null; mg.textContent = id ? `💎 ${battleGems(id)}` : ""; } catch (e) { mg.textContent = ""; }
+            const sh = document.getElementById("shop-wands"), si = document.getElementById("shop-ice");
+            if (sh) sh.textContent = `🪄 × ${shop.wands || 0}`;
+            if (si) si.textContent = `🧊 × ${shop.ice || 0}`;
         }
         function updateWandBtn() {
             const b = document.getElementById("wand-btn"), n = shop.wands || 0;

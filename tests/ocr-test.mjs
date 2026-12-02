@@ -1293,9 +1293,9 @@ async function testBox() {
 
   await page.click('#shop-btn');
   check((await text('box-count')).includes('אין') && await page.$eval('#box-open', e => e.disabled) && (await text('box-hint')).includes('כשאוספים את כל הפרצופים'), 'the shop has a mystery box section: no box yet, and it says how to get one');
-  check(!(await page.$('#shop-awards')) && (await text('shop-wands')) === '🪄 × 0' && (await text('menu-wands')) === '', 'instead of the prizes the shop shows the magic wands (0); the main screen shows none while there are none');
+  check(!(await page.$('#shop-awards')) && (await text('shop-wands')) === '🪄 × 0' && !(await page.$('#menu-wands, #menu-ice, #menu-gems')), 'instead of the prizes the shop shows the magic wands (0); the main screen bar has no 🪄, 🧊 or 💎');
   await page.evaluate(() => { shop.wands = 3; saveShop(); renderShop(); applyShop(); });
-  check((await text('shop-wands')) === '🪄 × 3' && (await text('menu-wands')) === '🪄 3', 'with 3 wands: 🪄 × 3 in the shop, 🪄 3 on the main screen next to the points');
+  check((await text('shop-wands')) === '🪄 × 3', 'with 3 wands: 🪄 × 3 in the shop');
   await page.evaluate(() => { shop.wands = 0; saveShop(); renderShop(); applyShop(); });
   const faces = () => page.$$eval('#shop-faces .face', fs => fs.map(f => (f.classList.contains('current') ? '*' : '') + f.textContent));
   check((await faces()).length === 30 && (await faces()).every(f => f === '❓'), 'the faces: 30 hidden ❓ before the first one is reached');
@@ -1340,7 +1340,7 @@ async function testBox() {
   await new Promise(r => setTimeout(r, 900));
   check((await saved()).boxes === 0 && !((await saved()).wands > 0) && !Object.keys((await saved()).awards || {}).length, 'opening the box gives no magic wand (saved; no medal)');
   check((await text('box-pic')) === '💰' && (await page.evaluate(() => window.unlockSounds)) === 2, 'the box shows what was inside, with the happy sound');
-  check((await text('shop-wands')) === '🪄 × 0' && (await text('menu-wands')) === '', 'the wand counts stay at 0');
+  check((await text('shop-wands')) === '🪄 × 0', 'the wand counts stay at 0');
   let rv = await reveal();
   check(rv && rv.cls === 'coins' && rv.pic === '💰' && rv.big === '+50 נקודות' && rv.fits, `a big pop-up says clearly what was inside: ${rv && rv.pic} "${rv && rv.big}" - ${rv && rv.sub}`);
   await new Promise(r => setTimeout(r, 600)); await page.click('#box-reveal');   // (taps in its first half second are ignored: a quick double tap doesn't close it unseen)
@@ -2039,7 +2039,7 @@ async function testWand() {
   await new Promise(r => setTimeout(r, 1500));
   check((await wands()) === '0,0' && !(await page.$eval('#box-toast', e => e.classList.contains('on') && e.textContent.includes('שרביט'))), 'the box at the end of a quiz gives no magic wand');
   await page.evaluate(() => { shop.wands = 1; saveShop(); showWands(); });
-  check((await page.$eval('#menu-wands', e => e.textContent)) === '🪄 1' && (await page.$eval('#shop-wands', e => e.textContent)) === '🪄 × 1', 'with a wand (from the shop box) the main screen and the shop count it (🪄 1)');
+  check((await page.$eval('#shop-wands', e => e.textContent)) === '🪄 × 1', 'with a wand (from the shop box) the shop counts it (🪄 × 1)');
 
   // using it
   await page.evaluate(() => { showStart(); startFromInput(); });
@@ -2060,7 +2060,7 @@ async function testWand() {
     return { faded: bs.filter(b => b.classList.contains('faded')).map(b => ({ t: b.innerText, off: b.disabled })), c, n: bs.length, magic: bs.some(b => b.classList.contains('magic')), rightOn: !bs.find(b => b.innerText === c).disabled }; });
   check(st.faded.length === 1 && st.faded[0].t !== st.c && st.faded[0].off && !st.magic && st.rightOn && st.n === 4, `tapping the wand takes away one wrong answer (it fades and cannot be tapped), the right one is not shown (${JSON.stringify(st.faded)})`);
   check((await wands()) === '0,0' && await page.$eval('#wand-btn', e => e.disabled), 'the wand is used up (saved), once per question');
-  check((await page.$eval('#menu-wands', e => e.textContent)) === '' && (await page.$eval('#shop-wands', e => e.textContent)) === '🪄 × 0', 'the counts go down too (none left: nothing on the main screen, 0 in the shop)');
+  check((await page.$eval('#shop-wands', e => e.textContent)) === '🪄 × 0', 'the count goes down too (none left: 0 in the shop)');
   // reopening the app in the middle of that question: still shown, the wand is not given back
   await page.reload({ waitUntil: 'load' });
   await page.waitForFunction(() => getComputedStyle(document.getElementById('game-screen')).display !== 'none', { timeout: 10000 });
@@ -2929,21 +2929,21 @@ async function testIce() {
     await page.reload({ waitUntil: 'load' });
     await new Promise(r => setTimeout(r, 500));
     return page.evaluate(() => ({ ice: shop.ice, saved: JSON.parse(localStorage.getItem(SHOP_KEY)).ice, daily, fire: document.getElementById('menu-fire').textContent,
-      menuIce: document.getElementById('menu-ice').textContent, toast: document.getElementById('box-toast').textContent }));
+      shopIce: (openShop(), document.getElementById('shop-ice').textContent), toast: document.getElementById('box-toast').textContent }));
   };
   // no ice: nothing shows on the main screen
   let r = await setup(0, await daysAgo(1), 4);
-  check(r.menuIce === '' && r.fire === '🔥 4', `no 🧊: none shown, 🔥 4 (${r.fire})`);
+  check(r.shopIce === '🧊 × 0' && r.fire === '🔥 4', `no 🧊: 🧊 × 0 in the shop, 🔥 4 (${r.fire})`);
   // one day missed (last quiz 2 days ago) with 2 ice cubes: one is used, the 🔥 days stay
   r = await setup(2, await daysAgo(2), 5);
   check(r.ice === 1 && r.saved === 1 && r.daily.last === (await daysAgo(1)) && r.daily.days === 5, `one missed day uses one 🧊 (2 -> ${r.ice}), the 🔥 days stay (${r.daily.days})`);
-  check(r.fire === '🔥 5' && r.menuIce === '🧊 1' && r.toast.includes('🧊'), `the main screen: ${r.fire} ${r.menuIce}, and a note says the ice was used`);
+  check(r.fire === '🔥 5' && r.shopIce === '🧊 × 1' && r.toast.includes('🧊'), `${r.fire}, ${r.shopIce} in the shop, and a note says the ice was used`);
   // the next quiz today adds a day
   const added = await page.evaluate(() => { countDailyPlay(); return daily.days; });
   check(added === 6, `a quiz today goes on: 🔥 6 (${added})`);
   // two days missed with 2 ice cubes: both are used
   r = await setup(2, await daysAgo(3), 7);
-  check(r.ice === 0 && r.fire === '🔥 7' && r.menuIce === '', `two missed days use two 🧊 (left ${r.ice}), 🔥 7 stays`);
+  check(r.ice === 0 && r.fire === '🔥 7' && r.shopIce === '🧊 × 0', `two missed days use two 🧊 (left ${r.ice}), 🔥 7 stays`);
   // three days missed with only 1 ice cube: the 🔥 days start again and the ice is kept
   r = await setup(1, await daysAgo(4), 8);
   check(r.ice === 1 && r.fire === '🔥 1', `not enough 🧊 for the missed days: 🔥 starts again (${r.fire}), the 🧊 is kept (${r.ice})`);
@@ -3309,8 +3309,8 @@ async function testDuel() {
   const sq = await p1.$$eval('#house-menu .h-sq', bs => bs.map(b => b.id).join());
   check(sq === 'house-go-world,house-go-battle,house-go-gear', `the characters' page keeps its 3 squares (${sq})`);
   // 🤝 the square on the home screen: the friends, the online ones can be chosen; checked again every 5 seconds
-  const hm = await p1.evaluate(() => { showHome(); return { pic: document.querySelector('#home-duel .hs-pic').textContent, gems: document.getElementById('menu-gems').textContent, want: battleGems(shop.avatar) }; });
-  check(hm.pic === '🆚' && hm.gems === `💎 ${hm.want}`, `the home screen: a 🆚 competition square, and the 💎 of the character in use (${hm.pic} ${hm.gems})`);
+  const hm = await p1.evaluate(() => { showHome(); return { pic: document.querySelector('#home-duel .hs-pic').textContent, gems: !!document.getElementById('menu-gems'), want: battleGems(shop.avatar) }; });
+  check(hm.pic === '🆚' && !hm.gems, `the home screen: a 🆚 competition square, no 💎 on its bar (${hm.pic})`);
   await p1.evaluate(() => houseMode('world'));
   check(await p1.$eval('#house-stars', e => e.textContent) === `💎 ${hm.want}`, 'the worlds page shows the 💎 at the top, not the ⭐');
   await p1.evaluate(() => { showHome(); fOn = false; });
