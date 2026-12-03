@@ -1626,14 +1626,17 @@ async function testHouse() {
       moving: chars.filter(b => !b.classList.contains('locked')).every(b => b.querySelector('.w-pic').getAnimations().length > 0),
       locked: chars.filter(b => b.classList.contains('locked')).every(b => /🪙 \d+/.test(b.querySelector('.w-tag').textContent) && getComputedStyle(b.querySelector('.w-pic')).filter.includes('brightness(0)')),
       can: chars.filter(b => b.classList.contains('can')).map(b => b.dataset.id).sort().join(), canWant: SHOP_AVATARS.filter(a => !shop.owned.includes(a.id) && a.price <= 40).map(a => a.id).sort().join(),
-      lands: document.querySelectorAll('#house-body .w-land').length, chips: document.querySelectorAll('#house-lands .w-chip').length, landsWant: WORLD_LANDS.length,
+      lands: document.querySelectorAll('#house-body .w-land').length, tools: [...document.querySelectorAll('#house-tools button')].map(b => b.id).join(), landsWant: WORLD_LANDS.length,
       me: document.getElementById('home-me').textContent, meGone: !document.getElementById('house-me'),
-      crown: document.querySelector('#house-body .w-char.me')?.dataset.id, count: document.getElementById('house-count').textContent,
+      crown: document.querySelector('#house-body .w-char.me')?.dataset.id, count: document.getElementById('house-tools').textContent + (document.querySelector('.hc-goal') ? '❗' : ''),
+      full: (() => { const h = document.getElementById('house-back').getBoundingClientRect(), b = document.getElementById('house-body').getBoundingClientRect(); return h.top < 20 && b.bottom > innerHeight - 20 && b.width > innerWidth - 30; })(),
       wide: body.scrollWidth > body.clientWidth * 3, page: document.documentElement.scrollWidth <= innerWidth,
     };
   });
   check(w.shown && w.start === 'none', 'tapping the character on the main page opens the world');
-  check(w.all && w.landed && w.lands === w.landsWant && w.chips === w.landsWant, `every shop character has a home in one of the ${w.landsWant} lands, and there is a button for each land`);
+  check(w.all && w.landed && w.lands === w.landsWant, `every shop character has a home in one of the ${w.landsWant} lands`);
+  check(w.tools === 'house-party,house-night,house-tidy', `only 🎉, 🌙 and 🔄 above the world (${w.tools})`);
+  check(w.full, 'the world fills the whole phone, ← back at the very top');
   check(w.wide && w.page, 'the world scrolls sideways (the page itself does not)');
   check(w.owned === 'capybara,cat,dog,messi,unicorn' && w.moving, 'the characters collected are there, moving');
   check(w.locked, 'the others wait at home as shadows with their price');
@@ -1647,8 +1650,17 @@ async function testHouse() {
   check(await page.evaluate(() => document.querySelector('#house-body .w-char[data-id="dog"] .w-pic').getAnimations().length > 1), 'and it does its trick');
   await (await dog()).click(); await (await dog()).click();
   check(await page.$eval('.w-bubble', e => e.textContent.includes('Dance time')), 'the 3rd tap: a dance');
-  await page.click('.w-bubble button');
-  check(await page.evaluate(() => shop.avatar === 'dog' && document.getElementById('home-me').textContent === '🐶' && document.querySelector('#house-body .w-char.me').dataset.id === 'dog'), '"👑 choose me" makes it your character');
+check(!(await page.$('.w-bubble button')), 'no "👑 choose me" in the world (the character is chosen in the store)');
+  await page.evaluate(() => { shop.avatar = 'dog'; saveShop(); applyShop(); renderHouse(); });
+  // 🌙 night: the sky goes dark, everyone 💤; again: day
+  await page.click('#house-night');
+  const nt = await page.evaluate(() => ({ on: document.querySelector('#house-body .w-world').classList.contains('night'), dark: getComputedStyle(document.querySelector('.w-dark')).zIndex === '50',
+    say: document.getElementById('house-say').textContent.includes('Good night'), btn: document.getElementById('house-night').textContent }));
+  check(nt.on && nt.dark && nt.say && nt.btn.includes('☀️'), `🌙 night: the world goes dark, "Good night!" (${JSON.stringify(nt)})`);
+  await page.evaluate(() => renderHouse());
+  check(await page.evaluate(() => document.querySelector('#house-body .w-world').classList.contains('night')), 'the night stays when the world is drawn again');
+  await page.click('#house-night');
+  check(await page.evaluate(() => !document.querySelector('#house-body .w-world').classList.contains('night') && document.getElementById('house-say').textContent.includes('Good morning')), '☀️ day again: "Good morning!"');
   // dragging: it stays where it was put (also after leaving and coming back); dropped next to another one: friends
   const center = async id => page.$eval(`#house-body .w-char[data-id="${id}"]`, b => { const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, left: +b.dataset.x, b: +b.dataset.b }; });
   const drag = async (id, dx, dy) => { const c = await center(id); await page.mouse.move(c.x, c.y); await page.mouse.down();
@@ -1714,17 +1726,20 @@ async function testHouse() {
   await page.click('#house-back');
   check(await page.evaluate(() => document.getElementById('house-screen').style.display === 'none' && document.getElementById('home-screen').style.display !== 'none'), 'and back again: the home screen');
   await page.evaluate(() => { shop.owned = SHOP_AVATARS.map(a => a.id); saveShop(); showHouse('world'); });
-  check(await page.evaluate(() => !document.querySelector('#house-body .w-char.locked') && document.querySelectorAll('#house-body .w-land.done').length === WORLD_LANDS.length && document.getElementById('house-count').textContent.includes(`אספתם ${SHOP_AVATARS.length} מתוך ${SHOP_AVATARS.length}`)),
-    'all collected: no shadows, every land 🏆, and it says so');
+  check(await page.evaluate(() => !document.querySelector('#house-body .w-char.locked') && document.querySelectorAll('#house-body .w-land.done').length === WORLD_LANDS.length && [...document.querySelectorAll('#house-body .w-sign')].every(x => x.textContent.includes('🏆'))),
+    'all collected: no shadows, every land 🏆 on its sign');
   // 🥚 a hatched pet: in the world (also when its character isn't yours) and in the upgrades store, drawn as its pet at the stage it reached
   const pw = await page.evaluate(async () => {
     shop.owned = ['dog']; saveShop(); pets.cat = { stage: 1, fed: 0, played: 0 }; pets.dog = { stage: 2, fed: 0, played: 0 }; renderHouse();
     const cat = document.querySelector('#house-body .w-char.pet[data-id="cat"]:not(.locked) img.pet-pic.st1'), dog = document.querySelector('#house-body .w-char.pet[data-id="dog"] img.pet-pic.st2');
     houseMode('gear'); await new Promise(r => setTimeout(r, 200));
-    const big = document.querySelector('#gear-panel .gr-pic img.pet-pic.st2'), r = [cat && cat.src.endsWith('images/pets/pet-cat.png'), dog && dog.src.endsWith('images/pets/adult-dog.png'), big && big.src.endsWith('images/pets/adult-dog.png')].join();
-    delete pets.cat; delete pets.dog; houseMode('world'); return r;
+    const big = document.querySelector('#gear-panel .gr-pic img.pet-pic.st2'), r = [cat && cat.src.endsWith('images/pets/pet-cat.png'), dog && dog.src.endsWith('images/pets/adult-dog.png'), big && big.src.endsWith('images/pets/adult-dog.png')];
+    houseMode('battle');   // ⚔️ the battle: the same characters as the worlds (the hatched cat too), drawn the same way
+    const bc = document.querySelector('#battle-panel .bt-pick[data-id="cat"] img.pet-pic.st1'), bd = document.querySelector('#battle-panel .bt-pick[data-id="dog"] img.pet-pic.st2');
+    r.push(!!bc && !!bd, battleFig(SHOP_AVATARS.find(a => a.id === 'dog'), 1).querySelector('.pk-pic img.pet-pic.st2')?.src.endsWith('images/pets/adult-dog.png'));
+    delete pets.cat; delete pets.dog; houseMode('world'); return r.join();
   });
-  check(pw === 'true,true,true', `a hatched pet lives in the world and shows in the upgrades store, at its stage (${pw})`);
+  check(pw === 'true,true,true,true,true', `a hatched pet lives in the world, the upgrades store and the battle, at its stage (${pw})`);
   await page.setViewport({ width: 320, height: 568 });
   await page.evaluate(() => showHouse('world'));
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('house-body').getBoundingClientRect().bottom <= innerHeight + 2), '320x568: it fits on a small phone');
