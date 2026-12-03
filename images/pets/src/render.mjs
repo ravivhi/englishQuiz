@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { animal } from './animals.mjs';
 import { egg, food, toy, META } from './things.mjs';
+import { evolve } from './evolve.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const outDir = path.resolve(here, '..');
@@ -21,7 +22,7 @@ const sheet = sheetAt >= 0 ? args.splice(sheetAt, 2)[1] : null;
 const ids = args[0] && args[0] !== 'all' ? args[0].split(',') : IDS;
 const kinds = args[1] && args[1] !== 'all' ? args[1].split(',') : KINDS;
 
-const draw = (id, kind) => (kind === 'egg' ? egg(id) : kind === 'food' ? food(id) : kind === 'toy' ? toy(id) : animal(id, kind));
+const draw = (id, kind) => (kind === 'egg' ? egg(id) : kind === 'food' ? food(id) : kind === 'toy' ? toy(id) : kind === 'baby' ? animal(id, kind) : evolve(id, kind)); // young + grown: evolve.mjs
 
 const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage();

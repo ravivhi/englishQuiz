@@ -1,7 +1,7 @@
 // Parametric chibi animals: baby / pet (young) / adult.
 import { Doc, L, D, deepen, shape, flat, ell, gloss, shadow, tube, pt, f1 } from './lib.mjs';
 
-const CX = 200;
+export const CX = 200;
 const STAGES = {
   baby: { H: 100, hy: 165, top: 225, ground: 368, bw: 74, neck: 52, es: 1.16, arm: 0.9 },
   pet: { H: 86, hy: 140, top: 198, ground: 370, bw: 80, neck: 50, es: 1.08, arm: 1 },
@@ -33,7 +33,7 @@ const pear = (cx, top, ground, neck, bw) => {
   C${pt(cx + neck, top + h * 0.12)} ${pt(cx + neck * 1.1, top)} ${pt(cx, top)}Z`;
 };
 
-function eye(d, x, y, rx, ry, iris) {
+export function eye(d, x, y, rx, ry, iris) {
   const g = d.lg([[0, '#1a1030'], [0.55, '#2a1c40'], [1, iris]]);
   return [
     flat('ellipse', { cx: x, cy: y, rx, ry, fill: g }),
@@ -43,7 +43,7 @@ function eye(d, x, y, rx, ry, iris) {
   ].join('');
 }
 
-function mouth(d, x, y, m, { tongue = true, teeth = false, wide = 1 } = {}) {
+export function mouth(d, x, y, m, { tongue = true, teeth = false, wide = 1 } = {}) {
   const mw = m * wide;
   const p = `M${pt(x - mw, y)} Q${pt(x - mw * 0.5, y + m * 0.32)} ${pt(x, y)} Q${pt(x + mw * 0.5, y + m * 0.32)} ${pt(x + mw, y)} Q${pt(x + mw * 0.92, y + m * 1.9)} ${pt(x, y + m * 1.9)} Q${pt(x - mw * 0.92, y + m * 1.9)} ${pt(x - mw, y)}Z`;
   const c = d.clip(`<path d="${p}"/>`);
@@ -54,7 +54,7 @@ function mouth(d, x, y, m, { tongue = true, teeth = false, wide = 1 } = {}) {
   return s.join('');
 }
 
-function earPointy(d, G, sp, side, { a = 0.6, len = 1.5, w = 0.36, col, inner }) {
+export function earPointy(d, G, sp, side, { a = 0.6, len = 1.5, w = 0.36, col, inner }) {
   const { hrx, hry, hy } = G;
   const at = (ang, r) => [CX + Math.sin(ang) * hrx * r, hy - Math.cos(ang) * hry * r];
   const A = side * a;
@@ -68,7 +68,7 @@ function earPointy(d, G, sp, side, { a = 0.6, len = 1.5, w = 0.36, col, inner })
   return shape(d, 'path', { d: p }, col) + shape(d, 'path', { d: ip }, inner, { line: false, grad: { hl: 0.2 } });
 }
 
-function ears(d, G, sp, front) {
+export function ears(d, G, sp, front) {
   const { hrx, hry, hy } = G; const s = [];
   const kind = sp.ears;
   if (front) {
