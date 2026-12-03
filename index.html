@@ -641,7 +641,6 @@
         .gr-item.have { border-color: #9ae6b4; } .gr-item.have .gi-sub { color: #2f855a; }
         .gr-item.on { border-color: #38a169; background: #f0fff4; } .gr-item.on .gi-sub { color: #2f855a; }
         .gr-item.poor { opacity: 0.5; }
-        .gr-pot-note { margin-top: 10px; color: #2f855a; background: #f0fff4; border: 2px solid #9ae6b4; border-radius: 12px; padding: 6px 10px; }
         .gr-item.ask { border-color: #d53f8c; background: #fff5f7; animation: wPulse 1s ease-in-out infinite; }
         .gr-item > * { position: relative; }   /* (over the bar that fills) */
         .gr-item .hold-fill { position: absolute; inset: auto 0 0 0; height: 0; background: rgba(213, 63, 140, 0.3); pointer-events: none; }
@@ -783,6 +782,10 @@
         #house-screen.battle #battle-panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; width: 100%; max-width: 640px; margin: 0 auto; }
         #house-screen.battle .pk-field { height: clamp(250px, 42dvh, 420px); }
         #house-screen.battle .bt-grid { max-height: none; }
+        #house-screen.battle #battle-panel.picking { display: flex; flex-direction: column; overflow: hidden; }
+        #battle-panel.picking .bt-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+        #battle-panel.picking #battle-go { flex: none; margin: 8px auto 2px; }
+        .bt-pot-note { margin-top: 10px; color: #2f855a; background: #f0fff4; border: 2px solid #9ae6b4; border-radius: 12px; padding: 6px 10px; font-size: 0.9rem; }
         /* 🌙 the night */
         .w-dark { position: absolute; inset: 0; z-index: 50; pointer-events: none; opacity: 0; transition: opacity 1.2s; background: linear-gradient(180deg, rgba(10,14,50,0.82), rgba(26,32,80,0.55) 55%, rgba(10,14,40,0.6)); }
         .w-world.night .w-dark { opacity: 1; }
@@ -6464,7 +6467,12 @@
                 grid.append(b);
             }
             go.onclick = () => { if (battlePair.length === 1) { battleStart(); updateBackTrap(); } };
-            panel.replaceChildren(gEl("p", "bt-note", "בחרו את הדמות שלכם לקרב\nכל 10 🏆 = עולים לרמה הבאה 🌟\nכל ניצחון = 💎 יהלום · כל 10 ניצחונות = 🧪 שיקוי קסם (עד 5)"), grid, go);
+            const pot = gEl("p", "bt-note bt-pot-note", `🧪 שיקוי קסם: בקרב (גם עם חבר) לוחצים על 🧪 ליד המילה – והדמות מקבלת נקודה בלי לענות! אחד בכל שאלה\n💎 קונים בחנות השדרוגים כובעים, משקפיים ועוד – לחיצה על שדרוג שקניתם: ללבוש או להוריד`);
+            pot.id = "battle-potion-note";
+            const list = gEl("div", "bt-list");   // (the note and the characters scroll; the ⚔️ button stays at the bottom)
+            list.append(gEl("p", "bt-note", `בחרו את הדמות שלכם לקרב\nכל 10 🏆 = עולים לרמה הבאה 🌟\nכל ניצחון = 💎 יהלום · כל ${POTION_EVERY} ניצחונות = 🧪 שיקוי קסם (עד ${POTION_MAX})`), grid, pot);
+            panel.classList.add("picking");
+            panel.replaceChildren(list, go);
             draw();
         }
         // 🏆 Trophies: a win as 🔵 +1, a loss as 🔵 -1 (never below 0). Every BATTLE_STEP trophies the character goes up a level
@@ -6562,9 +6570,7 @@
                 grid.append(b);
             }
             houseBadge();
-            const potNote = gEl("p", "bt-note gr-pot-note", `🧪 שיקוי קסם: מקבלים אחד על כל ${POTION_EVERY} ניצחונות בקרב (עד ${POTION_MAX}). בקרב (גם בקרב עם חבר) לוחצים על 🧪 ליד המילה – והדמות שלכם מקבלת נקודה בלי לענות! אחד בכל שאלה`);
-            potNote.id = "gear-potion-note";
-            panel.replaceChildren(gEl("p", "bt-note", "קונים לדמות שדרוגים עם ה־💎 שלה (💎 לכל ניצחון)\nלחיצה על שדרוג שקניתם – ללבוש או להוריד"), chars, big, grid, potNote);
+            panel.replaceChildren(chars, big, grid);
         }
         function gearTap(a, g) {
             if (heldId === g.id && Date.now() - heldAt < 800) return;   // the click that ends a finished hold (it lands on the just-bought one)
@@ -6707,6 +6713,7 @@
         }
         async function battleStart() {
             const token = ++battleToken, panel = document.getElementById("battle-panel");
+            panel.classList.remove("picking");
             battleOn = true;
             const A = SHOP_AVATARS.find(a => a.id === battlePair[0]), foes = SHOP_AVATARS.filter(a => a.id !== A.id);
             const B = foes[Math.floor(Math.random() * foes.length)];   // 🔴 a random opponent, every battle

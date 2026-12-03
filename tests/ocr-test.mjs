@@ -3231,6 +3231,11 @@ async function testBattle() {
   check(sq[0].top === sq[1].top && sq[2].top > sq[0].top && sq[0].w > 120 && sq.every(q => q.tr && q.lv), `the squares: 2 in a row, big, 🏆 in the upper right, the level in the upper left (${JSON.stringify(sq[0])})`);
   await page.evaluate(id => { battleSave.wands[id] = 3; }, ids[1]);   // (some potions, to try the 🧪 button)
   check((await page.$eval('#battle-panel .bt-note', e => e.textContent)) === 'בחרו את הדמות שלכם לקרב\nכל 10 🏆 = עולים לרמה הבאה 🌟\nכל ניצחון = 💎 יהלום · כל 10 ניצחונות = 🧪 שיקוי קסם (עד 5)', 'the note: choose your character for the battle, and every 10 🏆 = the next level');
+  { const bp = await page.evaluate(() => { const keep = shop.owned.slice(); shop.owned = SHOP_AVATARS.map(a => a.id); battlePick();
+      const go = document.getElementById('battle-go').getBoundingClientRect(), list = document.querySelector('#battle-panel .bt-list'), n = document.getElementById('battle-potion-note').textContent;
+      const r = { bottom: go.bottom <= innerHeight && go.bottom > innerHeight - 90, scrolls: list.scrollHeight > list.clientHeight, pot: n.includes('🧪') && n.includes('נקודה') };
+      shop.owned = keep; battlePick(); return r; });
+    check(bp.bottom && bp.scrolls && bp.pot, `the battle page explains the 🧪 potions, and with many characters ⚔️ stays at the bottom while they scroll (${JSON.stringify(bp)})`); }
   const total0 = await page.evaluate(() => grandTotal);
   await page.click('#battle-go');
   await page.waitForSelector('.bt-ans .btn-answer', { timeout: 5000 });
@@ -3703,7 +3708,7 @@ async function testGear() {
     items: Object.fromEntries([...document.querySelectorAll('.gr-item')].map(b => [b.dataset.id, b.className.replace('gr-item', '').trim() + '|' + b.querySelector('.gi-sub').textContent])) }));
   let g = await st();
   check(g.char === 'dragon' && g.hp === '💎 359 · 🧪 0' && Object.keys(g.items).length >= 12 && g.items.tophat === '|💎 40' && !('potion' in g.items), `the character in use is chosen, with its 💎 (359), the upgrades ×10 (🎩 40), no 🧪 for sale, and the upgrades with prices (${g.char} ${g.hp} ${g.items.tophat})`);
-check((await page.$eval('#gear-potion-note', e => e.textContent)).includes('נקודה') && (await page.$eval('#gear-potion-note', e => e.textContent)).includes('10 ניצחונות'), 'the store explains what a 🧪 magic potion does, and that 10 wins give one');
+check(!(await page.$('#gear-panel .bt-note')), 'no explanations in the upgrades store (they are on the battle page)');
   const tap = id => page.click(`.gr-item[data-id="${id}"]`);
   const hold = async (id, ms = 1150) => {   // ✋ press and hold
     const r = await page.$eval(`.gr-item[data-id="${id}"]`, e => { e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
