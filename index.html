@@ -776,6 +776,10 @@
         .game-container:has(#house-screen:is(.world, .battle):not([style*="none"])) { max-width: none; height: 100%; margin: 0; border-radius: 0; box-shadow: none;
             padding: calc(6px + env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom)); }
         #house-screen.world #house-body { flex: 1 1 auto; height: auto; min-height: 340px; }
+        /* 📖 the lands move like pages: a swipe snaps right away to the next land, never half of one and half of another */
+        #house-body { scroll-snap-type: x mandatory; scrollbar-width: none; }
+        #house-body::-webkit-scrollbar { display: none; }
+        .w-land { scroll-snap-align: start; scroll-snap-stop: always; }
         #house-screen.battle #battle-panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; width: 100%; max-width: 640px; margin: 0 auto; }
         #house-screen.battle .pk-field { height: clamp(250px, 42dvh, 420px); }
         #house-screen.battle .bt-grid { max-height: none; }
@@ -790,7 +794,7 @@
         #house-body { position: relative; z-index: 0; flex: 0 0 auto; height: clamp(340px, calc(100dvh - 300px), 640px); overflow-x: auto; overflow-y: hidden; border-radius: 16px; box-shadow: inset 0 0 0 3px rgba(0,0,0,0.08); overscroll-behavior: contain; }
         #house-hint { position: absolute; left: 50%; top: 50%; transform: translateX(-50%); z-index: 20; background: rgba(26,32,44,0.75); color: #fff; font-size: 0.8rem; font-weight: bold;
                       padding: 5px 12px; border-radius: 12px; width: max-content; max-width: 86%; box-sizing: border-box; text-align: center; pointer-events: none; animation: wHint 6s ease-in forwards; }
-        .w-world { position: relative; overflow: hidden; user-select: none; -webkit-user-select: none; }
+        .w-world { position: relative; overflow: hidden; overflow: clip; user-select: none; -webkit-user-select: none; }
         .w-land { position: absolute; top: 0; height: 100%; overflow: hidden; background: var(--sky); }
         .w-ground { position: absolute; left: -6%; right: -6%; bottom: 0; height: 47%; background: var(--ground); border-radius: 50% 50% 0 0 / 34px 34px 0 0; }
         /* depth: a farther hill behind the ground, and soft light from the sky */
@@ -5615,11 +5619,13 @@
         function worldPlan() {   // each land: its characters (cheapest first), where it starts, how wide it is, and each character's home in it
             const lands = WORLD_LANDS.map(l => ({ ...l, list: [] }));
             for (const a of SHOP_AVATARS) lands[LAND_OF[a.id] ?? 0].list.push(a);
+            const page = Math.max(280, document.getElementById("house-body").clientWidth || 360);   // 📖 one land = one page: a swipe moves a whole land
             let x = 0;
             for (const l of lands) {
-                const rows = worldH > 470 ? 3 : 2, cols = Math.ceil(l.list.length / rows), used = cols * 96 + 80, ys = rows === 3 ? [0.05, 0.19, 0.33] : [0.06, 0.25];   // a tall screen: 3 rows
-                l.x = x; l.w = Math.max(340, used); x += l.w;
-                l.homes = l.list.map((a, i) => [l.x + (l.w - used) / 2 + 50 + Math.floor(i / rows) * 96 + (i % rows) * 96 / rows, ys[i % rows]]);
+                const rows = worldH > 470 ? 3 : 2, cols = Math.ceil(l.list.length / rows), ys = rows === 3 ? [0.05, 0.19, 0.33] : [0.06, 0.25];   // a tall screen: 3 rows
+                const step = Math.min(96, (page - 70) / cols), used = cols * step + 20;
+                l.x = x; l.w = page; x += l.w;
+                l.homes = l.list.map((a, i) => [l.x + (l.w - used) / 2 + 10 + step / 2 + Math.floor(i / rows) * step + (i % rows) * step / rows * 0.5, ys[i % rows]]);
             }
             return { lands, width: x };
         }
@@ -5715,7 +5721,7 @@
             world.append(dark);
             body.replaceChildren(world);
             document.getElementById("house-hint").style.top = (body.offsetTop + worldH * 0.3) + "px"; document.getElementById("house-say").style.top = (body.offsetTop + 46) + "px";   // (its words show in the sky, under the land sign, not over the buttons)   // the hint shows in the sky
-            if (scrollHome) { const l = plan.lands[me ? LAND_OF[me.id] ?? 0 : 0]; body.scrollLeft = Math.max(0, l.x + l.w / 2 - body.clientWidth / 2); }
+            if (scrollHome) { const l = plan.lands[me ? LAND_OF[me.id] ?? 0 : 0]; body.scrollLeft = l.x; }
             else body.scrollLeft = keep;
         }
         // x: the middle of the character in the world; bf: how high its feet are (a part of the world's height). Lower = nearer = bigger, in front.
@@ -5742,7 +5748,6 @@
                 if (!moved && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 8) return;
                 if (!moved) { moved = true; b.classList.add("dragging"); document.querySelectorAll(".w-bubble").forEach(x => x.remove()); }
                 const body = document.getElementById("house-body"), br = body.getBoundingClientRect();
-                if (e.clientX < br.left + 36) body.scrollLeft -= 14; else if (e.clientX > br.right - 36) body.scrollLeft += 14;
                 const w = b.parentElement.getBoundingClientRect();
                 placeChar(b, e.clientX - start.gx - w.left, (w.bottom - e.clientY - start.gy) / worldH, +b.dataset.lx + +b.dataset.lw, +b.dataset.lx);   // only inside its own land
             });
@@ -7532,7 +7537,7 @@
             renderHouse();
         }
         let houseResize = 0;
-        addEventListener("resize", () => { clearTimeout(houseResize); houseResize = setTimeout(() => { if (shownEl("house-screen") && Math.abs(document.getElementById("house-body").clientHeight - worldH) > 30) renderHouse(); }, 250); });
+        addEventListener("resize", () => { clearTimeout(houseResize); houseResize = setTimeout(() => { if (shownEl("house-screen") && (Math.abs(document.getElementById("house-body").clientHeight - worldH) > 30 || Math.abs((document.querySelector("#house-body .w-land")?.offsetWidth || 0) - document.getElementById("house-body").clientWidth) > 2)) renderHouse(); }, 250); });   // (also when the width changes: a land is one page wide)
 
         function avatarBubbleTap() {
             document.getElementById("avatar-bubble").classList.remove("on");

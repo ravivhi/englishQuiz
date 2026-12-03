@@ -1638,6 +1638,13 @@ async function testHouse() {
   check(w.tools === 'house-party,house-night,house-tidy', `only 🎉, 🌙 and 🔄 above the world (${w.tools})`);
   check(w.full, 'the world fills the whole phone, ← back at the very top');
   check(w.wide && w.page, 'the world scrolls sideways (the page itself does not)');
+  { const sn = await page.evaluate(async () => { const b = document.getElementById('house-body'), lw = b.querySelector('.w-land').offsetWidth, keep = b.scrollLeft;
+      b.scrollLeft = 0; b.scrollBy({ left: lw * 0.4 }); await new Promise(r => setTimeout(r, 700));
+      const r = { lw, cw: b.clientWidth, at: b.scrollLeft, same: [...b.querySelectorAll('.w-land')].every(l => l.offsetWidth === lw) }; b.scrollLeft = keep; return r; });
+    check(sn.lw === sn.cw && sn.same && sn.at === sn.lw, `the lands move like pages: each one the width of the screen, a part swipe lands on the next one (${JSON.stringify(sn)})`); }
+  { const sn = await page.evaluate(async () => { const b = document.getElementById('house-body'), lw = b.querySelector('.w-land').offsetWidth; b.scrollLeft = 0; b.scrollBy({ left: lw * 0.4 }); await new Promise(r => setTimeout(r, 700));
+      return { lw, cw: b.clientWidth, at: b.scrollLeft, same: [...b.querySelectorAll('.w-land')].every(l => l.offsetWidth === lw) }; });
+    check(sn.lw === sn.cw && sn.same && sn.at === sn.lw, ); }
   check(w.owned === 'capybara,cat,dog,messi,unicorn' && w.moving, 'the characters collected are there, moving');
   check(w.locked, 'the others wait at home as shadows with their price');
   check(w.can === w.canWant && w.can.length > 0 && !w.count.includes('❗'), `with enough ⭐ the shadows glow ❗ (${w.can}), and no ❗ line on top`);
