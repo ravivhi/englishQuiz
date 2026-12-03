@@ -422,7 +422,7 @@ function head(d, id, sp, G, face) {
   if (muz === 'pig' || muz === 'cow' || muz === 'horse') {
     const big = muz !== 'pig';
     const lm = id === 'llama';
-    const hp = id === 'hippo' ? 1.25 : 1, sy = hy + hry * (big ? (lm ? 0.5 : 0.52) : 0.36), srx = hrx * (big ? (lm ? 0.36 : 0.5) : 0.3) * hp, sry = hry * (big ? (lm ? 0.28 : 0.3) : 0.2) * hp;
+    const hp = id === 'hippo' ? 1.25 : id === 'capybara' ? 1.38 : 1, sy = hy + hry * (big ? (lm ? 0.5 : 0.52) : 0.36), srx = hrx * (big ? (lm ? 0.36 : 0.5) : 0.3) * hp, sry = hry * (big ? (lm ? 0.28 : 0.3) : 0.2) * hp;
     const sc = id === 'hippo' ? '#F2DDF4' : lm ? L(c(sp.belly), 0.3) : muz === 'horse' ? L(c(sp.nose), 0.45) : c(sp.nose);
     d.add(shape(d, 'ellipse', { cx: CX, cy: sy, rx: srx, ry: sry }, sc, { sw: 2.5, grad: { hl: 0.35 } }), gloss(CX - srx * 0.35, sy - sry * 0.45, srx * 0.35, sry * 0.2, 0.6));
     for (const side of [-1, 1]) d.add(flat('ellipse', { cx: CX + side * srx * 0.38, cy: sy - (big ? sry * 0.28 : 0), rx: srx * 0.12, ry: sry * 0.2, fill: D(sc, 0.5) }));
@@ -1229,7 +1229,7 @@ export const META_A = {
 
 const sparkle = (x, y, r, op = 0.95) => `<path d="M${pt(x, y - r)} Q${pt(x + r * 0.18, y - r * 0.18)} ${pt(x + r, y)} Q${pt(x + r * 0.18, y + r * 0.18)} ${pt(x, y + r)} Q${pt(x - r * 0.18, y + r * 0.18)} ${pt(x - r, y)} Q${pt(x - r * 0.18, y - r * 0.18)} ${pt(x, y - r)}Z" fill="#fff" opacity="${op}"/>`;
 const EGG = 'M200,92 C258,92 286,186 286,226 C286,280 248,312 200,312 C152,312 114,280 114,226 C114,186 142,92 200,92Z';
-const eggBase = { ladybug: '#F4675E', crab: '#F58C70', horse: '#CF956A', hedgehog: '#F4D9B6', sloth: '#BDA891', otter: '#A8774F', kangaroo: '#DDA36A', hippo: '#C1ADDA', raccoon: '#B2B3C4', wolf: '#99A5C3', bee: '#FFD657', giraffe: '#F7D07A', zebra: '#F8F8FB', dolphin: '#88BEE6', octopus: '#F49BC2' };
+const eggBase = { capybara: '#B5845A', ladybug: '#F4675E', crab: '#F58C70', horse: '#CF956A', hedgehog: '#F4D9B6', sloth: '#BDA891', otter: '#A8774F', kangaroo: '#DDA36A', hippo: '#C1ADDA', raccoon: '#B2B3C4', wolf: '#99A5C3', bee: '#FFD657', giraffe: '#F7D07A', zebra: '#F8F8FB', dolphin: '#88BEE6', octopus: '#F49BC2' };
 
 export function eggA(id) {
   const sp = SPECIES[id]; const d = new Doc(); const base = eggBase[id]; const s = [];
@@ -1245,6 +1245,11 @@ export function eggA(id) {
   const tri = (x, y, w, hgt, col, rot = 0) => `<path d="M${pt(x - w, y)} Q${pt(x - w * 0.3, y - hgt * 0.7)} ${pt(x, y - hgt)} Q${pt(x + w * 0.3, y - hgt * 0.7)} ${pt(x + w, y)}Z" fill="${d.rg(col, { hl: 0.2 })}" transform="rotate(${rot} ${x} ${y})"/>`;
   const out = []; // things drawn outside the shell clip (on top)
   switch (id) {
+    case 'capybara':
+      s.push(flat('ellipse', { cx: 200, cy: 262, rx: 66, ry: 42, fill: d.rg('#C89A70', { hl: 0.2 }) }), flat('ellipse', { cx: 186, cy: 248, rx: 6, ry: 9, fill: '#5A3A28' }), flat('ellipse', { cx: 214, cy: 248, rx: 6, ry: 9, fill: '#5A3A28' }));
+      s.push(face(200, 36, '#4A2E20', { mouth: false }), `<path d="M190,272 Q200,280 210,272" stroke="#4A2E20" stroke-width="3.5" fill="none" stroke-linecap="round"/>`, blob(140, 112, 13, 11, '#8A5E3E'), blob(260, 112, 13, 11, '#8A5E3E'));
+      out.push(orangeFruit(d, 214, 84, 22));
+      break;
     case 'ladybug':
       s.push(flat('rect', { x: 100, y: 80, width: 200, height: 62, fill: d.rg('#3A3450', { hl: 0.2 }) }), `<path d="M200,142 L200,320" stroke="#3A3450" stroke-width="6"/>`);
       for (const [x, y, r] of [[160, 180, 17], [244, 186, 15], [150, 248, 13], [236, 258, 18], [190, 292, 10], [266, 222, 9]]) s.push(blob(x, y, r, r, '#3A3450'));
@@ -1331,6 +1336,14 @@ export function foodA(id) {
   const d = new Doc(); const s = [];
   const sh = (tag, a, col, o) => shape(d, tag, a, col, o);
   switch (id) {
+    case 'capybara': { // corn on the cob
+      s.push(shadow(200, 330, 90));
+      s.push(sh('path', { d: 'M200,320 C140,300 120,220 150,190 C160,240 180,280 200,300Z' }, '#7CCB52'), sh('path', { d: 'M200,320 C260,300 280,220 250,190 C240,240 220,280 200,300Z' }, '#6AB844'));
+      s.push(sh('path', { d: 'M200,60 C250,60 262,140 256,210 C252,260 230,300 200,300 C170,300 148,260 144,210 C138,140 150,60 200,60Z' }, '#FFD24A', { grad: { cx: 0.38, cy: 0.3 } }));
+      { const cl = d.clip('<path d="M200,60 C250,60 262,140 256,210 C252,260 230,300 200,300 C170,300 148,260 144,210 C138,140 150,60 200,60Z"/>'); const k = []; for (let r = 0; r < 11; r++) for (let q = -3; q <= 3; q++) k.push(flat('ellipse', { cx: 200 + q * 17 + (r % 2) * 8, cy: 78 + r * 21, rx: 7.5, ry: 9, fill: d.rg('#FFE27A', { hl: 0.5, sh: 0.25 }), stroke: '#E0A92A', 'stroke-width': 1.5 })); s.push(`<g clip-path="${cl}">${k.join('')}</g>`); }
+      s.push(sh('path', { d: 'M200,330 C150,320 112,250 128,200 C150,250 172,290 200,300Z' }, '#8FD668'), sh('path', { d: 'M200,330 C250,320 288,250 272,200 C250,250 228,290 200,300Z' }, '#7CCB52'), gloss(172, 120, 8, 34, 0.6, 8));
+      break;
+    }
     case 'ladybug': // leaf
       s.push(shadow(200, 300, 100), `<path d="M110,300 Q130,280 150,262" stroke="#5A9A3A" stroke-width="9" fill="none" stroke-linecap="round"/>`);
       s.push(sh('path', { d: 'M140,270 C100,190 160,90 300,80 C310,200 240,290 140,270Z' }, '#8FD06A', { grad: { cx: 0.4, cy: 0.35 } }), `<path d="M145,265 Q210,190 290,90" stroke="#5FA840" stroke-width="5" fill="none" stroke-linecap="round"/>`);
@@ -1447,6 +1460,15 @@ export function toyA(id) {
   const sh = (tag, a, col, o) => shape(d, tag, a, col, o);
   const ballGloss = (x, y, r) => [gloss(x - r * 0.35, y - r * 0.4, r * 0.3, r * 0.18, 0.75, -35), sparkle(x - r * 0.42, y - r * 0.45, r * 0.12)].join('');
   switch (id) {
+    case 'capybara': // rubber duck
+      s.push(shadow(200, 316, 120));
+      s.push(sh('path', { d: 'M90,230 C80,180 120,170 160,190 C200,200 250,190 290,170 C320,160 330,200 312,240 C296,290 250,310 200,310 C140,310 96,280 90,230Z' }, '#FFD43A', { grad: { cx: 0.35, cy: 0.3 } }));
+      s.push(sh('path', { d: 'M180,230 C190,200 230,196 260,214 C240,250 200,256 180,230Z' }, '#F5BE22', { sw: 2.5 }));
+      s.push(sh('circle', { cx: 140, cy: 140, r: 64 }, '#FFD43A', { grad: { cx: 0.36, cy: 0.28 } }));
+      s.push(sh('path', { d: 'M84,146 C60,140 46,156 56,168 C70,180 96,172 104,162Z' }, '#FF8A2A'), flat('circle', { cx: 132, cy: 124, r: 11, fill: '#2E1E14' }), flat('circle', { cx: 135, cy: 120, r: 4.5, fill: '#fff' }), flat('ellipse', { cx: 156, cy: 152, rx: 12, ry: 7, fill: '#FF8FA0', opacity: 0.6 }));
+      s.push(gloss(116, 104, 18, 10, 0.7, -30), gloss(150, 210, 40, 8, 0.5, -10));
+      for (const [x, y, r] of [[300, 120, 12], [330, 90, 8], [276, 84, 6]]) s.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="#DDF3FF" stroke="#8CC4E8" stroke-width="2.5" opacity="0.9"/>`);
+      break;
     case 'ladybug': // kite
       s.push(`<path d="M200,300 C180,320 220,340 196,370" stroke="#9A8AB0" stroke-width="3" fill="none"/>`);
       for (const [x, y] of [[196, 318], [206, 344]]) s.push(sh('path', { d: `M${x},${y} l-14,-8 l0,16Z` }, '#FF7B8C', { sw: 2 }), sh('path', { d: `M${x},${y} l14,-8 l0,16Z` }, '#FFD24A', { sw: 2 }));
@@ -1564,3 +1586,24 @@ export function toyA(id) {
   d.add(...s);
   return d.svg();
 }
+
+// ======================= batch d: capybara =======================
+export const IDS_D = ['capybara'];
+/** a little orange (yuzu) with a leaf */
+function orangeFruit(d, x, y, r) {
+  return [
+    shape(d, 'circle', { cx: x, cy: y, r }, '#FF9A2A', { sw: 2.5, grad: { cx: 0.36, cy: 0.3, hl: 0.4 } }),
+    ...[[-0.35, -0.1], [0.2, 0.25], [0.4, -0.2], [-0.1, 0.45]].map(([a, b]) => flat('circle', { cx: x + a * r, cy: y + b * r, r: r * 0.05, fill: '#E07A1A', opacity: 0.6 })),
+    flat('ellipse', { cx: x, cy: y - r * 0.92, rx: r * 0.12, ry: r * 0.08, fill: '#6A8A2A' }),
+    shape(d, 'path', { d: `M${pt(x + r * 0.05, y - r * 0.9)} C${pt(x + r * 0.3, y - r * 1.5)} ${pt(x + r * 0.9, y - r * 1.4)} ${pt(x + r * 1.05, y - r * 1.15)} C${pt(x + r * 0.7, y - r * 0.85)} ${pt(x + r * 0.3, y - r * 0.85)} ${pt(x + r * 0.05, y - r * 0.9)}Z` }, '#6FC04A', { sw: 2 }),
+    gloss(x - r * 0.35, y - r * 0.4, r * 0.25, r * 0.15, 0.75, -30),
+  ].join('');
+}
+SPECIES.capybara = { main: '#B5845A', belly: '#D8B48E', ear: '#8E5E3C', inner: '#6A4430', iris: '#2A1A10', nose: '#C39066', ears: 'round', earR: 0.15, earA: 0.8, muzzle: 'cow', tail: 'none', headK: [1.12, 0.92], bodyK: 1.06, paws: '#8A5E3E' };
+YOUNG.capybara = { eyes: 'shades', mouth: 'smirk', acc: 'shades', col: '#2A2440', pose: 'thumbs' };
+GROWN.capybara = { pose: 'flex', cape: '#FF8A2A', belt: '#2E3A6E', bands: '#FF8A2A', emblem: 'star' };
+HOOKS.capybara = {
+  // the signature orange, sat on the head at every stage
+  headFront: (X) => { const r = X.baby ? 22 : X.adult ? 15 : 17; X.d.add(orangeFruit(X.d, CX + X.hrx * 0.18, X.hy - X.hry - r * 0.55, r)); },
+};
+META_A.capybara = { food: 'תירס', toy: 'ברווז גומי', color: '#F3E6D6', spark: '🍊♨️', taps: ['float', 'squish', 'wiggle'], toyMove: 'bubbles' };

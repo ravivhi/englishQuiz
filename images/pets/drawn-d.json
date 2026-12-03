@@ -1,0 +1,41 @@
+[
+  {
+    "id": "capybara",
+    "food": "תירס",
+    "toy": "ברווז גומי",
+    "color": "#F3E6D6",
+    "spark": "🍊♨️",
+    "taps": [
+      "float",
+      "squish",
+      "wiggle"
+    ],
+    "toyMove": "bubbles",
+    "sizes": {
+      "egg": [
+        162,
+        256
+      ],
+      "baby": [
+        177,
+        256
+      ],
+      "pet": [
+        116,
+        256
+      ],
+      "adult": [
+        200,
+        256
+      ],
+      "food": [
+        164,
+        256
+      ],
+      "toy": [
+        256,
+        237
+      ]
+    }
+  }
+]
