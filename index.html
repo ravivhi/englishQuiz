@@ -456,7 +456,8 @@
         .h-sq:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
         .h-sq.world { background: linear-gradient(160deg, #63b3ed, #48bb78); }
         .h-sq.battle { background: linear-gradient(160deg, #f6ad55, #e53e3e); }
-        .h-sq.upgrades { background: linear-gradient(160deg, #f687b3, #9f7aea); grid-column: 1 / -1; aspect-ratio: auto; padding: 14px; }   /* 🛍️ the upgrades store: a wide one under the two */
+        .h-sq.upgrades { background: linear-gradient(160deg, #f687b3, #9f7aea); }   /* 🛍️ the upgrades store */
+        .h-sq.pets { background: linear-gradient(160deg, #fbd38d, #ed64a6); }   /* 🥚 pets that grow */
         #duel-panel { text-align: center; }
         .dl-list { list-style: none; padding: 0; margin: 6px 0; max-height: 40dvh; overflow-y: auto; }
         .dl-list li { display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-bottom: 1px solid #e2e8f0; }
@@ -532,7 +533,66 @@
         #house-screen.menu #house-count, #house-screen.menu #house-tools, #house-screen.menu #house-body, #house-screen.menu #house-hint,
         #house-screen.battle #house-count, #house-screen.battle #house-tools, #house-screen.battle #house-body, #house-screen.battle #house-hint,
         #house-screen.gear #house-count, #house-screen.gear #house-tools, #house-screen.gear #house-body, #house-screen.gear #house-hint,
-        #house-screen.duel #house-count, #house-screen.duel #house-tools, #house-screen.duel #house-body, #house-screen.duel #house-hint { display: none !important; }
+        #house-screen.duel #house-count, #house-screen.duel #house-tools, #house-screen.duel #house-body, #house-screen.duel #house-hint,
+        #house-screen.pets #house-count, #house-screen.pets #house-tools, #house-screen.pets #house-body, #house-screen.pets #house-hint { display: none !important; }
+        /* 🥚 pets: the collection (eggs and pets), and a pet's own page with its stage */
+        #pets-panel { text-align: center; }
+        .pt-note { font-weight: bold; color: #553c9a; margin: 4px 0 10px; }
+        .pt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; }
+        .pt-card { border: 0; border-radius: 18px; background: var(--bg); padding: 8px 4px; font-family: inherit; cursor: pointer; touch-action: manipulation; display: flex; flex-direction: column; align-items: center; gap: 3px; box-shadow: 0 4px 0 rgba(0,0,0,0.15); }
+        .pt-card:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.15); }
+        .pt-card-pic { height: 78px; display: flex; align-items: flex-end; justify-content: center; }
+        .pt-card-pic img { max-height: 78px; width: auto; }
+        .pt-card.locked .pt-card-pic img { filter: grayscale(0.7) brightness(0.92); opacity: 0.75; }
+        .pt-card.ready .pt-card-pic img, .pt-card.can .pt-card-pic img { animation: ptWob 1.8s ease-in-out infinite; transform-origin: 50% 90%; }
+        @keyframes ptWob { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-8deg); } 84% { transform: rotate(8deg); } 92% { transform: rotate(-4deg); } }
+        .pt-card-name { font-weight: 900; color: #2d3748; }
+        .pt-card-tag { font-size: 0.8rem; font-weight: bold; background: rgba(255,255,255,0.75); border-radius: 10px; padding: 1px 8px; color: #553c9a; }
+        .pt-card.ready .pt-card-tag, .pt-card.can .pt-card-tag { color: #2f855a; }
+        .pt-card.locked .pt-card-tag { color: #a0aec0; }
+        .pt-page { background: radial-gradient(circle at 50% 55%, #fff 0%, var(--bg) 72%); border-radius: 24px; padding: 10px 8px 14px; overflow: hidden; }
+        .pt-name { font-size: 1.5rem; font-weight: 900; color: #2d3748; }
+        .pt-strip { display: flex; justify-content: center; gap: 8px; margin: 6px 0 2px; }
+        .pt-look { width: 52px; height: 52px; border-radius: 14px; border: 3px solid transparent; background: rgba(255,255,255,0.75); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.3rem; padding: 0; }
+        .pt-look.on { border-color: #805ad5; }
+        .pt-look:disabled { opacity: 0.5; cursor: default; }
+        .pt-stage-wrap { display: flex; justify-content: center; }
+        .pt-stage { position: relative; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+        .pt-shadow { position: absolute; left: 30%; right: 30%; bottom: 1%; height: 6%; border-radius: 50%; background: rgba(0,0,0,0.15); }
+        .pt-glow { position: absolute; inset: 4%; border-radius: 50%; background: radial-gradient(circle, rgba(255,236,150,0.95), rgba(255,236,150,0) 70%); opacity: 0; pointer-events: none; }
+        .pt-flash { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, #fff 30%, rgba(255,255,255,0) 70%); opacity: 0; pointer-events: none; z-index: 5; }
+        .pt-move, .pt-idle, .pt-scale, .pt-size, .pt-breath { position: absolute; inset: 0; }
+        .pt-move { z-index: 1; }
+        .pt-move, .pt-idle { transform-origin: 50% 55%; }
+        .pt-scale, .pt-size { transform-origin: 50% 98%; }
+        .pt-breath { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 2%; animation: ptBreath 2.6s ease-in-out infinite; transform-origin: 50% 98%; }
+        @keyframes ptBreath { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.97); } }
+        .pt-img { pointer-events: none; }
+        .pt-item { position: absolute; z-index: 4; pointer-events: none; }
+        .pt-item.behind { z-index: 0; }
+        .pt-spark { position: absolute; pointer-events: none; z-index: 6; display: flex; align-items: center; justify-content: center; line-height: 1; }
+        .pt-spark.crumb { border-radius: 50%; }
+        .pt-spark.conf { border-radius: 2px; }
+        .pt-spark.bubble { border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff, rgba(173,216,255,0.5) 60%, rgba(120,180,255,0.3)); border: 1px solid rgba(255,255,255,0.85); }
+        .pt-egg { position: absolute; z-index: 3; transform-origin: 50% 90%; }
+        .pt-egg img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+        .pt-half { opacity: 0; }
+        .pt-cracks { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
+        .pt-msg { min-height: 1.6em; font-weight: 900; font-size: 1.15rem; color: #553c9a; }
+        .pt-msg.pop { animation: ptPop 0.4s ease-out; }
+        @keyframes ptPop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+        .pt-prog { display: flex; justify-content: center; gap: 18px; margin: 2px 0 8px; }
+        .pt-prog-row { display: flex; align-items: center; gap: 4px; font-size: 1.1rem; }
+        .pt-btns { display: flex; justify-content: center; gap: 12px; }
+        .pt-btn { flex: 1; max-width: 150px; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 5px 0 rgba(0,0,0,0.18); padding: 8px; font-family: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; touch-action: manipulation; }
+        .pt-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.18); }
+        .pt-btn:disabled { opacity: 0.55; cursor: default; }
+        .pt-btn-label { font-weight: 900; font-size: 1.1rem; color: #2d3748; }
+        .pt-btn-tag { font-weight: bold; color: #b7791f; }
+        .pt-care.busy .pt-btn { pointer-events: none; opacity: 0.7; }
+        .pt-almost { font-size: 0.85rem; color: #718096; margin-top: 8px; }
+        .pt-grown { font-weight: 900; color: #805ad5; padding: 8px; }
+        .pt-page.hatching .pt-strip { visibility: hidden; }
         /* 🎩 the upgrades a character wears (see wearGear): over its picture - on the head, the face, the neck, in the hand */
         .worn { position: absolute; left: 50%; transform: translateX(-50%); font-size: 0.5em; line-height: 1; pointer-events: none; z-index: 3; }
         .worn.g-head { top: -32%; }
@@ -1356,9 +1416,10 @@
                 <div id="house-title">🌍 עולם הדמויות</div>
                 <div id="house-stars"></div>
             </div>
-            <div id="house-menu"><button type="button" id="house-go-world" class="h-sq world" onclick="houseMode('world')"><span class="h-sq-pic">🌍</span><span class="h-sq-name">עולמות</span><span class="h-sq-sub">כל הדמויות שלכם בארצות שלהן</span></button><button type="button" id="house-go-battle" class="h-sq battle" onclick="houseMode('battle')"><span class="h-sq-pic">⚔️</span><span class="h-sq-name">קרב</span><span class="h-sq-sub">הדמות נלחמת, משתדרגת ומרוויחה 💎 יהלומים!</span></button><button type="button" id="house-go-gear" class="h-sq upgrades" onclick="houseMode('gear')"><span class="h-sq-pic">🛍️</span><span class="h-sq-name">חנות שדרוגים</span><span class="h-sq-sub">כובעים, משקפיים ועוד לדמויות – קונים ב־💎</span></button></div>
+            <div id="house-menu"><button type="button" id="house-go-world" class="h-sq world" onclick="houseMode('world')"><span class="h-sq-pic">🌍</span><span class="h-sq-name">עולמות</span><span class="h-sq-sub">כל הדמויות שלכם בארצות שלהן</span></button><button type="button" id="house-go-battle" class="h-sq battle" onclick="houseMode('battle')"><span class="h-sq-pic">⚔️</span><span class="h-sq-name">קרב</span><span class="h-sq-sub">הדמות נלחמת, משתדרגת ומרוויחה 💎 יהלומים!</span></button><button type="button" id="house-go-gear" class="h-sq upgrades" onclick="houseMode('gear')"><span class="h-sq-pic">🛍️</span><span class="h-sq-name">חנות שדרוגים</span><span class="h-sq-sub">כובעים, משקפיים ועוד לדמויות – קונים ב־💎</span></button><button type="button" id="house-go-pets" class="h-sq pets" onclick="houseMode('pets')"><span class="h-sq-pic">🥚</span><span class="h-sq-name">חיות מחמד</span><span class="h-sq-sub">בוקעים מביצה ומגדלים – קונים ב־🪙</span></button></div>
             <div id="battle-panel" style="display:none;"></div>
             <div id="gear-panel" style="display:none;"></div>
+            <div id="pets-panel" style="display:none;"></div>
             <div id="duel-panel" style="display:none;"></div>
             <div id="house-count"></div>
             <div id="house-tools">
@@ -5763,12 +5824,14 @@
             battleToken++;
             const scr = document.getElementById("house-screen");
             if (shownEl("house-screen")) saveSession("house");   // reopening the app comes back to the same part
-            scr.classList.toggle("battle", m === "battle"); scr.classList.toggle("menu", m === "menu"); scr.classList.toggle("gear", m === "gear"); scr.classList.toggle("duel", m === "duel");
-            document.getElementById("house-title").textContent = m === "battle" ? "⚔️ זירת הקרב" : m === "world" ? "🌍 עולם הדמויות" : m === "gear" ? "🛍️ חנות שדרוגים" : m === "duel" ? "🤝 משחק נגד חבר" : "🏠 הדמויות שלי";
+            scr.classList.toggle("battle", m === "battle"); scr.classList.toggle("menu", m === "menu"); scr.classList.toggle("gear", m === "gear"); scr.classList.toggle("duel", m === "duel"); scr.classList.toggle("pets", m === "pets");
+            document.getElementById("house-title").textContent = m === "battle" ? "⚔️ זירת הקרב" : m === "world" ? "🌍 עולם הדמויות" : m === "gear" ? "🛍️ חנות שדרוגים" : m === "duel" ? "🤝 משחק נגד חבר" : m === "pets" ? "🥚 חיות מחמד" : "🏠 הדמויות שלי";
             document.getElementById("duel-panel").style.display = m === "duel" ? "" : "none";
             if (m !== "duel") duelLeave();
             document.getElementById("battle-panel").style.display = m === "battle" ? "" : "none";
             document.getElementById("gear-panel").style.display = m === "gear" ? "" : "none";
+            document.getElementById("pets-panel").style.display = m === "pets" ? "" : "none";
+            if (m !== "pets") { petsOpen = null; clearTimeout(petsIdle); document.getElementById("pets-panel").replaceChildren(); }
             gearConfirm = null; gearMsg = "";
             document.querySelectorAll(".w-bubble").forEach(x => x.remove());
             document.getElementById("house-say").classList.remove("on");
@@ -5777,6 +5840,7 @@
             if (m === "battle") battlePick();
             else if (m === "gear") gearShop();
             else if (m === "duel") duelMenu();
+            else if (m === "pets") petsMenu();
             else if (m === "world") {
                 renderHouse(from !== "world");
                 const hint = document.getElementById("house-hint");
@@ -5791,7 +5855,7 @@
             const own = id => id && shop.owned.includes(id) ? id : null;
             const id = houseView === "battle" ? own(battlePair[0]) : houseView === "gear" ? own(gearChar) : houseView === "duel" ? (duel && duel.A ? duel.A.id : duelMyChar()?.id)
                 : own(shop.avatar) || shop.owned.find(x => SHOP_AVATARS.some(a => a.id === x));
-            el.textContent = id ? `💎 ${battleGems(id)}` : "";
+            el.textContent = houseView === "pets" ? `🪙 ${grandTotal}` : id ? `💎 ${battleGems(id)}` : "";
             el.classList.add("gems");
         }
         // ← back: from a battle to choosing the characters, from choosing (or the worlds) to the two squares, from there to the main screen
@@ -5805,8 +5869,428 @@
                 askConfirm(`לצאת מהמשחק? הניצחון יילך ל${D.names[1]}`, "🏃 לצאת", "#e53e3e").then(ok => { if (ok && duel === D) duelMenu(); });
                 return;
             }
+            if (houseView === "pets" && petsOpen) { petsMenu(); updateBackTrap(); return; }   // 🥚 a pet's page → the collection
             if (houseView === "battle" && battleOn) { battleToken++; try { speechSynthesis.cancel(); } catch (e) {} battlePick(); updateBackTrap(); }
             else houseMode("menu");
+        }
+        // ---- 🥚 Pets that grow (the characters' page): an egg bought with 🪙 (or free for a character you have) hatches,
+        // and food and play (paid with 🪙 on the tap) grow it baby → young → grown, each with its own picture
+        // (images/pets/{egg,baby,pet,adult,food,toy}-<id>.png, the same art as "Reading with Butz").
+        // Saved in englishquiz-pets: { <id>: { stage: 0-2, fed, played } }. Nothing is ever taken away; a pet never gets hungry.
+        const PETS_KEY = "englishquiz-pets";
+        const PET_FOOD = 5, PET_TOY = 8;                                  // 🪙 a meal, a play
+        const PET_GROW = [{ food: 3, play: 2 }, { food: 5, play: 3 }];   // to grow: baby → young, young → grown
+        const PET_SCALE = [0.62, 0.82, 1];                                // how big each stage stands
+        const PET_KINDS = ["baby", "pet", "adult"];
+        const PET_LIST = [   // [w,h] of each picture: egg, baby, young, grown, food, toy
+            { id: "dragon", food: "פירות קסם", toy: "מפריח בועות", color: "#E4D7FF", spark: ["✨", "💜"], taps: ["jump", "spin", "tumble"], toyMove: "bubbles", art: [[133, 156], [162, 178], [153, 209], [148, 238], [116, 96], [133, 112]] },
+            { id: "rabbit", food: "עוגת גזר", toy: "כדור צמר", color: "#FFDDEB", spark: ["💗"], taps: ["jump", "wiggle", "spin"], toyMove: "roll", art: [[129, 157], [128, 198], [117, 222], [112, 239], [103, 113], [106, 115]] },
+            { id: "penguin", food: "גלידה", toy: "כדור שלג", color: "#D8EAFF", spark: ["❄️"], taps: ["tumble", "wiggle", "dance"], toyMove: "jumpOver", art: [[131, 163], [140, 161], [141, 185], [140, 203], [84, 115], [101, 108]] },
+            { id: "fox", food: "תפוח זהב", toy: "תיבת אוצר", color: "#FFE3CC", spark: ["✨"], taps: ["flip", "jump", "spin"], toyMove: "open", art: [[120, 156], [136, 181], [124, 209], [117, 229], [90, 110], [111, 113]] },
+            { id: "unicorn", food: "עוגיות כוכבים", toy: "עפיפון קשת", color: "#FBE0FF", spark: ["🌈", "✨"], taps: ["spin", "float", "jump"], toyMove: "fly", art: [[123, 163], [133, 184], [126, 214], [122, 235], [97, 99], [109, 122]] },
+            { id: "whale", food: "שייק בועות", toy: "כדור מים", color: "#D2F4FA", spark: ["bubble", "💧"], taps: ["float", "dance", "jump"], toyMove: "bounce", art: [[126, 163], [193, 175], [185, 200], [179, 216], [115, 112], [117, 124]] },
+            { id: "bear", food: "צנצנת דבש", toy: "כדורגל", color: "#F3E1CF", spark: ["💛"], taps: ["dance", "tumble", "jump"], toyMove: "toss", art: [[113, 157], [125, 162], [117, 185], [110, 204], [100, 111], [106, 113]] },
+            { id: "owl", food: "עוגיית כוכב", toy: "משקפת", color: "#F1E4D6", spark: ["⭐"], taps: ["flip", "jump", "wiggle"], toyMove: "stars", art: [[110, 152], [139, 151], [138, 171], [136, 187], [94, 95], [107, 98]] },
+            { id: "turtle", food: "אבטיח", toy: "סקייטבורד", color: "#DDF5DC", spark: ["🍃"], taps: ["squish", "dance", "spin"], toyMove: "ride", art: [[110, 159], [122, 133], [111, 151], [106, 164], [104, 97], [109, 97]] },
+            { id: "llama", food: "קאפקייק תות", toy: "תיבת נגינה", color: "#FFF1DC", spark: ["💕"], taps: ["jump", "wiggle", "dance"], toyMove: "notes", art: [[110, 152], [119, 170], [110, 202], [104, 226], [81, 100], [89, 121]] },
+        ];
+        const PET_ART_KIND = { egg: 0, baby: 1, pet: 2, adult: 3, food: 4, toy: 5 };
+        const petInfo = id => PET_LIST.find(p => p.id === id);
+        const petChar = id => SHOP_AVATARS.find(a => a.id === id) || { id, name: id, price: 0, pic: "" };
+        let pets = {};
+        try { const v = JSON.parse(localStorage.getItem(PETS_KEY)); if (v && typeof v === "object") pets = v; } catch (e) {}
+        const savePets = () => { try { localStorage.setItem(PETS_KEY, JSON.stringify(pets)); } catch (e) {} };
+        // a picture of a pet's egg / stage / food / toy, `size` on its longer side
+        function petImg(id, kind, size) {
+            const [w, h] = petInfo(id).art[PET_ART_KIND[kind]], k = size / Math.max(w, h), im = new Image();
+            im.src = `images/pets/${kind}-${id}.png`; im.alt = ""; im.draggable = false;
+            im.width = Math.round(w * k); im.height = Math.round(h * k);
+            return im;
+        }
+        const petGoal = p => p.stage < 2 ? PET_GROW[p.stage] : null;
+        const petCan = (p, kind) => { const g = petGoal(p); return !!g && (kind === "food" ? p.fed < g.food : p.played < g.play); };
+
+        // ---- the motions: keyframes on one timeline (0..1), in units of the stage size (as in Butz's pets)
+        const PK = (...pairs) => [pairs.map(p => p[0]), pairs.map(p => p[1])];
+        const pkAt = (k, t) => { const [ts, vs] = k; if (t <= ts[0]) return vs[0]; for (let i = 1; i < ts.length; i++) if (t <= ts[i]) { const f = (t - ts[i - 1]) / ((ts[i] - ts[i - 1]) || 1); return vs[i - 1] + (vs[i] - vs[i - 1]) * f; } return vs[vs.length - 1]; };
+        const pkDance = (d, from = 0, to = 1, deg = 12) => {
+            const ts = Array.from({ length: 9 }, (_, i) => from + ((to - from) * i) / 8);
+            const pad = vals => [[...(from > 0 ? [0] : []), ...ts, ...(to < 1 ? [1] : [])], [...(from > 0 ? [0] : []), ...vals, ...(to < 1 ? [0] : [])]];
+            return { d, r: pad([0, -deg, deg, -deg, deg, -deg, deg, -deg / 2, 0]), y: pad([0, -0.05, 0, -0.05, 0, -0.05, 0, -0.03, 0]) };
+        };
+        const PET_TAP = {
+            jump: { d: 760, y: PK([0, 0], [0.14, 0], [0.45, -0.32], [0.75, 0], [1, 0]), sy: PK([0, 1], [0.14, 0.85], [0.45, 1.1], [0.75, 1], [0.85, 0.88], [1, 1]), sx: PK([0, 1], [0.14, 1.12], [0.45, 0.92], [0.75, 1], [0.85, 1.1], [1, 1]), sparks: [{ at: 0.4 }] },
+            spin: { d: 850, y: PK([0, 0], [0.15, 0.02], [0.5, -0.2], [0.85, 0], [1, 0]), r: PK([0, 0], [0.15, 0], [0.85, 360], [1, 360]), sy: PK([0, 1], [0.15, 0.9], [0.3, 1], [1, 1]), sparks: [{ at: 0.5 }] },
+            dance: { ...pkDance(1100), x: PK([0, 0], [0.125, -0.04], [0.25, 0.04], [0.375, -0.04], [0.5, 0.04], [0.625, -0.04], [0.75, 0.04], [0.875, -0.02], [1, 0]), sparks: [{ at: 0.3 }, { at: 0.7 }] },
+            tumble: { d: 1300, r: PK([0, 0], [0.25, 80], [0.6, 80], [0.8, -8], [1, 0]), x: PK([0, 0], [0.25, 0.12], [0.6, 0.12], [0.8, 0], [1, 0]), y: PK([0, 0], [0.25, 0.06], [0.6, 0.06], [0.8, -0.05], [1, 0]), sparks: [{ at: 0.8 }] },
+            flip: { d: 1100, sx: PK([0, 1], [0.2, -1], [0.7, -1], [0.9, 1], [1, 1]), y: PK([0, 0], [0.1, -0.04], [0.2, 0], [0.8, -0.04], [0.9, 0], [1, 0]), sparks: [{ at: 0.9 }] },
+            float: { d: 1300, y: PK([0, 0], [0.45, -0.22], [0.55, -0.22], [1, 0]), r: PK([0, 0], [0.3, 6], [0.7, -6], [1, 0]), sparks: [{ at: 0.45 }] },
+            wiggle: { d: 750, r: PK([0, 0], [0.1, 9], [0.2, -9], [0.3, 9], [0.4, -9], [0.5, 9], [0.6, -9], [0.7, 4], [1, 0]), sparks: [{ at: 0.3 }] },
+            squish: { d: 1000, sy: PK([0, 1], [0.25, 0.62], [0.55, 0.62], [0.7, 1.12], [0.85, 0.95], [1, 1]), sx: PK([0, 1], [0.25, 1.15], [0.55, 1.15], [0.7, 0.94], [0.85, 1.02], [1, 1]), y: PK([0, 0], [0.7, -0.05], [0.85, 0], [1, 0]), sparks: [{ at: 0.7 }] },
+        };
+        const PET_MOUTH = [[0.03, 0.1], [0.03, -0.04], [0.03, -0.16]];
+        // eating: the food flies to the mouth, three bites (crumbs fly, the cheeks puff), a happy hop and hearts
+        function petFeedMotion(stage) {
+            const [mx, my] = PET_MOUTH[stage];
+            return {
+                d: 2900, sound: [[0.45, "munch"], [0.57, "munch"], [0.69, "munch"]],
+                item: { kind: "food", x: PK([0, 0.6], [0.1, 0.6], [0.34, mx], [1, mx]), y: PK([0, 0.32], [0.1, 0.32], [0.22, my - 0.3], [0.34, my], [1, my]),
+                    s: PK([0, 0], [0.08, 1], [0.34, 0.9], [0.42, 0.9], [0.45, 0.66], [0.54, 0.66], [0.57, 0.38], [0.66, 0.38], [0.69, 0], [1, 0]),
+                    r: PK([0, 0], [0.1, 0], [0.34, -360], [0.42, -360], [0.45, -350], [0.57, -370], [0.69, -360], [1, -360]) },
+                sy: PK([0, 1], [0.3, 1], [0.4, 1.04], [0.45, 0.88], [0.5, 1.03], [0.57, 0.88], [0.62, 1.03], [0.69, 0.88], [0.74, 1], [0.8, 0.9], [0.86, 1.08], [0.92, 1], [1, 1]),
+                sx: PK([0, 1], [0.3, 1], [0.4, 0.97], [0.45, 1.1], [0.5, 0.98], [0.57, 1.1], [0.62, 0.98], [0.69, 1.1], [0.74, 1], [0.8, 1.08], [0.86, 0.95], [0.92, 1], [1, 1]),
+                y: PK([0, 0], [0.8, 0], [0.86, -0.16], [0.93, 0], [1, 0]), r: PK([0, 0], [0.22, -6], [0.34, 0], [1, 0]),
+                sparks: [{ at: 0.45, kind: ["crumb"], from: [mx, my], n: 5, fall: true }, { at: 0.57, kind: ["crumb"], from: [mx, my], n: 5, fall: true },
+                    { at: 0.69, kind: ["crumb", "✨"], from: [mx, my], n: 6, fall: true }, { at: 0.86, kind: ["💕"] }, { at: 0.9 }],
+            };
+        }
+        const pkAppear = (end = 0.9, v = 1) => PK([0, 0], [0.08, v], [end, v], [1, 0]);
+        // each favourite toy's own game (the pet plays along)
+        const PET_TOY_MOVE = {
+            bubbles: { d: 3200, item: { kind: "toy", x: PK([0, -0.42], [1, -0.42]), y: PK([0, 0.18], [1, 0.18]), s: pkAppear(), r: PK([0, 0], [0.15, -25], [0.3, 15], [0.45, -25], [0.6, 15], [0.75, -25], [0.9, 0], [1, 0]) },
+                y: PK([0, 0], [0.4, 0], [0.47, -0.25], [0.55, 0], [0.65, 0], [0.72, -0.25], [0.8, 0], [1, 0]),
+                sy: PK([0, 1], [0.38, 0.9], [0.42, 1.05], [0.55, 0.9], [0.6, 1], [0.63, 0.9], [0.67, 1.05], [0.8, 0.9], [0.85, 1], [1, 1]),
+                sparks: [{ at: 0.15, kind: ["bubble"], from: [-0.42, 0.05], n: 4 }, { at: 0.3, kind: ["bubble"], from: [-0.42, 0.05], n: 4 }, { at: 0.47, kind: ["✨"], from: [0, -0.45], n: 4 }, { at: 0.72, kind: ["✨"], from: [0, -0.45], n: 4 }] },
+            roll: { d: 3200, item: { kind: "toy", x: PK([0, 0.62], [0.1, 0.62], [0.5, -0.62], [1, -0.62]), y: PK([0, 0.3], [1, 0.3]), s: pkAppear(0.85, 0.8), r: PK([0, 0], [0.1, 0], [0.5, -720], [1, -720]) },
+                x: PK([0, 0], [0.15, 0], [0.55, -0.3], [0.7, -0.3], [0.9, 0], [1, 0]), sx: PK([0, 1], [0.12, 1], [0.16, -1], [0.7, -1], [0.74, 1], [1, 1]),
+                y: PK([0, 0], [0.2, 0], [0.25, -0.07], [0.3, 0], [0.35, -0.07], [0.4, 0], [0.45, -0.07], [0.5, 0], [1, 0]), sparks: [{ at: 0.6 }, { at: 0.9, kind: ["💗"] }] },
+            jumpOver: { d: 3000, item: { kind: "toy", x: PK([0, 0.7], [0.1, 0.7], [0.65, -0.7], [1, -0.7]), y: PK([0, 0.34], [1, 0.34]), s: PK([0, 0], [0.08, 0.8], [0.65, 0.8], [0.75, 0], [1, 0]), r: PK([0, 0], [0.1, 0], [0.65, -540], [1, -540]) },
+                y: PK([0, 0], [0.28, 0], [0.32, 0.03], [0.42, -0.36], [0.52, 0], [1, 0]), sy: PK([0, 1], [0.28, 1], [0.32, 0.86], [0.42, 1.08], [0.52, 0.88], [0.58, 1], [1, 1]),
+                r: PK([0, 0], [0.6, 0], [0.7, -18], [0.85, -18], [1, 0]), x: PK([0, 0], [0.6, 0], [0.75, 0.12], [0.88, 0.12], [1, 0]), sparks: [{ at: 0.42, kind: ["❄️"] }, { at: 0.75, kind: ["❄️"], from: [0.1, 0.35] }] },
+            open: { d: 3000, item: { kind: "toy", x: PK([0, 0.45], [1, 0.45]), y: PK([0, 0.22], [1, 0.22]), s: PK([0, 0], [0.08, 1], [0.4, 1], [0.45, 1.15], [0.5, 1], [0.9, 1], [1, 0]), r: PK([0, 0], [0.12, 0], [0.16, -10], [0.2, 10], [0.24, -10], [0.28, 10], [0.32, -6], [0.36, 0], [1, 0]) },
+                y: PK([0, 0], [0.5, 0], [0.6, -0.28], [0.7, 0], [1, 0]), r: PK([0, 0], [0.3, 6], [0.5, 6], [0.6, 0], [1, 0]), sparks: [{ at: 0.45, kind: ["💎", "✨"], from: [0.45, 0.1], n: 7 }, { at: 0.65 }] },
+            fly: { d: 3400, item: { kind: "toy", x: PK([0, 0.3], [0.1, 0.3], [0.4, 0.45], [0.7, 0.15], [0.9, 0.35], [1, 0.35]), y: PK([0, 0.1], [0.1, 0.1], [0.4, -0.75], [0.7, -0.85], [0.9, -0.7], [1, -0.7]), s: pkAppear(), r: PK([0, 0], [0.25, 15], [0.45, -10], [0.65, 12], [0.85, -8], [1, 0]) },
+                y: PK([0, 0], [0.25, -0.1], [0.55, -0.3], [0.85, 0], [1, 0]), r: PK([0, 0], [0.3, 8], [0.6, -8], [0.85, 0], [1, 0]), sparks: [{ at: 0.35, kind: ["🌈"] }, { at: 0.6, kind: ["✨"] }] },
+            bounce: { d: 3000, item: { kind: "toy", x: PK([0, 0], [1, 0]), y: PK([0, -0.95], [0.1, -0.95], [0.25, -0.48], [0.4, -0.9], [0.55, -0.48], [0.7, -0.9], [0.85, -0.48], [0.95, -0.95], [1, -0.95]), s: pkAppear(0.92, 0.8), r: PK([0, 0], [1, 540]) },
+                sy: PK([0, 1], [0.22, 1], [0.25, 0.9], [0.29, 1], [0.52, 1], [0.55, 0.9], [0.59, 1], [0.82, 1], [0.85, 0.9], [0.89, 1], [1, 1]),
+                y: PK([0, 0], [0.2, -0.04], [0.25, 0], [0.5, -0.04], [0.55, 0], [0.8, -0.04], [0.85, 0], [1, 0]),
+                sparks: [{ at: 0.25, kind: ["💧"], from: [0, -0.5], n: 3 }, { at: 0.55, kind: ["💧"], from: [0, -0.5], n: 3 }, { at: 0.85, kind: ["bubble", "💧"], from: [0, -0.5], n: 6 }] },
+            stars: { d: 3400, item: { kind: "toy", x: PK([0, -0.42], [1, -0.42]), y: PK([0, 0.2], [1, 0.2]), s: pkAppear(), r: PK([0, 0], [0.15, -12], [0.85, -12], [1, 0]) },
+                r: PK([0, 0], [0.15, -8], [0.3, -8], [0.4, 0], [1, 0]), x: PK([0, 0], [0.15, -0.05], [0.3, -0.05], [0.4, 0], [1, 0]),
+                sparks: [{ at: 0.3, kind: ["⭐"], n: 7, ring: true }, { at: 0.5, kind: ["⭐", "✨"], n: 7, ring: true }, { at: 0.7, kind: ["⭐"], n: 7, ring: true }, { at: 0.9 }] },
+            toss: { d: 3000, item: { kind: "toy", x: PK([0, 0.05], [1, 0.05]), y: PK([0, 0], [0.12, 0], [0.38, -1], [0.62, -0.02], [1, -0.02]), s: PK([0, 0], [0.1, 0.75], [0.88, 0.75], [1, 0]), r: PK([0, 0], [0.62, 360], [1, 360]) },
+                y: PK([0, 0], [0.12, 0.04], [0.2, -0.06], [0.3, 0], [1, 0]), sy: PK([0, 1], [0.6, 1], [0.66, 0.86], [0.78, 1.05], [0.88, 1], [1, 1]), sx: PK([0, 1], [0.6, 1], [0.66, 1.1], [0.78, 0.96], [0.88, 1], [1, 1]), sparks: [{ at: 0.7, kind: ["💛"] }] },
+            ride: { d: 3400, item: { kind: "toy", behind: true, x: PK([0, 0], [0.15, 0], [0.4, 0.35], [0.45, 0.35], [0.75, -0.35], [0.8, -0.35], [1, 0]), y: PK([0, 0.44], [1, 0.44]), s: pkAppear(0.92, 0.9) },
+                x: PK([0, 0], [0.15, 0], [0.4, 0.35], [0.45, 0.35], [0.75, -0.35], [0.8, -0.35], [1, 0]), y: PK([0, 0], [0.1, -0.12], [0.15, -0.07], [0.9, -0.07], [1, 0]),
+                sx: PK([0, 1], [0.42, 1], [0.45, -1], [0.78, -1], [0.8, 1], [1, 1]), r: PK([0, 0], [0.2, -6], [0.4, 0], [0.5, 6], [0.75, 0], [1, 0]), sparks: [{ at: 0.45, kind: ["🍃"] }, { at: 0.8, kind: ["🍃"] }] },
+            notes: { d: 3400, item: { kind: "toy", x: PK([0, 0.45], [1, 0.45]), y: PK([0, 0.25], [1, 0.25]), s: PK([0, 0], [0.08, 0.9], [0.2, 0.95], [0.3, 0.9], [0.4, 0.95], [0.5, 0.9], [0.6, 0.95], [0.7, 0.9], [0.92, 0.9], [1, 0]) },
+                r: PK([0, 0], [0.2, -8], [0.4, 8], [0.6, -8], [0.8, 8], [1, 0]), y: PK([0, 0], [0.2, -0.03], [0.4, 0], [0.6, -0.03], [0.8, 0], [1, 0]),
+                sparks: [{ at: 0.15, kind: ["🎵", "🎶"], from: [0.45, 0.1], n: 3 }, { at: 0.35, kind: ["🎶", "🎵"], from: [0.45, 0.1], n: 3 }, { at: 0.55, kind: ["🎵"], from: [0.45, 0.1], n: 3 }, { at: 0.75, kind: ["💕"] }] },
+        };
+        // growing: sparkles swirl in while it shivers and crouches, it leaps and spins, a flash swaps the picture,
+        // it lands with a squash, stars burst all around and confetti falls, then happy bounces
+        const PET_GROW_MOTION = {
+            d: 3800, grow: true, sound: [[0.42, "grow"]],
+            x: PK([0, 0], [0.04, -0.02], [0.08, 0.02], [0.12, -0.02], [0.16, 0.02], [0.2, 0], [1, 0]),
+            sy: PK([0, 1], [0.2, 0.84], [0.26, 1.12], [0.42, 1], [0.56, 1], [0.62, 0.8], [0.68, 1.06], [0.74, 1], [0.8, 0.92], [0.86, 1.04], [0.92, 1], [1, 1]),
+            sx: PK([0, 1], [0.2, 1.12], [0.26, 0.9], [0.42, 1], [0.56, 1], [0.62, 1.16], [0.68, 0.96], [0.74, 1], [0.8, 1.06], [0.86, 0.97], [0.92, 1], [1, 1]),
+            y: PK([0, 0], [0.22, 0], [0.34, -0.36], [0.46, -0.3], [0.6, 0], [0.74, 0], [0.8, -0.1], [0.86, 0], [0.9, -0.05], [0.94, 0], [1, 0]),
+            r: PK([0, 0], [0.24, 0], [0.46, 720], [1, 720]),
+            glow: PK([0, 0], [0.18, 0.5], [0.42, 1], [0.62, 0.8], [1, 0]), flash: PK([0, 0], [0.41, 0], [0.45, 1], [0.56, 0], [1, 0]),
+            sparks: [{ at: 0.05, kind: ["✨"], n: 8, ring: true }, { at: 0.25, kind: ["✨"], n: 8, ring: true }, { at: 0.46, kind: ["⭐", "🌟"], n: 12, ring: true },
+                { at: 0.5, kind: ["confetti"], n: 22, fall: true }, { at: 0.64 }, { at: 0.86, kind: ["✨", "💖"] }],
+        };
+        // WAAPI keyframes for some channels: { x, y, r } → translate / rotate, { sx, sy } → scale (units of `size`)
+        function pkFrames(m, chans, size, make) {
+            const offs = [...new Set(chans.flatMap(c => m[c] ? m[c][0] : []))].sort((a, b) => a - b);
+            if (!offs.length) return null;
+            if (offs[0] !== 0) offs.unshift(0);
+            if (offs[offs.length - 1] !== 1) offs.push(1);
+            return offs.map(o => ({ offset: o, ...make(c => m[c] ? pkAt(m[c], o) : null, size) }));
+        }
+        const pkMove = (m, size) => pkFrames(m, ["x", "y", "r"], size, (v, S) => ({ transform: `translate(${(v("x") || 0) * S}px, ${(v("y") || 0) * S}px) rotate(${v("r") || 0}deg)` }));
+        const pkScale = m => pkFrames(m, ["sx", "sy"], 1, v => ({ transform: `scale(${v("sx") ?? 1}, ${v("sy") ?? 1})` }));
+        const pkItem = (it, size) => pkFrames(it, ["x", "y", "r", "s"], size, (v, S) => ({ transform: `translate(${(v("x") || 0) * S}px, ${(v("y") || 0) * S}px) rotate(${v("r") || 0}deg) scale(${v("s") ?? 1})` }));
+        const pkOne = (k, prop, fn) => k ? k[0].map((o, i) => ({ offset: o, [prop]: fn(k[1][i]) })) : null;
+
+        // 🔈 the pets' soft sounds (short synth notes, quieter than the game sounds)
+        function petSound(kind) {
+            if (typeof prizeSfx === "function" && prizeSfx() === "off") return;
+            try {
+                const t0 = sfxStart();
+                const note = (type, f, at, dur, vol, f2) => {
+                    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                    o.type = type; o.frequency.setValueAtTime(f, t0 + at);
+                    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + at + dur);
+                    g.gain.setValueAtTime(0.0001, t0 + at); g.gain.exponentialRampToValueAtTime(vol, t0 + at + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur);
+                    o.connect(g).connect(sfxOut()); o.start(t0 + at); o.stop(t0 + at + dur + 0.05);
+                };
+                if (kind === "munch") { note("triangle", 300, 0, 0.07, 0.08, 180); }
+                else if (kind === "tap") { note("sine", 660, 0, 0.12, 0.06, 990); }
+                else if (kind === "toy") { [784, 988, 1175].forEach((f, i) => note("sine", f, i * 0.07, 0.18, 0.06)); }
+                else if (kind === "crack") { note("square", 1400, 0, 0.03, 0.03, 700); }
+                else if (kind === "hatch") { note("sine", 900, 0, 0.09, 0.08, 1400); note("sine", 1100, 0.13, 0.09, 0.08, 1700); [523, 659, 784, 1047].forEach((f, i) => note("triangle", f, 0.3 + i * 0.08, 0.25, 0.07)); }
+                else if (kind === "grow") { note("sine", 300, 0, 0.9, 0.06, 900); [523, 659, 784, 1047, 1319].forEach(f => note("triangle", f, 0.75, 0.9, 0.04)); }
+            } catch (e) {}
+        }
+
+        // a little surprise flying out of a point (px in `box`): an emoji, a soap bubble, a crumb or confetti
+        const PET_CONFETTI = ["#FF5C8A", "#FFD54F", "#4FC3F7", "#81C784", "#BA68C8", "#FF8A65"];
+        function petSparks(box, size, kinds, x, y, n = 6, how = {}) {
+            for (let i = 0; i < n; i++) {
+                const kind = kinds[i % kinds.length], el = document.createElement("span");
+                el.className = "pt-spark";
+                let dx, dy, sz = size * 0.14, dur = 900 + Math.random() * 500, ease = "ease-out", spin = 0, x0 = x, y0 = y;
+                if (how.fall) {
+                    const conf = kind === "confetti";
+                    x0 = x + (Math.random() - 0.5) * size * (conf ? 0.7 : 0.1); y0 = y - (conf ? size * 0.35 : 0);
+                    dx = (Math.random() - 0.5) * size * (conf ? 0.5 : 0.35); dy = size * (conf ? 0.75 + Math.random() * 0.3 : 0.3 + Math.random() * 0.2);
+                    sz = size * (conf ? 0.05 : kind === "crumb" ? 0.035 + Math.random() * 0.02 : 0.1); ease = "ease-in"; if (conf) { dur += 600; spin = (Math.random() < 0.5 ? -1 : 1) * (360 + Math.random() * 540); }
+                } else {
+                    const ang = how.ring ? (i / n) * Math.PI * 2 + Math.random() * 0.3 : -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.1;
+                    const dist = size * (how.ring ? 0.5 : 0.45) * (how.ring ? 0.9 + Math.random() * 0.25 : 0.65 + Math.random() * 0.6);
+                    dx = Math.cos(ang) * dist; dy = Math.sin(ang) * dist - (how.ring ? 0 : size * 0.1);
+                    if (kind === "bubble") sz = size * (0.1 + Math.random() * 0.08);
+                }
+                if (kind === "crumb") { el.classList.add("crumb"); el.style.background = ["#E8B76B", "#D99A4E", "#F6D58E"][i % 3]; }
+                else if (kind === "confetti") { el.classList.add("conf"); el.style.background = PET_CONFETTI[i % PET_CONFETTI.length]; el.style.width = sz * 0.55 + "px"; }
+                else if (kind === "bubble") el.classList.add("bubble");
+                else { el.textContent = kind; el.style.fontSize = sz * 0.8 + "px"; }
+                el.style.left = x0 - sz / 2 + "px"; el.style.top = y0 - sz / 2 + "px"; el.style.width = el.style.width || sz + "px"; el.style.height = sz + "px";
+                box.append(el);
+                const falls = kind === "crumb" || kind === "confetti";
+                const a = el.animate(falls
+                    ? [{ opacity: 0, transform: "translate(0,0)" }, { opacity: 1, offset: 0.1 }, { transform: `translate(${dx * 0.25}px, ${-Math.abs(dy) * 0.25}px) rotate(${spin * 0.25}deg)`, offset: 0.25 }, { opacity: 1, offset: 0.75 }, { opacity: 0, transform: `translate(${dx}px, ${dy}px) rotate(${spin}deg)` }]
+                    : [{ opacity: 0, transform: "translate(0,0) scale(0.3)" }, { opacity: 1, offset: 0.1 }, { transform: `translate(${dx * 0.25}px, ${dy * 0.25}px) scale(1.1)`, offset: 0.25 }, { opacity: 1, offset: 0.75 }, { opacity: 0, transform: `translate(${dx}px, ${dy}px) scale(0.9)` }],
+                    { duration: dur, easing: ease });
+                a.onfinish = () => el.remove();
+            }
+        }
+
+        // ---- a pet on its stage: always alive (breathing, a look around, a hop, a tilt, a sparkle now and then),
+        // a different move for every tap, and the food, toy and growing performances
+        let petsOpen = null, petsIdle = null;   // the pet whose page is open
+        function petStageEl(id, stage, size) {
+            const info = petInfo(id), el = gEl("div", "pt-stage");
+            el.style.width = el.style.height = size + "px";
+            el.innerHTML = '<div class="pt-shadow"></div><div class="pt-glow"></div><div class="pt-move"><div class="pt-idle"><div class="pt-scale"><div class="pt-size"><div class="pt-breath"></div></div></div></div></div><div class="pt-flash"></div>';
+            const q = c => el.querySelector(c);
+            const S = { el, id, size, stage, busy: false, last: null, move: q(".pt-move"), idle: q(".pt-idle"), scale: q(".pt-scale"), sz: q(".pt-size"), breath: q(".pt-breath"), glow: q(".pt-glow"), flash: q(".pt-flash"), shadow: q(".pt-shadow") };
+            S.setStage = st => {
+                S.stage = st;
+                const im = petImg(id, PET_KINDS[st], size);
+                im.className = "pt-img"; im.dataset.stage = st;
+                S.breath.replaceChildren(im);
+                S.sz.style.transform = `scale(${PET_SCALE[st]})`;
+                S.shadow.style.transform = `scaleX(${PET_SCALE[st]})`;
+            };
+            S.setStage(stage);
+            S.spark = (kinds, fx, fy, n, how) => petSparks(el, size, kinds || info.spark, size / 2 + fx * size, size * 0.55 + fy * size, n, how);
+            // one performance; resolves when it ends
+            S.run = m => new Promise(done => {
+                S.busy = true;
+                const d = m.d, anims = [];
+                const mv = pkMove(m, size), sc = pkScale(m);
+                if (mv) anims.push(S.move.animate(mv, { duration: d }));
+                if (sc) anims.push(S.scale.animate(sc, { duration: d }));
+                if (m.glow) anims.push(S.glow.animate(pkOne(m.glow, "opacity", v => v), { duration: d }));
+                if (m.flash) anims.push(S.flash.animate(pkOne(m.flash, "opacity", v => v), { duration: d }));
+                if (m.y) S.shadow.animate(pkOne(m.y, "opacity", v => Math.max(0.35, Math.min(1, 1 + v * 0.65))), { duration: d });
+                let item = null;
+                if (m.item) {
+                    const k = m.item.kind;
+                    item = petImg(id, k, size * (k === "food" ? 0.34 : 0.44));
+                    item.className = "pt-item" + (m.item.behind ? " behind" : "");
+                    item.style.left = size / 2 - item.width / 2 + "px"; item.style.top = size * 0.55 - item.height / 2 + "px";
+                    el.append(item);
+                    anims.push(item.animate(pkItem(m.item, size), { duration: d, fill: "forwards" }));
+                }
+                const timers = (m.sparks || []).map(sp => setTimeout(() => { const [fx, fy] = sp.from || [0, -0.2]; S.spark(sp.kind, fx, fy, sp.n || 6, { ring: sp.ring, fall: sp.fall }); }, sp.at * d));
+                (m.sound || []).forEach(([at, k]) => timers.push(setTimeout(() => petSound(k), at * d)));
+                if (m.grow) timers.push(setTimeout(() => {   // the new picture and size come with the flash
+                    S.setStage(m.grow);
+                    S.sz.animate([{ transform: `scale(${PET_SCALE[m.grow - 1]})` }, { transform: `scale(${PET_SCALE[m.grow] * 1.12})`, offset: 0.7 }, { transform: `scale(${PET_SCALE[m.grow]})` }], { duration: d * 0.14, easing: "ease-out" });
+                }, 0.45 * d));
+                setTimeout(() => { item && item.remove(); S.busy = false; done(); }, d + 30);
+            });
+            el.onclick = () => {
+                if (S.busy || el.classList.contains("hatching")) return;
+                const choices = info.taps.filter(t => t !== S.last), t = choices[Math.floor(Math.random() * choices.length)];
+                S.last = t; petSound("tap"); S.run(PET_TAP[t]);
+            };
+            return S;
+        }
+        // now and then, when nothing else happens: a look to the side, a little hop, a happy tilt, a sparkle or a heart
+        function petIdle(S) {
+            clearTimeout(petsIdle);
+            const next = () => { petsIdle = setTimeout(() => {
+                if (!S.el.isConnected) return;
+                if (!S.busy && !S.el.classList.contains("hatching")) {
+                    const r = Math.random(), sz = S.size;
+                    if (r < 0.3) S.idle.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(-1)", offset: 0.15 }, { transform: "scaleX(-1)", offset: 0.85 }, { transform: "scaleX(1)" }], { duration: 1500 });
+                    else if (r < 0.55) S.idle.animate([{ transform: "translateY(0)" }, { transform: `translateY(${-sz * 0.07}px)`, offset: 0.45, easing: "ease-in" }, { transform: "translateY(0)" }], { duration: 480, easing: "ease-out" });
+                    else if (r < 0.78) S.idle.animate([{ transform: "rotate(0)" }, { transform: "rotate(7deg)", offset: 0.27 }, { transform: "rotate(-7deg)", offset: 0.7 }, { transform: "rotate(0)" }], { duration: 740, easing: "ease-in-out" });
+                    else S.spark(r < 0.9 ? null : ["💗"], (Math.random() - 0.5) * 0.3, -0.3 + Math.random() * 0.2, 2);
+                }
+                next();
+            }, 3500 + Math.random() * 4500); };
+            next();
+        }
+
+        // ---- 🥚 the collection: every pet - grown, hatched, an egg to hatch, or an egg to buy (its character's price)
+        function petsMenu() {
+            petsOpen = null; clearTimeout(petsIdle);
+            houseBadge();
+            const panel = document.getElementById("pets-panel"), grid = gEl("div", "pt-grid");
+            panel.replaceChildren(gEl("p", "pt-note", "🥚 בוקעים מביצה, מאכילים, משחקים – והחיות גדלות! 🐣 → 🐾 → 🌟"), grid);
+            for (const info of PET_LIST) {
+                const a = petChar(info.id), p = pets[info.id], owned = shop.owned.includes(info.id);
+                const b = gEl("button", "pt-card" + (p ? " mine" : owned ? " ready" : grandTotal >= a.price ? " can" : " locked"));
+                b.type = "button"; b.dataset.id = info.id; b.style.setProperty("--bg", info.color);
+                const pic = gEl("div", "pt-card-pic");
+                pic.append(petImg(info.id, p ? PET_KINDS[p.stage] : "egg", 74));
+                b.append(pic, gEl("span", "pt-card-name", a.name),
+                    gEl("span", "pt-card-tag", p ? ["🐣 תינוק", "🐾 צעיר", "🌟 בוגר"][p.stage] : owned ? "🐣 לבקוע!" : `🪙 ${a.price}`));
+                b.onclick = () => petCard(info.id);
+                grid.append(b);
+            }
+        }
+        async function petCard(id) {
+            const a = petChar(id);
+            if (pets[id]) return petPage(id);
+            if (shop.owned.includes(id)) return petPage(id, true);   // a character you have: its egg is yours - hatch it
+            if (grandTotal < a.price) return showToast(`🪙 חסרים עוד ${a.price - grandTotal} מטבעות לביצה של ${a.name}`);
+            if (!(await askConfirm(`🥚 לקנות את הביצה של ${a.name} ב-${a.price} 🪙?`, `🪙 לקנות`, "#38a169"))) return;
+            if (shop.owned.includes(id) || grandTotal < a.price || houseView !== "pets") return;
+            grandTotal -= a.price;
+            try { localStorage.setItem(TOTAL_KEY, String(grandTotal)); } catch (e) {} window.cloud && cloud.sync();
+            shop.owned.push(id);   // the egg is the character: it is yours everywhere (the worlds, battles…)
+            saveShop(); applyShop(); showGrandTotal();
+            playUnlockSound();
+            petPage(id, true);
+        }
+
+        // ---- a pet's own page: the strip of its looks, the pet on its stage, how much it still needs, food and play
+        function petPage(id, hatch = false) {
+            const info = petInfo(id), a = petChar(id), panel = document.getElementById("pets-panel");
+            petsOpen = id; updateBackTrap();
+            houseBadge();
+            const page = gEl("div", "pt-page");
+            page.style.setProperty("--bg", info.color);
+            const name = gEl("div", "pt-name", a.name), strip = gEl("div", "pt-strip"), msg = gEl("div", "pt-msg"), care = gEl("div", "pt-care");
+            const size = Math.round(Math.min(300, Math.max(180, (panel.clientWidth || 340) * 0.72), (window.innerHeight || 700) * 0.4));
+            const S = petStageEl(id, pets[id] ? pets[id].stage : 0, size), wrap = gEl("div", "pt-stage-wrap");
+            wrap.append(S.el);
+            page.append(name, strip, wrap, msg, care);
+            panel.replaceChildren(page);
+            let view = null;   // a younger look shown again (null = as it is now)
+            const say = t => { msg.textContent = t; msg.classList.remove("pop"); void msg.offsetWidth; msg.classList.add("pop"); };
+            const drawStrip = () => {
+                strip.replaceChildren();
+                const p = pets[id];
+                ["🐣", "🐾", "🌟"].forEach((e, i) => {
+                    const b = gEl("button", "pt-look" + ((view ?? (p ? p.stage : 0)) === i ? " on" : ""));
+                    b.type = "button"; b.dataset.look = i;
+                    if (p && i <= p.stage) { b.append(petImg(id, PET_KINDS[i], 40)); b.onclick = () => { if (S.busy || !pets[id]) return; view = i === pets[id].stage ? null : i; S.setStage(i); drawStrip(); }; }
+                    else { b.textContent = "❓"; b.disabled = true; }
+                    strip.append(b);
+                });
+            };
+            const drawCare = () => {
+                care.replaceChildren();
+                const p = pets[id];
+                if (!p) return;
+                const g = petGoal(p);
+                if (!g) { care.append(gEl("div", "pt-grown", `🌟 ${a.name} גדל לגמרי! לחצו עליו כדי שיקפוץ ויתעופף`)); return; }
+                const prog = gEl("div", "pt-prog");
+                prog.id = "pet-progress";
+                for (const [k, have, need] of [["food", p.fed, g.food], ["toy", p.played, g.play]]) {
+                    const r = gEl("span", "pt-prog-row"); r.append(petImg(id, k, 30), gEl("b", "", `${have}/${need}`), have >= need ? gEl("span", "", "✅") : "");
+                    prog.append(r);
+                }
+                const btns = gEl("div", "pt-btns");
+                for (const [k, label, price, kind] of [["food", "להאכיל", PET_FOOD, "feed"], ["toy", "לשחק", PET_TOY, "play"]]) {
+                    const b = gEl("button", "pt-btn"), done = !petCan(p, k);
+                    b.type = "button"; b.id = "pet-" + kind; b.disabled = done;
+                    b.append(petImg(id, k, 52), gEl("span", "pt-btn-label", label), gEl("span", "pt-btn-tag", done ? "✅" : `🪙 ${price}`));
+                    b.title = k === "food" ? info.food : info.toy;
+                    b.onclick = () => careFor(kind);
+                    btns.append(b);
+                }
+                care.append(prog, btns, gEl("div", "pt-almost", "עוד קצת וגדלים! 💪"));
+            };
+            // a tap pays (the price on the button) and the pet eats or plays at once
+            const careFor = async kind => {
+                const p = pets[id], k = kind === "feed" ? "food" : "toy", price = kind === "feed" ? PET_FOOD : PET_TOY;
+                if (S.busy || !p || !petCan(p, k)) return;
+                if (grandTotal < price) return say("🪙 חסרים מטבעות – עשו בוחן או משחק ותחזרו!");
+                grandTotal -= price;
+                try { localStorage.setItem(TOTAL_KEY, String(grandTotal)); } catch (e) {} window.cloud && cloud.sync();
+                showGrandTotal(); houseBadge();
+                if (view !== null) { view = null; S.setStage(p.stage); drawStrip(); }
+                care.classList.add("busy"); msg.textContent = "";
+                if (kind === "play") petSound("toy");
+                await S.run(kind === "feed" ? petFeedMotion(p.stage) : PET_TOY_MOVE[info.toyMove]);
+                if (kind === "feed") p.fed++; else p.played++;
+                const g = petGoal(p);
+                if (g && p.fed >= g.food && p.played >= g.play) {   // grown up a stage
+                    p.stage++; p.fed = 0; p.played = 0; savePets();
+                    drawStrip();
+                    await S.run({ ...PET_GROW_MOTION, grow: p.stage });
+                    playUnlockSound();
+                    say(p.stage === 2 ? `🌟 וואו! ${a.name} גדל לגמרי!` : `🎉 ${a.name} גדל!`);
+                } else {
+                    savePets();
+                    say(kind === "feed" ? ["😋 יאמי!", "😋 טעים!", "🍽️ בתיאבון!"][Math.floor(Math.random() * 3)] : ["🎉 איזה כיף!", "🎉 שוב!"][Math.floor(Math.random() * 2)]);
+                }
+                care.classList.remove("busy");
+                drawStrip(); drawCare();
+            };
+            drawStrip(); drawCare();
+            if (hatch) petHatch(id, S, page, () => { drawStrip(); drawCare(); say(`🐣 איזה חמוד! ${a.name} בקע!`); });
+            petIdle(S);
+        }
+
+        // ---- hatching: the egg wobbles, jumps, cracks and splits; the baby pops out and looks around
+        function petHatch(id, S, page, done) {
+            const size = S.size, eh = size * 0.5, el = S.el;
+            el.classList.add("hatching"); page.classList.add("hatching");
+            const egg = gEl("div", "pt-egg"), whole = petImg(id, "egg", eh), ew = whole.width;
+            egg.style.width = ew + "px"; egg.style.height = whole.height + "px"; egg.style.left = (size - ew) / 2 + "px"; egg.style.top = size - whole.height + size * 0.02 + "px";
+            const ZIG = [[10, 57], [20, 49], [30, 57], [40, 49], [50, 57], [60, 49], [70, 57], [80, 49], [90, 57]];
+            const half = part => {
+                const im = petImg(id, "egg", eh);
+                im.className = "pt-half " + part;
+                const pts = part === "top" ? [[0, 0], [100, 0], [100, 50], ...[...ZIG].reverse(), [0, 50]] : [[0, 50], ...ZIG, [100, 50], [100, 100], [0, 100]];
+                im.style.clipPath = `polygon(${pts.map(([x, y]) => `${x}% ${y}%`).join(",")})`;
+                return im;
+            };
+            const top = half("top"), bottom = half("bottom");
+            const cracks = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            cracks.setAttribute("viewBox", "0 0 100 100"); cracks.setAttribute("preserveAspectRatio", "none"); cracks.classList.add("pt-cracks");
+            whole.classList.add("pt-whole");
+            egg.append(whole, cracks, bottom, top);
+            el.append(egg);
+            const ms = 5600, at = (f, fn) => setTimeout(fn, f * ms);
+            S.move.style.opacity = "0";
+            const crack = lv => {
+                const all = [[0, 50], ...ZIG, [100, 50]], [from, to] = [[4, 7], [2, 9], [0, 11]][lv - 1];
+                const pts = all.slice(from, to).map(p => p.join(",")).join(" ");
+                cracks.innerHTML = `<polyline points="${pts}" fill="none" stroke="#FFD54F" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+                petSound("crack");
+            };
+            const wob = PK([0, 0], [0.04, -8], [0.08, 8], [0.12, -8], [0.16, 8], [0.2, -12], [0.24, 12], [0.28, -5], [0.3, 0], [0.375, 0], [0.385, -4], [0.395, 4], [0.405, 0], [0.43, 0], [0.44, -4], [0.45, 4], [0.46, 0], [0.48, 0], [0.49, -5], [0.5, 5], [0.51, 0], [0.535, 0]);
+            const jump = PK([0, 0], [0.3, 0], [0.34, -0.12], [0.375, 0], [0.535, 0]);
+            egg.animate(pkFrames({ r: [wob[0].map(t => t / 0.535), wob[1]], y: [jump[0].map(t => t / 0.535), jump[1]] }, ["r", "y"], size, (v, Sz) => ({ transform: `translateY(${v("y") * Sz}px) rotate(${v("r")}deg)` })), { duration: ms * 0.535 });
+            at(0.375, () => crack(1)); at(0.43, () => crack(2)); at(0.48, () => crack(3));
+            at(0.536, () => {   // the shell splits: the top flies away, sparkles, a flash, and the baby pops out
+                whole.remove(); cracks.remove(); top.style.opacity = bottom.style.opacity = "1";
+                petSound("hatch");
+                top.animate([{ transform: "translate(0,0) rotate(0)", opacity: 1 }, { opacity: 1, offset: 0.4 }, { transform: `translate(${-size * 0.22}px, ${-size * 0.75}px) rotate(-60deg)`, opacity: 0 }], { duration: ms * 0.144, fill: "forwards", easing: "ease-out" });
+                S.flash.animate([{ opacity: 0.9, transform: "scale(0.2)" }, { opacity: 0, transform: "scale(1.8)" }], { duration: ms * 0.11 });
+                S.spark(null, 0, 0.2, 10); S.spark(["✨"], 0, 0.2, 6);
+            });
+            at(0.55, () => {
+                S.move.style.opacity = "";
+                S.move.animate([{ transform: `translateY(${size * 0.5}px) scale(0)` }, { transform: `translateY(${-size * 0.075}px) scale(1.15)`, offset: 0.16 }, { transform: "translateY(0) scale(1)", offset: 0.33 },
+                    { transform: "scaleX(1)", offset: 0.36 }, { transform: "scaleX(-1)", offset: 0.42 }, { transform: "scaleX(-1)", offset: 0.64 }, { transform: "scaleX(1)", offset: 0.71 }, { transform: "scale(1)", offset: 0.86 }, { transform: "scale(1.15)", offset: 0.94 }, { transform: "scale(1)" }], { duration: ms * 0.45 });
+                bottom.animate([{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: ms * 0.45, fill: "forwards" });
+            });
+            at(1, () => {
+                egg.remove(); el.classList.remove("hatching"); page.classList.remove("hatching");
+                pets[id] = { stage: 0, fed: 0, played: 0 }; savePets();
+                done();
+            });
         }
         function battlePick() {
             battleOn = false;
@@ -7001,7 +7485,7 @@
                 // the summary is saved as it is shown: showing it again would add its points to the total a second time
                 if (screen === "summary") s.html = document.getElementById("summary-screen").innerHTML;
             } else if (screen === "shop") s.from = shopFrom;   // (its back button goes there)
-            else if (screen === "house") s.view = ["world", "battle", "gear"].includes(houseView) ? houseView : "menu";   // (a battle reopens on choosing)
+            else if (screen === "house") s.view = ["world", "battle", "gear", "pets"].includes(houseView) ? houseView : "menu";   // (a battle reopens on choosing)
             else if ((screen === "learn" || screen === "learn-done") && learn) s.learn = learn.list ? { list: true, i: learn.i } : { level: learn.level, index: learn.index, i: learn.i };
             try { localStorage.setItem("englishquiz-session", JSON.stringify(s)); } catch (e) {}
         }
@@ -7019,7 +7503,7 @@
                 if (s.screen === "top") return showTop();
                 if (s.screen === "friends") return showFriends();
                 if (s.screen === "history") return showHistory();
-                if (s.screen === "house") return showHouse(["world", "battle", "gear", "duel"].includes(s.view) ? s.view : "menu");
+                if (s.screen === "house") return showHouse(["world", "battle", "gear", "duel", "pets"].includes(s.view) ? s.view : "menu");
                 if (s.screen === "games") return openGames();
                 const lv = (s.step || s.learn || {}).level;
                 const steps = lv ? learnSteps(await loadLevel(lv)) : null;   // the learning path's steps (needs the word bank)
@@ -7095,7 +7579,8 @@
             let n = fromMode() ? 2 : 1;
             if (shownEl("house-screen") && (houseView === "world" || houseView === "gear")) n = 2;
             else if (shownEl("house-screen") && houseView === "battle") n = battleOn ? 3 : 2;
-            else if (shownEl("house-screen") && houseView === "duel") n = duel ? 3 : duelFriend ? 2 : 1;   // 🤝 in a game (or waiting): back to the friends; choosing a game: back to the friends
+            else if (shownEl("house-screen") && houseView === "duel") n = duel ? 3 : duelFriend ? 2 : 1;
+            else if (shownEl("house-screen") && houseView === "pets") n = petsOpen ? 3 : 2;   // 🥚 a pet's page: back to the collection   // 🤝 in a game (or waiting): back to the friends; choosing a game: back to the friends
             else if (shownEl("games-screen") && curGame) n = 2;   // 🎮 a game: one step back to the list (added during the tap)
             return n;   // (a pop-up on another screen uses the same entry, as before)
         }

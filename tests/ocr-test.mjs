@@ -3356,7 +3356,7 @@ async function testDuel() {
   const vis = (page, id) => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
   const until = async (page, fn, arg, ms = 8000) => { try { await page.waitForFunction(fn, { timeout: ms, polling: 100 }, arg); return true; } catch (e) { return false; } };
   const sq = await p1.$$eval('#house-menu .h-sq', bs => bs.map(b => b.id).join());
-  check(sq === 'house-go-world,house-go-battle,house-go-gear', `the characters' page keeps its 3 squares (${sq})`);
+  check(sq === 'house-go-world,house-go-battle,house-go-gear,house-go-pets', `the characters' page keeps its 4 squares (${sq})`);
   // 🤝 the square on the home screen: the friends, the online ones can be chosen; checked again every 5 seconds
   const hm = await p1.evaluate(() => { showHome(); return { pic: document.querySelector('#home-duel .hs-pic').textContent, gems: !!document.getElementById('menu-gems'), want: battleGems(shop.avatar) }; });
   check(hm.pic === '🆚' && !hm.gems, `the home screen: a 🆚 competition square, no 💎 on its bar (${hm.pic})`);
@@ -3566,6 +3566,71 @@ async function testDuel() {
   check(games2 && step && await vis(p1, 'home-screen'), 'back: from a game to the games, to the friends, and from there to the home screen');
   check(await until(p2, () => document.querySelector('#duel-result') && document.querySelector('#duel-result').textContent.includes('יצא מהמשחק'), null, 8000), '(the friend sees you left)');
   for (const pg of pages) { check(pg.pageErrors.length === 0, `no page errors${pg.pageErrors.length ? ': ' + pg.pageErrors.join('; ') : ''}`); await pg.close(); }
+}
+// 🥚 pets that grow: eggs (free for a character you have, or bought with 🪙), food and play (🪙) grow them baby → young → grown
+async function testPets() {
+  console.log('\n[pets] 🥚 pets: hatch an egg, feed and play, grow up a stage');
+  const page = await openPage();
+  const vis = id => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
+  const until = async (fn, ms = 9000) => { try { await page.waitForFunction(fn, { timeout: ms, polling: 100 }); return true; } catch (e) { return false; } };
+  await page.evaluate(() => { shop.owned = ['dog', 'dragon']; shop.avatar = 'dragon'; saveShop(); grandTotal = 2000; localStorage.setItem(TOTAL_KEY, '2000'); showHouse(); });
+  const sq = await page.$$eval('#house-menu .h-sq', bs => bs.map(b => b.getBoundingClientRect()).map(r => Math.round(r.width)));
+  check(await vis('house-go-pets') && sq.length === 4 && sq.every(w => Math.abs(w - sq[0]) <= 1), `the characters' page has a 🥚 pets square: 4 squares of the same size (${sq})`);
+  await page.click('#house-go-pets');
+  const c = await page.evaluate(() => ({ title: document.getElementById('house-title').textContent, n: document.querySelectorAll('.pt-card').length, badge: document.getElementById('house-stars').textContent,
+    dragon: document.querySelector('.pt-card[data-id="dragon"]').className + '|' + document.querySelector('.pt-card[data-id="dragon"] .pt-card-tag').textContent,
+    rabbit: document.querySelector('.pt-card[data-id="rabbit"]').className + '|' + document.querySelector('.pt-card[data-id="rabbit"] .pt-card-tag').textContent,
+    img: document.querySelector('.pt-card[data-id="rabbit"] img').getAttribute('src'), world: getComputedStyle(document.getElementById('house-body')).display }));
+  check(await vis('pets-panel') && c.title.includes('חיות מחמד') && c.n === 10 && c.world === 'none' && c.badge === '🪙 2000', `it opens the pets: 10 of them, the coins on top (${c.title} ${c.n} ${c.badge})`);
+  check(c.dragon.includes('ready') && c.dragon.includes('לבקוע') && c.rabbit.includes('can') && c.rabbit.includes('🪙 30') && c.img === 'images/pets/egg-rabbit.png', `a character you have: its egg is ready to hatch; another: an egg for its price (${c.dragon} / ${c.rabbit})`);
+  const loaded = await page.evaluate(() => Promise.all([...document.querySelectorAll('.pt-card img')].map(i => i.decode().then(() => i.naturalWidth > 0, () => false))));
+  check(loaded.every(Boolean), 'all the egg pictures load');
+  // 🐣 hatching
+  await page.click('.pt-card[data-id="dragon"]');
+  check(await page.evaluate(() => !!document.querySelector('.pt-egg') && !pets.dragon && document.querySelector('.pt-page').classList.contains('hatching')), 'tapping it: the egg starts to hatch');
+  check(await until(() => pets.dragon && !document.querySelector('.pt-egg')), 'it hatches (in about 5 seconds)');
+  let p = await page.evaluate(() => ({ st: document.querySelector('.pt-img').dataset.stage, src: document.querySelector('.pt-img').getAttribute('src'), msg: document.querySelector('.pt-msg').textContent,
+    feed: document.getElementById('pet-feed')?.textContent, play: document.getElementById('pet-play')?.textContent, prog: document.getElementById('pet-progress')?.textContent, looks: [...document.querySelectorAll('.pt-look')].map(b => b.disabled ? '-' : '+').join('') }));
+  check(p.st === '0' && p.src === 'images/pets/baby-dragon.png' && p.msg.includes('בקע') && p.feed.includes('🪙 5') && p.play.includes('🪙 8') && p.prog.includes('0/3') && p.prog.includes('0/2') && p.looks === '+--',
+    `a baby dragon, food (🪙 5) and play (🪙 8), 0/3 and 0/2 to grow (${p.src} ${p.msg} ${p.prog} ${p.looks})`);
+  // 😋 food
+  await page.click('#pet-feed');
+  check(await page.evaluate(() => grandTotal === 1995 && document.querySelector('.pt-item') && document.getElementById('house-stars').textContent === '🪙 1995'), 'feeding pays 5 🪙 and the food flies to it');
+  check(await until(() => pets.dragon.fed === 1 && !document.querySelector('.pt-care.busy')), 'it eats (1/3)');
+  // 🎉 the last play: it grows into a young dragon
+  await page.evaluate(() => { pets.dragon = { stage: 0, fed: 3, played: 1 }; savePets(); });
+  await page.evaluate(() => { petsMenu(); petPage('dragon'); });
+  check(await page.evaluate(() => document.getElementById('pet-feed').disabled && !document.getElementById('pet-play').disabled), 'enough food: only play is left');
+  await page.click('#pet-play');
+  check(await until(() => pets.dragon.stage === 1 && document.querySelector('.pt-img').dataset.stage === '1' && !document.querySelector('.pt-care.busy'), 12000), 'after the play it grows up a stage');
+  p = await page.evaluate(() => ({ src: document.querySelector('.pt-img').getAttribute('src'), t: grandTotal, msg: document.querySelector('.pt-msg').textContent, prog: document.getElementById('pet-progress').textContent, looks: [...document.querySelectorAll('.pt-look')].map(b => b.disabled ? '-' : '+').join(''), saved: JSON.parse(localStorage.getItem('englishquiz-pets')).dragon }));
+  check(p.src === 'images/pets/pet-dragon.png' && p.t === 1987 && p.msg.includes('גדל') && p.prog.includes('0/5') && p.prog.includes('0/3') && p.looks === '++-' && p.saved.stage === 1,
+    `a young dragon (${p.src}), 8 🪙 paid, the next goal 0/5 and 0/3, two looks, saved (${p.msg} ${p.t})`);
+  // the baby look again, and a tap makes it move
+  await page.click('.pt-look[data-look="0"]');
+  check(await page.evaluate(() => document.querySelector('.pt-img').dataset.stage === '0'), 'the strip shows its younger look');
+  await page.click('.pt-stage');
+  check(await page.evaluate(() => document.querySelector('.pt-move').getAnimations().length > 0), 'tapping it: it does a trick');
+  // ← back: the collection, then the squares
+  await page.evaluate(() => houseBack());
+  const tag = await page.evaluate(() => document.querySelector('.pt-card[data-id="dragon"] .pt-card-tag')?.textContent);
+  check(tag && tag.includes('צעיר') && await vis('pets-panel'), `back: the collection, the dragon is young now (${tag})`);
+  // 🪙 an egg bought with coins
+  await page.click('.pt-card[data-id="rabbit"]');
+  check(await page.evaluate(() => (document.querySelector('[data-dialog] [data-text]')?.textContent || '').includes('30')), 'an egg to buy: asks first (30 🪙)');
+  await page.evaluate(() => document.querySelector('[data-dialog] [data-ok]').click());
+  check(await until(() => shop.owned.includes('rabbit') && grandTotal === 1957 && document.querySelector('.pt-egg')), 'bought: the rabbit is yours (30 🪙) and its egg hatches');
+  check(await until(() => pets.rabbit && document.getElementById('pet-feed')), 'the baby rabbit hatches');
+  await page.evaluate(() => houseBack());
+  await page.evaluate(() => { grandTotal = 10; });
+  await page.click('.pt-card[data-id="unicorn"]');
+  check(await page.evaluate(() => !document.querySelector('[data-dialog]') && !shop.owned.includes('unicorn') && !document.querySelector('.pt-page')), 'not enough coins: no egg (just a note)');
+  // 🔄 reopening the app comes back to the pets
+  await page.reload({ waitUntil: 'load' });
+  check(await until(() => getComputedStyle(document.getElementById('pets-panel')).display !== 'none' && document.querySelectorAll('.pt-card').length === 10, 6000), 'reopened: back on the pets');
+  check(await page.evaluate(() => pets.dragon.stage === 1 && pets.rabbit && pets.rabbit.stage === 0), 'the pets are kept');
+  check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
+  await page.close();
 }
 async function testGear() {
   console.log('\n[gear] 🛍️ the upgrades store: hats and more for your characters, bought with their 💎');
@@ -3786,7 +3851,7 @@ async function testReading() {
   await page.close();
 }
 
-const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, duel: testDuel, settings: testSettings };
+const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, settings: testSettings };
 try {
   let ran = 0;
   for (const [name, run] of Object.entries(TESTS)) {
