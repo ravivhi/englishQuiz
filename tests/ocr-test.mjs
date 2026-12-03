@@ -3506,8 +3506,12 @@ check(store[id].bAv === 'dog' && await p2.evaluate(() => duel.A.id) === 'dog', '
   check(ph.on && ph.pic && !ph.tf, `📷 chosen; "what's in the picture" can't be played with photo words (${JSON.stringify(ph)})`);
   await p1.click('[data-game="truefalse"]');
   check(await until(p2, () => document.querySelector('#duel-ask') && document.querySelector('#duel-ask').textContent.includes('נכון או לא') && document.querySelector('#duel-ask').textContent.includes('📷')), 'the invitation says which game (and that the words are from a photo)');
+  await p2.evaluate(() => { settings.reads = false; });   // (the friend doesn't read yet)
   await p2.click('#duel-ask [data-ok]');
   check(await inArena(p1, '#duel-board') && await inArena(p2, '#duel-board'), 'a game: both phones show the scoreboard');
+  const nt = await Promise.all(pages.map(pg => until(pg, () => document.querySelector('#duel-timer')).then(() => pg.evaluate(() => ({ no: duel.noTime, hid: document.querySelector('#duel-timer').hidden, anim: document.querySelector('#duel-timer .dl-tfill').getAnimations().length })))));
+  check(nt.every(x => x.no && x.hid && !x.anim), `the friend doesn't read: no time limit in the game, on both phones (${JSON.stringify(nt)})`);
+  await p2.evaluate(() => { settings.reads = true; });
   const stk = await Promise.all(pages.map(pg => pg.$eval('#duel-stake', e => e.textContent)));
   check(stk.every(x => x.includes('🪙') && x.includes('10')), `the friend has no 💎: both see the game is on 🪙 10 coins (${stk.join(' / ')})`);
   await p2.evaluate(() => { grandTotal = 25; localStorage.setItem('englishquiz-total-points', '25'); });

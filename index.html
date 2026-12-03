@@ -6919,7 +6919,7 @@
             if (duelFriend) return duelGames();
             const msg = gEl("p", "dl-msg", duelMsg), list = gEl("ul", "dl-list");
             duelMsg = ""; list.id = "duel-friends";
-            panel.replaceChildren(gEl("p", "bt-note", "בוחרים חבר שמחובר עכשיו 🟢 ואז משחק\nלכל שאלה 15 שניות – מי שעונה ראשון עוצר את הזמן:\nנכון – נקודה לו, טעות – נקודה לחבר!"), msg, list);
+            panel.replaceChildren(gEl("p", "bt-note", readsEnglish() ? "בוחרים חבר שמחובר עכשיו 🟢 ואז משחק\nלכל שאלה 15 שניות – מי שעונה ראשון עוצר את הזמן:\nנכון – נקודה לו, טעות – נקודה לחבר!" : "בוחרים חבר שמחובר עכשיו 🟢 ואז משחק\nבלי הגבלת זמן ⏳ – מי שעונה ראשון:\nנכון – נקודה לו, טעות – נקודה לחבר!"), msg, list);
             if (!friends.length) { list.append(gEl("li", "dl-none", "עדיין אין חברים – הוסיפו חברים במסך החברים 👥")); return; }
             list.append(gEl("li", "dl-none", "⏳ טוען..."));
             const draw = async () => {
@@ -7009,7 +7009,7 @@
                 D.timers.push(setTimeout(tick, 1000));
             };
             tick();
-            const data = { game, aName: playerName, bName: p.name, again, src: gameSrc === "picture" && pictureWords().filter(g.ok).length >= 4 ? "picture" : "level", aGems: duelGems() };
+            const data = { game, aName: playerName, bName: p.name, again, src: gameSrc === "picture" && pictureWords().filter(g.ok).length >= 4 ? "picture" : "level", aGems: duelGems(), aRead: readsEnglish() };
             if (c) Object.assign(data, { aAv: c.id, aLv: battleLv(c.id), aWear: battleSave.wear[c.id] || {}, aPet: petStageOf(c.id) });
             try { D.id = await cloud.duelInvite(p.uid, data); }
             catch (e) { if (duel === D) { duelMsg = "אין חיבור לאינטרנט, נסו שוב אחר כך"; duel = null; duelMenu(); } return; }
@@ -7083,7 +7083,7 @@
                 duelFriend = { name: v.aName, uid: v.a }; duelMsg = "אין לכם 💎 – אי אפשר לשחק קרב"; return duelMenu();
             }
             document.querySelectorAll("[data-duel-ask]").forEach(bg => { bg.dataset.gone = "1"; bg.querySelector("[data-cancel]").click(); });
-            const mine = { state: "play", bName: playerName || v.bName, bGems: duelGems() };
+            const mine = { state: "play", bName: playerName || v.bName, bGems: duelGems(), bRead: readsEnglish() };
             if (battle) { const c = duelMyChar(); Object.assign(mine, { bAv: c.id, bLv: battleLv(c.id), bWear: battleSave.wear[c.id] || {}, bPet: petStageOf(c.id) }); }
             try { await cloud.duelSet(v.id, mine); } catch (e) { return; }
             leaveToMenu();
@@ -7104,6 +7104,7 @@
             D.lead = 0; D.sc = [0, 0]; D.round = 0; D.round2 = 0; D.res = 0; D.data = D.data || d; D.seen = Date.now();
             D.hl = 0; D.used = { a: 0, b: 0 }; D.pots = 0;   // (the one who invited: the lead it keeps; the 🧪 potions used, each side)
             D.hisGems = typeof d[his + "Gems"] === "number" ? d[his + "Gems"] : null;
+            D.noTime = d.aRead === false || d.bRead === false;   // ⏳ one of the two doesn't read yet: no time limit (the first answer still ends the question)
             const panel = document.getElementById("duel-panel");
             D.text = gEl("div", "pk-text"); D.q = gEl("div", "bt-q");
             if (battle) {
@@ -7195,7 +7196,7 @@
                 r = { en: word, he: w.he, at, ans: ch, opts: shuffle([ch, ...shuffle([..."abcdefghijklmnopqrstuvwxyz"].filter(x => x !== ch)).slice(0, 3)]) };
             } else r = { en: w.en, ans: w.he, opts: shuffle([w.he, ...others(x => x.he, 3)]) };
             duelSet(D, { r: { n, ...r } });
-            D.timers.push(setTimeout(() => duelResolve(D, n), DUEL_TURN_MS + 1500));   // (a slow phone gets a little more time to send its answer)
+            if (!D.noTime) D.timers.push(setTimeout(() => duelResolve(D, n), DUEL_TURN_MS + 1500));   // (a slow phone gets a little more time to send its answer)
         }
         // 🃏 memory with a friend: one board for both; in turns, the one whose turn it is turns 2 cards (an English word and
         // its meaning are a pair). A pair = a point and another turn; not a pair = the friend's turn. An odd number of pairs
@@ -7223,7 +7224,7 @@
                 } else mem.turn = m.turn === "a" ? "b" : "a";
                 duelSet(D, patch);
             }, pair_ms(m)));
-            D.memTimer = setTimeout(() => {   // ⌛ the turn's time is over: the friend's turn
+            if (!D.noTime) D.memTimer = setTimeout(() => {   // ⌛ the turn's time is over: the friend's turn
                 if (duel !== D || D.over || D.data.mem.n !== m.n) return;
                 duelSet(D, { mem: { ...m, open: [], n: m.n + 1, turn: m.turn === "a" ? "b" : "a", last: { by: m.turn, late: true } } });
             }, DUEL_TURN_MS + 1500);
@@ -7260,7 +7261,9 @@
                 grid.append(b);
             });
             const timer = gEl("div", "dl-timer"), fill = gEl("div", "dl-tfill"); timer.append(fill); timer.id = "duel-timer";
-            if (m.open.length < 2 && D.memTurnN !== m.turn + m.n) {   // ⏱️ the turn's 15 seconds (a new turn or a new move: from the start)
+            timer.hidden = !!D.noTime;
+            if (D.noTime) fill.style.width = "100%";
+            else if (m.open.length < 2 && D.memTurnN !== m.turn + m.n) {   // ⏱️ the turn's 15 seconds (a new turn or a new move: from the start)
                 D.memTurnN = m.turn + m.n;
                 fill.animate([{ width: "100%" }, { width: "0%" }], { duration: DUEL_TURN_MS, fill: "forwards" });
             } else fill.style.width = "0%";
@@ -7382,8 +7385,11 @@
             }
             D.ans = ans; D.tfill = fill; D.q.dataset.word = r.en;
             D.q.replaceChildren(head, timer, ans);
-            fill.animate([{ width: "100%" }, { width: "0%" }], { duration: DUEL_TURN_MS, fill: "forwards" });
-            D.timers.push(setTimeout(() => send(null), DUEL_TURN_MS));
+            if (D.noTime) timer.hidden = true;   // ⏳ no time limit
+            else {
+                fill.animate([{ width: "100%" }, { width: "0%" }], { duration: DUEL_TURN_MS, fill: "forwards" });
+                D.timers.push(setTimeout(() => send(null), DUEL_TURN_MS));
+            }
             if (game === "listen") speakText(r.en);   // 👂 the word is the question: always said
             else if (game !== "picture") sayAuto("battleWord", [r.en]);
         }
