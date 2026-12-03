@@ -3585,8 +3585,8 @@ async function testPets() {
   check(c.dragon.includes('ready') && c.dragon.includes('לבקוע') && c.rabbit.includes('can') && c.rabbit.includes('🪙 30') && c.img === 'images/pets/egg-rabbit.png', `a character you have: its egg is ready to hatch; another: an egg for its price (${c.dragon} / ${c.rabbit})`);
   const ord = await page.evaluate(() => { const c = [...document.querySelectorAll('.pt-card')].map(b => b.dataset.id); return c.join() === SHOP_AVATARS.map(x => x.id).filter(i => c.includes(i)).join() ? '' : c.join(); });
   check(!ord, 'the pets are in the same order as the characters in the store' + (ord ? ` (${ord})` : ''));
-  const cost = await page.evaluate(() => ['dog', 'owl', 'dragon', 'ninja'].map(id => petFoodCost(id) + '/' + petToyCost(id)).join() + '|' + document.querySelector('.pt-card[data-id="rabbit"] .pt-card-cost').textContent);
-  check(cost === '2/3,15/30,50/100,110/220|🍎 2 · 🎾 3', `a meal and a play cost by the character's price: dog, owl, dragon, ninja (${cost})`);
+  const cost = await page.evaluate(() => ['dog', 'owl', 'dragon', 'ninja'].map(id => petFoodCost(id) + '/' + petToyCost(id)).join() + '|' + !document.querySelector('.pt-card-cost'));
+  check(cost === '2/3,15/30,50/100,110/220|true', `a meal and a play cost by the character's price: dog, owl, dragon, ninja (${cost})`);
   const loaded = await page.evaluate(() => Promise.all([...document.querySelectorAll('.pt-card img')].map(i => i.decode().then(() => i.naturalWidth > 0, () => false))));
   check(loaded.every(Boolean), 'all the egg pictures load');
   // 🐣 hatching

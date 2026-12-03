@@ -552,7 +552,6 @@
         .pt-card-tag { font-size: 0.8rem; font-weight: bold; background: rgba(255,255,255,0.75); border-radius: 10px; padding: 1px 8px; color: #553c9a; }
         .pt-card.ready .pt-card-tag, .pt-card.can .pt-card-tag { color: #2f855a; }
         .pt-card.locked .pt-card-tag { color: #a0aec0; }
-        .pt-card-cost { font-size: 0.7rem; font-weight: bold; color: #b7791f; }
         .pt-page { background: radial-gradient(circle at 50% 55%, #fff 0%, var(--bg) 72%); border-radius: 24px; padding: 10px 8px 14px; overflow: hidden; }
         .pt-name { font-size: 1.5rem; font-weight: 900; color: #2d3748; }
         .pt-strip { display: flex; justify-content: center; gap: 8px; margin: 6px 0 2px; }
@@ -6235,7 +6234,6 @@
                 pic.append(petImg(info.id, p ? PET_KINDS[p.stage] : "egg", 74));
                 b.append(pic, gEl("span", "pt-card-name", a.name),
                     gEl("span", "pt-card-tag", p ? ["🐣 תינוק חמוד", "😎 צעיר מגניב", "💪 בוגר חזק"][p.stage] : owned ? "🐣 לבקוע!" : `🪙 ${a.price}`));
-                if (!p || p.stage < 2) b.append(gEl("span", "pt-card-cost", `🍎 ${petFoodCost(info.id)} · 🎾 ${petToyCost(info.id)}`));
                 b.onclick = () => petCard(info.id);
                 grid.append(b);
             }
