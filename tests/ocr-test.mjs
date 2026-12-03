@@ -1637,7 +1637,7 @@ async function testHouse() {
   check(w.wide && w.page, 'the world scrolls sideways (the page itself does not)');
   check(w.owned === 'capybara,cat,dog,messi,unicorn' && w.moving, 'the characters collected are there, moving');
   check(w.locked, 'the others wait at home as shadows with their price');
-  check(w.can === w.canWant && w.can.length > 0 && w.count.includes('❗'), `with enough ⭐ the shadows glow ❗ (${w.can}) and the top says so`);
+  check(w.can === w.canWant && w.can.length > 0 && !w.count.includes('❗'), `with enough ⭐ the shadows glow ❗ (${w.can}), and no ❗ line on top`);
   check(w.me === '🐱' && w.meGone && w.crown === 'cat', 'your own character has the 👑 in the world (its button is on the home screen)');
   // tapping a character: its line in a bubble and its trick; the 3rd tap: a dance
   const dog = () => page.$('#house-body .w-char[data-id="dog"]');
@@ -1714,8 +1714,17 @@ async function testHouse() {
   await page.click('#house-back');
   check(await page.evaluate(() => document.getElementById('house-screen').style.display === 'none' && document.getElementById('home-screen').style.display !== 'none'), 'and back again: the home screen');
   await page.evaluate(() => { shop.owned = SHOP_AVATARS.map(a => a.id); saveShop(); showHouse('world'); });
-  check(await page.evaluate(() => !document.querySelector('#house-body .w-char.locked') && document.querySelectorAll('#house-body .w-land.done').length === WORLD_LANDS.length && document.getElementById('house-count').textContent.includes('אספתם את כל')),
+  check(await page.evaluate(() => !document.querySelector('#house-body .w-char.locked') && document.querySelectorAll('#house-body .w-land.done').length === WORLD_LANDS.length && document.getElementById('house-count').textContent.includes(`אספתם ${SHOP_AVATARS.length} מתוך ${SHOP_AVATARS.length}`)),
     'all collected: no shadows, every land 🏆, and it says so');
+  // 🥚 a hatched pet: in the world (also when its character isn't yours) and in the upgrades store, drawn as its pet at the stage it reached
+  const pw = await page.evaluate(async () => {
+    shop.owned = ['dog']; saveShop(); pets.cat = { stage: 1, fed: 0, played: 0 }; pets.dog = { stage: 2, fed: 0, played: 0 }; renderHouse();
+    const cat = document.querySelector('#house-body .w-char.pet[data-id="cat"]:not(.locked) img.pet-pic.st1'), dog = document.querySelector('#house-body .w-char.pet[data-id="dog"] img.pet-pic.st2');
+    houseMode('gear'); await new Promise(r => setTimeout(r, 200));
+    const big = document.querySelector('#gear-panel .gr-pic img.pet-pic.st2'), r = [cat && cat.src.endsWith('images/pets/pet-cat.png'), dog && dog.src.endsWith('images/pets/adult-dog.png'), big && big.src.endsWith('images/pets/adult-dog.png')].join();
+    delete pets.cat; delete pets.dog; houseMode('world'); return r;
+  });
+  check(pw === 'true,true,true', `a hatched pet lives in the world and shows in the upgrades store, at its stage (${pw})`);
   await page.setViewport({ width: 320, height: 568 });
   await page.evaluate(() => showHouse('world'));
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('house-body').getBoundingClientRect().bottom <= innerHeight + 2), '320x568: it fits on a small phone');

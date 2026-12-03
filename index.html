@@ -623,6 +623,13 @@
         .gr-big { margin: 16px 0 4px; }
         .gr-pic { display: inline-block; font-size: 5rem; line-height: 1.05; height: 5.3rem; }
         .gr-pic .pic-img { height: 100%; width: auto; }
+        /* 🥚 drawn as its pet: a bigger picture the more it grew */
+        .pet-pic { display: block; width: auto; pointer-events: none; -webkit-user-drag: none; }
+        .gr-char .pic .pet-pic { height: 2.3rem; }
+        .gr-char .pic .pet-pic.st0 { height: 1.8rem; }
+        .gr-pic:has(.pet-pic) { height: 7rem; display: inline-flex; align-items: flex-end; }
+        .gr-pic .pet-pic { height: 100%; filter: drop-shadow(0 4px 3px rgba(0,0,0,0.2)); }
+        .gr-pic .pet-pic.st0 { height: 70%; } .gr-pic .pet-pic.st1 { height: 85%; }
         .gr-name { font-weight: 900; font-size: 1.2rem; color: #2d3748; }
         .gr-hp { font-weight: bold; color: #2b6cb0; font-size: 1.1rem; }
         .gr-msg { color: #c53030; font-weight: bold; min-height: 1.3em; font-size: 0.9rem; }
@@ -745,8 +752,6 @@
         #house-count { text-align: center; font-weight: bold; color: #553c9a; margin: 2px 0 4px; font-size: 0.95rem; }
         #house-count .hc-bar { height: 10px; border-radius: 6px; background: #e9d8fd; overflow: hidden; margin: 3px auto; max-width: 280px; }
         #house-count .hc-fill { height: 100%; background: linear-gradient(90deg, #9f7aea, #ed64a6, #f6ad55); border-radius: 6px; }
-        #house-count .hc-goal { font-size: 0.85rem; color: #2f855a; }
-        #house-count .hc-goal.can { color: #c05621; animation: wPulse 1.2s ease-in-out infinite; }
         #house-tools { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
         #house-party, #house-tidy { flex: 0 0 auto; border: 0; border-radius: 14px; padding: 6px 10px; font-weight: bold; font-family: inherit; cursor: pointer; touch-action: manipulation; }
         #house-party { background: linear-gradient(135deg, #f687b3, #9f7aea); color: #fff; box-shadow: 0 2px 6px rgba(159,122,234,0.5); }
@@ -766,6 +771,9 @@
         .w-world { position: relative; overflow: hidden; user-select: none; -webkit-user-select: none; }
         .w-land { position: absolute; top: 0; height: 100%; overflow: hidden; background: var(--sky); }
         .w-ground { position: absolute; left: -6%; right: -6%; bottom: 0; height: 47%; background: var(--ground); border-radius: 50% 50% 0 0 / 34px 34px 0 0; }
+        /* depth: a farther hill behind the ground, and soft light from the sky */
+        .w-land::before { content: ""; position: absolute; left: -12%; right: -12%; bottom: 36%; height: 24%; background: var(--ground); filter: brightness(1.15) saturate(0.75); opacity: 0.6; border-radius: 50% 50% 0 0 / 100% 100% 0 0; pointer-events: none; }
+        .w-land::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 0%, rgba(255,255,255,0.35), rgba(255,255,255,0) 55%); pointer-events: none; }
         .w-land + .w-land { box-shadow: inset 4px 0 0 rgba(255,255,255,0.35); }
         .w-sign { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap; direction: rtl; background: linear-gradient(#c08552, #8b5a2b);
                   color: #fff; font-weight: bold; font-size: 0.95rem; padding: 4px 12px; border-radius: 10px; border: 2px solid #5c3a1a; box-shadow: 0 3px 0 #5c3a1a; text-shadow: 0 1px 1px rgba(0,0,0,0.4); }
@@ -785,6 +793,15 @@
         .w-face { display: block; animation: wFace var(--wd) linear infinite; animation-delay: var(--delay); }
         .w-pic { display: block; font-size: 2.8rem; line-height: 1; animation: var(--idle) var(--dur) ease-in-out infinite; animation-delay: var(--delay); filter: drop-shadow(0 3px 2px rgba(0,0,0,0.25)); }
         .w-char.still .w-walk, .w-char.still .w-face { animation: none; }
+        /* 🥚 a pet in the world: its drawing, bigger the more it grew; a young one glows blue, a grown one gold */
+        .w-pic .pet-pic { height: 1.15em; }
+        .w-pic .pet-pic.st1 { height: 1.35em; filter: drop-shadow(0 0 5px rgba(66,153,225,0.75)); }
+        .w-pic .pet-pic.st2 { height: 1.6em; filter: drop-shadow(0 0 7px rgba(246,173,85,0.95)); }
+        .w-char.pet .w-pic { filter: drop-shadow(0 3px 2px rgba(0,0,0,0.2)); }
+        /* a soft shadow on the ground under each one, so they stand in the world */
+        .w-face { position: relative; }
+        .w-face::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: -4px; height: 9px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,0.3), rgba(0,0,0,0)); }
+        .w-char.dragging .w-face::after { opacity: 0.4; transform: scale(0.7); }
         .w-char.me .w-walk::before { content: "👑"; position: absolute; top: -0.6em; left: 50%; transform: translateX(-50%); font-size: 1.2rem; z-index: 1; }
         .w-walk { position: relative; }
         .w-name { margin-top: 1px; font-size: 0.68rem; font-weight: bold; color: #2d3748; background: rgba(255,255,255,0.85); border-radius: 8px; padding: 0 5px; white-space: nowrap; direction: rtl; }
@@ -5029,6 +5046,15 @@
             if (a && a.img) { const i = new Image(); i.src = a.img; i.alt = ""; i.className = "pic-img"; i.draggable = false; el.appendChild(i); }
             else el.textContent = a ? a.pic : "";
         }
+        // 🥚 a character whose pet hatched is drawn as its pet, at the stage it reached (🐣 / 😎 / 💪) - in the worlds and the upgrades store
+        const petStageOf = id => { const p = pets[id]; return p && typeof p.stage === "number" ? p.stage : -1; };
+        function putPetPic(el, a) {
+            const st = petStageOf(a.id);
+            if (st < 0) return putPic(el, a);
+            el.textContent = "";
+            const i = new Image(); i.src = `images/pets/${PET_KINDS[st]}-${a.id}.png`; i.alt = ""; i.draggable = false; i.className = "pet-pic st" + st;
+            el.appendChild(i);
+        }
         const picPrefix = a => a && a.pic ? a.pic + " " : "";   // for texts like "🐶 Woof woof!"
         // 🐾 the chosen character wandering slowly around the whole screen (one of it). Nothing when no character is chosen,
         // and hidden during a quiz or a learning card (see body.busy).
@@ -5597,13 +5623,9 @@
             houseBadge();
             // how many collected, and the next goal
             const count = document.getElementById("house-count"), next = SHOP_AVATARS.find(a => !owned.has(a.id));
-            count.innerHTML = '<div class="hc-text"></div><div class="hc-bar"><div class="hc-fill"></div></div><div class="hc-goal"></div>';
+            count.innerHTML = '<div class="hc-text"></div><div class="hc-bar"><div class="hc-fill"></div></div>';
             count.querySelector(".hc-text").textContent = `🏠 אספתם ${mine.length} מתוך ${SHOP_AVATARS.length} דמויות`;
             count.querySelector(".hc-fill").style.width = (100 * mine.length / SHOP_AVATARS.length) + "%";
-            const goal = count.querySelector(".hc-goal");
-            if (can.length) { goal.classList.add("can"); goal.textContent = can.length === 1 ? "❗ יש לכם 🪙 לדמות חדשה! חפשו את הצל שזוהר" : `❗ יש לכם 🪙 ל-${can.length} דמויות חדשות! חפשו את הזוהרים`; }
-            else if (next) goal.textContent = `🎯 עוד ${next.price - grandTotal} 🪙 ותוכלו להביא את ${next.name}!`;
-            else goal.textContent = "🎉 אספתם את כל הדמויות! העולם מלא!";
             // the lands, and a button for each one in the row above
             const world = gEl("div", "w-world"), chips = document.getElementById("house-lands");
             world.style.width = plan.width + "px"; world.style.height = worldH + "px";
@@ -5647,13 +5669,14 @@
             // the characters: the ones collected where they were put (or at home), the others at home as shadows
             let i = 0;
             plan.lands.forEach(l => l.list.forEach((a, k) => {
-                const have = owned.has(a.id), [hx, hb] = l.homes[k], spot = have && spots[a.id];
+                const pet = petStageOf(a.id) >= 0, have = owned.has(a.id) || pet, [hx, hb] = l.homes[k], spot = have && spots[a.id];   // (a hatched pet lives in the world too)
                 const b = gEl("button", "w-char" + (have ? "" : " locked") + (!have && can.includes(a) ? " can" : "") + (have && me && a.id === me.id ? " me" : ""));
                 b.type = "button"; b.dataset.id = a.id;
                 b.dataset.lx = l.x; b.dataset.lw = l.w;   // its land: it can be moved only inside it
                 b.style.setProperty("--delay", (-1.3 * i) + "s");
                 const walk = gEl("span", "w-walk"), face = gEl("span", "w-face"), pic = gEl("span", "w-pic");
-                putPic(pic, a); face.append(pic); walk.append(face);
+                (pet ? putPetPic : putPic)(pic, a); face.append(pic); walk.append(face);
+                if (pet) b.classList.add("pet");
                 if (have) {
                     wearGear(pic, a.id);
                     if ((battleSave.wear[a.id] || {}).head) b.classList.add("has-head");
@@ -5741,7 +5764,7 @@
             const bub = gEl("div", "w-bubble"), w = b.parentElement;
             bub.append(gEl("div", "", en));
             if (he) bub.append(gEl("div", "wb-he", he));
-            if (a.id !== shop.avatar) {   // 👑 make it the character in use
+            if (a.id !== shop.avatar && shop.owned.includes(a.id)) {   // 👑 make it the character in use
                 const pick = gEl("button", "", "👑 תבחרו בי!");
                 pick.type = "button";
                 pick.onclick = () => { shop.avatar = a.id; saveShop(); applyShop(); renderHouse(); houseSay("", `👑 עכשיו ${a.name} הדמות שלכם!`); };
@@ -6498,12 +6521,12 @@
             for (const c of mine) {   // whose upgrades: tap a character
                 const b = gEl("button", "gr-char" + (c.id === a.id ? " on" : "")), p = gEl("span", "pic");
                 b.type = "button"; b.dataset.id = c.id; b.setAttribute("aria-label", c.name);
-                putPic(p, c); wearGear(p, c.id); b.append(p);
+                putPetPic(p, c); wearGear(p, c.id); b.append(p);
                 b.onclick = () => { gearChar = c.id; gearConfirm = null; gearMsg = ""; gearShop(); };
                 chars.append(b);
             }
             const big = gEl("div", "gr-big"), pic = gEl("span", "gr-pic");
-            putPic(pic, a); wearGear(pic, a.id);
+            putPetPic(pic, a); wearGear(pic, a.id);
             big.append(pic, gEl("div", "gr-name", a.name), gEl("div", "gr-hp", `💎 ${hp} · 🧪 ${battleWands(a.id)}`), gEl("div", "gr-msg", gearMsg));
             const grid = gEl("div", "gr-grid"), owned = battleSave.gear[a.id] || [], wear = battleSave.wear[a.id] || {};
             for (const g of [POTION, ...GEAR]) {
