@@ -537,6 +537,7 @@
         #house-screen.pets #house-count, #house-screen.pets #house-tools, #house-screen.pets #house-body, #house-screen.pets #house-hint { display: none !important; }
         /* 🥚 pets: the collection (eggs and pets), and a pet's own page with its stage */
         #pets-panel { text-align: center; }
+        #house-screen.pets #pets-panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 2px 8px; }   /* the header stays on top, the pets scroll under it */
         .pt-note { font-weight: bold; color: #553c9a; margin: 4px 0 10px; }
         .pt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; }
         .pt-card { border: 0; border-radius: 18px; background: var(--bg); padding: 8px 4px; font-family: inherit; cursor: pointer; touch-action: manipulation; display: flex; flex-direction: column; align-items: center; gap: 3px; box-shadow: 0 4px 0 rgba(0,0,0,0.15); }
