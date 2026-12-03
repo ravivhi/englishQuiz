@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 700 700" width="700" height="700">
+<defs>
+<filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<radialGradient id="g0" cx="0.4" cy="0.3" r="0.8" fx="0.36000000000000004" fy="0.25"><stop offset="0" stop-color="#fadbe4"/><stop offset="0.5" stop-color="#F7C9D6"/><stop offset="1" stop-color="#d1a6b7"/></radialGradient>
+<radialGradient id="g1" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#e7e4e8"/></radialGradient>
+<radialGradient id="g2" cx="0.4" cy="0.3" r="0.8" fx="0.36000000000000004" fy="0.25"><stop offset="0" stop-color="#f7ced9"/><stop offset="0.5" stop-color="#F3B4C6"/><stop offset="1" stop-color="#ce96aa"/></radialGradient>
+</defs>
+<ellipse cx="200" cy="300" rx="110" ry="17.6" fill="#5b3a7a" opacity="0.2" filter="url(#blur6)"/>
+<path d="M90,230 C90,150 310,150 310,230 C270,250 130,250 90,230Z" fill="url(#g0)" stroke="#997389" stroke-width="3" stroke-linejoin="round"/>
+<path d="M200,238 L130,191" stroke="#E5A2B6" stroke-width="3" opacity="0.8"/>
+<path d="M200,238 L165,180.5" stroke="#E5A2B6" stroke-width="3" opacity="0.8"/>
+<path d="M200,238 L200,160" stroke="#E5A2B6" stroke-width="3" opacity="0.8"/>
+<path d="M200,238 L235,180.5" stroke="#E5A2B6" stroke-width="3" opacity="0.8"/>
+<path d="M200,238 L270,191" stroke="#E5A2B6" stroke-width="3" opacity="0.8"/>
+<circle cx="200" cy="236" r="26" fill="url(#g1)" stroke="#B8A8C8" stroke-width="3" stroke-linejoin="round"/>
+<ellipse cx="192" cy="228" rx="7" ry="5" fill="#fff" opacity="0.9" filter="url(#blur3)"/>
+<path d="M90,232 C130,252 270,252 310,232 C300,290 100,290 90,232Z" fill="url(#g2)" stroke="#976881" stroke-width="3" stroke-linejoin="round"/>
+<path d="M200,280 L140,246" stroke="#DB93A9" stroke-width="3" opacity="0.7"/>
+<path d="M200,280 L170,246" stroke="#DB93A9" stroke-width="3" opacity="0.7"/>
+<path d="M200,280 L200,246" stroke="#DB93A9" stroke-width="3" opacity="0.7"/>
+<path d="M200,280 L230,246" stroke="#DB93A9" stroke-width="3" opacity="0.7"/>
+<path d="M200,280 L260,246" stroke="#DB93A9" stroke-width="3" opacity="0.7"/>
+</svg>

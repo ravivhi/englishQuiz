@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 700 700" width="700" height="700">
+<defs>
+<filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<radialGradient id="g0" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#9dd084"/><stop offset="0.5" stop-color="#6AB844"/><stop offset="1" stop-color="#609942"/></radialGradient>
+<radialGradient id="g1" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#a9dd8d"/><stop offset="0.5" stop-color="#7CCB52"/><stop offset="1" stop-color="#6fa84e"/></radialGradient>
+<radialGradient id="g2" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#ffd0e0"/><stop offset="0.5" stop-color="#FFB8D0"/><stop offset="1" stop-color="#d899b2"/></radialGradient>
+</defs>
+<ellipse cx="200" cy="320" rx="100" ry="16" fill="#5b3a7a" opacity="0.2" filter="url(#blur6)"/>
+<path d="M110,320 Q110,254 100,210 Q114,265 130,320Z" fill="url(#g0)" stroke="#526a40" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M126,320 Q146,231.8 156,173 Q142,246.5 146,320Z" fill="url(#g1)" stroke="#5b7447" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M142,320 Q142,245.60000000000002 132,196 Q146,258 162,320Z" fill="url(#g0)" stroke="#526a40" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M158,320 Q178,223.4 188,159 Q174,239.5 178,320Z" fill="url(#g1)" stroke="#5b7447" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M174,320 Q174,237.2 164,182 Q178,251 194,320Z" fill="url(#g0)" stroke="#526a40" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M190,320 Q210,251 220,205 Q206,262.5 210,320Z" fill="url(#g1)" stroke="#5b7447" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M206,320 Q206,228.8 196,168 Q210,244 226,320Z" fill="url(#g0)" stroke="#526a40" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M222,320 Q242,242.60000000000002 252,191 Q238,255.5 242,320Z" fill="url(#g1)" stroke="#5b7447" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M238,320 Q238,220.4 228,154 Q242,237 258,320Z" fill="url(#g0)" stroke="#526a40" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M254,320 Q274,234.2 284,177 Q270,248.5 274,320Z" fill="url(#g1)" stroke="#5b7447" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M270,320 Q270,248 260,200 Q274,260 290,320Z" fill="url(#g0)" stroke="#526a40" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M150,200 L156,320" stroke="#5FA840" stroke-width="5"/>
+<circle cx="160" cy="200" r="8" fill="url(#g2)"/>
+<circle cx="157.1" cy="207.1" r="8" fill="url(#g2)"/>
+<circle cx="150" cy="210" r="8" fill="url(#g2)"/>
+<circle cx="142.9" cy="207.1" r="8" fill="url(#g2)"/>
+<circle cx="140" cy="200" r="8" fill="url(#g2)"/>
+<circle cx="142.9" cy="192.9" r="8" fill="url(#g2)"/>
+<circle cx="150" cy="190" r="8" fill="url(#g2)"/>
+<circle cx="157.1" cy="192.9" r="8" fill="url(#g2)"/>
+<circle cx="150" cy="200" r="7" fill="#FFE066"/>
+<path d="M250,186 L256,320" stroke="#5FA840" stroke-width="5"/>
+<circle cx="260" cy="186" r="8" fill="url(#g2)"/>
+<circle cx="257.1" cy="193.1" r="8" fill="url(#g2)"/>
+<circle cx="250" cy="196" r="8" fill="url(#g2)"/>
+<circle cx="242.9" cy="193.1" r="8" fill="url(#g2)"/>
+<circle cx="240" cy="186" r="8" fill="url(#g2)"/>
+<circle cx="242.9" cy="178.9" r="8" fill="url(#g2)"/>
+<circle cx="250" cy="176" r="8" fill="url(#g2)"/>
+<circle cx="257.1" cy="178.9" r="8" fill="url(#g2)"/>
+<circle cx="250" cy="186" r="7" fill="#FFE066"/>
+</svg>

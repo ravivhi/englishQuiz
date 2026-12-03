@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 700 700" width="700" height="700">
+<defs>
+<filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<radialGradient id="g0" cx="0.38" cy="0.3" r="0.8" fx="0.34" fy="0.25"><stop offset="0" stop-color="#d5cbf6"/><stop offset="0.5" stop-color="#B9A8F0"/><stop offset="1" stop-color="#a08ccc"/></radialGradient>
+<radialGradient id="g1" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#bcafeb"/><stop offset="0.5" stop-color="#9A86E0"/><stop offset="1" stop-color="#8771bf"/></radialGradient>
+</defs>
+<ellipse cx="200" cy="300" rx="120" ry="19.2" fill="#5b3a7a" opacity="0.2" filter="url(#blur6)"/>
+<path d="M90,120 Q200,140 310,120 Q290,200 310,280 Q200,260 90,280 Q110,200 90,120Z" fill="url(#g0)" stroke="#7a6296" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="90" cy="120" r="10" fill="url(#g1)" stroke="#6a518e" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="310" cy="120" r="10" fill="url(#g1)" stroke="#6a518e" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="90" cy="280" r="10" fill="url(#g1)" stroke="#6a518e" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="310" cy="280" r="10" fill="url(#g1)" stroke="#6a518e" stroke-width="2" stroke-linejoin="round"/>
+<path d="M168,200 q8,-10 16,0 M216,200 q8,-10 16,0" stroke="#5A4A8A" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M190,224 q10,8 20,0" stroke="#5A4A8A" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<ellipse cx="156" cy="220" rx="12" ry="7" fill="#FF8FB0" opacity="0.6"/>
+<ellipse cx="244" cy="220" rx="12" ry="7" fill="#FF8FB0" opacity="0.6"/>
+<path d="M250,150 l6,-14 M262,156 l12,-8" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="140" cy="150" rx="30" ry="10" transform="rotate(-10 140 150)" fill="#fff" opacity="0.5" filter="url(#blur3)"/>
+</svg>

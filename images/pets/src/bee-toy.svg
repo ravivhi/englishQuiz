@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 700 700" width="700" height="700">
+<defs>
+<filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<radialGradient id="g0" cx="0.4" cy="0.3" r="0.9" fx="0.36000000000000004" fy="0.25"><stop offset="0" stop-color="#dab2f8"/><stop offset="0.5" stop-color="#C78BF5"/><stop offset="1" stop-color="#ab75d0"/></radialGradient>
+<radialGradient id="g1" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#ffeeab"/><stop offset="0.5" stop-color="#FFE066"/><stop offset="1" stop-color="#d8b95e"/></radialGradient>
+</defs>
+<ellipse cx="170" cy="330" rx="70" ry="11.2" fill="#5b3a7a" opacity="0.2" filter="url(#blur6)"/>
+<path d="M120,330 L230,150" fill="none" stroke="#815499" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M120,330 L230,150" fill="none" stroke="url(#g0)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="147.5" cy="285" r="5" fill="#FFF" opacity="0.8"/>
+<circle cx="175" cy="240" r="5" fill="#FFF" opacity="0.8"/>
+<circle cx="202.5" cy="195" r="5" fill="#FFF" opacity="0.8"/>
+<path d="M244,58 L262.5,102.5 L310.6,106.4 L274,137.7 L285.1,184.6 L244,159.5 L202.9,184.6 L214,137.7 L177.4,106.4 L225.5,102.5Z" fill="url(#g1)" stroke="#C9A030" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M244,98 L251.9,117.1 L272.5,118.7 L256.8,132.2 L261.6,152.3 L244,141.5 L226.4,152.3 L231.2,132.2 L215.5,118.7 L236.1,117.1Z" fill="#FFF6C0" />
+<path d="M320,56 Q322.5,67.5 334,70 Q322.5,72.5 320,84 Q317.5,72.5 306,70 Q317.5,67.5 320,56Z" fill="#fff" opacity="0.95"/>
+<path d="M310,190 Q311.8,198.2 320,200 Q311.8,201.8 310,210 Q308.2,201.8 300,200 Q308.2,198.2 310,190Z" fill="#fff" opacity="0.95"/>
+<path d="M170,59 Q172,68 181,70 Q172,72 170,81 Q168,72 159,70 Q168,68 170,59Z" fill="#fff" opacity="0.95"/>
+<circle cx="222" cy="112" r="6" fill="#fff" opacity="0.9"/>
+</svg>

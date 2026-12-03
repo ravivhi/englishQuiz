@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 700 700" width="700" height="700">
+<defs>
+<filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<radialGradient id="g0" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#ffa8b3"/><stop offset="0.5" stop-color="#FF7B8C"/><stop offset="1" stop-color="#d8687c"/></radialGradient>
+<radialGradient id="g1" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#ffe188"/><stop offset="0.5" stop-color="#FFD24A"/><stop offset="1" stop-color="#d8ae47"/></radialGradient>
+<radialGradient id="g2" cx="0.4" cy="0.3" r="0.8" fx="0.36000000000000004" fy="0.25"><stop offset="0" stop-color="#ff9d9d"/><stop offset="0.5" stop-color="#FF6B6B"/><stop offset="1" stop-color="#d85b62"/></radialGradient>
+</defs>
+<path d="M200,300 C180,320 220,340 196,370" stroke="#9A8AB0" stroke-width="3" fill="none"/>
+<path d="M196,318 l-14,-8 l0,16Z" fill="url(#g0)" stroke="#9d4c64" stroke-width="2" stroke-linejoin="round"/>
+<path d="M196,318 l14,-8 l0,16Z" fill="url(#g1)" stroke="#9d7743" stroke-width="2" stroke-linejoin="round"/>
+<path d="M206,344 l-14,-8 l0,16Z" fill="url(#g0)" stroke="#9d4c64" stroke-width="2" stroke-linejoin="round"/>
+<path d="M206,344 l14,-8 l0,16Z" fill="url(#g1)" stroke="#9d7743" stroke-width="2" stroke-linejoin="round"/>
+<path d="M200,60 L290,170 L200,300 L110,170Z" fill="url(#g2)" stroke="#9d4454" stroke-width="3" stroke-linejoin="round"/>
+<path d="M200,60 L290,170 L200,170Z" fill="#FFD24A" opacity="1"/>
+<path d="M110,170 L200,170 L200,300Z" fill="#4FA8F0" opacity="1"/>
+<path d="M200,60 L200,300 M110,170 L290,170" stroke="#8A4A5A" stroke-width="4"/>
+<path d="M200,60 L290,170 L200,300 L110,170Z" fill="none" stroke="#9d4454" stroke-width="3.5" stroke-linejoin="round"/>
+<ellipse cx="170" cy="130" rx="14" ry="26" transform="rotate(40 170 130)" fill="#fff" opacity="0.5" filter="url(#blur3)"/>
+</svg>

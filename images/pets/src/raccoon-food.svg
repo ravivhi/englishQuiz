@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 700 700" width="700" height="700">
+<defs>
+<filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<radialGradient id="g0" cx="0.38" cy="0.32" r="0.8" fx="0.34" fy="0.27"><stop offset="0" stop-color="#efc695"/><stop offset="0.5" stop-color="#E6A85E"/><stop offset="1" stop-color="#c48c57"/></radialGradient>
+<radialGradient id="g1" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#9d806e"/><stop offset="0.5" stop-color="#6A3E24"/><stop offset="1" stop-color="#603729"/></radialGradient>
+</defs>
+<ellipse cx="200" cy="300" rx="100" ry="16" fill="#5b3a7a" opacity="0.2" filter="url(#blur6)"/>
+<circle cx="200" cy="200" r="96" fill="url(#g0)" stroke="#90624d" stroke-width="3" stroke-linejoin="round"/>
+<path d="M147,160 Q147,147 160,147 Q174.3,148.3 173,162 Q167.8,173 158,171.7 Q145.7,167.8 147,160Z" fill="url(#g1)" stroke="#522d30" stroke-width="2" stroke-linejoin="round"/>
+<path d="M219,150 Q219,139 230,139 Q242.1,140.1 241,152 Q236.6,161 228,159.9 Q217.9,156.6 219,150Z" fill="url(#g1)" stroke="#522d30" stroke-width="2" stroke-linejoin="round"/>
+<path d="M236,215 Q236,201 250,201 Q265.4,202.4 264,217 Q258.4,229 248,227.6 Q234.6,223.4 236,215Z" fill="url(#g1)" stroke="#522d30" stroke-width="2" stroke-linejoin="round"/>
+<path d="M163,235 Q163,223 175,223 Q188.2,224.2 187,237 Q182.2,247 173,245.8 Q161.8,242.2 163,235Z" fill="url(#g1)" stroke="#522d30" stroke-width="2" stroke-linejoin="round"/>
+<path d="M196,192 Q196,183 205,183 Q214.9,183.9 214,194 Q210.4,201 203,200.1 Q195.1,197.4 196,192Z" fill="url(#g1)" stroke="#522d30" stroke-width="2" stroke-linejoin="round"/>
+<path d="M131,205 Q131,196 140,196 Q149.9,196.9 149,207 Q145.4,214 138,213.1 Q130.1,210.4 131,205Z" fill="url(#g1)" stroke="#522d30" stroke-width="2" stroke-linejoin="round"/>
+<path d="M211,262 Q211,253 220,253 Q229.9,253.9 229,264 Q225.4,271 218,270.1 Q210.1,267.4 211,262Z" fill="url(#g1)" stroke="#522d30" stroke-width="2" stroke-linejoin="round"/>
+<ellipse cx="160" cy="140" rx="30" ry="10" transform="rotate(-30 160 140)" fill="#fff" opacity="0.5" filter="url(#blur3)"/>
+</svg>

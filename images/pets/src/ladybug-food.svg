@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 700 700" width="700" height="700">
+<defs>
+<filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<radialGradient id="g0" cx="0.4" cy="0.35" r="0.8" fx="0.36000000000000004" fy="0.3"><stop offset="0" stop-color="#b5e09d"/><stop offset="0.5" stop-color="#8FD06A"/><stop offset="1" stop-color="#7eac61"/></radialGradient>
+<radialGradient id="g1" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#f1faff"/><stop offset="0.5" stop-color="#DDF3FF"/><stop offset="1" stop-color="#bcc8d8"/></radialGradient>
+</defs>
+<ellipse cx="200" cy="300" rx="100" ry="16" fill="#5b3a7a" opacity="0.2" filter="url(#blur6)"/>
+<path d="M110,300 Q130,280 150,262" stroke="#5A9A3A" stroke-width="9" fill="none" stroke-linecap="round"/>
+<path d="M140,270 C100,190 160,90 300,80 C310,200 240,290 140,270Z" fill="url(#g0)" stroke="#657653" stroke-width="3" stroke-linejoin="round"/>
+<path d="M145,265 Q210,190 290,90" stroke="#5FA840" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M180,220 Q164,195 160,170" stroke="#6FB84E" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<path d="M210,185 Q199,157.5 200,130" stroke="#6FB84E" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<path d="M240,150 Q239,131 250,112" stroke="#6FB84E" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<path d="M205,195 Q221.5,197.5 250,200" stroke="#6FB84E" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<path d="M235,160 Q251.5,160 280,160" stroke="#6FB84E" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<circle cx="252" cy="210" r="10" fill="url(#g1)" opacity="0.9"/>
+<ellipse cx="200" cy="140" rx="30" ry="8" transform="rotate(-40 200 140)" fill="#fff" opacity="0.6" filter="url(#blur3)"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 700 700" width="700" height="700">
+<defs>
+<filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<radialGradient id="g0" cx="0.4" cy="0.3" r="0.8" fx="0.36000000000000004" fy="0.25"><stop offset="0" stop-color="#95d08a"/><stop offset="0.5" stop-color="#5FB84E"/><stop offset="1" stop-color="#58994a"/></radialGradient>
+<radialGradient id="g1" cx="0.4" cy="0.3" r="0.8" fx="0.36000000000000004" fy="0.25"><stop offset="0" stop-color="#ff929f"/><stop offset="0.5" stop-color="#FF5A6E"/><stop offset="1" stop-color="#d84e64"/></radialGradient>
+</defs>
+<ellipse cx="200" cy="300" rx="120" ry="19.2" fill="#5b3a7a" opacity="0.2" filter="url(#blur6)"/>
+<path d="M70,180 L330,180 C330,260 260,300 200,300 C140,300 70,260 70,180Z" fill="url(#g0)" stroke="#4d6a45" stroke-width="3" stroke-linejoin="round"/>
+<path d="M84,180 L316,180 C316,250 252,284 200,284 C148,284 84,250 84,180Z" fill="#F4FBEA"/>
+<path d="M94,180 L306,180 C306,244 248,274 200,274 C152,274 94,244 94,180Z" fill="url(#g1)"/>
+<ellipse cx="140" cy="205" rx="4.5" ry="7.5" transform="rotate(-20 140 205)" fill="#3A2A30"/>
+<ellipse cx="175" cy="225" rx="4.5" ry="7.5" transform="rotate(-20 175 225)" fill="#3A2A30"/>
+<ellipse cx="210" cy="240" rx="4.5" ry="7.5" transform="rotate(20 210 240)" fill="#3A2A30"/>
+<ellipse cx="245" cy="220" rx="4.5" ry="7.5" transform="rotate(20 245 220)" fill="#3A2A30"/>
+<ellipse cx="270" cy="198" rx="4.5" ry="7.5" transform="rotate(20 270 198)" fill="#3A2A30"/>
+<ellipse cx="200" cy="205" rx="4.5" ry="7.5" transform="rotate(-20 200 205)" fill="#3A2A30"/>
+<ellipse cx="160" cy="195" rx="4.5" ry="7.5" transform="rotate(-20 160 195)" fill="#3A2A30"/>
+<rect x="70" y="174" width="260" height="10" rx="5" fill="#FF8A98"/>
+<ellipse cx="140" cy="186" rx="30" ry="4" fill="#fff" opacity="0.6" filter="url(#blur3)"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 700 700" width="700" height="700">
+<defs>
+<filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<clipPath id="c0"><path d="M200,90 a110,110 0 1,1 -0.1,0Z M200,150 a50,50 0 1,0 0.1,0Z" clip-rule="evenodd"/></clipPath>
+<radialGradient id="g1" cx="0.35" cy="0.3" r="0.8" fx="0.31" fy="0.25"><stop offset="0" stop-color="#ff9d9d"/><stop offset="0.5" stop-color="#FF6B6B"/><stop offset="1" stop-color="#d85b62"/></radialGradient>
+</defs>
+<ellipse cx="200" cy="300" rx="120" ry="19.2" fill="#5b3a7a" opacity="0.2" filter="url(#blur6)"/>
+<path d="M200,90 a110,110 0 1,1 -0.1,0Z M200,150 a50,50 0 1,0 0.1,0Z" fill="url(#g1)" fill-rule="evenodd" stroke="#9d4454" stroke-width="3"/>
+<g clip-path="url(#c0)"><path d="M200,200 L319.7,250.6 L275.6,305.7Z" fill="#FFFFFF"/><path d="M200,200 L149.4,319.7 L94.3,275.6Z" fill="#FFFFFF"/><path d="M200,200 L80.3,149.4 L124.4,94.3Z" fill="#FFFFFF"/><path d="M200,200 L250.6,80.3 L305.7,124.4Z" fill="#FFFFFF"/></g>
+<path d="M200,90 a110,110 0 1,1 -0.1,0Z M200,150 a50,50 0 1,0 0.1,0Z" fill="none" stroke="#9d4454" stroke-width="3"/>
+<ellipse cx="140" cy="130" rx="26" ry="10" transform="rotate(-40 140 130)" fill="#fff" opacity="0.7" filter="url(#blur3)"/>
+</svg>
