@@ -1,0 +1,587 @@
+[
+  {
+    "id": "butterfly",
+    "food": "פרח",
+    "toy": "שבשבת",
+    "color": "#FCE8F6",
+    "spark": "🦋🌸",
+    "taps": [
+      "float",
+      "spin",
+      "dance"
+    ],
+    "toyMove": "toss",
+    "sizes": {
+      "egg": [
+        187,
+        256
+      ],
+      "baby": [
+        242,
+        256
+      ],
+      "pet": [
+        174,
+        256
+      ],
+      "adult": [
+        247,
+        256
+      ],
+      "food": [
+        181,
+        256
+      ],
+      "toy": [
+        181,
+        256
+      ]
+    }
+  },
+  {
+    "id": "parrot",
+    "food": "קרקר",
+    "toy": "מיקרופון",
+    "color": "#E4F7E2",
+    "spark": "🦜🎵",
+    "taps": [
+      "dance",
+      "jump",
+      "wiggle"
+    ],
+    "toyMove": "notes",
+    "sizes": {
+      "egg": [
+        187,
+        256
+      ],
+      "baby": [
+        147,
+        256
+      ],
+      "pet": [
+        111,
+        256
+      ],
+      "adult": [
+        179,
+        256
+      ],
+      "food": [
+        256,
+        243
+      ],
+      "toy": [
+        150,
+        256
+      ]
+    }
+  },
+  {
+    "id": "flamingo",
+    "food": "שרימפס",
+    "toy": "גלגל ים",
+    "color": "#FFE6EF",
+    "spark": "🦩💗",
+    "taps": [
+      "dance",
+      "spin",
+      "float"
+    ],
+    "toyMove": "ride",
+    "sizes": {
+      "egg": [
+        187,
+        256
+      ],
+      "baby": [
+        192,
+        256
+      ],
+      "pet": [
+        116,
+        256
+      ],
+      "adult": [
+        204,
+        256
+      ],
+      "food": [
+        249,
+        256
+      ],
+      "toy": [
+        256,
+        196
+      ]
+    }
+  },
+  {
+    "id": "shark",
+    "food": "סושי",
+    "toy": "גלשן",
+    "color": "#E3F0FB",
+    "spark": "🦈🌊",
+    "taps": [
+      "flip",
+      "wiggle",
+      "jump"
+    ],
+    "toyMove": "ride",
+    "sizes": {
+      "egg": [
+        187,
+        256
+      ],
+      "baby": [
+        206,
+        256
+      ],
+      "pet": [
+        112,
+        256
+      ],
+      "adult": [
+        171,
+        256
+      ],
+      "food": [
+        256,
+        244
+      ],
+      "toy": [
+        236,
+        256
+      ]
+    }
+  },
+  {
+    "id": "swan",
+    "food": "לחם",
+    "toy": "תיבת נגינה",
+    "color": "#EEF1FB",
+    "spark": "🦢✨",
+    "taps": [
+      "spin",
+      "float",
+      "dance"
+    ],
+    "toyMove": "notes",
+    "sizes": {
+      "egg": [
+        168,
+        256
+      ],
+      "baby": [
+        188,
+        256
+      ],
+      "pet": [
+        127,
+        256
+      ],
+      "adult": [
+        184,
+        256
+      ],
+      "food": [
+        204,
+        256
+      ],
+      "toy": [
+        230,
+        256
+      ]
+    }
+  },
+  {
+    "id": "peacock",
+    "food": "ענבים",
+    "toy": "מראה",
+    "color": "#E2F3F5",
+    "spark": "🦚✨",
+    "taps": [
+      "spin",
+      "dance",
+      "wiggle"
+    ],
+    "toyMove": "stars",
+    "sizes": {
+      "egg": [
+        187,
+        256
+      ],
+      "baby": [
+        256,
+        229
+      ],
+      "pet": [
+        204,
+        256
+      ],
+      "adult": [
+        256,
+        198
+      ],
+      "food": [
+        160,
+        256
+      ],
+      "toy": [
+        166,
+        256
+      ]
+    }
+  },
+  {
+    "id": "eagle",
+    "food": "סלמון",
+    "toy": "עפיפון",
+    "color": "#F4ECE2",
+    "spark": "🦅☁️",
+    "taps": [
+      "float",
+      "jump",
+      "flip"
+    ],
+    "toyMove": "fly",
+    "sizes": {
+      "egg": [
+        187,
+        256
+      ],
+      "baby": [
+        196,
+        256
+      ],
+      "pet": [
+        145,
+        256
+      ],
+      "adult": [
+        226,
+        256
+      ],
+      "food": [
+        256,
+        160
+      ],
+      "toy": [
+        152,
+        256
+      ]
+    }
+  },
+  {
+    "id": "dino",
+    "food": "המבורגר",
+    "toy": "כדורגל",
+    "color": "#E8F6DE",
+    "spark": "🦖💥",
+    "taps": [
+      "jump",
+      "tumble",
+      "wiggle"
+    ],
+    "toyMove": "roll",
+    "sizes": {
+      "egg": [
+        174,
+        256
+      ],
+      "baby": [
+        216,
+        256
+      ],
+      "pet": [
+        154,
+        256
+      ],
+      "adult": [
+        251,
+        256
+      ],
+      "food": [
+        256,
+        237
+      ],
+      "toy": [
+        227,
+        256
+      ]
+    }
+  },
+  {
+    "id": "sauropod",
+    "food": "ברוקולי",
+    "toy": "כדור קפיצי",
+    "color": "#E2F3EF",
+    "spark": "🦕🌿",
+    "taps": [
+      "wiggle",
+      "jump",
+      "squish"
+    ],
+    "toyMove": "bounce",
+    "sizes": {
+      "egg": [
+        187,
+        256
+      ],
+      "baby": [
+        244,
+        256
+      ],
+      "pet": [
+        152,
+        256
+      ],
+      "adult": [
+        250,
+        256
+      ],
+      "food": [
+        187,
+        256
+      ],
+      "toy": [
+        227,
+        256
+      ]
+    }
+  },
+  {
+    "id": "snowman",
+    "food": "קרטיב",
+    "toy": "מזחלת",
+    "color": "#E8F2FD",
+    "spark": "⛄❄️",
+    "taps": [
+      "squish",
+      "spin",
+      "tumble"
+    ],
+    "toyMove": "ride",
+    "sizes": {
+      "egg": [
+        187,
+        256
+      ],
+      "baby": [
+        171,
+        256
+      ],
+      "pet": [
+        133,
+        256
+      ],
+      "adult": [
+        190,
+        256
+      ],
+      "food": [
+        124,
+        256
+      ],
+      "toy": [
+        256,
+        151
+      ]
+    }
+  },
+  {
+    "id": "pumpkin",
+    "food": "סוכרייה",
+    "toy": "קופסת הפתעות",
+    "color": "#FFEEDC",
+    "spark": "🎃🍬",
+    "taps": [
+      "tumble",
+      "jump",
+      "squish"
+    ],
+    "toyMove": "open",
+    "sizes": {
+      "egg": [
+        166,
+        256
+      ],
+      "baby": [
+        183,
+        256
+      ],
+      "pet": [
+        146,
+        256
+      ],
+      "adult": [
+        200,
+        256
+      ],
+      "food": [
+        256,
+        191
+      ],
+      "toy": [
+        219,
+        256
+      ]
+    }
+  },
+  {
+    "id": "robot",
+    "food": "סוללה",
+    "toy": "מגנט",
+    "color": "#E6ECF5",
+    "spark": "🤖⚡",
+    "taps": [
+      "dance",
+      "spin",
+      "jump"
+    ],
+    "toyMove": "stars",
+    "sizes": {
+      "egg": [
+        158,
+        256
+      ],
+      "baby": [
+        172,
+        256
+      ],
+      "pet": [
+        141,
+        256
+      ],
+      "adult": [
+        171,
+        256
+      ],
+      "food": [
+        151,
+        256
+      ],
+      "toy": [
+        184,
+        256
+      ]
+    }
+  },
+  {
+    "id": "alien",
+    "food": "פיצה",
+    "toy": "חללית",
+    "color": "#E9F8E3",
+    "spark": "👽🛸",
+    "taps": [
+      "float",
+      "flip",
+      "wiggle"
+    ],
+    "toyMove": "fly",
+    "sizes": {
+      "egg": [
+        157,
+        256
+      ],
+      "baby": [
+        153,
+        256
+      ],
+      "pet": [
+        128,
+        256
+      ],
+      "adult": [
+        193,
+        256
+      ],
+      "food": [
+        226,
+        256
+      ],
+      "toy": [
+        256,
+        223
+      ]
+    }
+  },
+  {
+    "id": "monster",
+    "food": "עוגייה",
+    "toy": "דובי",
+    "color": "#EFE6FB",
+    "spark": "👾💜",
+    "taps": [
+      "squish",
+      "tumble",
+      "dance"
+    ],
+    "toyMove": "toss",
+    "sizes": {
+      "egg": [
+        168,
+        256
+      ],
+      "baby": [
+        161,
+        256
+      ],
+      "pet": [
+        117,
+        256
+      ],
+      "adult": [
+        177,
+        256
+      ],
+      "food": [
+        236,
+        256
+      ],
+      "toy": [
+        181,
+        256
+      ]
+    }
+  },
+  {
+    "id": "ghost",
+    "food": "מרשמלו",
+    "toy": "פנס",
+    "color": "#F0EEFA",
+    "spark": "👻✨",
+    "taps": [
+      "float",
+      "spin",
+      "wiggle"
+    ],
+    "toyMove": "stars",
+    "sizes": {
+      "egg": [
+        187,
+        256
+      ],
+      "baby": [
+        179,
+        256
+      ],
+      "pet": [
+        152,
+        256
+      ],
+      "adult": [
+        182,
+        256
+      ],
+      "food": [
+        256,
+        247
+      ],
+      "toy": [
+        223,
+        256
+      ]
+    }
+  }
+]
