@@ -1229,7 +1229,7 @@ export const META_A = {
 
 const sparkle = (x, y, r, op = 0.95) => `<path d="M${pt(x, y - r)} Q${pt(x + r * 0.18, y - r * 0.18)} ${pt(x + r, y)} Q${pt(x + r * 0.18, y + r * 0.18)} ${pt(x, y + r)} Q${pt(x - r * 0.18, y + r * 0.18)} ${pt(x - r, y)} Q${pt(x - r * 0.18, y - r * 0.18)} ${pt(x, y - r)}Z" fill="#fff" opacity="${op}"/>`;
 const EGG = 'M200,92 C258,92 286,186 286,226 C286,280 248,312 200,312 C152,312 114,280 114,226 C114,186 142,92 200,92Z';
-const eggBase = { capybara: '#B5845A', ladybug: '#F4675E', crab: '#F58C70', horse: '#CF956A', hedgehog: '#F4D9B6', sloth: '#BDA891', otter: '#A8774F', kangaroo: '#DDA36A', hippo: '#C1ADDA', raccoon: '#B2B3C4', wolf: '#99A5C3', bee: '#FFD657', giraffe: '#F7D07A', zebra: '#F8F8FB', dolphin: '#88BEE6', octopus: '#F49BC2' };
+const eggBase = { messi: '#FFFFFF', capybara: '#B5845A', ladybug: '#F4675E', crab: '#F58C70', horse: '#CF956A', hedgehog: '#F4D9B6', sloth: '#BDA891', otter: '#A8774F', kangaroo: '#DDA36A', hippo: '#C1ADDA', raccoon: '#B2B3C4', wolf: '#99A5C3', bee: '#FFD657', giraffe: '#F7D07A', zebra: '#F8F8FB', dolphin: '#88BEE6', octopus: '#F49BC2' };
 
 export function eggA(id) {
   const sp = SPECIES[id]; const d = new Doc(); const base = eggBase[id]; const s = [];
@@ -1245,6 +1245,15 @@ export function eggA(id) {
   const tri = (x, y, w, hgt, col, rot = 0) => `<path d="M${pt(x - w, y)} Q${pt(x - w * 0.3, y - hgt * 0.7)} ${pt(x, y - hgt)} Q${pt(x + w * 0.3, y - hgt * 0.7)} ${pt(x + w, y)}Z" fill="${d.rg(col, { hl: 0.2 })}" transform="rotate(${rot} ${x} ${y})"/>`;
   const out = []; // things drawn outside the shell clip (on top)
   switch (id) {
+    case 'messi': {
+      for (const x of [118, 166, 214, 262]) s.push(flat('rect', { x, y: 80, width: 26, height: 240, fill: '#74B9EC' }));
+      s.push(`<text x="200" y="250" font-size="64" font-family="Arial Black, Arial, sans-serif" font-weight="900" text-anchor="middle" fill="#1E3A8A" stroke="#FFFFFF" stroke-width="6" paint-order="stroke">10</text>`);
+      s.push(face(176, 30, '#1E3A8A', { mouth: false, blush: true }));
+      const bx = 262, by = 290, br = 34, pent = (px, py, pr, rot = 0) => { const P = []; for (let i = 0; i < 5; i++) { const t = rot + (i / 5) * Math.PI * 2 - Math.PI / 2; P.push(pt(px + Math.cos(t) * pr, py + Math.sin(t) * pr)); } return `<path d="M${P.join(' L')}Z" fill="#3A3450"/>`; };
+      const bcl = d.clip(`<circle cx="${bx}" cy="${by}" r="${br}"/>`);
+      out.push(shape(d, 'circle', { cx: bx, cy: by, r: br }, '#FFFFFF', { grad: { hl: 0.2, sh: 0.18 } }), `<g clip-path="${bcl}">${pent(bx, by, br * 0.32)}${[0, 1, 2, 3, 4].map((i) => { const t = (i / 5) * Math.PI * 2 - Math.PI / 2; return pent(bx + Math.cos(t) * br * 0.93, by + Math.sin(t) * br * 0.93, br * 0.27, Math.PI / 5); }).join('')}</g>`, gloss(bx - 12, by - 14, 10, 6, 0.75, -35));
+      break;
+    }
     case 'capybara':
       s.push(flat('ellipse', { cx: 200, cy: 262, rx: 66, ry: 42, fill: d.rg('#C89A70', { hl: 0.2 }) }), flat('ellipse', { cx: 186, cy: 248, rx: 6, ry: 9, fill: '#5A3A28' }), flat('ellipse', { cx: 214, cy: 248, rx: 6, ry: 9, fill: '#5A3A28' }));
       s.push(face(200, 36, '#4A2E20', { mouth: false }), `<path d="M190,272 Q200,280 210,272" stroke="#4A2E20" stroke-width="3.5" fill="none" stroke-linecap="round"/>`, blob(140, 112, 13, 11, '#8A5E3E'), blob(260, 112, 13, 11, '#8A5E3E'));
@@ -1336,6 +1345,17 @@ export function foodA(id) {
   const d = new Doc(); const s = [];
   const sh = (tag, a, col, o) => shape(d, tag, a, col, o);
   switch (id) {
+    case 'messi': { // alfajor: two cookies, dulce de leche, powdered sugar
+      s.push(shadow(200, 300, 110));
+      s.push(sh('ellipse', { cx: 200, cy: 248, rx: 112, ry: 40 }, '#C98A4E', { grad: { cx: 0.4, cy: 0.3 } }));
+      s.push(sh('ellipse', { cx: 200, cy: 222, rx: 106, ry: 34 }, '#A8622A', { grad: { cx: 0.4, cy: 0.3, hl: 0.4 } }));
+      for (const [x, y] of [[110, 226], [140, 238], [180, 244], [220, 244], [262, 238], [292, 226]]) s.push(sh('ellipse', { cx: x, cy: y, rx: 15, ry: 11 }, '#A8622A', { sw: 2 }));
+      s.push(sh('ellipse', { cx: 200, cy: 196, rx: 112, ry: 40 }, '#D9A066', { grad: { cx: 0.4, cy: 0.3 } }), sh('path', { d: 'M88,196 C88,170 312,170 312,196 C312,180 88,180 88,196Z' }, '#E2AE74', { line: false }));
+      s.push(sh('ellipse', { cx: 200, cy: 180, rx: 108, ry: 34 }, '#E6B27A', { grad: { cx: 0.4, cy: 0.3, hl: 0.45 } }));
+      for (let i = 0; i < 46; i++) { const a = (i * 2.39996) % (Math.PI * 2), r = Math.sqrt(i / 46) * 0.92; s.push(flat('circle', { cx: 200 + Math.cos(a) * r * 104, cy: 180 + Math.sin(a) * r * 30, r: 3 + (i % 3), fill: '#FFFFFF', opacity: 0.92 })); }
+      s.push(gloss(150, 166, 30, 6, 0.6, -6));
+      break;
+    }
     case 'capybara': { // corn on the cob
       s.push(shadow(200, 330, 90));
       s.push(sh('path', { d: 'M200,320 C140,300 120,220 150,190 C160,240 180,280 200,300Z' }, '#7CCB52'), sh('path', { d: 'M200,320 C260,300 280,220 250,190 C240,240 220,280 200,300Z' }, '#6AB844'));
@@ -1483,6 +1503,7 @@ export function toyA(id) {
       s.push(sh('path', { d: 'M110,170 L290,170 L270,310 C270,318 130,318 130,310Z' }, '#FF7B8C', { grad: { cx: 0.35, cy: 0.35 } }), sh('ellipse', { cx: 200, cy: 170, rx: 92, ry: 20 }, '#FF9AAA'), flat('ellipse', { cx: 200, cy: 172, rx: 80, ry: 13, fill: d.rg('#F2CF8A') }));
       s.push(`<path d="M200,262 l8,-16 l8,16 l-8,16Z" fill="#FFE066" stroke="#C9A030" stroke-width="2"/>`, sh('path', { d: 'M160,240 c-10,-14 6,-24 12,-12 c6,-12 22,-2 12,12 l-12,12Z' }, '#FFFFFF', { sw: 2 }), gloss(140, 210, 8, 30, 0.6));
       break;
+    case 'messi':
     case 'horse': { // football (soccer ball)
       s.push(shadow(200, 300, 90), sh('circle', { cx: 200, cy: 200, r: 95 }, '#FFFFFF', { grad: { hl: 0.2, sh: 0.15 } }));
       const pent = (x, y, r, rot = 0) => { const P = []; for (let i = 0; i < 5; i++) { const t = rot + (i / 5) * Math.PI * 2 - Math.PI / 2; P.push(pt(x + Math.cos(t) * r, y + Math.sin(t) * r)); } return `<path d="M${P.join(' L')}Z" fill="#3A3450"/>`; };
@@ -1607,3 +1628,624 @@ HOOKS.capybara = {
   headFront: (X) => { const r = X.baby ? 22 : X.adult ? 15 : 17; X.d.add(orangeFruit(X.d, CX + X.hrx * 0.18, X.hy - X.hry - r * 0.55, r)); },
 };
 META_A.capybara = { food: 'תירס', toy: 'ברווז גומי', color: '#F3E6D6', spark: '🍊♨️', taps: ['float', 'squish', 'wiggle'], toyMove: 'bubbles' };
+
+// ======================= batch e: messi (a cartoon footballer, drawn with batch c's people builders) =======================
+export const IDS_E = ['messi'];
+const PEOPLE = (() => {
+  // ---- copied from more-c.mjs (lines 9-511: helpers, drawHead, ctx, drawBaby, drawStanding); more-c only exports drawC
+// ---------------------------------------------------------------- helpers
+const INK = '#4A1A2E';
+const GOLD = '#FFCE3A';
+const line = (p, col, w, extra = '') => `<path d="${p}" fill="none" stroke="${col}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+const starPts = (x, y, r, k = 0.45, rot = 0) => { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + rot + (i * Math.PI) / 5, rr = i % 2 ? r * k : r; p.push(pt(x + Math.cos(a) * rr, y + Math.sin(a) * rr)); } return `M${p.join(' L')}Z`; };
+const star = (x, y, r, fill, stroke, sw = 2.5, rot = 0) => `<path d="${starPts(x, y, r, 0.45, rot)}" fill="${fill}" ${stroke ? `stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"` : ''}/>`;
+const heartP = (x, y, r) => `M${pt(x, y + r * 0.9)} C${pt(x - r * 1.5, y - r * 0.1)} ${pt(x - r * 0.8, y - r * 1.2)} ${pt(x, y - r * 0.4)} C${pt(x + r * 0.8, y - r * 1.2)} ${pt(x + r * 1.5, y - r * 0.1)} ${pt(x, y + r * 0.9)}Z`;
+const heart = (x, y, r, fill, stroke) => `<path d="${heartP(x, y, r)}" fill="${fill}" ${stroke ? `stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"` : ''}/>`;
+const sparkle = (x, y, r, fill = '#fff', op = 0.95) => `<path d="M${pt(x, y - r)} Q${pt(x + r * 0.18, y - r * 0.18)} ${pt(x + r, y)} Q${pt(x + r * 0.18, y + r * 0.18)} ${pt(x, y + r)} Q${pt(x - r * 0.18, y + r * 0.18)} ${pt(x - r, y)} Q${pt(x - r * 0.18, y - r * 0.18)} ${pt(x, y - r)}Z" fill="${fill}" opacity="${op}"/>`;
+const glow = (d, x, y, r, col, op = 0.6) => flat('circle', { cx: x, cy: y, r, fill: d.rg(col, { hl: 0.6, sh: 0, cx: 0.5, cy: 0.5, r: 0.5 }), opacity: op, filter: 'url(#blur10)' });
+const bat = (x, y, r, fill) => `<path d="M${pt(x, y - r * 0.15)} Q${pt(x - r * 0.3, y - r * 0.7)} ${pt(x - r * 0.55, y - r * 0.35)} Q${pt(x - r * 0.9, y - r * 0.75)} ${pt(x - r * 1.5, y - r * 0.4)} Q${pt(x - r * 1.2, y)} ${pt(x - r * 1.3, y + r * 0.45)} Q${pt(x - r * 0.95, y + r * 0.15)} ${pt(x - r * 0.7, y + r * 0.45)} Q${pt(x - r * 0.4, y + r * 0.15)} ${pt(x, y + r * 0.55)} Q${pt(x + r * 0.4, y + r * 0.15)} ${pt(x + r * 0.7, y + r * 0.45)} Q${pt(x + r * 0.95, y + r * 0.15)} ${pt(x + r * 1.3, y + r * 0.45)} Q${pt(x + r * 1.2, y)} ${pt(x + r * 1.5, y - r * 0.4)} Q${pt(x + r * 0.9, y - r * 0.75)} ${pt(x + r * 0.55, y - r * 0.35)} Q${pt(x + r * 0.3, y - r * 0.7)} ${pt(x, y - r * 0.15)}Z" fill="${fill}"/>`;
+
+function grin(d, x, y, m, wide, fang) {
+  const mw = m * wide;
+  const p = `M${pt(x - mw, y)} Q${pt(x, y + m * 0.25)} ${pt(x + mw, y)} Q${pt(x + mw * 0.9, y + m * 1.7)} ${pt(x, y + m * 1.75)} Q${pt(x - mw * 0.9, y + m * 1.7)} ${pt(x - mw, y)}Z`;
+  const c = d.clip(`<path d="${p}"/>`);
+  const f = (fx) => `<path d="M${pt(fx - m * 0.22, y + m * 0.1)} l${f1(m * 0.22)},${f1(m * 0.6)} l${f1(m * 0.22)},${f1(-m * 0.6)}Z" fill="#fff" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  return `<path d="${p}" fill="#7A2340"/><g clip-path="${c}"><rect x="${f1(x - mw)}" y="${f1(y - 4)}" width="${f1(mw * 2)}" height="${f1(m * 0.62)}" fill="#fff"/><ellipse cx="${f1(x)}" cy="${f1(y + m * 1.55)}" rx="${f1(mw * 0.55)}" ry="${f1(m * 0.45)}" fill="#FF8FA6"/></g>${fang ? f(x - mw * 0.5) + f(x + mw * 0.5) : ''}<path d="${p}" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>`;
+}
+const smirk = (x, y, mm, fang) => line(`M${pt(x - mm * 1.05, y + mm * 0.3)} Q${pt(x + mm * 0.15, y + mm * 1.15)} ${pt(x + mm * 1.3, y - mm * 0.3)}`, INK, 3.8) + line(`M${pt(x + mm * 1.15, y - mm * 0.55)} q${f1(mm * 0.35)},${f1(mm * 0.15)} ${f1(mm * 0.3)},${f1(mm * 0.5)}`, INK, 2.6)
+  + (fang ? `<path d="M${pt(x + mm * 0.25, y + mm * 0.72)} l${f1(mm * 0.25)},${f1(mm * 0.7)} l${f1(mm * 0.25)},${f1(-mm * 0.75)}Z" fill="#fff" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>` : '');
+
+const headPathOf = (hy, hrx, hry, jaw = 0.6) => `M${pt(CX, hy - hry)} C${pt(CX + hrx * 0.62, hy - hry)} ${pt(CX + hrx, hy - hry * 0.55)} ${pt(CX + hrx, hy + hry * 0.02)} C${pt(CX + hrx, hy + hry * 0.6)} ${pt(CX + hrx * jaw, hy + hry)} ${pt(CX, hy + hry)} C${pt(CX - hrx * jaw, hy + hry)} ${pt(CX - hrx, hy + hry * 0.6)} ${pt(CX - hrx, hy + hry * 0.02)} C${pt(CX - hrx, hy - hry * 0.55)} ${pt(CX - hrx * 0.62, hy - hry)} ${pt(CX, hy - hry)}Z`;
+
+const pear = (cx, top, ground, neck, bw) => {
+  const h = ground - top;
+  return `M${pt(cx, top)} C${pt(cx - neck * 1.1, top)} ${pt(cx - neck, top + h * 0.12)} ${pt(cx - neck * 1.08, top + h * 0.3)} C${pt(cx - bw * 1.12, top + h * 0.55)} ${pt(cx - bw * 1.1, ground + 2)} ${pt(cx - bw * 0.5, ground + 2)} L${pt(cx + bw * 0.5, ground + 2)} C${pt(cx + bw * 1.1, ground + 2)} ${pt(cx + bw * 1.12, top + h * 0.55)} ${pt(cx + neck * 1.08, top + h * 0.3)} C${pt(cx + neck, top + h * 0.12)} ${pt(cx + neck * 1.1, top)} ${pt(cx, top)}Z`;
+};
+
+// ---------------------------------------------------------------- hair
+function hairBackLong(X, col, len = 1.6, { flare = 1.12 } = {}) {
+  const { d, hy, hrx, hry } = X;
+  const top = hy - hry * 1.08, w = hrx * flare, yb = hy + hry * len;
+  const p = `M${pt(CX, top)} C${pt(CX + w * 0.9, top)} ${pt(CX + w * 1.12, hy - hry * 0.3)} ${pt(CX + w * 1.08, hy + hry * 0.3)} C${pt(CX + w * 1.04, hy + hry * 0.8)} ${pt(CX + w * 1.25, yb - 30)} ${pt(CX + w * 1.0, yb)} Q${pt(CX + w * 0.78, yb + 14)} ${pt(CX + w * 0.6, yb - 6)} Q${pt(CX + w * 0.4, yb + 8)} ${pt(CX + w * 0.2, yb - 10)} L${pt(CX - w * 0.2, yb - 10)} Q${pt(CX - w * 0.4, yb + 8)} ${pt(CX - w * 0.6, yb - 6)} Q${pt(CX - w * 0.78, yb + 14)} ${pt(CX - w * 1.0, yb)} C${pt(CX - w * 1.25, yb - 30)} ${pt(CX - w * 1.04, hy + hry * 0.8)} ${pt(CX - w * 1.08, hy + hry * 0.3)} C${pt(CX - w * 1.12, hy - hry * 0.3)} ${pt(CX - w * 0.9, top)} ${pt(CX, top)}Z`;
+  d.add(shape(d, 'path', { d: p }, col, { grad: { cx: 0.4, cy: 0.25, r: 0.9 } }));
+  for (const side of [-1, 1]) d.add(line(`M${pt(CX + side * w * 0.95, hy + hry * 0.4)} Q${pt(CX + side * w * 1.1, hy + hry * (len * 0.6 + 0.3))} ${pt(CX + side * w * 0.82, yb - 14)}`, D(col, 0.3), 3, 'opacity="0.55"'));
+}
+
+function hairFront(X, style, col) {
+  const { d, hy, hrx, hry } = X;
+  const o = D(col, 0.5);
+  const outer = (sideY, up = 1.12) => `M${pt(CX - hrx * 1.06, hy + hry * sideY)} C${pt(CX - hrx * 1.14, hy - hry * 0.7)} ${pt(CX - hrx * 0.7, hy - hry * up)} ${pt(CX, hy - hry * up)} C${pt(CX + hrx * 0.7, hy - hry * up)} ${pt(CX + hrx * 1.14, hy - hry * 0.7)} ${pt(CX + hrx * 1.06, hy + hry * sideY)}`;
+  let p = '';
+  if (style === 'bangs' || style === 'bob') {
+    const sideY = style === 'bob' ? 0.62 : 0.3;
+    p = outer(sideY);
+    if (style === 'bob') p += ` Q${pt(CX + hrx * 1.22, hy + hry * 0.75)} ${pt(CX + hrx * 1.24, hy + hry * 0.6)} Q${pt(CX + hrx * 1.02, hy + hry * 0.62)} ${pt(CX + hrx * 0.9, hy + hry * 0.2)}`;
+    p += ` Q${pt(CX + hrx * 0.92, hy - hry * 0.1)} ${pt(CX + hrx * 0.82, hy - hry * 0.36)}`;
+    const n = 5, yb = hy - hry * 0.4;
+    for (let i = 0; i < n; i++) {
+      const x0 = CX + hrx * (0.82 - (1.64 * i) / n), x1 = CX + hrx * (0.82 - (1.64 * (i + 1)) / n);
+      p += ` Q${pt((x0 + x1) / 2, yb + hry * (i === 2 ? 0.2 : 0.15))} ${pt(x1, yb - hry * 0.02)}`;
+    }
+    p += ` Q${pt(CX - hrx * 0.92, hy - hry * 0.1)} ${pt(CX - hrx * 0.9, hy + hry * 0.2)}`;
+    if (style === 'bob') p += ` Q${pt(CX - hrx * 1.02, hy + hry * 0.62)} ${pt(CX - hrx * 1.24, hy + hry * 0.6)} Q${pt(CX - hrx * 1.22, hy + hry * 0.75)} ${pt(CX - hrx * 1.06, hy + hry * sideY)}`;
+    p += 'Z';
+  } else if (style === 'swoop') {
+    p = outer(0.12) + ` L${pt(CX + hrx * 0.94, hy - hry * 0.22)} Q${pt(CX + hrx * 0.5, hy - hry * 0.72)} ${pt(CX - hrx * 0.02, hy - hry * 0.52)} Q${pt(CX - hrx * 0.34, hy - hry * 0.38)} ${pt(CX - hrx * 0.56, hy - hry * 0.08)} Q${pt(CX - hrx * 0.6, hy - hry * 0.38)} ${pt(CX - hrx * 0.84, hy - hry * 0.42)} Q${pt(CX - hrx * 0.96, hy - hry * 0.12)} ${pt(CX - hrx * 1.0, hy + hry * 0.12)}Z`;
+  } else if (style === 'slick') {
+    p = outer(0.05, 1.1) + ` Q${pt(CX + hrx * 0.86, hy - hry * 0.55)} ${pt(CX + hrx * 0.4, hy - hry * 0.62)} Q${pt(CX + hrx * 0.12, hy - hry * 0.62)} ${pt(CX, hy - hry * 0.3)} Q${pt(CX - hrx * 0.12, hy - hry * 0.62)} ${pt(CX - hrx * 0.4, hy - hry * 0.62)} Q${pt(CX - hrx * 0.86, hy - hry * 0.55)} ${pt(CX - hrx * 1.06, hy + hry * 0.05)}Z`;
+  }
+  if (!p) return;
+  d.add(`<path d="${p}" fill="${d.rg(col, { cx: 0.38, cy: 0.2, r: 0.9 })}" stroke="${o}" stroke-width="3" stroke-linejoin="round"/>`);
+  // strands + shine
+  if (style === 'slick') for (const side of [-1, 1]) d.add(line(`M${pt(CX + side * hrx * 0.15, hy - hry * 0.55)} Q${pt(CX + side * hrx * 0.5, hy - hry * 0.95)} ${pt(CX + side * hrx * 0.85, hy - hry * 0.55)}`, L(col, 0.35), 3, 'opacity="0.7"'));
+  else d.add(line(`M${pt(CX - hrx * 0.1, hy - hry * 1.0)} Q${pt(CX - hrx * 0.05, hy - hry * 0.75)} ${pt(CX - hrx * 0.25, hy - hry * 0.55)} M${pt(CX + hrx * 0.4, hy - hry * 0.95)} Q${pt(CX + hrx * 0.45, hy - hry * 0.7)} ${pt(CX + hrx * 0.3, hy - hry * 0.5)}`, D(col, 0.3), 2.6, 'opacity="0.55"'));
+  d.add(gloss(CX - hrx * 0.45, hy - hry * 0.82, hrx * 0.25, hry * 0.08, 0.55, -20));
+}
+
+// ---------------------------------------------------------------- head gear
+function shades(X, col, kind = 'plain') {
+  const { d, E, hrx } = X;
+  const lw = E.erx * 1.75, lh = E.ery * 1.2, y = E.ey;
+  const lens = (x) => kind === 'heart' ? heartP(x, y - lh * 0.05, lw * 0.78)
+    : kind === 'star' ? starPts(x, y, lw * 1.15, 0.55)
+      : kind === 'round' ? `M${pt(x - lw, y)} A${f1(lw)},${f1(lh * 0.95)} 0 1 0 ${pt(x + lw, y)} A${f1(lw)},${f1(lh * 0.95)} 0 1 0 ${pt(x - lw, y)}Z`
+        : `M${pt(x - lw, y - lh * 0.7)} Q${pt(x, y - lh * 0.95)} ${pt(x + lw, y - lh * 0.7)} Q${pt(x + lw * 1.05, y + lh * 0.5)} ${pt(x + lw * 0.5, y + lh * 0.8)} Q${pt(x, y + lh * 0.95)} ${pt(x - lw * 0.6, y + lh * 0.7)} Q${pt(x - lw * 1.05, y + lh * 0.3)} ${pt(x - lw, y - lh * 0.7)}Z`;
+  const fr = kind === 'star' ? '#E8A21E' : D(col, 0.3);
+  const s = [line(`M${pt(CX - E.ex - lw, y - lh * 0.4)} L${pt(CX - hrx * 0.98, y - lh * 0.7)} M${pt(CX + E.ex + lw, y - lh * 0.4)} L${pt(CX + hrx * 0.98, y - lh * 0.7)}`, fr, 5)];
+  s.push(line(`M${pt(CX - E.ex + lw * 0.7, y - lh * 0.45)} Q${pt(CX, y - lh * 0.85)} ${pt(CX + E.ex - lw * 0.7, y - lh * 0.45)}`, fr, 5));
+  for (const side of [-1, 1]) {
+    const x = CX + side * E.ex;
+    s.push(`<path d="${lens(x)}" fill="${d.lg([[0, L(col, 0.3)], [1, col]])}" stroke="${kind === 'star' ? '#E8A21E' : D(col, 0.5)}" stroke-width="${kind === 'star' ? 4.5 : 3.5}" stroke-linejoin="round"/>`);
+    s.push(`<path d="M${pt(x - lw * 0.5, y - lh * 0.25)} L${pt(x - lw * 0.15, y - lh * 0.6)}" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.75"/><path d="M${pt(x - lw * 0.45, y + lh * 0.15)} L${pt(x - lw * 0.28, y - lh * 0.05)}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.6"/>`);
+  }
+  X.d.add(s.join(''));
+}
+function phones(X, col, cupCol = '#3A3450', shell = false) {
+  const { d, hy, hrx, hry } = X;
+  const y = hy + hry * 0.12, top = hy - hry;
+  d.add(tube(d, `M${pt(CX - hrx * 0.98, y - hry * 0.2)} C${pt(CX - hrx * 1.08, top - hry * 0.5)} ${pt(CX + hrx * 1.08, top - hry * 0.5)} ${pt(CX + hrx * 0.98, y - hry * 0.2)}`, 11, col));
+  for (const side of [-1, 1]) {
+    const x = CX + side * hrx * 1.02;
+    if (shell) {
+      d.add(shape(d, 'path', { d: `M${pt(x, y + hry * 0.36)} L${pt(x - hrx * 0.26, y - hry * 0.18)} Q${pt(x, y - hry * 0.46)} ${pt(x + hrx * 0.26, y - hry * 0.18)}Z` }, col));
+      for (const t of [-0.6, -0.2, 0.2, 0.6]) d.add(line(`M${pt(x, y + hry * 0.3)} L${pt(x + t * hrx * 0.22, y - hry * 0.22)}`, D(col, 0.35), 2.2));
+    } else d.add(shape(d, 'ellipse', { cx: x, cy: y, rx: hrx * 0.2, ry: hry * 0.32 }, col), shape(d, 'ellipse', { cx: x + side * hrx * 0.06, cy: y, rx: hrx * 0.12, ry: hry * 0.24 }, cupCol, { sw: 2 }), flat('circle', { cx: x + side * hrx * 0.06, cy: y, r: hrx * 0.05, fill: L(col, 0.4) }));
+  }
+}
+function capBack(X, col) {
+  const { d, hy, hrx, hry } = X;
+  const top = hy - hry, w = hrx * 0.98, y0 = top + hry * 0.55;
+  const dome = `M${pt(CX - w, y0)} C${pt(CX - w, top - hry * 0.25)} ${pt(CX + w, top - hry * 0.25)} ${pt(CX + w, y0)} Q${pt(CX, y0 + hry * 0.12)} ${pt(CX - w, y0)}Z`;
+  d.add(shape(d, 'path', { d: `M${pt(CX + w * 0.35, top + hry * 0.05)} Q${pt(CX + w * 1.25, top - hry * 0.35)} ${pt(CX + w * 1.45, top - hry * 0.05)} Q${pt(CX + w * 1.1, top + hry * 0.25)} ${pt(CX + w * 0.55, top + hry * 0.25)}Z` }, D(col, 0.15)));
+  d.add(shape(d, 'path', { d: dome }, col));
+  d.add(`<path d="M${pt(CX - w * 0.32, y0 + 1)} Q${pt(CX, y0 - hry * 0.3)} ${pt(CX + w * 0.32, y0 + 1)}" fill="${L(col, 0.85)}" stroke="${D(col, 0.5)}" stroke-width="2.5"/>`);
+  d.add(line(`M${pt(CX - w * 0.32, y0 - hry * 0.08)} L${pt(CX + w * 0.32, y0 - hry * 0.08)}`, D(col, 0.3), 3));
+  d.add(shape(d, 'circle', { cx: CX, cy: top - hry * 0.08, r: 6 }, L(col, 0.3), { sw: 2 }));
+  d.add(gloss(CX - w * 0.45, top + hry * 0.02, w * 0.22, hry * 0.08, 0.5, -20));
+}
+function crown(X, { w = 0.62, hh = 0.62, y = 0.18, col = '#FFC93C', gem = '#F2585E', tiara = false } = {}) {
+  const { d, hy, hrx, hry } = X;
+  const W = hrx * w, yb = hy - hry + hry * y, H = hry * hh;
+  const p = tiara
+    ? `M${pt(CX - W, yb)} Q${pt(CX - W * 0.8, yb - H * 0.5)} ${pt(CX - W * 0.5, yb - H * 0.45)} L${pt(CX - W * 0.3, yb - H * 0.7)} L${pt(CX, yb - H * 1.15)} L${pt(CX + W * 0.3, yb - H * 0.7)} L${pt(CX + W * 0.5, yb - H * 0.45)} Q${pt(CX + W * 0.8, yb - H * 0.5)} ${pt(CX + W, yb)}Z`
+    : `M${pt(CX - W, yb)} L${pt(CX - W * 1.1, yb - H)} L${pt(CX - W * 0.5, yb - H * 0.5)} L${pt(CX, yb - H * 1.15)} L${pt(CX + W * 0.5, yb - H * 0.5)} L${pt(CX + W * 1.1, yb - H)} L${pt(CX + W, yb)}Z`;
+  d.add(shape(d, 'path', { d: p }, col));
+  d.add(shape(d, 'rect', { x: CX - W * 1.02, y: yb - 11, width: W * 2.04, height: 14, rx: 5 }, D(col, 0.08)));
+  if (tiara) d.add(heart(CX, yb - H * 0.55, H * 0.22, gem, D(gem, 0.4)), shape(d, 'circle', { cx: CX, cy: yb - H * 1.15, r: 5 }, '#FFF2A8', { sw: 2 }));
+  else for (const [k, j] of [[-1.1, 1], [0, 1.15], [1.1, 1]]) d.add(shape(d, 'circle', { cx: CX + k * W, cy: yb - H * j, r: 6 }, '#FFE27A', { sw: 2 }));
+  d.add(shape(d, 'circle', { cx: CX, cy: yb - 4, r: 6 }, gem, { sw: 2 }), shape(d, 'circle', { cx: CX - W * 0.6, cy: yb - 4, r: 4.5 }, '#5AA9F0', { sw: 2 }), shape(d, 'circle', { cx: CX + W * 0.6, cy: yb - 4, r: 4.5 }, '#6FD08C', { sw: 2 }), gloss(CX - W * 0.6, yb - H * 0.45, 4, 9, 0.7));
+}
+function wizardHat(X, k = 1) {
+  const { d, hy, hrx, hry, c } = X;
+  const hat = c('#5A49CF'), band = '#FFCE3A';
+  const yb = hy - hry * 0.6, w = hrx * 0.8, h = hry * k;
+  const cone = `M${pt(CX - w, yb)} C${pt(CX - w * 0.72, yb - h * 1.0)} ${pt(CX - w * 0.25, yb - h * 1.55)} ${pt(CX + w * 0.18, yb - h * 1.75)} Q${pt(CX + w * 0.75, yb - h * 1.92)} ${pt(CX + w * 1.15, yb - h * 1.45)} Q${pt(CX + w * 0.68, yb - h * 1.55)} ${pt(CX + w * 0.42, yb - h * 1.32)} C${pt(CX + w * 0.55, yb - h * 0.9)} ${pt(CX + w * 0.8, yb - h * 0.4)} ${pt(CX + w, yb)}Z`;
+  d.add(shape(d, 'path', { d: cone }, hat, { grad: { cx: 0.3, cy: 0.3, r: 0.9 } }));
+  const cc = d.clip(`<path d="${cone}"/>`);
+  d.add(`<g clip-path="${cc}">${flat('rect', { x: CX - w * 1.2, y: yb - h * 0.34, width: w * 2.4, height: h * 0.22, fill: d.rg(band) })}${line(`M${pt(CX - w * 1.2, yb - h * 0.34)} L${pt(CX + w * 1.2, yb - h * 0.34)} M${pt(CX - w * 1.2, yb - h * 0.12)} L${pt(CX + w * 1.2, yb - h * 0.12)}`, D(band, 0.45), 2.5)}</g>`);
+  d.add(star(CX - w * 0.15, yb - h * 0.85, h * 0.17, '#FFE066', '#C9921E', 2.2, 0.2), star(CX + w * 0.35, yb - h * 0.55, h * 0.09, '#FFE066', '#C9921E', 2), sparkle(CX - w * 0.45, yb - h * 0.55, h * 0.08, '#FFF6C8'));
+  // moon on the band
+  d.add(`<path d="M${pt(CX + w * 0.02, yb - h * 0.3)} a${f1(h * 0.1)},${f1(h * 0.1)} 0 1 0 ${f1(h * 0.08)},${f1(h * 0.17)} a${f1(h * 0.075)},${f1(h * 0.075)} 0 1 1 ${f1(-h * 0.08)},${f1(-h * 0.17)}Z" fill="#7A5BE8"/>`);
+  if (k > 1.05) d.add(star(CX + w * 1.15, yb - h * 1.45, h * 0.1, '#FFE066', '#C9921E', 2));
+  // brim
+  d.add(shape(d, 'ellipse', { cx: CX, cy: yb + 2, rx: hrx * 1.38, ry: hry * 0.2 }, D(hat, 0.05), { grad: { cx: 0.4, cy: 0.2 } }));
+  d.add(line(`M${pt(CX - hrx * 1.15, yb - 2)} Q${pt(CX, yb - hry * 0.16)} ${pt(CX + hrx * 1.15, yb - 2)}`, L(hat, 0.3), 3, 'opacity="0.7"'));
+  d.add(gloss(CX - w * 0.45, yb - h * 0.75, w * 0.12, h * 0.2, 0.4, 20));
+}
+function flowerCrown(X, petal = '#FF8CC6', centre = '#FFE066', n = 5) {
+  const { d, hy, hrx, hry } = X;
+  const fl = (x, y, r, pc) => {
+    const s = []; for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 - Math.PI / 2; s.push(shape(d, 'circle', { cx: x + Math.cos(a) * r * 0.62, cy: y + Math.sin(a) * r * 0.62, r: r * 0.5 }, pc, { sw: 2 })); }
+    s.push(shape(d, 'circle', { cx: x, cy: y, r: r * 0.36 }, centre, { sw: 1.8 })); return s.join('');
+  };
+  for (let i = 0; i < n; i++) {
+    const t = -Math.PI / 2 + (i - (n - 1) / 2) * 0.42;
+    const x = CX + Math.cos(t) * hrx * 0.9, y = hy - hry * 0.25 + Math.sin(t) * hry * 0.88;
+    if (i > 0) { const tl = t - 0.21; d.add(shape(d, 'ellipse', ell(CX + Math.cos(tl) * hrx * 0.92, hy - hry * 0.25 + Math.sin(tl) * hry * 0.9, hrx * 0.1, hrx * 0.05, (tl * 180) / Math.PI + 90), '#7FD69A', { sw: 1.8 })); }
+    d.add(fl(x, y, hrx * (i === (n - 1) / 2 ? 0.2 : 0.16), i % 2 ? '#B9A2FF' : petal));
+  }
+}
+function shellCrown(X, k = 1) {
+  const { d, hy, hrx, hry } = X;
+  const yb = hy - hry * 0.82, W = hrx * 0.75;
+  d.add(shape(d, 'rect', { x: CX - W, y: yb - 6, width: W * 2, height: 12, rx: 6 }, '#FFC93C'));
+  const sh = (x, y, r, col) => { const s = [shape(d, 'path', { d: `M${pt(x, y + r * 0.35)} L${pt(x - r, y - r * 0.4)} Q${pt(x, y - r * 1.45)} ${pt(x + r, y - r * 0.4)}Z` }, col, { sw: 2.4 })]; for (const t of [-0.55, -0.18, 0.18, 0.55]) s.push(line(`M${pt(x, y + r * 0.25)} L${pt(x + t * r, y - r * 0.7)}`, D(col, 0.35), 2)); return s.join(''); };
+  d.add(sh(CX - W * 0.62, yb - 4, hrx * 0.2 * k, '#FFB3C8'), sh(CX + W * 0.62, yb - 4, hrx * 0.2 * k, '#FFB3C8'), sh(CX, yb - 8, hrx * 0.3 * k, '#FFD6E2'));
+  for (const x of [-0.32, 0.32]) d.add(shape(d, 'circle', { cx: CX + x * W, cy: yb - 2, r: 5 }, '#FFFFFF', { sw: 1.8 }));
+}
+function starfishClip(d, x, y, r) { return `<path d="${starPts(x, y, r, 0.5, 0.25)}" fill="${d.rg('#FFC94A')}" stroke="${D('#FFC94A', 0.45)}" stroke-width="2.4" stroke-linejoin="round"/>` + [0, 1, 2, 3, 4].map((i) => { const a = -Math.PI / 2 + 0.25 + (i * 2 * Math.PI) / 5; return flat('circle', { cx: x + Math.cos(a) * r * 0.5, cy: y + Math.sin(a) * r * 0.5, r: 1.8, fill: '#FFF2B8' }); }).join(''); }
+
+// ---------------------------------------------------------------- props
+function wand(d, x, y, ang, len, tip = 'star', tipCol = '#FFE066', r = 13) {
+  const a = (ang * Math.PI) / 180, tx = x + Math.cos(a) * len, ty = y + Math.sin(a) * len;
+  const s = [tube(d, `M${pt(x - Math.cos(a) * 14, y - Math.sin(a) * 14)} L${pt(tx, ty)}`, 6, '#8A5BD6')];
+  s.push(glow(d, tx, ty, r * 1.9, '#FFF3B0', 0.75));
+  if (tip === 'star') s.push(star(tx, ty, r, d.rg(tipCol), D(tipCol, 0.45), 2.6, a + Math.PI / 2));
+  else if (tip === 'heart') s.push(heart(tx, ty, r * 0.85, d.rg(tipCol), D(tipCol, 0.45)));
+  s.push(sparkle(tx + r * 1.5, ty - r * 1.1, r * 0.45), sparkle(tx - r * 1.3, ty - r * 0.9, r * 0.35), sparkle(tx + r * 0.6, ty + r * 1.5, r * 0.3));
+  return s.join('');
+}
+function staff(d, x, y, top, bottom, orb = '#7FE3FF') {
+  return [tube(d, `M${pt(x, bottom)} L${pt(x, top + 10)}`, 9, '#A0663A'),
+    shape(d, 'path', { d: `M${pt(x - 16, top + 18)} Q${pt(x - 22, top - 8)} ${pt(x - 6, top - 20)} M${pt(x + 16, top + 18)} Q${pt(x + 22, top - 8)} ${pt(x + 6, top - 20)}` }, '#A0663A', { sw: 3 }).replace(/fill="[^"]*"/, 'fill="none"'),
+    glow(d, x, top - 6, 40, '#BFF3FF', 0.8), shape(d, 'circle', { cx: x, cy: top - 6, r: 17 }, orb, { grad: { hl: 0.6, sh: 0.15 } }), gloss(x - 6, top - 13, 5, 3, 0.9), sparkle(x + 30, top - 30, 8), sparkle(x - 28, top - 26, 6)].join('');
+}
+function trident(d, x, y, top, bottom) {
+  const g = '#FFC93C';
+  return [glow(d, x, top + 20, 38, '#BFFAF0', 0.6), tube(d, `M${pt(x, bottom)} L${pt(x, top + 34)}`, 8, g),
+    shape(d, 'path', { d: `M${pt(x - 26, top + 34)} Q${pt(x - 28, top + 14)} ${pt(x - 24, top + 4)} L${pt(x - 18, top + 22)} L${pt(x - 5, top + 24)} L${pt(x, top - 6)} L${pt(x + 5, top + 24)} L${pt(x + 18, top + 22)} L${pt(x + 24, top + 4)} Q${pt(x + 28, top + 14)} ${pt(x + 26, top + 34)} Q${pt(x, top + 44)} ${pt(x - 26, top + 34)}Z` }, g),
+    shape(d, 'circle', { cx: x, cy: top + 34, r: 5 }, '#5FD6C8', { sw: 2 }), sparkle(x + 26, top - 14, 7)].join('');
+}
+function sword(d, x, y, len = 110) {
+  const s = '#DDE3F0';
+  return [glow(d, x, y - len * 0.6, 40, '#E8F4FF', 0.6), shape(d, 'path', { d: `M${pt(x - 8, y - 16)} L${pt(x - 8, y - len)} L${pt(x, y - len - 18)} L${pt(x + 8, y - len)} L${pt(x + 8, y - 16)}Z` }, s, { grad: { hl: 0.6, sh: 0.25 } }),
+    line(`M${pt(x, y - 20)} L${pt(x, y - len - 6)}`, '#fff', 2.5, 'opacity="0.8"'),
+    shape(d, 'rect', { x: x - 26, y: y - 22, width: 52, height: 11, rx: 5 }, GOLD), shape(d, 'circle', { cx: x, cy: y - 16, r: 5 }, '#F2585E', { sw: 2 }),
+    shape(d, 'rect', { x: x - 6, y: y - 12, width: 12, height: 30, rx: 4 }, '#7A4A2E'), shape(d, 'circle', { cx: x, cy: y + 22, r: 7 }, GOLD, { sw: 2 }), sparkle(x + 18, y - len - 6, 8)].join('');
+}
+function scepter(d, x, y, top, bottom) {
+  return [tube(d, `M${pt(x, bottom)} L${pt(x, top + 16)}`, 8, GOLD), glow(d, x, top, 36, '#FFD6EA', 0.8),
+    shape(d, 'path', { d: heartP(x, top, 17) }, '#FF6FA8', { grad: { hl: 0.5 } }), gloss(x - 7, top - 6, 4, 3, 0.9),
+    shape(d, 'circle', { cx: x, cy: top + 20, r: 6 }, GOLD, { sw: 2 }), sparkle(x + 26, top - 20, 8), sparkle(x - 24, top - 16, 6)].join('');
+}
+function lamp(d, x, y, k = 1) { // magic lamp, centre of the body at x,y, spout to the left
+  const g = '#FFC93C', r = (n) => f1(n * k);
+  const body = `M${pt(x - 44 * k, y - 4 * k)} Q${pt(x - 30 * k, y - 26 * k)} ${pt(x, y - 24 * k)} Q${pt(x + 32 * k, y - 24 * k)} ${pt(x + 40 * k, y - 4 * k)} Q${pt(x + 30 * k, y + 16 * k)} ${pt(x, y + 16 * k)} Q${pt(x - 30 * k, y + 16 * k)} ${pt(x - 44 * k, y - 4 * k)}Z`;
+  return [shape(d, 'path', { d: `M${pt(x + 36 * k, y - 10 * k)} C${pt(x + 70 * k, y - 22 * k)} ${pt(x + 74 * k, y + 14 * k)} ${pt(x + 34 * k, y + 8 * k)}` }, g, { sw: 3 }).replace(/fill="[^"]*"/, 'fill="none"'),
+    `<path d="M${pt(x + 36 * k, y - 10 * k)} C${pt(x + 70 * k, y - 22 * k)} ${pt(x + 74 * k, y + 14 * k)} ${pt(x + 34 * k, y + 8 * k)}" fill="none" stroke="${D(g, 0.45)}" stroke-width="${r(11)}" stroke-linecap="round"/><path d="M${pt(x + 36 * k, y - 10 * k)} C${pt(x + 70 * k, y - 22 * k)} ${pt(x + 74 * k, y + 14 * k)} ${pt(x + 34 * k, y + 8 * k)}" fill="none" stroke="${g}" stroke-width="${r(6)}" stroke-linecap="round"/>`,
+    shape(d, 'path', { d: `M${pt(x - 36 * k, y - 6 * k)} Q${pt(x - 60 * k, y - 8 * k)} ${pt(x - 74 * k, y - 26 * k)} Q${pt(x - 62 * k, y - 12 * k)} ${pt(x - 34 * k, y + 6 * k)}Z` }, g),
+    shape(d, 'ellipse', { cx: x, cy: y + 20 * k, rx: 22 * k, ry: 7 * k }, D(g, 0.1)),
+    shape(d, 'path', { d: body }, g, { grad: { hl: 0.55, sh: 0.25 } }),
+    shape(d, 'ellipse', { cx: x, cy: y - 24 * k, rx: 18 * k, ry: 6 * k }, D(g, 0.05)), shape(d, 'circle', { cx: x, cy: y - 34 * k, r: 7 * k }, g, { sw: 2.4 }),
+    shape(d, 'circle', { cx: x, cy: y - 3 * k, r: 6 * k }, '#B583F0', { sw: 2 }),
+    gloss(x - 18 * k, y - 12 * k, 12 * k, 5 * k, 0.75, -10)].join('');
+}
+function shuriken(d, x, y, r, rot = 0) {
+  const p = []; for (let i = 0; i < 8; i++) { const a = rot + (i * Math.PI) / 4, rr = i % 2 ? r * 0.32 : r; p.push(pt(x + Math.cos(a) * rr, y + Math.sin(a) * rr)); }
+  return shape(d, 'path', { d: `M${p.join(' L')}Z` }, '#C9D0E0', { grad: { hl: 0.6, sh: 0.3 } }) + shape(d, 'circle', { cx: x, cy: y, r: r * 0.18 }, '#4A4F6A', { sw: 2 });
+}
+function helmetBubble(X, x, y, R, { under = false } = {}) { // the astronaut's glass helmet
+  const { d } = X;
+  const s = [];
+  if (!under) s.push(flat('circle', { cx: x, cy: y, r: R, fill: d.rg('#D6F0FF', { hl: 0.5, sh: 0.1, cx: 0.4, cy: 0.3 }), opacity: 0.32 }));
+  s.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(R)}" fill="none" stroke="#9AA6C4" stroke-width="7"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(R)}" fill="none" stroke="#EEF2FA" stroke-width="3.5"/>`);
+  s.push(`<path d="M${pt(x - R * 0.72, y - R * 0.3)} A${f1(R * 0.8)},${f1(R * 0.8)} 0 0 1 ${pt(x - R * 0.2, y - R * 0.78)}" fill="none" stroke="#fff" stroke-width="${f1(R * 0.09)}" stroke-linecap="round" opacity="0.85"/>`);
+  s.push(flat('circle', { cx: x + R * 0.55, cy: y - R * 0.55, r: R * 0.06, fill: '#fff', opacity: 0.9 }));
+  return s.join('');
+}
+
+// ---------------------------------------------------------------- body pieces
+function cape(X, col, { lining, spread = 70, top, sw, yb, tilt = 0, collar = false } = {}) {
+  const { d } = X;
+  const mk = (hx0, extra = 0) => {
+    const hx = hx0 + extra, t = tilt;
+    return `M${pt(CX - sw * 0.85, top + 4)} C${pt(CX - sw * 1.2, top + 60)} ${pt(CX - hx + t * 0.3, yb - 80)} ${pt(CX - hx - 8 + t, yb)} Q${pt(CX - hx * 0.66 + t, yb - 18)} ${pt(CX - hx * 0.5 + t, yb + 6)} Q${pt(CX - hx * 0.18 + t, yb - 16)} ${pt(CX + t, yb + 8)} Q${pt(CX + hx * 0.18 + t, yb - 16)} ${pt(CX + hx * 0.5 + t, yb + 6)} Q${pt(CX + hx * 0.66 + t, yb - 18)} ${pt(CX + hx + 8 + t, yb)} C${pt(CX + hx + t * 0.3, yb - 80)} ${pt(CX + sw * 1.2, top + 60)} ${pt(CX + sw * 0.85, top + 4)}Z`;
+  };
+  if (lining) d.add(shape(d, 'path', { d: mk(sw + spread, 12) }, lining, { grad: { cx: 0.3, cy: 0.2, r: 1 } }));
+  d.add(shape(d, 'path', { d: mk(sw + spread) }, col, { grad: { cx: 0.3, cy: 0.2, r: 1 } }));
+  const hx = sw + spread;
+  d.add(line(`M${pt(CX - hx * 0.62 + tilt * 0.4, top + 110)} Q${pt(CX - hx * 0.7 + tilt * 0.8, yb - 60)} ${pt(CX - hx * 0.7 + tilt, yb - 12)} M${pt(CX + hx * 0.62 + tilt * 0.4, top + 110)} Q${pt(CX + hx * 0.7 + tilt * 0.8, yb - 60)} ${pt(CX + hx * 0.7 + tilt, yb - 12)}`, D(col, 0.3), 4, 'opacity="0.45"'));
+  void collar;
+}
+function vampCollar(X, k = 1) { // tall pointy cape collar behind the head
+  const { d, c } = X;
+  const y = X.y0 ?? X.top + 6, w = (X.sw ?? X.neck) * 1.0;
+  for (const side of [-1, 1]) {
+    d.add(shape(d, 'path', { d: `M${pt(CX + side * 8, y + 8)} L${pt(CX + side * w * 1.25, y - 52 * k)} Q${pt(CX + side * w * 1.05, y - 20 * k)} ${pt(CX + side * w * 1.25, y + 4)} Z` }, c('#E23D5A'), { sw: 3 }));
+    d.add(shape(d, 'path', { d: `M${pt(CX + side * 8, y + 8)} L${pt(CX + side * w * 1.12, y - 48 * k)} Q${pt(CX + side * w * 0.92, y - 18 * k)} ${pt(CX + side * w * 1.12, y + 2)} Z` }, c('#3A3152'), { sw: 2.5 }));
+  }
+}
+function wings(X, k, top) {
+  const { d } = X;
+  const cy = top;
+  for (const side of [-1, 1]) {
+    const up = `M${pt(CX + side * 6, cy)} C${pt(CX + side * 40 * k, cy - 110 * k)} ${pt(CX + side * 150 * k, cy - 120 * k)} ${pt(CX + side * 140 * k, cy - 40 * k)} C${pt(CX + side * 132 * k, cy + 6 * k)} ${pt(CX + side * 70 * k, cy + 18 * k)} ${pt(CX + side * 6, cy + 10)}Z`;
+    const lo = `M${pt(CX + side * 6, cy + 8)} C${pt(CX + side * 70 * k, cy + 10 * k)} ${pt(CX + side * 116 * k, cy + 50 * k)} ${pt(CX + side * 90 * k, cy + 92 * k)} C${pt(CX + side * 62 * k, cy + 118 * k)} ${pt(CX + side * 24 * k, cy + 70 * k)} ${pt(CX + side * 6, cy + 20)}Z`;
+    for (const [p, a] of [[lo, 0.62], [up, 0.68]]) {
+      d.add(`<path d="${p}" fill="${d.lg([[0, '#FFFFFF', 0.95], [0.5, '#BDEFFF', 0.85], [1, '#FFC4E6', 0.85]], { x1: side === 1 ? 0 : 1, y1: 0, x2: side === 1 ? 1 : 0, y2: 1 })}" stroke="#8FBFE8" stroke-width="3" stroke-linejoin="round" opacity="${a + 0.3}"/>`);
+    }
+    d.add(line(`M${pt(CX + side * 10, cy + 2)} Q${pt(CX + side * 70 * k, cy - 50 * k)} ${pt(CX + side * 128 * k, cy - 70 * k)} M${pt(CX + side * 10, cy + 6)} Q${pt(CX + side * 80 * k, cy - 10 * k)} ${pt(CX + side * 130 * k, cy - 20 * k)} M${pt(CX + side * 10, cy + 14)} Q${pt(CX + side * 60 * k, cy + 40 * k)} ${pt(CX + side * 84 * k, cy + 80 * k)}`, '#fff', 2.5, 'opacity="0.85"'));
+    d.add(sparkle(CX + side * 112 * k, cy - 70 * k, 9 * k), flat('circle', { cx: CX + side * 72 * k, cy: cy + 60 * k, r: 4 * k, fill: '#fff', opacity: 0.9 }));
+  }
+}
+function scales(d, x0, y0, x1, y1, col, r = 9) {
+  const s = [];
+  for (let y = y0, row = 0; y < y1; y += r * 1.1, row++) for (let x = x0 + (row % 2) * r; x < x1; x += r * 2) s.push(`<path d="M${pt(x - r, y)} Q${pt(x, y + r * 1.3)} ${pt(x + r, y)}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" opacity="0.6"/>`);
+  return s.join('');
+}
+function finShape(d, x, y, w, col, k = 1) { // a fan fin spreading left and right from x,y (tail end)
+  const p = `M${pt(x, y)} C${pt(x - w * 0.4, y - 10 * k)} ${pt(x - w, y - 38 * k)} ${pt(x - w * 1.05, y + 6 * k)} Q${pt(x - w * 0.7, y + 4 * k)} ${pt(x - w * 0.55, y + 20 * k)} Q${pt(x - w * 0.3, y + 6 * k)} ${pt(x, y + 14 * k)} Q${pt(x + w * 0.3, y + 6 * k)} ${pt(x + w * 0.55, y + 20 * k)} Q${pt(x + w * 0.7, y + 4 * k)} ${pt(x + w * 1.05, y + 6 * k)} C${pt(x + w, y - 38 * k)} ${pt(x + w * 0.4, y - 10 * k)} ${pt(x, y)}Z`;
+  return shape(d, 'path', { d: p }, col, { grad: { cx: 0.5, cy: 0.2 } }) + [-0.7, -0.35, 0.35, 0.7].map((t) => line(`M${pt(x + t * w * 0.15, y + 2)} L${pt(x + t * w * 0.95, y + 2 * k)}`, D(col, 0.3), 2.2, 'opacity="0.6"')).join('');
+}
+function puffs(d, x, y, r, col, n = 5, spread = 1) {
+  const s = []; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; s.push(shape(d, 'circle', { cx: x + Math.cos(a) * r * 0.62 * spread, cy: y + Math.sin(a) * r * 0.55 * spread, r: r * 0.55 }, col, { sw: 2.5 })); }
+  s.push(flat('circle', { cx: x, cy: y, r: r * 0.7, fill: d.rg(col) })); return s.join('');
+}
+
+// hands
+function hand(d, x, y, r, col, kind, side) {
+  const s = [shape(d, 'circle', { cx: x, cy: y, r }, col)];
+  if (kind === 'thumbs') {
+    s.push(shape(d, 'rect', { x: x - r * 0.32, y: y - r * 1.75, width: r * 0.64, height: r * 1.2, rx: r * 0.32 }, col));
+    for (const k of [0.15, 0.55]) s.push(line(`M${pt(x - side * r * 0.75, y - r * 0.2 + k * r)} L${pt(x + side * r * 0.4, y - r * 0.2 + k * r)}`, D(col, 0.4), 2.2));
+  } else if (kind === 'open') {
+    for (const t of [-1, -0.33, 0.33, 1]) s.push(shape(d, 'ellipse', ell(x + t * r * 0.55, y - r * 0.85, r * 0.26, r * 0.42, t * 12), col, { sw: 2.2 }));
+    s.push(shape(d, 'ellipse', ell(x - side * r * 1.0, y - r * 0.1, r * 0.26, r * 0.42, -side * 50), col, { sw: 2.2 }));
+  } else if (kind === 'fist') {
+    for (const k of [-0.35, 0.05, 0.45]) s.push(line(`M${pt(x - r * 0.6, y + k * r)} q${f1(r * 0.25)},${f1(-r * 0.12)} ${f1(r * 0.5)},0`, D(col, 0.42), 2.2));
+  } else if (kind === 'hold') {
+    s.push(line(`M${pt(x - r * 0.65, y - r * 0.1)} q${f1(r * 0.65)},${f1(-r * 0.2)} ${f1(r * 1.3)},0 M${pt(x - r * 0.6, y + r * 0.35)} q${f1(r * 0.6)},${f1(-r * 0.15)} ${f1(r * 1.2)},0`, D(col, 0.42), 2.2));
+  }
+  return s.join('');
+}
+function band(d, from, to, w, col) {
+  const dx = to[0] - from[0], dy = to[1] - from[1], len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+  const cx = to[0] - ux * w * 0.95, cy = to[1] - uy * w * 0.95;
+  return tube(d, `M${pt(cx - ux * 7, cy - uy * 7)} L${pt(cx + ux * 7, cy + uy * 7)}`, w + 7, col, { cap: 'butt' });
+}
+
+// ---------------------------------------------------------------- the head
+function drawHead(X) {
+  const { d, ch, hy, hrx, hry, H, skin, stage, face } = X;
+  const adult = stage === 'adult', baby = stage === 'baby';
+  const hairC = X.c(ch.hair);
+  ch.headBack?.(X);
+  // ears
+  if (!ch.hood) for (const side of [-1, 1]) {
+    const x = CX + side * hrx * 0.96, y = hy + hry * 0.16;
+    if (ch.pointyEars) d.add(shape(d, 'path', { d: `M${pt(x - side * 8, y - hry * 0.22)} Q${pt(x + side * hrx * 0.42, y - hry * 0.42)} ${pt(x + side * hrx * 0.46, y - hry * 0.5)} Q${pt(x + side * hrx * 0.3, y + hry * 0.12)} ${pt(x - side * 6, y + hry * 0.2)}Z` }, skin), flat('path', { d: `M${pt(x, y - hry * 0.1)} Q${pt(x + side * hrx * 0.25, y - hry * 0.28)} ${pt(x + side * hrx * 0.32, y - hry * 0.36)} Q${pt(x + side * hrx * 0.18, y + hry * 0.02)} ${pt(x, y + hry * 0.08)}Z`, fill: D(skin, 0.12), opacity: 0.7 }));
+    else d.add(shape(d, 'ellipse', { cx: x, cy: y, rx: hrx * 0.15, ry: hry * 0.2 }, skin), flat('ellipse', { cx: x + side * 2, cy: y, rx: hrx * 0.07, ry: hry * 0.11, fill: D(skin, 0.15), opacity: 0.7 }));
+    if (ch.earring) d.add(`<circle cx="${f1(x + side * 2)}" cy="${f1(y + hry * 0.26)}" r="${f1(hrx * 0.09)}" fill="none" stroke="${D(GOLD, 0.35)}" stroke-width="6"/><circle cx="${f1(x + side * 2)}" cy="${f1(y + hry * 0.26)}" r="${f1(hrx * 0.09)}" fill="none" stroke="${GOLD}" stroke-width="3.2"/>`);
+  }
+  const hp = headPathOf(hy, hrx, hry, adult ? 0.66 : 0.6);
+  X.headPath = hp;
+  d.add(shape(d, 'path', { d: hp }, skin, { grad: { cx: 0.36, cy: 0.26, r: 0.85, hl: 0.3, sh: 0.14 } }));
+  const hc = d.clip(`<path d="${hp}"/>`);
+  X.inHead = (s) => d.add(`<g clip-path="${hc}">${s}</g>`);
+  // eyes
+  const es = baby ? 1.12 : adult ? 0.92 : 1.0;
+  const E = { ey: hy + hry * 0.14, ex: hrx * 0.4, erx: H * 0.16 * es, ery: H * 0.2 * es };
+  X.E = E;
+  ch.faceUnder?.(X);
+  const { ey, ex, erx, ery } = E;
+  const browCol = ch.brow || D(hairC, 0.15);
+  for (const side of [-1, 1]) {
+    const x = CX + side * ex;
+    const mode = face.eyes === 'wink' ? (side === 1 ? 'closed' : 'normal') : face.eyes;
+    if (mode === 'shades' || mode === 'hidden') continue;
+    if (mode === 'closed') { d.add(line(`M${pt(x - erx * 1.05, ey + ery * 0.15)} Q${pt(x, ey - ery * 0.95)} ${pt(x + erx * 1.05, ey + ery * 0.15)}`, '#2A1C30', 5.5)); continue; }
+    d.add(eye(d, x, ey, erx, ery, X.iris || ch.iris));
+    if (mode === 'half' || mode === 'brave') {
+      const cl = d.clip(`<ellipse cx="${f1(x)}" cy="${f1(ey)}" rx="${f1(erx + 1)}" ry="${f1(ery + 1)}"/>`);
+      const yo = mode === 'half' ? ey - ery * 0.12 : ey - ery * 0.5, yi = mode === 'half' ? ey - ery * 0.12 : ey - ery * 0.2;
+      const xo = x + side * erx * 1.1, xi = x - side * erx * 1.1;
+      d.add(`<g clip-path="${cl}"><path d="M${pt(xo, ey - ery * 1.3)} L${pt(xo, yo)} Q${pt(x, (yo + yi) / 2 - ery * 0.1)} ${pt(xi, yi)} L${pt(xi, ey - ery * 1.3)}Z" fill="${d.rg(X.lid || skin, { hl: 0.1, sh: 0.18 })}"/></g>`);
+      d.add(line(`M${pt(xo + side * 2, yo)} Q${pt(x, (yo + yi) / 2 - ery * 0.1)} ${pt(xi - side * 1, yi)}`, '#2A1C30', 3.6));
+    }
+    if (ch.lashes && (mode === 'normal' || mode === 'half' || mode === 'brave')) d.add(line(`M${pt(x + side * erx * 0.75, ey - ery * 0.75)} l${f1(side * 7)},${f1(-6)} M${pt(x + side * erx * 0.98, ey - ery * 0.4)} l${f1(side * 8)},${f1(-3)}`, '#2A1C30', 3));
+    if (mode === 'half' && side === -1 && !face.brows) d.add(line(`M${pt(x - erx * 1.0, ey - ery * 1.2)} Q${pt(x, ey - ery * 1.8)} ${pt(x + erx * 1.0, ey - ery * 1.35)}`, browCol, 4.5));
+    if (face.brows) {
+      const bx0 = x + side * erx * 1.15, bx1 = x - side * erx * 0.95, by0 = ey - ery * 1.5, by1 = ey - ery * 1.12;
+      d.add(`<path d="M${pt(bx0, by0 + 2)} Q${pt((bx0 + bx1) / 2, by0 - 5)} ${pt(bx1, by1)} Q${pt((bx0 + bx1) / 2, by0 + 4)} ${pt(bx0, by0 + 2)}Z" fill="${browCol}" stroke="${browCol}" stroke-width="5" stroke-linejoin="round"/>`);
+    }
+  }
+  if (!ch.hideMouth) {
+    // blush
+    for (const side of [-1, 1]) d.add(flat('ellipse', { cx: CX + side * hrx * 0.62, cy: hy + hry * 0.44, rx: hrx * 0.16, ry: hry * 0.09, fill: '#FF7FA0', opacity: adult ? 0.32 : 0.45, filter: 'url(#blur3)' }));
+    // nose
+    const ny = hy + hry * 0.4;
+    if (ch.nose === 'clown') d.add(shape(d, 'circle', { cx: CX, cy: ny, r: hrx * 0.13 }, '#F2384A', { grad: { hl: 0.5 } }), gloss(CX - hrx * 0.04, ny - hrx * 0.05, hrx * 0.04, hrx * 0.03, 0.9));
+    else d.add(flat('ellipse', { cx: CX, cy: ny, rx: hrx * 0.055, ry: hry * 0.035, fill: D(skin, 0.2), opacity: 0.8 }), flat('circle', { cx: CX - hrx * 0.02, cy: ny - 1.5, r: 1.6, fill: '#fff', opacity: 0.7 }));
+    const my = hy + hry * 0.56, m = hrx * 0.12;
+    if (face.mouth === 'smirk') d.add(smirk(CX, my, m * 0.95, face.fang));
+    else if (face.mouth === 'grin') d.add(grin(d, CX, my, m * 1.0, 1.3, face.fang));
+    else if (face.mouth === 'smile') d.add(line(`M${pt(CX - m, my)} Q${pt(CX, my + m * 1.0)} ${pt(CX + m, my)}`, INK, 3.5));
+    else {
+      d.add(mouth(d, CX, my - 2, m * 0.95, { wide: 1.25 }));
+      if (face.fang) d.add(`<path d="M${pt(CX + m * 0.35, my - 1)} l${f1(m * 0.22)},${f1(m * 0.6)} l${f1(m * 0.22)},${f1(-m * 0.6)}Z" fill="#fff" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`);
+    }
+  }
+  // hair
+  if (ch.hairStyle && !ch.hood) hairFront(X, ch.hairStyle, hairC);
+  ch.headFront?.(X);
+  // head gloss
+  if (!ch.hood) d.add(gloss(CX - hrx * 0.5, hy - hry * 0.2, hrx * 0.12, hry * 0.06, 0.35, -25));
+}
+
+// ---------------------------------------------------------------- stage contexts
+function ctx(id, stage) {
+  const ch = CH[id];
+  const d = new Doc();
+  const k = stage === 'adult' ? 0.5 : stage === 'pet' ? 0.18 : 0;
+  const c = (col) => (k ? deepen(col, k) : col);
+  const skin = stage === 'adult' ? deepen(ch.skin, 0.1) : ch.skin;
+  return { id, ch, d, stage, c, skin, adult: stage === 'adult', baby: stage === 'baby', young: stage === 'pet', S: ch[stage] || {} };
+}
+
+// sitting chibi kid
+function drawBaby(id) {
+  const X = ctx(id, 'baby'); const { d, ch, c } = X;
+  const H = 100;
+  Object.assign(X, { H, hy: 158, top: 222, ground: 368, bw: 70, neck: 50, hrx: H * 1.04, hry: H * 0.96 });
+  X.face = { eyes: 'normal', mouth: 'open', ...(X.S.face || {}) };
+  const { top, ground, bw, neck } = X;
+  const h = ground - top;
+  d.add(shadow(CX, ground + 4, bw * 1.5));
+  ch.back?.(X);
+  const body = pear(CX, top, ground, neck, bw);
+  X.bodyPath = body;
+  if (ch.babyLowerBack) ch.babyLowerBack(X);
+  d.add(shape(d, 'path', { d: body }, c(ch.top), { grad: { cx: 0.38, cy: 0.35 } }));
+  const bc = d.clip(`<path d="${body}"/>`);
+  X.inBody = (s) => d.add(`<g clip-path="${bc}">${s}</g>`);
+  ch.torso?.(X);
+  // legs
+  if (ch.babyLower) ch.babyLower(X);
+  else {
+    if (!ch.robe) for (const side of [-1, 1]) d.add(shape(d, 'ellipse', ell(CX + side * bw * 0.62, ground - h * 0.17, bw * 0.42, h * 0.19, side * -12), c(ch.pants || ch.top), { grad: { cx: 0.4, cy: 0.3 } }));
+    for (const side of [-1, 1]) {
+      const fx = CX + side * bw * (ch.robe ? 0.42 : 0.5), fy = ground - 4;
+      d.add(shape(d, 'ellipse', ell(fx, fy, bw * 0.3, 15, 0), c(ch.shoes)), gloss(fx - 6, fy - 6, 8, 3, 0.6));
+      if (ch.shoeCurl) d.add(tube(d, `M${pt(fx + side * bw * 0.22, fy - 4)} q${f1(side * 16)},-4 ${f1(side * 10)},-20`, 7, c(ch.shoes)), shape(d, 'circle', { cx: fx + side * bw * 0.22 + side * 10, cy: fy - 26, r: 5 }, GOLD, { sw: 2 }));
+    }
+  }
+  // arms
+  for (const side of [-1, 1]) {
+    const ax = CX + side * neck * 0.7, ay = top + h * 0.4;
+    const sl = c(ch.sleeve || ch.top);
+    d.add(shape(d, 'ellipse', ell(ax, ay, neck * 0.3, h * 0.17, side * -18), sl));
+    if (ch.cuff) d.add(shape(d, 'ellipse', ell(ax - side * 4, ay + h * 0.1, neck * 0.3, 7, side * -10), c(ch.cuff)));
+    const hx = ax - side * 4, hyy = ay + h * 0.14;
+    X.S.prop?.(X, side, [hx, hyy]);
+    d.add(shape(d, 'circle', { cx: hx, cy: hyy, r: neck * 0.25 }, X.handCol ? c(X.handCol) : X.skin));
+  }
+  ch.preHead?.(X);
+  drawHead(X);
+  ch.front?.(X);
+  d.add(gloss(CX - bw * 0.55, top + h * 0.45, bw * 0.12, h * 0.12, 0.3, 10));
+  return d.svg();
+}
+
+// standing teen / hero
+function drawStanding(id, stage) {
+  const X = ctx(id, stage); const { d, ch, c, adult, S } = X;
+  const P = adult
+    ? { H: 57, hy: 84, y0: 138, sw: 74, yw: 236, ww: 48, yh: 262, hw: 54, ybot: 286, arm: 29, leg: 38, footX: 50, hipX: 28 }
+    : { H: 62, hy: 98, y0: 160, sw: 42, yw: 228, ww: 33, yh: 266, hw: 40, ybot: 286, arm: 21, leg: 27, footX: 26, hipX: 19 };
+  if (ch.P && ch.P[stage]) Object.assign(P, ch.P[stage]); // per-character build (more-a addition)
+  const ground = 380;
+  Object.assign(X, P, { ground, hrx: P.H * 1.02, hry: P.H * 0.98 });
+  X.face = adult ? { eyes: 'brave', brows: true, mouth: 'grin', ...(S.face || {}) } : { eyes: 'normal', mouth: 'grin', ...(S.face || {}) };
+  const { y0, sw, yw, ww, yh, hw, ybot } = P;
+  d.add(shadow(CX, ground + 2, adult ? 118 : 74, adult ? 14 : 10));
+  ch.back?.(X);
+  // ---- lower body
+  if (ch.lower) ch.lower(X);
+  else {
+    const footY = ground - 10;
+    for (const side of [-1, 1]) {
+      const hip = [CX + side * P.hipX, yh - 14], foot = [CX + side * P.footX, footY - 8];
+      const knee = [(hip[0] + foot[0]) / 2 + side * (adult ? 10 : 3), (hip[1] + foot[1]) / 2];
+      d.add(tube(d, `M${pt(...hip)} L${pt(...knee)} L${pt(...foot)}`, P.leg, c(ch.pants)));
+      if (adult) d.add(shape(d, 'ellipse', ell(hip[0] + side * 7, hip[1] + 24, P.leg * 0.6, P.leg * 0.92, side * -12), c(ch.pants), { grad: { cx: 0.4, cy: 0.3 } }));
+      if (ch.boots) {
+        d.add(tube(d, `M${pt(knee[0] + (foot[0] - knee[0]) * 0.2, knee[1] + (foot[1] - knee[1]) * 0.2)} L${pt(...foot)}`, P.leg + 4, c(ch.boots)));
+        d.add(tube(d, `M${pt(knee[0] - P.leg * 0.55, knee[1] + 8)} L${pt(knee[0] + P.leg * 0.55, knee[1] + 8)}`, 9, L(c(ch.boots), 0.15)));
+      }
+      const fx = foot[0] + side * 7, frx = adult ? 32 : 21, fry = adult ? 16 : 12;
+      const sc = c(ch.boots || ch.shoes);
+      d.add(shape(d, 'ellipse', ell(fx, footY, frx, fry), sc), gloss(fx - frx * 0.3, footY - fry * 0.45, frx * 0.3, fry * 0.18, 0.6));
+      if (ch.shoeCurl) d.add(tube(d, `M${pt(fx + side * frx * 0.8, footY - 4)} q${f1(side * 14)},-4 ${f1(side * 8)},-20`, 7, sc), shape(d, 'circle', { cx: fx + side * frx * 0.8 + side * 8, cy: footY - 26, r: 5 }, GOLD, { sw: 2 }));
+    }
+  }
+  // ---- torso
+  const torso = `M${pt(CX - sw * 0.55, y0 - 8)} Q${pt(CX - sw, y0 - 6)} ${pt(CX - sw, y0 + 16)} C${pt(CX - sw, yw - 30)} ${pt(CX - ww, yw - 16)} ${pt(CX - ww, yw)} C${pt(CX - ww, yh - 16)} ${pt(CX - hw, yh - 10)} ${pt(CX - hw, yh)} Q${pt(CX - hw, ybot)} ${pt(CX, ybot)} Q${pt(CX + hw, ybot)} ${pt(CX + hw, yh)} C${pt(CX + hw, yh - 10)} ${pt(CX + ww, yh - 16)} ${pt(CX + ww, yw)} C${pt(CX + ww, yw - 16)} ${pt(CX + sw, yw - 30)} ${pt(CX + sw, y0 + 16)} Q${pt(CX + sw, y0 - 6)} ${pt(CX + sw * 0.55, y0 - 8)}Z`;
+  X.torsoPath = torso;
+  if (!ch.noTorso) d.add(shape(d, 'path', { d: torso }, c(S.top || ch.top), { grad: { cx: 0.38, cy: 0.3, r: 0.9 } }));
+  const tc = d.clip(`<path d="${torso}"/>`);
+  X.inT = (s) => d.add(`<g clip-path="${tc}">${s}</g>`);
+  if (adult && ch.pecs !== false) {
+    const pc = c(S.top || ch.top);
+    for (const side of [-1, 1]) X.inT(line(`M${pt(CX + side * 6, y0 + 58)} Q${pt(CX + side * sw * 0.5, y0 + 70)} ${pt(CX + side * sw * 0.78, y0 + 34)}`, D(pc, 0.3), 3));
+    for (const y of [y0 + 84, y0 + 100]) X.inT(line(`M${pt(CX - ww * 0.5, y)} Q${pt(CX - ww * 0.25, y + 3)} ${pt(CX - 5, y)} M${pt(CX + 5, y)} Q${pt(CX + ww * 0.25, y + 3)} ${pt(CX + ww * 0.5, y)}`, D(pc, 0.25), 2.6, 'opacity="0.7"'));
+  }
+  ch.torso?.(X);
+  // ---- arms
+  const A = P.arm, hr = adult ? 17 : 12;
+  const shoulder = (side) => [CX + side * (sw - A * 0.35), y0 + (adult ? 18 : 14)];
+  const POSE = (kind, side) => {
+    const s = side;
+    if (adult) switch (kind) {
+      case 'flex': return { e: [CX + s * (sw + 50), y0 + 30], h: [CX + s * (sw + 42), y0 - 34], k: 'fist' };
+      case 'hip': return { e: [CX + s * (sw + 34), yw - 30], h: [CX + s * (ww + 6), yw + 4], k: 'fist' };
+      case 'raise': return { e: [CX + s * (sw + 36), y0 - 6], h: [CX + s * (sw + 40), y0 - 64], k: 'hold' };
+      case 'staff': return { e: [CX + s * (sw + 30), y0 + 74], h: [CX + s * (sw + 50), y0 + 36], k: 'hold' };
+      case 'down': return { e: [CX + s * (sw + 12), y0 + 60], h: [CX + s * (sw + 14), y0 + 112], k: 'fist' };
+    }
+    switch (kind) {
+      case 'wave': return { e: [CX + s * (sw + 40), y0 + 6], h: [CX + s * (sw + 64), y0 - 36], k: 'open' };
+      case 'thumbs': return { e: [CX + s * (sw + 26), y0 + 50], h: [CX + s * (sw + 40), y0 + 12], k: 'thumbs' };
+      case 'hip': return { e: [CX + s * (sw + 30), y0 + 44], h: [CX + s * (ww + 4), yw + 6], k: 'fist' };
+      case 'hold': return { e: [CX + s * (sw + 34), y0 + 10], h: [CX + s * (sw + 54), y0 - 30], k: 'hold' };
+      case 'carry': return { e: [CX + s * (sw + 16), y0 + 50], h: [CX + s * (sw + 20), y0 + 84], k: 'hold' };
+      default: return { e: [CX + s * (sw + 8), y0 + 50], h: [CX + s * (sw + 10), y0 + 92], k: 'fist' };
+    }
+  };
+  ch.preArms?.(X);
+  for (const side of [-1, 1]) {
+    const s0 = shoulder(side);
+    const { e, h, k } = POSE(side === 1 ? S.R : S.L, side);
+    const sk = (v) => (v === 'skin' ? X.skin : c(v)); const up = sk(S.sleeve || ch.sleeve || S.top || ch.top), low = sk(S.forearm || S.sleeve || ch.sleeve || S.top || ch.top);
+    d.add(tube(d, `M${pt(...s0)} L${pt(...e)}`, A, up));
+    d.add(tube(d, `M${pt(...e)} L${pt(...h)}`, A * 0.92, low));
+    if (adult) {
+      d.add(shape(d, 'circle', { cx: s0[0] + side * 4, cy: s0[1] - 2, r: A * 0.82 }, up, { grad: { cx: 0.4, cy: 0.3 } }));
+      const mx = (s0[0] + e[0]) / 2, my = (s0[1] + e[1]) / 2, ang = (Math.atan2(e[1] - s0[1], e[0] - s0[0]) * 180) / Math.PI;
+      d.add(shape(d, 'ellipse', ell(mx + side * 4, my + (h[1] < e[1] ? -A * 0.28 : 0), A * 0.95, A * 0.64, ang), up, { grad: { cx: 0.4, cy: 0.25 } }));
+      d.add(gloss(mx - 4, my - A * 0.45, A * 0.32, A * 0.13, 0.5, ang));
+    }
+    if (S.cuff || ch.cuff) d.add(band(d, e, h, A * 0.86, c(S.cuff || ch.cuff)));
+    if (S.band && (S.bandSide ? S.bandSide === side : true)) d.add(band(d, e, h, A * 0.86, c(S.band)));
+    S.prop?.(X, side, h, e);
+    d.add(hand(d, h[0], h[1], hr, S.glove ? c(S.glove) : ch.glove ? c(ch.glove) : X.skin, k, side));
+    S.propFront?.(X, side, h, e);
+  }
+  ch.preHead?.(X);
+  drawHead(X);
+  ch.front?.(X);
+  return d.svg();
+}
+
+// ---------------------------------------------------------------- the characters
+
+  // ---------------- messi: a cute cartoon footballer (light-blue / white striped 10 shirt, brown hair, short beard when grown)
+  const SKY = '#74B9EC', NAVY = '#1E3A8A';
+  const ball = (d, x, y, r) => {
+    const pent = (px, py, pr, rot = 0) => { const P = []; for (let i = 0; i < 5; i++) { const t = rot + (i / 5) * Math.PI * 2 - Math.PI / 2; P.push(pt(px + Math.cos(t) * pr, py + Math.sin(t) * pr)); } return `<path d="M${P.join(' L')}Z" fill="#3A3450"/>`; };
+    const cl = d.clip(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"/>`);
+    const ring = [0, 1, 2, 3, 4].map((i) => { const t = (i / 5) * Math.PI * 2 - Math.PI / 2; return pent(x + Math.cos(t) * r * 0.93, y + Math.sin(t) * r * 0.93, r * 0.27, Math.PI / 5) + line(`M${pt(x + Math.cos(t) * r * 0.32, y + Math.sin(t) * r * 0.32)} L${pt(x + Math.cos(t) * r * 0.68, y + Math.sin(t) * r * 0.68)}`, '#3A3450', Math.max(1.5, r * 0.035)); }).join('');
+    return shape(d, 'circle', { cx: x, cy: y, r }, '#FFFFFF', { grad: { hl: 0.2, sh: 0.18 } }) + `<g clip-path="${cl}">${pent(x, y, r * 0.32)}${ring}</g>` + gloss(x - r * 0.35, y - r * 0.42, r * 0.3, r * 0.17, 0.75, -35);
+  };
+  const ten = (x, y, size) => `<text x="${f1(x)}" y="${f1(y)}" font-size="${f1(size)}" font-family="Arial Black, Arial, sans-serif" font-weight="900" text-anchor="middle" fill="${NAVY}" stroke="#FFFFFF" stroke-width="${f1(size * 0.08)}" paint-order="stroke">10</text>`;
+  const stripes = (x0, x1, y0, y1, w) => { const s = []; for (let x = CX - w * 2.5; x > x0 - w; x -= w * 2) s.push(x); for (let x = CX + w * 1.5; x < x1 + w; x += w * 2) s.push(x); s.push(CX - w * 0.5); return s.map((x) => flat('rect', { x: f1(x), y: f1(y0), width: f1(w), height: f1(y1 - y0), fill: SKY })).join(''); };
+  const trophy = (d, x, y, k) => { // gold cup held up at its foot (x,y)
+    const g = '#FFCE3A';
+    return [
+      glow(d, x, y - 70 * k, 70 * k, '#FFF2A8', 0.7),
+      shape(d, 'rect', { x: x - 24 * k, y: y - 8 * k, width: 48 * k, height: 20 * k, rx: 5 * k }, '#2FA36B', { sw: 2.5 }),
+      shape(d, 'path', { d: `M${pt(x - 14 * k, y - 8 * k)} Q${pt(x - 18 * k, y - 40 * k)} ${pt(x - 8 * k, y - 52 * k)} L${pt(x + 8 * k, y - 52 * k)} Q${pt(x + 18 * k, y - 40 * k)} ${pt(x + 14 * k, y - 8 * k)}Z` }, g, { sw: 2.5 }),
+      ...[-1, 1].map((s) => tube(d, `M${pt(x + s * 28 * k, y - 100 * k)} q${f1(s * 26 * k)},${f1(6 * k)} ${f1(s * 12 * k)},${f1(34 * k)} q${f1(-s * 8 * k)},${f1(10 * k)} ${f1(-s * 22 * k)},${f1(8 * k)}`, 8 * k, g)),
+      shape(d, 'path', { d: `M${pt(x - 40 * k, y - 112 * k)} L${pt(x + 40 * k, y - 112 * k)} Q${pt(x + 38 * k, y - 62 * k)} ${pt(x, y - 52 * k)} Q${pt(x - 38 * k, y - 62 * k)} ${pt(x - 40 * k, y - 112 * k)}Z` }, g, { grad: { cx: 0.35, cy: 0.3, hl: 0.5 } }),
+      shape(d, 'ellipse', { cx: x, cy: y - 112 * k, rx: 40 * k, ry: 9 * k }, L(g, 0.25), { sw: 2.5 }),
+      star(x, y - 84 * k, 12 * k, '#FFF3A8', '#C9921E', 2),
+      gloss(x - 22 * k, y - 96 * k, 6 * k, 14 * k, 0.8, 10),
+      sparkle(x + 46 * k, y - 120 * k, 12 * k), sparkle(x - 50 * k, y - 80 * k, 9 * k),
+    ].join('');
+  };
+  const CH = {
+    messi: {
+      skin: '#F2C29A', hair: '#6B4226', iris: '#5A3A22', top: '#FFFFFF', pants: NAVY, shoes: '#FFB43D', hairStyle: 'swoop',
+      P: { adult: { sw: 90, ww: 58, hw: 60, arm: 36, leg: 44, footX: 56, hipX: 32 } },
+      torso(X) {
+        const { d } = X;
+        if (X.baby) {
+          X.inBody(stripes(CX - 120, CX + 120, X.top - 10, X.ground + 10, 18) + flat('rect', { x: CX - 120, y: X.ground - 54, width: 240, height: 70, fill: d.rg(NAVY) }));
+          d.add(ten(CX, X.top + 84, 40));
+          d.add(shape(d, 'path', { d: `M${pt(CX - 26, X.top + 4)} Q${pt(CX, X.top + 22)} ${pt(CX + 26, X.top + 4)}` }, NAVY, { sw: 3 }).replace(/fill="[^"]*"/, 'fill="none"'));
+          return;
+        }
+        const { y0, yw, sw, adult } = X;
+        X.inT(stripes(CX - 140, CX + 140, y0 - 20, 400, adult ? 22 : 15));
+        d.add(ten(CX, y0 + (adult ? 82 : 62), adult ? 50 : 36));
+        d.add(line(`M${pt(CX - sw * 0.5, y0 - 6)} Q${pt(CX, y0 + (adult ? 22 : 16))} ${pt(CX + sw * 0.5, y0 - 6)}`, NAVY, adult ? 6 : 4.5));
+        void yw;
+      },
+      lower(X) { // shorts, bare knees, socks, gold boots; the teen rests one foot on a ball
+        const { d, c, ground, adult, young } = X; const P = X;
+        const footY = ground - 10;
+        const legs = [];
+        for (const side of [-1, 1]) {
+          const onBall = young && side === 1;
+          const hip = [CX + side * P.hipX, X.yh - 14];
+          const foot = onBall ? [CX + 58, footY - 52] : [CX + side * P.footX, footY - 8];
+          const knee = onBall ? [CX + 52, (hip[1] + foot[1]) / 2 - 8] : [(hip[0] + foot[0]) / 2 + side * (adult ? 10 : 3), (hip[1] + foot[1]) / 2];
+          legs.push({ side, hip, foot, knee, onBall, fy: onBall ? footY - 52 : footY });
+        }
+        if (young) d.add(ball(d, CX + 64, ground - 26, 30));
+        for (const { side, hip, foot, knee, fy } of legs) {
+          d.add(tube(d, `M${pt(...hip)} L${pt(...knee)} L${pt(...foot)}`, P.leg, X.skin));
+          const sk = [knee[0] + (foot[0] - knee[0]) * 0.25, knee[1] + (foot[1] - knee[1]) * 0.25];
+          d.add(tube(d, `M${pt(...sk)} L${pt(...foot)}`, P.leg + 4, c('#FFFFFF')));
+          d.add(tube(d, `M${pt(sk[0] - P.leg * 0.5, sk[1] + 6)} L${pt(sk[0] + P.leg * 0.5, sk[1] + 6)}`, adult ? 8 : 6, c(SKY), { cap: 'butt' }));
+          const fx = foot[0] + side * 7, frx = adult ? 32 : 21, fry = adult ? 16 : 12;
+          d.add(shape(d, 'ellipse', ell(fx, fy, frx, fry), c(X.ch.shoes)), gloss(fx - frx * 0.3, fy - fry * 0.45, frx * 0.3, fry * 0.18, 0.6));
+          d.add(line(`M${pt(fx - frx * 0.2, fy + fry * 0.7)} l0,4 M${pt(fx + frx * 0.2, fy + fry * 0.7)} l0,4`, D(c(X.ch.shoes), 0.4), 3));
+          // shorts leg
+          d.add(shape(d, 'path', { d: `M${pt(hip[0] - side * P.hipX * 1.05, hip[1] - 24)} L${pt(hip[0] + side * P.leg * 0.9, hip[1] - 24)} L${pt(hip[0] + side * P.leg * 0.95 + (knee[0] - hip[0]) * 0.45, hip[1] + (knee[1] - hip[1]) * 0.55)} L${pt(hip[0] - side * P.leg * 0.55 + (knee[0] - hip[0]) * 0.45, hip[1] + (knee[1] - hip[1]) * 0.6)}Z` }, c(NAVY), { grad: { cx: 0.4, cy: 0.3 } }));
+        }
+        d.add(shape(d, 'rect', { x: CX - X.hw - 2, y: X.yh - 40, width: (X.hw + 2) * 2, height: 34, rx: 10 }, c(NAVY), { grad: { cx: 0.4, cy: 0.3 } }));
+      },
+      headFront(X) {
+        const { d, hy, hrx, hry } = X;
+        if (X.adult) { // short neat beard
+          const bc = X.c('#6B4226');
+          const p = `M${pt(CX - hrx * 0.96, hy + hry * 0.05)} Q${pt(CX - hrx * 0.95, hy + hry * 0.8)} ${pt(CX - hrx * 0.45, hy + hry * 1.02)} Q${pt(CX, hy + hry * 1.18)} ${pt(CX + hrx * 0.45, hy + hry * 1.02)} Q${pt(CX + hrx * 0.95, hy + hry * 0.8)} ${pt(CX + hrx * 0.96, hy + hry * 0.05)} Q${pt(CX + hrx * 0.82, hy + hry * 0.5)} ${pt(CX + hrx * 0.5, hy + hry * 0.62)} Q${pt(CX + hrx * 0.3, hy + hry * 0.9)} ${pt(CX, hy + hry * 0.92)} Q${pt(CX - hrx * 0.3, hy + hry * 0.9)} ${pt(CX - hrx * 0.5, hy + hry * 0.62)} Q${pt(CX - hrx * 0.82, hy + hry * 0.5)} ${pt(CX - hrx * 0.96, hy + hry * 0.05)}Z`;
+          d.add(shape(d, 'path', { d: p }, bc, { sw: 2.4, grad: { hl: 0.25, sh: 0.1 } }));
+          const my = hy + hry * 0.47;
+          d.add(shape(d, 'path', { d: `M${pt(CX, my)} Q${pt(CX - hrx * 0.18, my - 6)} ${pt(CX - hrx * 0.36, my + 5)} Q${pt(CX - hrx * 0.18, my + 5)} ${pt(CX, my + 3)} Q${pt(CX + hrx * 0.18, my + 5)} ${pt(CX + hrx * 0.36, my + 5)} Q${pt(CX + hrx * 0.18, my - 6)} ${pt(CX, my)}Z` }, bc, { sw: 2 }));
+          // redraw the grin over the beard
+          d.add(grin(d, CX, hy + hry * 0.6, hrx * 0.12, 1.3));
+        }
+        if (X.young) { // white sweatband with a sky-blue stripe
+          const y = hy - hry * 0.56;
+          const p = `M${pt(CX - hrx * 1.05, y + 6)} Q${pt(CX, y - 14)} ${pt(CX + hrx * 1.05, y + 6)} L${pt(CX + hrx * 1.04, y + 22)} Q${pt(CX, y + 2)} ${pt(CX - hrx * 1.04, y + 22)}Z`;
+          d.add(shape(d, 'path', { d: p }, '#FFFFFF', { sw: 2.5 }));
+          d.add(line(`M${pt(CX - hrx * 1.0, y + 14)} Q${pt(CX, y - 5)} ${pt(CX + hrx * 1.0, y + 14)}`, SKY, 5));
+        }
+      },
+      front(X) { if (X.baby) X.d.add(ball(X.d, CX + X.bw * 1.02, X.ground - 26, 30)); },
+      baby: { face: { eyes: 'normal', mouth: 'open' } },
+      pet: { R: 'thumbs', L: 'hip', face: { eyes: 'wink', mouth: 'grin' }, forearm: 'skin', sleeve: '#FFFFFF' },
+      adult: {
+        R: 'flex', L: 'flex', sleeve: 'skin',
+        prop(X, side, h, e) { // captain's armband on the upper left arm
+          if (side !== -1) return;
+          const s0 = [CX - (X.sw - X.arm * 0.35), X.y0 + 18], m = [s0[0] + (e[0] - s0[0]) * 0.55, s0[1] + (e[1] - s0[1]) * 0.55];
+          const dx = e[0] - s0[0], dy = e[1] - s0[1], len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+          X.d.add(tube(X.d, `M${pt(m[0] - ux * 9, m[1] - uy * 9)} L${pt(m[0] + ux * 9, m[1] + uy * 9)}`, X.arm + 8, '#FFCE3A', { cap: 'butt' }));
+          X.d.add(`<text x="${f1(m[0] - 2)}" y="${f1(m[1] + 7)}" font-size="20" font-family="Arial Black, Arial, sans-serif" font-weight="900" text-anchor="middle" fill="${NAVY}">C</text>`);
+        },
+        propFront(X, side, h) { if (side === 1) X.d.add(trophy(X.d, h[0], h[1] - 6, 0.72)); },
+      },
+    },
+  };
+
+  return { baby: (id) => drawBaby(id), standing: (id, stage) => drawStanding(id, stage) };
+})();
+export function drawE(id, kind) {
+  if (kind === 'egg') return eggA(id);
+  if (kind === 'food') return foodA(id);
+  if (kind === 'toy') return toyA(id);
+  return kind === 'baby' ? PEOPLE.baby(id) : PEOPLE.standing(id, kind);
+}
+META_A.messi = { food: 'אלפחורס', toy: 'כדורגל', color: '#E3F1FB', spark: '⚽⭐', taps: ['jump', 'spin', 'dance'], toyMove: 'bounce' };

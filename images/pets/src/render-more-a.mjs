@@ -1,11 +1,11 @@
-// Batch "a" (plus the one-pet batch "d": capybara) of the extra pets: draw SVGs (src/<id>-<kind>.svg),
-// render trimmed PNGs (../<kind>-<id>.png), write ../drawn-a.json and ../drawn-d.json.
+// Batch "a" (plus the one-pet batches "d": capybara and "e": messi) of the extra pets: draw SVGs (src/<id>-<kind>.svg),
+// render trimmed PNGs (../<kind>-<id>.png), write ../drawn-a.json, ../drawn-d.json and ../drawn-e.json.
 // Run: node images/pets/src/render-more-a.mjs [ids,comma|all] [kinds,comma|all] [--sheet path.png]
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { IDS_A, IDS_D, META_A, baby, evolve, eggA, foodA, toyA } from './more-a.mjs';
+import { IDS_A, IDS_D, IDS_E, META_A, baby, evolve, eggA, foodA, toyA, drawE } from './more-a.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const outDir = path.resolve(here, '..');
@@ -18,9 +18,9 @@ const sheetAt = args.indexOf('--sheet');
 const sheet = sheetAt >= 0 ? args.splice(sheetAt, 2)[1] : null;
 const ids = args[0] && args[0] !== 'all' ? args[0].split(',') : IDS_A;
 const kinds = args[1] && args[1] !== 'all' ? args[1].split(',') : KINDS;
-for (const id of ids) if (!IDS_A.includes(id) && !IDS_D.includes(id)) throw new Error('not a batch a/d id: ' + id);
+for (const id of ids) if (![...IDS_A, ...IDS_D, ...IDS_E].includes(id)) throw new Error('not a batch a/d/e id: ' + id);
 
-const draw = (id, kind) => (kind === 'egg' ? eggA(id) : kind === 'food' ? foodA(id) : kind === 'toy' ? toyA(id) : kind === 'baby' ? baby(id) : evolve(id, kind));
+const draw = (id, kind) => IDS_E.includes(id) ? drawE(id, kind) : (kind === 'egg' ? eggA(id) : kind === 'food' ? foodA(id) : kind === 'toy' ? toyA(id) : kind === 'baby' ? baby(id) : evolve(id, kind));
 
 const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage();
@@ -51,13 +51,13 @@ for (const id of ids) for (const kind of kinds) {
   fs.writeFileSync(path.join(outDir, `${kind}-${id}.png`), Buffer.from(res.url.split(',')[1], 'base64'));
 }
 
-// drawn-a.json / drawn-d.json: sizes read back from every PNG on disk
+// drawn-a.json / drawn-d.json / drawn-e.json: sizes read back from every PNG on disk
 const size = (f) => { const b = fs.readFileSync(f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 const entries = (list) => list.filter((id) => KINDS.every((k) => fs.existsSync(path.join(outDir, `${k}-${id}.png`)))).map((id) => {
   const m = META_A[id];
   return { id, food: m.food, toy: m.toy, color: m.color, spark: m.spark, taps: m.taps, toyMove: m.toyMove, sizes: Object.fromEntries(KINDS.map((k) => [k, size(path.join(outDir, `${k}-${id}.png`))])) };
 });
-for (const [name, list] of [['drawn-a.json', IDS_A], ['drawn-d.json', IDS_D]]) {
+for (const [name, list] of [['drawn-a.json', IDS_A], ['drawn-d.json', IDS_D], ['drawn-e.json', IDS_E]]) {
   if (ids.some((i) => list.includes(i))) fs.writeFileSync(path.join(outDir, name), JSON.stringify(entries(list), null, 2) + '\n');
 }
 
