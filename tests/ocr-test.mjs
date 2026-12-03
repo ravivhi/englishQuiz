@@ -2387,20 +2387,20 @@ async function testFire() {
   await page.reload({ waitUntil: 'load' });
   await page.waitForSelector('[data-dialog] [data-ok]', { timeout: 5000 }).catch(() => {});
   const ask = await page.evaluate(() => { const d = document.querySelector('[data-dialog]'); return d && { text: d.querySelector('[data-text]').textContent, ok: d.querySelector('[data-ok]').textContent }; });
-  check(ask && ask.text.includes('5') && ask.text.includes('בוחן') && ask.ok.includes('ללמוד'), `the first time the app opens on a day with no quiz yet: a pop-up to do a quiz (${ask && ask.text})`);
+  check(ask && ask.text.includes('5') && ask.text.includes('בוחן') && ask.ok.includes('לבוחן'), `the first time the app opens on a day with no quiz yet: a pop-up to do a quiz (${ask && ask.text})`);
   await page.click('[data-dialog] [data-ok]');
-  await page.waitForFunction(() => learn && getComputedStyle(document.getElementById('learn-screen')).display !== 'none', { timeout: 5000 }).catch(() => {});
-  const q = await page.evaluate(() => learn && { level: learn.level, index: learn.index });
-  check(q && q.level === 2 && q.index === 2, `its button opens the learning of the first topic not passed yet in the easiest level that has one (level 1 all green: level 2, topic 3) (${JSON.stringify(q)})`);
+  await page.waitForFunction(() => stepQuiz && getComputedStyle(document.getElementById('game-screen')).display !== 'none', { timeout: 5000 }).catch(() => {});
+  const q = await page.evaluate(() => stepQuiz && { level: stepQuiz.level, index: stepQuiz.index, cards: getComputedStyle(document.getElementById('learn-screen')).display !== 'none' });
+  check(q && q.level === 2 && q.index === 2 && !q.cards, `its button goes straight to the quiz (no learning cards) of the first topic not passed yet in the easiest level that has one (level 1 all green: level 2, topic 3) (${JSON.stringify(q)})`);
   await page.reload({ waitUntil: 'load' }); await new Promise(res => setTimeout(res, 2200));
   check(!(await page.$('[data-dialog]')), 'it comes once a day');
   // from another page (the shop): the quiz opens on its own page, the shop does not stay on the screen
   await page.evaluate(() => { localStorage.setItem('englishquiz-fire-ask', '2000-01-01'); daily = { last: yesterdayStr(), days: 5 }; leaveToMenu(); openShop(); fireReminder(); });
   await page.waitForSelector('[data-dialog] [data-ok]', { timeout: 5000 }).catch(() => {});
   await page.click('[data-dialog] [data-ok]');
-  await page.waitForFunction(() => learn && getComputedStyle(document.getElementById('learn-screen')).display !== 'none', { timeout: 5000 }).catch(() => {});
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('game-screen')).display !== 'none', { timeout: 5000 }).catch(() => {});
   const vis = await page.evaluate(() => [...document.querySelectorAll('body > div[id$="-screen"], #app > div[id$="-screen"], [id$="-screen"]')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.id));
-  check(vis.includes('learn-screen') && !vis.includes('shop-screen') && !vis.includes('start-screen') && !vis.includes('game-screen'), `the reminder from the shop: only the learning page is shown (${vis.join(', ')})`);
+  check(vis.includes('game-screen') && !vis.includes('shop-screen') && !vis.includes('start-screen') && !vis.includes('learn-screen'), `the reminder from the shop: only the quiz is shown (${vis.join(', ')})`);
   await page.evaluate(() => { localStorage.setItem('englishquiz-fire-ask', '2000-01-01'); leaveToMenu(); showHouse(); battleOn = true; fireReminder(); battleOn = false; });
   check(await page.waitForSelector('[data-dialog] [data-ok]', { timeout: 3000 }).then(() => true, () => false), 'the reminder comes on any page (here: in a battle)');
   await page.click('[data-dialog] [data-cancel]');

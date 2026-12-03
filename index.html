@@ -1616,10 +1616,10 @@
             try { localStorage.setItem(FIRE_ASK_KEY, today); } catch (e) {}
             const n = daily.last === yesterdayStr() ? daily.days : 0;
             askConfirm(n ? `🔥 יש לכם ${n} ${n === 1 ? "יום" : "ימים"} ברצף! עשו היום בוחן כדי להמשיך את הרצף`
-                         : "🔥 עשו היום בוחן וקבלו 🔥 יום ברצף!", "📖 ללמוד", "#dd6b20")
+                         : "🔥 עשו היום בוחן וקבלו 🔥 יום ברצף!", "📝 לבוחן", "#dd6b20")
                 .then(go => { if (go) fireLearn(); });
         }
-        // the first topic not green (all green: not purple) from level 1 up - its learning cards (then its quiz, as usual)
+        // the first topic not green (all green: not purple) from level 1 up - straight to its quiz (no learning cards first)
         async function fireLearn() {
             for (const done of [passedSet, purpleSet]) for (let lv = 1; lv <= 9; lv++) {
                 let words;
@@ -1627,10 +1627,10 @@
                 const marks = done(lv), i = learnSteps(words).findIndex((st, k) => !marks.has(k));
                 if (i < 0) continue;
                 document.getElementById("level-select").value = String(lv); saveLevel();
-                leaveToMenu(); setMode("category");   // (the page it was on closes: the learning is the only thing on the screen)
-                return startLearning(lv, i);
+                leaveToMenu(); setMode("category");   // (the page it was on closes: the quiz is the only thing on the screen)
+                return quizStep(lv, i);
             }
-            leaveToMenu(); setMode("category"); startLearning(1, 0);
+            leaveToMenu(); setMode("category"); quizStep(1, 0);
         }
         function showDaily() {
             useIce();
