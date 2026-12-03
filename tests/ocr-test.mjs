@@ -3583,6 +3583,8 @@ async function testPets() {
     img: document.querySelector('.pt-card[data-id="rabbit"] img').getAttribute('src'), world: getComputedStyle(document.getElementById('house-body')).display }));
   check(await vis('pets-panel') && c.title.includes('חיות מחמד') && c.n === 23 && c.world === 'none' && c.badge === '🪙 2000', `it opens the pets: 23 of them, the coins on top (${c.title} ${c.n} ${c.badge})`);
   check(c.dragon.includes('ready') && c.dragon.includes('לבקוע') && c.rabbit.includes('can') && c.rabbit.includes('🪙 30') && c.img === 'images/pets/egg-rabbit.png', `a character you have: its egg is ready to hatch; another: an egg for its price (${c.dragon} / ${c.rabbit})`);
+  const ord = await page.evaluate(() => { const c = [...document.querySelectorAll('.pt-card')].map(b => b.dataset.id); return c.join() === SHOP_AVATARS.map(x => x.id).filter(i => c.includes(i)).join() ? '' : c.join(); });
+  check(!ord, 'the pets are in the same order as the characters in the store' + (ord ? ` (${ord})` : ''));
   const loaded = await page.evaluate(() => Promise.all([...document.querySelectorAll('.pt-card img')].map(i => i.decode().then(() => i.naturalWidth > 0, () => false))));
   check(loaded.every(Boolean), 'all the egg pictures load');
   // 🐣 hatching
@@ -3606,6 +3608,16 @@ async function testPets() {
   p = await page.evaluate(() => ({ src: document.querySelector('.pt-img').getAttribute('src'), t: grandTotal, msg: document.querySelector('.pt-msg').textContent, prog: document.getElementById('pet-progress').textContent, looks: [...document.querySelectorAll('.pt-look')].map(b => b.disabled ? '-' : '+').join(''), saved: JSON.parse(localStorage.getItem('englishquiz-pets')).dragon }));
   check(p.src === 'images/pets/pet-dragon.png' && p.t === 1987 && p.msg.includes('גדל') && p.prog.includes('0/5') && p.prog.includes('0/3') && p.looks === '++-' && p.saved.stage === 1,
     `a young dragon (${p.src}), 8 🪙 paid, the next goal 0/5 and 0/3, two looks, saved (${p.msg} ${p.t})`);
+  check(await page.evaluate(() => document.querySelector('.pt-stage').dataset.st === '1' && getComputedStyle(document.querySelector('.pt-aura')).opacity !== '0'), 'the young one stands in a cool blue glow');
+  // 💪 grown: the golden aura, and its power slam shakes the ground
+  await page.evaluate(() => { pets.dragon = { stage: 2, fed: 0, played: 0 }; savePets(); petsMenu(); petPage('dragon'); });
+  const gr = await page.evaluate(() => ({ st: document.querySelector('.pt-stage').dataset.st, src: document.querySelector('.pt-img').getAttribute('src'), txt: document.querySelector('.pt-care').textContent }));
+  check(gr.st === '2' && gr.src === 'images/pets/adult-dragon.png' && gr.txt.includes('חזק'), `grown: the strong look with its aura (${gr.txt})`);
+  await page.evaluate(() => { window._rnd = Math.random; Math.random = () => 0.1; });
+  await page.click('.pt-stage');
+  check(await until(() => document.querySelector('.pt-shock'), 3000), 'tapping the grown one: a power slam with a shockwave');
+  await page.evaluate(() => { Math.random = window._rnd; pets.dragon = { stage: 1, fed: 0, played: 0 }; savePets(); petsMenu(); petPage('dragon'); });
+  await until(() => !document.querySelector('.pt-shock'), 3000);
   // the baby look again, and a tap makes it move
   await page.click('.pt-look[data-look="0"]');
   check(await page.evaluate(() => document.querySelector('.pt-img').dataset.stage === '0'), 'the strip shows its younger look');
