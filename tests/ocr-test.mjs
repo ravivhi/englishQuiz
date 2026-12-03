@@ -3585,6 +3585,8 @@ async function testPets() {
   check(c.dragon.includes('ready') && c.dragon.includes('לבקוע') && c.rabbit.includes('can') && c.rabbit.includes('🪙 30') && c.img === 'images/pets/egg-rabbit.png', `a character you have: its egg is ready to hatch; another: an egg for its price (${c.dragon} / ${c.rabbit})`);
   const ord = await page.evaluate(() => { const c = [...document.querySelectorAll('.pt-card')].map(b => b.dataset.id); return c.join() === SHOP_AVATARS.map(x => x.id).filter(i => c.includes(i)).join() ? '' : c.join(); });
   check(!ord, 'the pets are in the same order as the characters in the store' + (ord ? ` (${ord})` : ''));
+  const cost = await page.evaluate(() => ['dog', 'owl', 'dragon', 'ninja'].map(id => petFoodCost(id) + '/' + petToyCost(id)).join() + '|' + document.querySelector('.pt-card[data-id="rabbit"] .pt-card-cost').textContent);
+  check(cost === '2/3,15/30,50/100,110/220|🍎 2 · 🎾 3', `a meal and a play cost by the character's price: dog, owl, dragon, ninja (${cost})`);
   const loaded = await page.evaluate(() => Promise.all([...document.querySelectorAll('.pt-card img')].map(i => i.decode().then(() => i.naturalWidth > 0, () => false))));
   check(loaded.every(Boolean), 'all the egg pictures load');
   // 🐣 hatching
@@ -3593,11 +3595,11 @@ async function testPets() {
   check(await until(() => pets.dragon && !document.querySelector('.pt-egg')), 'it hatches (in about 5 seconds)');
   let p = await page.evaluate(() => ({ st: document.querySelector('.pt-img').dataset.stage, src: document.querySelector('.pt-img').getAttribute('src'), msg: document.querySelector('.pt-msg').textContent,
     feed: document.getElementById('pet-feed')?.textContent, play: document.getElementById('pet-play')?.textContent, prog: document.getElementById('pet-progress')?.textContent, looks: [...document.querySelectorAll('.pt-look')].map(b => b.disabled ? '-' : '+').join('') }));
-  check(p.st === '0' && p.src === 'images/pets/baby-dragon.png' && p.msg.includes('בקע') && p.feed.includes('🪙 5') && p.play.includes('🪙 8') && p.prog.includes('0/3') && p.prog.includes('0/2') && p.looks === '+--',
-    `a baby dragon, food (🪙 5) and play (🪙 8), 0/3 and 0/2 to grow (${p.src} ${p.msg} ${p.prog} ${p.looks})`);
+  check(p.st === '0' && p.src === 'images/pets/baby-dragon.png' && p.msg.includes('בקע') && p.feed.includes('🪙 50') && p.play.includes('🪙 100') && p.prog.includes('0/3') && p.prog.includes('0/2') && p.looks === '+--',
+    `a baby dragon (1000 🪙 in the store): food 🪙 50 (5%) and play 🪙 100 (10%), 0/3 and 0/2 to grow (${p.src} ${p.msg} ${p.prog} ${p.looks})`);
   // 😋 food
   await page.click('#pet-feed');
-  check(await page.evaluate(() => grandTotal === 1995 && document.querySelector('.pt-item') && document.getElementById('house-stars').textContent === '🪙 1995'), 'feeding pays 5 🪙 and the food flies to it');
+  check(await page.evaluate(() => grandTotal === 1950 && document.querySelector('.pt-item') && document.getElementById('house-stars').textContent === '🪙 1950'), 'feeding pays 50 🪙 and the food flies to it');
   check(await until(() => pets.dragon.fed === 1 && !document.querySelector('.pt-care.busy')), 'it eats (1/3)');
   // 🎉 the last play: it grows into a young dragon
   await page.evaluate(() => { pets.dragon = { stage: 0, fed: 3, played: 1 }; savePets(); });
@@ -3606,8 +3608,8 @@ async function testPets() {
   await page.click('#pet-play');
   check(await until(() => pets.dragon.stage === 1 && document.querySelector('.pt-img').dataset.stage === '1' && !document.querySelector('.pt-care.busy'), 12000), 'after the play it grows up a stage');
   p = await page.evaluate(() => ({ src: document.querySelector('.pt-img').getAttribute('src'), t: grandTotal, msg: document.querySelector('.pt-msg').textContent, prog: document.getElementById('pet-progress').textContent, looks: [...document.querySelectorAll('.pt-look')].map(b => b.disabled ? '-' : '+').join(''), saved: JSON.parse(localStorage.getItem('englishquiz-pets')).dragon }));
-  check(p.src === 'images/pets/pet-dragon.png' && p.t === 1987 && p.msg.includes('גדל') && p.prog.includes('0/5') && p.prog.includes('0/3') && p.looks === '++-' && p.saved.stage === 1,
-    `a young dragon (${p.src}), 8 🪙 paid, the next goal 0/5 and 0/3, two looks, saved (${p.msg} ${p.t})`);
+  check(p.src === 'images/pets/pet-dragon.png' && p.t === 1850 && p.msg.includes('גדל') && p.prog.includes('0/5') && p.prog.includes('0/3') && p.looks === '++-' && p.saved.stage === 1,
+    `a young dragon (${p.src}), 100 🪙 paid, the next goal 0/5 and 0/3, two looks, saved (${p.msg} ${p.t})`);
   check(await page.evaluate(() => document.querySelector('.pt-stage').dataset.st === '1' && getComputedStyle(document.querySelector('.pt-aura')).opacity !== '0'), 'the young one stands in a cool blue glow');
   // 💪 grown: the golden aura, and its power slam shakes the ground
   await page.evaluate(() => { pets.dragon = { stage: 2, fed: 0, played: 0 }; savePets(); petsMenu(); petPage('dragon'); });
@@ -3631,7 +3633,7 @@ async function testPets() {
   await page.click('.pt-card[data-id="rabbit"]');
   check(await page.evaluate(() => (document.querySelector('[data-dialog] [data-text]')?.textContent || '').includes('30')), 'an egg to buy: asks first (30 🪙)');
   await page.evaluate(() => document.querySelector('[data-dialog] [data-ok]').click());
-  check(await until(() => shop.owned.includes('rabbit') && grandTotal === 1957 && document.querySelector('.pt-egg')), 'bought: the rabbit is yours (30 🪙) and its egg hatches');
+  check(await until(() => shop.owned.includes('rabbit') && grandTotal === 1820 && document.querySelector('.pt-egg')), 'bought: the rabbit is yours (30 🪙) and its egg hatches');
   check(await until(() => pets.rabbit && document.getElementById('pet-feed')), 'the baby rabbit hatches');
   await page.evaluate(() => houseBack());
   await page.evaluate(() => { grandTotal = 10; });

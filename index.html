@@ -550,6 +550,7 @@
         .pt-card-tag { font-size: 0.8rem; font-weight: bold; background: rgba(255,255,255,0.75); border-radius: 10px; padding: 1px 8px; color: #553c9a; }
         .pt-card.ready .pt-card-tag, .pt-card.can .pt-card-tag { color: #2f855a; }
         .pt-card.locked .pt-card-tag { color: #a0aec0; }
+        .pt-card-cost { font-size: 0.7rem; font-weight: bold; color: #b7791f; }
         .pt-page { background: radial-gradient(circle at 50% 55%, #fff 0%, var(--bg) 72%); border-radius: 24px; padding: 10px 8px 14px; overflow: hidden; }
         .pt-name { font-size: 1.5rem; font-weight: 900; color: #2d3748; }
         .pt-strip { display: flex; justify-content: center; gap: 8px; margin: 6px 0 2px; }
@@ -5889,7 +5890,10 @@
         // (images/pets/{egg,baby,pet,adult,food,toy}-<id>.png, the same art as "Reading with Butz").
         // Saved in englishquiz-pets: { <id>: { stage: 0-2, fed, played } }. Nothing is ever taken away; a pet never gets hungry.
         const PETS_KEY = "englishquiz-pets";
-        const PET_FOOD = 5, PET_TOY = 8;                                  // 🪙 a meal, a play
+        // 🪙 a meal and a play cost a share of the character's price in the store (5% / 10%, at least 2 / 3 🪙, in 5s from 5 up):
+        // growing all the way (8 meals, 5 plays) costs about 90% of what the character costs
+        const petCost = (id, share, min) => { const v = petChar(id).price * share; return Math.max(min, v >= 5 ? Math.round(v / 5) * 5 : Math.round(v)); };
+        const petFoodCost = id => petCost(id, 0.05, 2), petToyCost = id => petCost(id, 0.1, 3);
         const PET_GROW = [{ food: 3, play: 2 }, { food: 5, play: 3 }];   // to grow: baby → young, young → grown
         const PET_SCALE = [0.58, 0.8, 1];                                // how big each stage stands
         const PET_KINDS = ["baby", "pet", "adult"];
@@ -6229,6 +6233,7 @@
                 pic.append(petImg(info.id, p ? PET_KINDS[p.stage] : "egg", 74));
                 b.append(pic, gEl("span", "pt-card-name", a.name),
                     gEl("span", "pt-card-tag", p ? ["🐣 תינוק חמוד", "😎 צעיר מגניב", "💪 בוגר חזק"][p.stage] : owned ? "🐣 לבקוע!" : `🪙 ${a.price}`));
+                if (!p || p.stage < 2) b.append(gEl("span", "pt-card-cost", `🍎 ${petFoodCost(info.id)} · 🎾 ${petToyCost(info.id)}`));
                 b.onclick = () => petCard(info.id);
                 grid.append(b);
             }
@@ -6287,7 +6292,7 @@
                     prog.append(r);
                 }
                 const btns = gEl("div", "pt-btns");
-                for (const [k, label, price, kind] of [["food", "להאכיל", PET_FOOD, "feed"], ["toy", "לשחק", PET_TOY, "play"]]) {
+                for (const [k, label, price, kind] of [["food", "להאכיל", petFoodCost(id), "feed"], ["toy", "לשחק", petToyCost(id), "play"]]) {
                     const b = gEl("button", "pt-btn"), done = !petCan(p, k);
                     b.type = "button"; b.id = "pet-" + kind; b.disabled = done;
                     b.append(petImg(id, k, 52), gEl("span", "pt-btn-label", label), gEl("span", "pt-btn-tag", done ? "✅" : `🪙 ${price}`));
@@ -6299,7 +6304,7 @@
             };
             // a tap pays (the price on the button) and the pet eats or plays at once
             const careFor = async kind => {
-                const p = pets[id], k = kind === "feed" ? "food" : "toy", price = kind === "feed" ? PET_FOOD : PET_TOY;
+                const p = pets[id], k = kind === "feed" ? "food" : "toy", price = kind === "feed" ? petFoodCost(id) : petToyCost(id);
                 if (S.busy || !p || !petCan(p, k)) return;
                 if (grandTotal < price) return say("🪙 חסרים מטבעות – עשו בוחן או משחק ותחזרו!");
                 grandTotal -= price;
