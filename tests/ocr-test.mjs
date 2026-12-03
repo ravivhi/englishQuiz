@@ -3581,7 +3581,7 @@ async function testPets() {
     dragon: document.querySelector('.pt-card[data-id="dragon"]').className + '|' + document.querySelector('.pt-card[data-id="dragon"] .pt-card-tag').textContent,
     rabbit: document.querySelector('.pt-card[data-id="rabbit"]').className + '|' + document.querySelector('.pt-card[data-id="rabbit"] .pt-card-tag').textContent,
     img: document.querySelector('.pt-card[data-id="rabbit"] img').getAttribute('src'), world: getComputedStyle(document.getElementById('house-body')).display }));
-  check(await vis('pets-panel') && c.title.includes('חיות מחמד') && c.n === 10 && c.world === 'none' && c.badge === '🪙 2000', `it opens the pets: 10 of them, the coins on top (${c.title} ${c.n} ${c.badge})`);
+  check(await vis('pets-panel') && c.title.includes('חיות מחמד') && c.n === 23 && c.world === 'none' && c.badge === '🪙 2000', `it opens the pets: 23 of them, the coins on top (${c.title} ${c.n} ${c.badge})`);
   check(c.dragon.includes('ready') && c.dragon.includes('לבקוע') && c.rabbit.includes('can') && c.rabbit.includes('🪙 30') && c.img === 'images/pets/egg-rabbit.png', `a character you have: its egg is ready to hatch; another: an egg for its price (${c.dragon} / ${c.rabbit})`);
   const loaded = await page.evaluate(() => Promise.all([...document.querySelectorAll('.pt-card img')].map(i => i.decode().then(() => i.naturalWidth > 0, () => false))));
   check(loaded.every(Boolean), 'all the egg pictures load');
@@ -3627,7 +3627,7 @@ async function testPets() {
   check(await page.evaluate(() => !document.querySelector('[data-dialog]') && !shop.owned.includes('unicorn') && !document.querySelector('.pt-page')), 'not enough coins: no egg (just a note)');
   // 🔄 reopening the app comes back to the pets
   await page.reload({ waitUntil: 'load' });
-  check(await until(() => getComputedStyle(document.getElementById('pets-panel')).display !== 'none' && document.querySelectorAll('.pt-card').length === 10, 6000), 'reopened: back on the pets');
+  check(await until(() => getComputedStyle(document.getElementById('pets-panel')).display !== 'none' && document.querySelectorAll('.pt-card').length === 23, 6000), 'reopened: back on the pets');
   check(await page.evaluate(() => pets.dragon.stage === 1 && pets.rabbit && pets.rabbit.stage === 0), 'the pets are kept');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();

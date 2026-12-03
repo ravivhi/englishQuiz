@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 700 700" width="700" height="700">
+<defs>
+<filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<radialGradient id="g0" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#fff5ee"/><stop offset="0.5" stop-color="#FFF1E6"/><stop offset="1" stop-color="#d8c6c4"/></radialGradient>
+<radialGradient id="g1" cx="0.35" cy="0.3" r="0.8" fx="0.31" fy="0.25"><stop offset="0" stop-color="#f09b9d"/><stop offset="0.5" stop-color="#E8676A"/><stop offset="1" stop-color="#c55861"/></radialGradient>
+<radialGradient id="g2" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#fff6ef"/><stop offset="0.5" stop-color="#FFF1E6"/><stop offset="1" stop-color="#d8c6c4"/></radialGradient>
+</defs>
+<ellipse cx="200" cy="300" rx="115" ry="18.4" fill="#5b3a7a" opacity="0.2" filter="url(#blur6)"/>
+<path d="M90,190 C80,120 170,100 230,120 C300,140 330,200 300,250 C270,300 160,300 120,270 C100,255 94,225 90,190Z" fill="url(#g0)" stroke="#9d8791" stroke-width="3" stroke-linejoin="round"/>
+<path d="M106,192 C100,135 175,118 228,134 C288,152 312,205 286,244 C260,284 165,284 132,260 C116,248 110,222 106,192Z" fill="url(#g1)" stroke="#914253" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M178,170 C190,160 214,165 216,185 C218,205 196,214 182,206 C168,198 168,178 178,170Z" fill="url(#g2)" stroke="#9d8791" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M130,220 Q160,232 168,256" stroke="#FFD0CC" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.9"/>
+<path d="M240,150 Q236,180 260,200" stroke="#FFD0CC" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.9"/>
+<path d="M210,240 Q236,236 252,252" stroke="#FFD0CC" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.9"/>
+<ellipse cx="160" cy="150" rx="34" ry="10" transform="rotate(-15 160 150)" fill="#fff" opacity="0.6" filter="url(#blur3)"/>
+</svg>

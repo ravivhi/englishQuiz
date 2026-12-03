@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 700 700" width="700" height="700">
+<defs>
+<filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<radialGradient id="g0" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#faf4e8"/><stop offset="0.5" stop-color="#F8EEDC"/><stop offset="1" stop-color="#d2c4bc"/></radialGradient>
+</defs>
+<ellipse cx="200" cy="268" rx="110" ry="17.6" fill="#5b3a7a" opacity="0.2" filter="url(#blur6)"/>
+<g transform="rotate(-22 200 200)">
+<circle cx="105" cy="178" r="30" fill="url(#g0)" stroke="#99858c" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="105" cy="222" r="30" fill="url(#g0)" stroke="#99858c" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="295" cy="178" r="30" fill="url(#g0)" stroke="#99858c" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="295" cy="222" r="30" fill="url(#g0)" stroke="#99858c" stroke-width="3" stroke-linejoin="round"/>
+<rect x="108" y="175" width="184" height="50" rx="22" fill="url(#g0)"/>
+<path d="M120,175 L280,175 M120,225 L280,225" stroke="#99858c" stroke-width="3"/>
+<ellipse cx="190" cy="186" rx="70" ry="6" fill="#fff" opacity="0.8" filter="url(#blur3)"/>
+<ellipse cx="95" cy="166" rx="10" ry="8" fill="#fff" opacity="0.8" filter="url(#blur3)"/>
+<ellipse cx="285" cy="166" rx="10" ry="8" fill="#fff" opacity="0.8" filter="url(#blur3)"/>
+</g>
+</svg>

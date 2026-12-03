@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 700 700" width="700" height="700">
+<defs>
+<filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<radialGradient id="g0" cx="0.4" cy="0.3" r="0.8" fx="0.36000000000000004" fy="0.25"><stop offset="0" stop-color="#ffe588"/><stop offset="0.5" stop-color="#FFD84A"/><stop offset="1" stop-color="#d8b247"/></radialGradient>
+<radialGradient id="g1" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#ffd76b"/><stop offset="0.5" stop-color="#FFC21E"/><stop offset="1" stop-color="#d8a124"/></radialGradient>
+<radialGradient id="g2" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#ffe588"/><stop offset="0.5" stop-color="#FFD84A"/><stop offset="1" stop-color="#d8b247"/></radialGradient>
+<radialGradient id="g3" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#ffb375"/><stop offset="0.5" stop-color="#FF8C2E"/><stop offset="1" stop-color="#d87631"/></radialGradient>
+</defs>
+<ellipse cx="200" cy="300" rx="110" ry="17.6" fill="#5b3a7a" opacity="0.2" filter="url(#blur6)"/>
+<path d="M90,215 C90,180 120,170 150,190 C190,210 250,200 290,170 C310,160 320,190 308,220 C296,270 250,295 190,295 C130,295 90,260 90,215Z" fill="url(#g0)" stroke="#9d7a43" stroke-width="3" stroke-linejoin="round"/>
+<path d="M150,228 C170,205 220,205 236,232 C210,250 175,252 150,228Z" fill="url(#g1)" stroke="#9d6f2d" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="150" cy="140" r="56" fill="url(#g2)" stroke="#9d7a43" stroke-width="3" stroke-linejoin="round"/>
+<path d="M96,140 C70,132 62,150 70,158 C82,168 100,160 104,156Z" fill="url(#g3)" stroke="#9d5435" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="132" cy="126" r="10" fill="#2A1C30"/>
+<circle cx="135" cy="122" r="4" fill="#fff"/>
+<ellipse cx="120" cy="152" rx="9" ry="5" fill="#FF8FA6" opacity="0.6"/>
+<ellipse cx="165" cy="108" rx="18" ry="8" transform="rotate(-20 165 108)" fill="#fff" opacity="0.6" filter="url(#blur3)"/>
+<ellipse cx="250" cy="220" rx="26" ry="7" transform="rotate(-15 250 220)" fill="#fff" opacity="0.5" filter="url(#blur3)"/>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 700 700" width="700" height="700">
+<defs>
+<filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<radialGradient id="g0" cx="0.35" cy="0.3" r="0.8" fx="0.31" fy="0.25"><stop offset="0" stop-color="#ffdb7e"/><stop offset="0.5" stop-color="#FFC93C"/><stop offset="1" stop-color="#d8a63c"/></radialGradient>
+<radialGradient id="g1" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#f8ce72"/><stop offset="0.5" stop-color="#F5B52A"/><stop offset="1" stop-color="#d0962e"/></radialGradient>
+<radialGradient id="g2" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#ffeca7"/><stop offset="0.5" stop-color="#FFE27A"/><stop offset="1" stop-color="#d8ba6e"/></radialGradient>
+<radialGradient id="g3" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#f69195"/><stop offset="0.5" stop-color="#F2585E"/><stop offset="1" stop-color="#cd4c57"/></radialGradient>
+<radialGradient id="g4" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#92c6f5"/><stop offset="0.5" stop-color="#5AA9F0"/><stop offset="1" stop-color="#548dcc"/></radialGradient>
+<radialGradient id="g5" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#a0e0b3"/><stop offset="0.5" stop-color="#6FD08C"/><stop offset="1" stop-color="#64ac7c"/></radialGradient>
+<radialGradient id="g6" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#dab2f8"/><stop offset="0.5" stop-color="#C78BF5"/><stop offset="1" stop-color="#ab75d0"/></radialGradient>
+</defs>
+<ellipse cx="200" cy="300" rx="110" ry="17.6" fill="#5b3a7a" opacity="0.2" filter="url(#blur6)"/>
+<path d="M92,280 L82,130 L140,190 L200,100 L260,190 L318,130 L308,280Z" fill="url(#g0)" stroke="#9d733c" stroke-width="3" stroke-linejoin="round"/>
+<rect x="88" y="252" width="224" height="42" rx="10" fill="url(#g1)" stroke="#986933" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="82" cy="126" r="12" fill="url(#g2)" stroke="#9d7f5b" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="200" cy="96" r="14" fill="url(#g2)" stroke="#9d7f5b" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="318" cy="126" r="12" fill="url(#g2)" stroke="#9d7f5b" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="200" cy="272" r="14" fill="url(#g3)" stroke="#963a4d" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="140" cy="272" r="10" fill="url(#g4)" stroke="#4a6396" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="260" cy="272" r="10" fill="url(#g5)" stroke="#557664" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M200,180 l14,24 l-14,24 l-14,-24Z" fill="url(#g6)" stroke="#815499" stroke-width="2.5" stroke-linejoin="round"/>
+<ellipse cx="120" cy="200" rx="8" ry="30" fill="#fff" opacity="0.6" filter="url(#blur3)"/>
+<path d="M240,138 Q242.2,147.8 252,150 Q242.2,152.2 240,162 Q237.8,152.2 228,150 Q237.8,147.8 240,138Z" fill="#fff" opacity="0.95"/>
+</svg>

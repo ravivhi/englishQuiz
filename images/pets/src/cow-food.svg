@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -150 700 700" width="700" height="700">
+<defs>
+<filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="blur10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<radialGradient id="g0" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#e7e4e8"/></radialGradient>
+<radialGradient id="g1" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#d2ebff"/><stop offset="0.5" stop-color="#BFE3FF"/><stop offset="1" stop-color="#a4bbd8"/></radialGradient>
+<radialGradient id="g2" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#ffc0d0"/><stop offset="0.5" stop-color="#FF9FB8"/><stop offset="1" stop-color="#d8859f"/></radialGradient>
+<radialGradient id="g3" cx="0.36" cy="0.28" r="0.8" fx="0.32" fy="0.23000000000000004"><stop offset="0" stop-color="#ffd9c6"/><stop offset="0.5" stop-color="#FFC6A8"/><stop offset="1" stop-color="#d8a492"/></radialGradient>
+</defs>
+<ellipse cx="200" cy="332" rx="70" ry="11.2" fill="#5b3a7a" opacity="0.2" filter="url(#blur6)"/>
+<path d="M168,140 L232,140 L232,160 C262,175 266,200 266,230 L266,300 C266,318 254,328 236,328 L164,328 C146,328 134,318 134,300 L134,230 C134,200 138,175 168,160Z" fill="url(#g0)" stroke="#9d8e9e" stroke-width="3" stroke-linejoin="round"/>
+<rect x="146" y="230" width="108" height="62" rx="12" fill="url(#g1)"/>
+<path d="M200,276 C186,264 176,256 182,248 C188,240 198,244 200,252 C202,244 212,240 218,248 C224,256 214,264 200,276Z" fill="#FF8FB0"/>
+<rect x="160" y="116" width="80" height="30" rx="8" fill="url(#g2)" stroke="#9d5e7a" stroke-width="3" stroke-linejoin="round"/>
+<path d="M176,118 C176,80 186,62 200,62 C214,62 224,80 224,118Z" fill="url(#g3)" stroke="#9d7172" stroke-width="3" stroke-linejoin="round"/>
+<ellipse cx="152" cy="200" rx="8" ry="40" fill="#fff" opacity="0.8" filter="url(#blur3)"/>
+<ellipse cx="190" cy="80" rx="5" ry="10" fill="#fff" opacity="0.7" filter="url(#blur3)"/>
+</svg>
