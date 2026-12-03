@@ -1143,14 +1143,11 @@
         .learn-nav button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 
         /* ---- 🧸 the kid look: chunky round buttons that press down, a happy color for everything, little animations ---- */
-        .game-container { position: relative; z-index: 1; border-radius: 28px; }
-        .game-container, body.see-bg .game-container { background: none; box-shadow: none; }
-        /* ...so the text that has no box of its own is white, with a soft shadow to read well on any background */
-        .game-container :is(#mode-title, #games-title, #top-title, #shop-title, #house-title, #history-title, #friends-title, #settings-title, #learn-title,
-            #player-name, #home-total, #home-earned, #menu-fire, #path-progress, #learn-count, #shop-balance, #faces-count, #games-src-note, #top-msg, #fr-msg,
-            .shop-section, .set-head, .bt-note:not(.gr-pot-note), .pt-note, .hc-text, .hc-goal, .gr-name, .gr-hp,
-            .score-box, .progress-box, .instruction-text, #question-word, #streak-next) { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.55); }
-        .game-container :is(#menu-fire, #streak-next) { color: #fff !important; }
+        .game-container { position: relative; z-index: 1; border-radius: 28px; box-shadow: 0 8px 0 rgba(0,0,0,0.12), 0 16px 34px rgba(0,0,0,0.22); }
+        /* the store and the pets: no white box behind the screen, everything sits right on the background
+           (the text that has no box of its own is white, with a soft shadow to read well on any background) */
+        .game-container:has(#shop-screen:not([style*="none"]), #house-screen.pets:not([style*="none"])) { background: none; box-shadow: none; }
+        #shop-screen :is(#shop-title, #shop-balance, #faces-count, .shop-section), #house-screen.pets :is(#house-title, .pt-note) { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.55); }
         /* the app's name: each letter its own solid rainbow color (a see-through gradient text vanished when the phone's dark mode recolored the page) */
         .question-text { color: #4c51bf; }
         .header-info { border-bottom: 3px dashed #e9d8fd; }
@@ -3240,7 +3237,7 @@
             const all = gEl("button", "action-btn set-all", allOff ? "🔊 הפעלת כל ההקראות" : "🔇 השתקת כל ההקראות האוטומטיות");
             all.type = "button"; all.id = "set-all";
             all.onclick = () => { for (const k of keys) settings.quiet[k] = !allOff; saveSettings(); renderSettings(); };
-            const head = gEl("p", "set-note set-head", "הקראה אוטומטית = המילה נשמעת לבד. כפתור ה-🔊 ליד מילה תמיד עובד.");
+            const head = gEl("p", "set-note", "הקראה אוטומטית = המילה נשמעת לבד. כפתור ה-🔊 ליד מילה תמיד עובד.");
             // 📖 reading English
             const rd = gEl("div", "set-sec"), rrow = gEl("div", "set-row"), rb = gEl("button", "set-tog", readsEnglish() ? "✅ כן" : "❌ עוד לא");
             rrow.dataset.k = "reads"; rb.type = "button"; rb.id = "set-reads"; rb.setAttribute("aria-pressed", readsEnglish() ? "true" : "false");
