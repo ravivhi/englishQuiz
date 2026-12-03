@@ -3682,12 +3682,15 @@ async function testPets() {
   // the baby look again, and a tap makes it move
   await page.click('.pt-look[data-look="0"]');
   check(await page.evaluate(() => document.querySelector('.pt-img').dataset.stage === '0'), 'the strip shows its younger look');
+  const lk = await page.evaluate(() => { shop.avatar = 'dragon'; applyShop(); const s = JSON.parse(localStorage.getItem('englishquiz-pets')).dragon; const f = document.createElement('div'); document.body.append(f); const fig = battleFig(SHOP_AVATARS.find(a => a.id === 'dragon'), 1); const r = { look: s.look, stage: s.stage, home: document.querySelector('#home-me img')?.getAttribute('src'), fight: fig.querySelector('img')?.getAttribute('src'), punch: punchOf(SHOP_AVATARS.find(a => a.id === 'dragon'), 1).power }; f.remove(); return r; });
+  check(lk.look === 0 && lk.stage === 1 && lk.home === 'images/pets/baby-dragon.png' && lk.fight === 'images/pets/baby-dragon.png' && lk.punch === 2, `the look chosen is saved and shown everywhere (home, battles), still as strong as it grew (${JSON.stringify(lk)})`);
   await page.click('.pt-stage');
   check(await page.evaluate(() => document.querySelector('.pt-move').getAnimations().length > 0), 'tapping it: it does a trick');
   // ← back: the collection, then the squares
   await page.evaluate(() => houseBack());
   const tag = await page.evaluate(() => document.querySelector('.pt-card[data-id="dragon"] .pt-card-tag')?.textContent);
   check(tag && tag.includes('צעיר') && await vis('pets-panel'), `back: the collection, the dragon is young now (${tag})`);
+  check(await page.evaluate(() => document.querySelector('.pt-card[data-id="dragon"] img')?.getAttribute('src')) === 'images/pets/baby-dragon.png', 'the collection shows the look chosen');
   // 🪙 an egg bought with coins
   await page.click('.pt-card[data-id="rabbit"]');
   check(await page.evaluate(() => (document.querySelector('[data-dialog] [data-text]')?.textContent || '').includes('30')), 'an egg to buy: asks first (30 🪙)');

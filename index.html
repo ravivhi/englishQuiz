@@ -2019,7 +2019,7 @@
             document.getElementById("restart-btn").style.display = stepQuiz ? "none" : "";
             if (stepQuiz) for (const id of ["practice-missed-btn", "all-words-btn", "next-step-btn"]) document.getElementById(id).style.display = "none";
             const av = SHOP_AVATARS.find(x => x.id === shop.avatar);
-            putPic(document.getElementById("summary-avatar"), av);
+            putMyPic(document.getElementById("summary-avatar"), av);
             document.getElementById("summary-say").classList.remove("on");
             saveSession("summary");   // saved with the final numbers (the celebration below only plays once)
             celebrate(successRate, totalScore, av);
@@ -2362,7 +2362,7 @@
             const av = perfect && SHOP_AVATARS.find(x => x.id === shop.avatar);
             if (av) {
                 const pic = end.querySelector(".g-end-pic"), dancer = gEl("span", "g-end-av"), say = gEl("div", "g-end-say");
-                putPic(dancer, av);
+                putMyPic(dancer, av);
                 pic.append(dancer);
                 say.append(gEl("div", "ss-en", `${picPrefix(av)}Perfect! Dance party!`), gEl("div", "ss-he", "מושלם! מסיבת ריקודים!"));
                 say.dir = "ltr"; say.querySelector(".ss-he").dir = "rtl";   // the English line left to right, like the result screen's bubble
@@ -5075,7 +5075,10 @@
             else el.textContent = a ? a.pic : "";
         }
         // 🥚 a character whose pet hatched is drawn as its pet, at the stage it reached (🐣 / 😎 / 💪) - in the worlds and the upgrades store
-        const petStageOf = id => { const p = pets[id]; return p && typeof p.stage === "number" ? p.stage : -1; };
+        const petGrownOf = id => { const p = pets[id]; return p && typeof p.stage === "number" ? p.stage : -1; };   // the stage it grew to
+        const petStageOf = id => { const st = petGrownOf(id), lk = st >= 0 ? pets[id].look : -1; return typeof lk === "number" && lk >= 0 && lk < st ? lk : st; };   // the look chosen (pets.<id>.look), shown everywhere
+        // my own character, where it stands alone (home, the menu, a game, the sky, the summary): as its chosen pet look
+        function putMyPic(el, a) { const st = a ? petStageOf(a.id) : -1; if (st < 0) return putPic(el, a); putPic(el, { img: `images/pets/${PET_KINDS[st]}-${a.id}.png` }); }
         function putPetPic(el, a, st = petStageOf(a.id)) {   // (st: a stage given - a friend's pet in a battle together)
             if (st < 0) return putPic(el, a);
             el.textContent = "";
@@ -5098,7 +5101,7 @@
             if (!a) return;
             AVATAR_SKY.forEach(([x, y, s, d, dx, dy], k) => {
                 const el = document.createElement("span");
-                putPic(el, a);
+                putMyPic(el, a);
                 el.style.cssText = `left:${x}%;top:${y}%;font-size:${s}rem;--dur:${d}s;--delay:${-k * 1.7}s;--dx:${dx};--dy:${dy}`;
                 sky.appendChild(el);
             });
@@ -5106,12 +5109,12 @@
         function saveShop() { try { localStorage.setItem(SHOP_KEY, JSON.stringify(shop)); } catch (e) {} window.cloud && cloud.sync(); }   // (the 🏆 list shows the character)
         function applyShop() {
             const a = SHOP_AVATARS.find(x => x.id === shop.avatar), t = SHOP_THEMES.find(x => x.id === (themePreview || shop.theme)) || SHOP_THEMES[0];
-            putPic(document.getElementById("menu-avatar"), a);
-            putPic(document.getElementById("home-me"), a);
+            putMyPic(document.getElementById("menu-avatar"), a);
+            putMyPic(document.getElementById("home-me"), a);
             const sb = document.getElementById("shop-btn");   // a red count on the shop button while boxes wait to be opened
             for (const b of [sb, document.getElementById("home-shop"), document.getElementById("home-shop-btn")]) if (shop.boxes > 0) b.dataset.boxes = shop.boxes; else delete b.dataset.boxes;
-            putPic(document.getElementById("game-avatar"), a);
-            showAvatarSky(a);
+            putMyPic(document.getElementById("game-avatar"), a);
+            avatarSkyId = undefined; showAvatarSky(a);   // (drawn again: its pet look may have changed)
             showWands();
             document.body.style.setProperty("--bg", t.bg);   // (a picture background starts as its colors, the picture comes a moment later)
             document.body.classList.toggle("pic-theme", !!t.scene);
@@ -6282,7 +6285,7 @@
                 const b = gEl("button", "pt-card" + (p ? " mine" : owned ? " ready" : grandTotal >= a.price ? " can" : " locked"));
                 b.type = "button"; b.dataset.id = info.id; b.style.setProperty("--bg", info.color);
                 const pic = gEl("div", "pt-card-pic");
-                pic.append(petImg(info.id, p ? PET_KINDS[p.stage] : "egg", 74));
+                pic.append(petImg(info.id, p ? PET_KINDS[petStageOf(info.id)] : "egg", 74));
                 b.append(pic, gEl("span", "pt-card-name", a.name),
                     gEl("span", "pt-card-tag", p ? ["🐣 תינוק חמוד", "😎 צעיר מגניב", "💪 בוגר חזק"][p.stage] : owned ? "🐣 לבקוע!" : `🪙 ${a.price}`));
                 b.onclick = () => petCard(info.id);
@@ -6313,11 +6316,11 @@
             page.style.setProperty("--bg", info.color);
             const name = gEl("div", "pt-name", a.name), strip = gEl("div", "pt-strip"), msg = gEl("div", "pt-msg"), care = gEl("div", "pt-care");
             const size = Math.round(Math.min(300, Math.max(180, (panel.clientWidth || 340) * 0.72), (window.innerHeight || 700) * 0.4));
-            const S = petStageEl(id, pets[id] ? pets[id].stage : 0, size), wrap = gEl("div", "pt-stage-wrap");
+            const S = petStageEl(id, pets[id] ? petStageOf(id) : 0, size), wrap = gEl("div", "pt-stage-wrap");
             wrap.append(S.el);
             page.append(name, strip, wrap, msg, care);
             panel.replaceChildren(page);
-            let view = null;   // a younger look shown again (null = as it is now)
+            let view = pets[id] && petStageOf(id) !== pets[id].stage ? petStageOf(id) : null;   // a younger look chosen (null = as it is now) - saved, and shown everywhere
             const say = t => { msg.textContent = t; msg.classList.remove("pop"); void msg.offsetWidth; msg.classList.add("pop"); };
             const drawStrip = () => {
                 strip.replaceChildren();
@@ -6325,7 +6328,12 @@
                 ["🐣", "😎", "💪"].forEach((e, i) => {
                     const b = gEl("button", "pt-look" + ((view ?? (p ? p.stage : 0)) === i ? " on" : ""));
                     b.type = "button"; b.dataset.look = i;
-                    if (p && i <= p.stage) { b.append(petImg(id, PET_KINDS[i], 40)); b.onclick = () => { if (S.busy || !pets[id]) return; view = i === pets[id].stage ? null : i; S.setStage(i); drawStrip(); }; }
+                    if (p && i <= p.stage) { b.append(petImg(id, PET_KINDS[i], 40)); b.onclick = () => {
+                        if (S.busy || !pets[id]) return;
+                        view = i === pets[id].stage ? null : i; S.setStage(i); drawStrip();
+                        if (view === null) delete pets[id].look; else pets[id].look = i;
+                        savePets(); applyShop();
+                    }; }
                     else { b.textContent = "❓"; b.disabled = true; }
                     strip.append(b);
                 });
@@ -6361,14 +6369,14 @@
                 grandTotal -= price;
                 try { localStorage.setItem(TOTAL_KEY, String(grandTotal)); } catch (e) {} window.cloud && cloud.sync();
                 showGrandTotal(); houseBadge();
-                if (view !== null) { view = null; S.setStage(p.stage); drawStrip(); }
+                if (view !== null) S.setStage(p.stage);   // (it eats and plays as it is now; then back to the look chosen)
                 care.classList.add("busy"); msg.textContent = "";
                 if (kind === "play") petSound("toy");
                 await S.run(kind === "feed" ? petFeedMotion(p.stage) : PET_TOY_MOVE[info.toyMove]);
                 if (kind === "feed") p.fed++; else p.played++;
                 const g = petGoal(p);
                 if (g && p.fed >= g.food && p.played >= g.play) {   // grown up a stage
-                    p.stage++; p.fed = 0; p.played = 0; savePets();
+                    p.stage++; p.fed = 0; p.played = 0; delete p.look; view = null; savePets(); applyShop();   // (grown: shown as it is now)
                     drawStrip();
                     await S.run({ ...PET_GROW_MOTION, grow: p.stage });
                     playUnlockSound();
@@ -6378,6 +6386,7 @@
                     say(kind === "feed" ? ["😋 יאמי!", "😋 טעים!", "🍽️ בתיאבון!"][Math.floor(Math.random() * 3)] : ["🎉 איזה כיף!", "🎉 שוב!"][Math.floor(Math.random() * 2)]);
                 }
                 care.classList.remove("busy");
+                if (view !== null) S.setStage(view);
                 drawStrip(); drawCare();
             };
             drawStrip(); drawCare();
@@ -6655,7 +6664,8 @@
             const fx = (AVATAR_FX[c.id] || {}).fx || ["💥", "⭐"], st = pet === true ? petStageOf(c.id) : typeof pet === "number" ? pet : -1;
             const hue = [...c.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 3600, 7) % 360;
             const own = PUNCH_OWN[c.id], emo = own ? own[2] : fx.filter(e => e !== "💤");
-            if (st >= 0) return { kind: PET_PUNCH[st][0], name: `${PET_PUNCH[st][1]} ${c.name}`, emo, hue, power: st + 1 + (lv >= 6 ? 1 : 0), ult: st === 2, stage: st };
+            const grown = pet === true ? petGrownOf(c.id) : st;
+            if (st >= 0) return { kind: PET_PUNCH[st][0], name: `${PET_PUNCH[st][1]} ${c.name}`, emo, hue, power: grown + 1 + (lv >= 6 ? 1 : 0), ult: grown === 2, stage: st };
             const [kind, he] = own ? own : PUNCH_KINDS[[...c.id].reduce((h, ch) => h + ch.charCodeAt(0), 0) % PUNCH_KINDS.length];
             return { kind, name: own ? he : `${he} ${c.name}`, emo, hue, power: lv >= 6 ? 3 : lv >= 3 ? 2 : 1, ult: lv >= 8, stage: -1 };
         }
