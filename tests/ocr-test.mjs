@@ -3223,7 +3223,7 @@ async function testBattle() {
     return { top: Math.round(r.top), w: r.width, tr: r.right - t.right < 16 && t.top - r.top < 16, lv: l.left - r.left < 16 && l.top - r.top < 16, txt: b.querySelector('.bt-tr').textContent + ' ' + b.querySelector('.bt-lv').textContent }; }));
   check(sq[0].top === sq[1].top && sq[2].top > sq[0].top && sq[0].w > 120 && sq.every(q => q.tr && q.lv), `the squares: 2 in a row, big, 🏆 in the upper right, the level in the upper left (${JSON.stringify(sq[0])})`);
   await page.evaluate(id => { battleSave.wands[id] = 3; }, ids[1]);   // (some potions, to try the 🧪 button)
-  check((await page.$eval('#battle-panel .bt-note', e => e.textContent)) === 'בחרו את הדמות שלכם לקרב\nכל 10 🏆 = עולים לרמה הבאה 🌟\nכל ניצחון = 💎 יהלום · 🧪 שיקוי קסם בחנות השדרוגים', 'the note: choose your character for the battle, and every 10 🏆 = the next level');
+  check((await page.$eval('#battle-panel .bt-note', e => e.textContent)) === 'בחרו את הדמות שלכם לקרב\nכל 10 🏆 = עולים לרמה הבאה 🌟\nכל ניצחון = 💎 יהלום · כל 10 ניצחונות = 🧪 שיקוי קסם (עד 5)', 'the note: choose your character for the battle, and every 10 🏆 = the next level');
   const total0 = await page.evaluate(() => grandTotal);
   await page.click('#battle-go');
   await page.waitForSelector('.bt-ans .btn-answer', { timeout: 5000 });
@@ -3271,7 +3271,7 @@ async function testBattle() {
   check(rights === 3 && await lead() === '5:+5 0:', `5 ahead ends the battle (3 more right answers, ${await lead()})`);
   check(res.includes(name) && res.includes('🏆 +1 (1)') && res.includes('עוד 9'), `right answers: 🔵 wins, +1 🏆, 9 more wins to level 2 ("${res}")`);
   const resLines = await page.$eval('#battle-result', e => e.innerText.split('\n').filter(Boolean));
-  check(resLines.length === 5 && resLines[0].includes(name) && resLines[1] === '🏆 +1 (1)' && resLines[2].startsWith('💎 +1') && resLines[3].startsWith('🪙 +1') && resLines[4].includes('עוד 9'), `the result: each sentence on its own line (${resLines.join(' | ')})`);
+  check(resLines.length === 6 && resLines[0].includes(name) && resLines[1] === '🏆 +1 (1)' && resLines[2].startsWith('💎 +1') && resLines[3] === '🧪 עוד 9 ניצחונות לשיקוי קסם' && resLines[4].startsWith('🪙 +1') && resLines[5].includes('עוד 9'), `the result: each sentence on its own line (${resLines.join(' | ')})`);
   check(res.includes(`💎 +1 (${gems + 1})`) && await page.evaluate(id => battleGems(id), ids[1]) === gems + 1 && (await page.$eval('.pk-box.me .pk-hp', e => e.textContent)) === `💎${gems + 1}`,
     `a win: 💎 +1 diamond (${gems} → ${gems + 1})`);
   check((await page.evaluate(() => grandTotal)) === total0 + 1 && res.includes('🪙 +1'), 'a won battle also gives 1 coin (+1 ⭐)');
@@ -3292,7 +3292,19 @@ async function testBattle() {
   await page.waitForSelector('#battle-result', { timeout: 15000 });
   const lv = await page.evaluate(id => ({ lv: battleLv(id), fig: !!document.querySelector('.pk-spot.me .pk-fig.lv2.up .pk-aura'), res: document.getElementById('battle-result').textContent }), ids[1]);
   check(lv.lv === 2 && lv.fig && lv.res.includes('רמה 2'), `10 wins: it levels up to 2, with a stronger look in the arena ("${lv.res}")`);
-  check(await page.evaluate(id => battleGems(id), ids[1]) === 10 && await page.evaluate(id => battleWands(id), ids[1]) === wb && !lv.res.includes('🧪'), `the 10th win: 💎 +1, no potion (${wb}; "${lv.res}")`);
+check(await page.evaluate(id => battleGems(id), ids[1]) === 10 && await page.evaluate(id => battleWands(id), ids[1]) === Math.min(5, wb + 1) && lv.res.includes('🧪'), `the 10th win: 💎 +1 and a 🧪 potion (${wb}; "${lv.res}")`);
+  // 🧪 potions: one every 10 wins (counted forever), at most 5
+  const pots = await page.evaluate(() => { const id = 'zzz', out = []; battleSave.wands[id] = 4;
+    for (const won of [20, 21, 30]) { battleSave.won[id] = won; out.push(battlePotionWin(id) + '=' + battleWands(id)); }
+    delete battleSave.wands[id]; delete battleSave.won[id]; saveBattle(); return out.join(' | '); });
+  check(pots === '🧪 +1 שיקוי קסם! (5/5)=5 | 🧪 עוד 9 ניצחונות לשיקוי קסם=5 | 🧪 יש כבר 5 שיקויים – המקסימום=5', `a potion every 10 wins, never more than 5 (${pots})`);
+  // 💥 special punches: each character its own; a pet one for each stage
+  const pu = await page.evaluate(() => { const c = id => SHOP_AVATARS.find(a => a.id === id), o = [];
+    o.push(punchOf(c('messi'), 1).name, punchOf(c('dragon'), 1).kind);
+    pets.zzz = 0; for (const st of [0, 1, 2]) { pets.cat = { stage: st, fed: 0, played: 0 }; const p = punchOf(c('cat'), 1); o.push(p.kind + ':' + p.ult); } delete pets.cat; delete pets.zzz;
+    const names = new Set(SHOP_AVATARS.map(a => punchOf(a, 1).name)); o.push(names.size === SHOP_AVATARS.length);
+    return o.join(); });
+  check(pu === 'בעיטת הגול של מסי,beam,toss:false,spin:false,beam:true,true', `every character its own special punch, a pet a new one at each stage (${pu})`);
   await page.evaluate(id => { battleSave.wins[id] = 12; }, ids[1]);
   await page.click('#battle-again');
   await page.waitForFunction(() => document.querySelector('.pk-text').textContent.includes('מה הפירוש'), { timeout: 8000 });
@@ -3683,8 +3695,8 @@ async function testGear() {
     head: document.querySelector('.gr-pic .worn.g-head')?.textContent || '', hand: document.querySelector('.gr-pic .worn.g-hand')?.textContent || '',
     items: Object.fromEntries([...document.querySelectorAll('.gr-item')].map(b => [b.dataset.id, b.className.replace('gr-item', '').trim() + '|' + b.querySelector('.gi-sub').textContent])) }));
   let g = await st();
-  check(g.char === 'dragon' && g.hp === '💎 359 · 🧪 0' && Object.keys(g.items).length >= 12 && g.items.tophat === '|💎 40' && g.items.potion === '|💎 30', `the character in use is chosen, with its 💎 (359), the upgrades ×10 (🎩 40), a 🧪 for 30 💎 and the upgrades with prices (${g.char} ${g.hp} ${g.items.tophat})`);
-  check((await page.$eval('#gear-potion-note', e => e.textContent)).includes('נקודה'), 'the store explains what a 🧪 magic potion does');
+  check(g.char === 'dragon' && g.hp === '💎 359 · 🧪 0' && Object.keys(g.items).length >= 12 && g.items.tophat === '|💎 40' && !('potion' in g.items), `the character in use is chosen, with its 💎 (359), the upgrades ×10 (🎩 40), no 🧪 for sale, and the upgrades with prices (${g.char} ${g.hp} ${g.items.tophat})`);
+check((await page.$eval('#gear-potion-note', e => e.textContent)).includes('נקודה') && (await page.$eval('#gear-potion-note', e => e.textContent)).includes('10 ניצחונות'), 'the store explains what a 🧪 magic potion does, and that 10 wins give one');
   const tap = id => page.click(`.gr-item[data-id="${id}"]`);
   const hold = async (id, ms = 1150) => {   // ✋ press and hold
     const r = await page.$eval(`.gr-item[data-id="${id}"]`, e => { e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
@@ -3709,11 +3721,6 @@ async function testGear() {
   check(!g.head && g.items.tophat === 'have|👕 ללבוש', 'tapping the worn one takes it off');
   await tap('tophat'); await buy('sword'); g = await st();
   check(g.hp === '💎 49 · 🧪 0' && g.head === '🎩' && g.hand === '🗡️', `places together: a hat on the head and a sword in the hand (${g.hp})`);
-  // 🧪 a magic potion for 30 💎 (hold to buy, like the upgrades); it can be bought again
-  await buy('potion'); g = await st();
-  check(g.hp === '💎 19 · 🧪 1' && g.items.potion.endsWith('|💎 30') &&g.msg.includes('🧪 +1') && await page.evaluate(() => battleWands('dragon')) === 1, `a potion: 💎 −30, 🧪 +1 (${g.hp}; ${g.msg})`);
-  await tap('potion'); g = await st();
-  check(g.hp === '💎 19 · 🧪 1' && g.msg.includes('חסרים עוד 💎 11'), `not enough 💎 for a second (${g.msg})`);
   // the dog: its own 💎 (1) - not enough for a cap (20)
   await page.click('.gr-char[data-id="dog"]'); g = await st();
   check(g.char === 'dog' && g.hp === '💎 1 · 🧪 0' && !g.head && g.items.cap.startsWith('poor'), `another character: its own 💎 and upgrades (${g.hp})`);
@@ -3734,7 +3741,8 @@ async function testGear() {
   // a reload comes back to the store
   await page.evaluate(() => houseMode('gear'));
   await page.reload({ waitUntil: 'load' }); await new Promise(r => setTimeout(r, 800));
-  check(await vis('gear-panel') && (await page.$eval('.gr-hp', e => e.textContent)) === '💎 19 · 🧪 1', 'after a reload: back in the store, the 💎 and 🧪 kept');
+  const ghp = await page.$eval('.gr-hp', e => e.textContent).catch(() => 'none');
+  check(await vis('gear-panel') && ghp.startsWith('💎 49 · 🧪 '), `after a reload: back in the store, the 💎 kept (${ghp})`);
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
 }

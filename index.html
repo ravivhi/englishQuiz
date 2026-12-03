@@ -717,6 +717,19 @@
         .pk-num { text-align: right; font-size: 0.7rem; font-weight: bold; color: #4a5568; direction: ltr; }
         .pk-box .pk-num:empty { visibility: hidden; }
         .pk-box.lead .pk-num { font-size: 1.05rem; color: #2f855a; }   /* 🏁 the leader's lead, big */
+        /* 💥 the special punches (see punchFx): --c / --c2 = the attacker's colours */
+        .pk-fx { position: absolute; z-index: 7; pointer-events: none; line-height: 1; }
+        .pk-banner { z-index: 9; white-space: nowrap; font-weight: 900; font-size: 1.25rem; color: #fff; padding: 4px 14px; border-radius: 14px; direction: rtl;
+                     background: linear-gradient(135deg, var(--c), var(--c2)); border: 3px solid #fff; box-shadow: 0 0 16px var(--c), 0 4px 0 rgba(0,0,0,0.25); text-shadow: 0 2px 2px rgba(0,0,0,0.35); }
+        .pk-banner.ult { font-size: 1.45rem; background: linear-gradient(90deg, #f56565, #f6e05e, #48bb78, #4299e1, #9f7aea); box-shadow: 0 0 24px #f6e05e, 0 4px 0 rgba(0,0,0,0.25); }
+        .pk-charge { width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle, #fff 0, var(--c2) 30%, var(--c) 55%, transparent 72%); mix-blend-mode: screen; }
+        .pk-beam { transform-origin: 0 50%; border-radius: 999px; background: linear-gradient(180deg, var(--c), #fff 45%, #fff 55%, var(--c)); box-shadow: 0 0 14px var(--c), 0 0 28px var(--c2); }
+        .pk-shot { font-size: 1.7rem; filter: drop-shadow(0 0 6px var(--c)); }
+        .pk-ring { width: 56px; height: 56px; border-radius: 50%; border: 5px solid var(--c); box-shadow: 0 0 12px var(--c2), inset 0 0 12px var(--c2); }
+        .pk-ring.hit { border-color: #fff; box-shadow: 0 0 18px var(--c), inset 0 0 14px var(--c); }
+        .pk-boom { font-size: 2.6rem; z-index: 8; filter: drop-shadow(0 0 10px var(--c)); }
+        .pk-spark2 { font-size: 1.2rem; }
+        .pk-ultflash { inset: 0; z-index: 8; background: radial-gradient(circle, #fff, var(--c2) 40%, var(--c)); }
         .pk-flash { position: absolute; inset: 0; z-index: 8; background: #fff; pointer-events: none; animation: pkFlash 0.3s ease-out forwards; }
         .pk-text { margin: 8px 0 4px; min-height: 2.6em; padding: 6px 10px; border: 4px solid #2d3748; border-radius: 12px; background: #fff; font-weight: bold; color: #2d3748; font-size: 0.95rem;
                    display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 3px #e2e8f0; }
@@ -6446,7 +6459,7 @@
                 grid.append(b);
             }
             go.onclick = () => { if (battlePair.length === 1) { battleStart(); updateBackTrap(); } };
-            panel.replaceChildren(gEl("p", "bt-note", "בחרו את הדמות שלכם לקרב\nכל 10 🏆 = עולים לרמה הבאה 🌟\nכל ניצחון = 💎 יהלום · 🧪 שיקוי קסם בחנות השדרוגים"), grid, go);
+            panel.replaceChildren(gEl("p", "bt-note", "בחרו את הדמות שלכם לקרב\nכל 10 🏆 = עולים לרמה הבאה 🌟\nכל ניצחון = 💎 יהלום · כל 10 ניצחונות = 🧪 שיקוי קסם (עד 5)"), grid, go);
             draw();
         }
         // 🏆 Trophies: a win as 🔵 +1, a loss as 🔵 -1 (never below 0). Every BATTLE_STEP trophies the character goes up a level
@@ -6460,7 +6473,8 @@
         // (the old ❤️ "hp" was 10× this: a saved hp becomes hp ÷ 10 diamonds, the first time it's needed)
         battleSave.hp = battleSave.hp || {}; battleSave.wands = battleSave.wands || {}; battleSave.gems = battleSave.gems || {};
         battleSave.gear = battleSave.gear || {}; battleSave.wear = battleSave.wear || {}; battleSave.won = battleSave.won || {};   // 🛍️ { id: [bought upgrades] }, { id: { slot: worn upgrade } }
-        const BATTLE_GEM_WIN = 1, POTION_PRICE = 30, WIN_COIN = 1;
+        const BATTLE_GEM_WIN = 1, WIN_COIN = 1;
+        const POTION_EVERY = 10, POTION_MAX = 5;   // 🧪 a magic potion for every 10 wins (ever), up to 5 at a time; not sold anymore
         // 🪙 a win (a battle, or any game with a friend) also gives WIN_COIN to the ⭐ points; returns its line for the result
         function winCoin() { pendingCoins += WIN_COIN; savePending(); collectCoins(); return `🪙 +${WIN_COIN} מטבע (🪙 ${grandTotal})`; }
         const avPrice = id => (SHOP_AVATARS.find(a => a.id === id) || {}).price || 0;
@@ -6506,7 +6520,6 @@
             { id: "shield", pic: "🛡️", name: "מגן", price: 90, slot: "hand" }, { id: "sword", pic: "🗡️", name: "חרב", price: 120, slot: "hand" },
         ];
         const GEAR_SLOTS = ["head", "face", "neck", "hand"];
-        const POTION = { id: "potion", pic: "🧪", name: "שיקוי קסם", price: POTION_PRICE, potion: true };   // 🧪 sold in the store: can be bought again and again
         function wearGear(el, id) {   // puts a character's worn upgrades over its picture (el: the picture's element)
             el.querySelectorAll(".worn").forEach(x => x.remove());
             const w = battleSave.wear[id] || {};
@@ -6534,7 +6547,7 @@
             putPetPic(pic, a); wearGear(pic, a.id);
             big.append(pic, gEl("div", "gr-name", a.name), gEl("div", "gr-hp", `💎 ${hp} · 🧪 ${battleWands(a.id)}`), gEl("div", "gr-msg", gearMsg));
             const grid = gEl("div", "gr-grid"), owned = battleSave.gear[a.id] || [], wear = battleSave.wear[a.id] || {};
-            for (const g of [POTION, ...GEAR]) {
+            for (const g of GEAR) {
                 const have = owned.includes(g.id), on = wear[g.slot] === g.id, ask = gearConfirm === g.id;
                 const b = gEl("button", "gr-item" + (on ? " on" : have ? " have" : ask ? " ask" : hp < g.price ? " poor" : ""));
                 b.type = "button"; b.dataset.id = g.id;
@@ -6544,9 +6557,9 @@
                 grid.append(b);
             }
             houseBadge();
-            const potNote = gEl("p", "bt-note gr-pot-note", "🧪 שיקוי קסם: בקרב (גם בקרב עם חבר) לוחצים על 🧪 ליד המילה – והדמות שלכם מקבלת נקודה בלי לענות! אחד בכל שאלה");
+            const potNote = gEl("p", "bt-note gr-pot-note", `🧪 שיקוי קסם: מקבלים אחד על כל ${POTION_EVERY} ניצחונות בקרב (עד ${POTION_MAX}). בקרב (גם בקרב עם חבר) לוחצים על 🧪 ליד המילה – והדמות שלכם מקבלת נקודה בלי לענות! אחד בכל שאלה`);
             potNote.id = "gear-potion-note";
-            panel.replaceChildren(gEl("p", "bt-note", "קונים לדמות שדרוגים ו־🧪 שיקויים עם ה־💎 שלה (💎 לכל ניצחון)\nלחיצה על שדרוג שקניתם – ללבוש או להוריד"), chars, big, grid, potNote);
+            panel.replaceChildren(gEl("p", "bt-note", "קונים לדמות שדרוגים עם ה־💎 שלה (💎 לכל ניצחון)\nלחיצה על שדרוג שקניתם – ללבוש או להוריד"), chars, big, grid, potNote);
         }
         function gearTap(a, g) {
             if (heldId === g.id && Date.now() - heldAt < 800) return;   // the click that ends a finished hold (it lands on the just-bought one)
@@ -6570,8 +6583,7 @@
             if (gearConfirm !== g.id || owned.includes(g.id) || hp < g.price || houseView !== "gear") return;
             gearConfirm = null; gearMsg = "";
             battleSave.gems[a.id] = hp - g.price;
-            if (g.potion) { battleSave.wands[a.id] = battleWands(a.id) + 1; gearMsg = `🧪 +1 שיקוי קסם! (יש ${battleWands(a.id)})`; }
-            else { owned.push(g.id); wear[g.slot] = g.id; }
+            owned.push(g.id); wear[g.slot] = g.id;
             saveBattle();
             gearShop();
             try { playUnlockSound(); avatarBurst(["✨", "⭐", g.pic], 12, document.querySelector("#gear-panel .gr-pic"), true); } catch (e) {}
@@ -6581,6 +6593,19 @@
             for (const id of shop.owned) if (battleSave.wands[id] === undefined && Math.floor(avPrice(id) / 400)) battleSave.wands[id] = Math.floor(avPrice(id) / 400);
             battleSave.wv = 3;
             saveBattle();
+        }
+        if (battleSave.wv !== 4) {   // 🧪 at most 5 potions now (ones bought before beyond that are cut to 5)
+            for (const id in battleSave.wands) battleSave.wands[id] = Math.min(POTION_MAX, battleSave.wands[id]);
+            battleSave.wv = 4;
+            saveBattle();
+        }
+        // 🧪 a win: every POTION_EVERY wins (counted forever, so losing and winning again doesn't give more) a potion, up to POTION_MAX
+        function battlePotionWin(id) {
+            const won = battleSave.won[id] || 0, n = battleWands(id);
+            if (!won || won % POTION_EVERY) return `🧪 עוד ${POTION_EVERY - won % POTION_EVERY} ניצחונות לשיקוי קסם`;
+            if (n >= POTION_MAX) return `🧪 יש כבר ${POTION_MAX} שיקויים – המקסימום`;
+            battleSave.wands[id] = n + 1; saveBattle();
+            return `🧪 +1 שיקוי קסם! (${n + 1}/${POTION_MAX})`;
         }
         const battleWins = id => battleSave.wins[id] || 0;
         const battleLv = id => Math.min(BATTLE_MAX, Math.max(battleSave.lv[id] || 1, 1 + Math.floor(battleWins(id) / BATTLE_STEP)));
@@ -6592,9 +6617,9 @@
             10: ["#f6e05e", "rgba(255,255,255,0.9)", "rgba(246,224,94,0.6)"] };
         // a fighter's look: from level 2 bigger with a glow and an aura; ⚡ from 3, 💪 from 4, 🔥 from 6, ✨ circling from 7,
         // 👑 from 8, and at level 10 a rainbow aura and a 🌟
-        function battleFig(c, lv, cls = "") {
+        function battleFig(c, lv, cls = "", mine = true) {   // (mine: false for a friend's character - not drawn as your pet)
             const f = gEl("div", `pk-fig lv${lv} ${lv > 1 ? "up" : ""} ${cls}`), pic = gEl("span", "pk-pic");
-            putPetPic(pic, c); wearGear(pic, c.id);
+            (mine ? putPetPic : putPic)(pic, c); wearGear(pic, c.id);
             f.append(gEl("span", "pk-aura"), pic);
             if (lv > 1) {
                 const [glow, aura, aura2] = BATTLE_LOOK[lv];
@@ -6609,6 +6634,71 @@
             if (lv >= 8) f.append(gEl("span", "pk-crown", "👑"));
             if (lv >= 10) f.append(gEl("span", "pk-star", "🌟"));
             return f;
+        }
+        // 💥 Special punches: every character has its own (its kind, colour and emojis come from it), stronger with its level;
+        // a hatched pet has a different one for each stage it grew to: a baby's little toss, a young one's storm, a grown one's mega beam
+        const PUNCH_KINDS = [["toss", "זריקת"], ["beam", "קרן"], ["rain", "גשם"], ["spin", "סופת"], ["wave", "גל"]];
+        const PUNCH_OWN = { messi: ["toss", "בעיטת הגול של מסי", ["⚽", "🏆"]], dragon: ["beam", "נשיפת האש של הדרקון", ["🔥", "💥"]], unicorn: ["beam", "קרן הקשת של החד־קרן", ["🌈", "✨"]],
+            robot: ["beam", "לייזר הרובוט", ["⚡", "🔩"]], snowman: ["rain", "סופת השלג של איש השלג", ["❄️", "☃️"]], octopus: ["wave", "גל הדיו של התמנון", ["🫧", "🌊"]], bee: ["spin", "נחיל הדבורה", ["🐝", "🍯"]] };
+        const PET_PUNCH = [["toss", "אגרוף קטן של"], ["spin", "סופת"], ["beam", "מתקפת־העל של"]];
+        function punchOf(c, lv, mine = true) {
+            const fx = (AVATAR_FX[c.id] || {}).fx || ["💥", "⭐"], st = mine ? petStageOf(c.id) : -1;
+            const hue = [...c.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 3600, 7) % 360;
+            const own = PUNCH_OWN[c.id], emo = own ? own[2] : fx.filter(e => e !== "💤");
+            if (st >= 0) return { kind: PET_PUNCH[st][0], name: `${PET_PUNCH[st][1]} ${c.name}`, emo, hue, power: st + 1 + (lv >= 6 ? 1 : 0), ult: st === 2, stage: st };
+            const [kind, he] = own ? own : PUNCH_KINDS[[...c.id].reduce((h, ch) => h + ch.charCodeAt(0), 0) % PUNCH_KINDS.length];
+            return { kind, name: own ? he : `${he} ${c.name}`, emo, hue, power: lv >= 6 ? 3 : lv >= 3 ? 2 : 1, ult: lv >= 8, stage: -1 };
+        }
+        // the punch on the field (~1s): its name in a banner, the attacker charges up in its colour, its attack flies over,
+        // and a hit: a 💥, a shock ring, sparks of its emojis and a shake (a grown pet's / a mighty one's: a coloured flash too)
+        async function punchFx(field, from, to, p, dir = 1) {
+            const fr = field.getBoundingClientRect(), a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+            const ax = a.left + a.width / 2 - fr.left, ay = a.top + a.height / 2 - fr.top, bx = b.left + b.width / 2 - fr.left, by = b.top + b.height / 2 - fr.top;
+            const col = `hsl(${p.hue}, 95%, 60%)`, col2 = `hsl(${(p.hue + 50) % 360}, 100%, 70%)`, wait = ms => new Promise(res => setTimeout(res, ms));
+            const put = (cls, x, y, txt = "") => { const e = gEl("div", "pk-fx " + cls, txt); e.style.left = x + "px"; e.style.top = y + "px"; e.style.setProperty("--c", col); e.style.setProperty("--c2", col2); field.append(e); return e; };
+            const gone = (e, anim) => anim.finished.catch(() => {}).then(() => e.remove());
+            const emo = k => p.emo[k % p.emo.length];
+            // the name, and charging up
+            const ban = put("pk-banner" + (p.ult ? " ult" : ""), fr.width / 2, fr.height * 0.42, `${emo(0)} ${p.name}!`);
+            gone(ban, ban.animate([{ transform: "translate(-50%,-50%) scale(0.2) rotate(-8deg)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.15) rotate(2deg)", opacity: 1, offset: 0.15 },
+                { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.75 }, { transform: "translate(-50%,-50%) scale(1.1)", opacity: 0 }], { duration: 1300, easing: "ease-out" }));
+            const ch = put("pk-charge", ax, ay);
+            gone(ch, ch.animate([{ transform: "translate(-50%,-50%) scale(0.2)", opacity: 0.2 }, { transform: `translate(-50%,-50%) scale(${1 + p.power * 0.35})`, opacity: 1, offset: 0.8 }, { transform: "translate(-50%,-50%) scale(0.6)", opacity: 0 }], { duration: 380, easing: "ease-in" }));
+            from.animate([{ transform: "translate(0,0)" }, { transform: "translate(-3px,1px)" }, { transform: "translate(3px,-1px)" }, { transform: `translate(${dir * 16}px, ${-dir * 6}px) scale(1.12)` }, { transform: "translate(0,0)" }], { duration: 520, easing: "ease-in-out" });
+            await wait(300);
+            if (!field.isConnected) return;
+            // the attack itself
+            const n = 2 + p.power * 2, fly = [];
+            if (p.kind === "beam") {
+                const len = Math.hypot(bx - ax, by - ay), ang = Math.atan2(by - ay, bx - ax);
+                const beam = put("pk-beam", ax, ay); beam.style.width = len + "px"; beam.style.height = (8 + p.power * 6) + "px"; beam.style.transform = `translateY(-50%) rotate(${ang}rad)`;
+                fly.push(gone(beam, beam.animate([{ clipPath: "inset(0 100% 0 0)", opacity: 1 }, { clipPath: "inset(0 0 0 0)", opacity: 1, offset: 0.4 }, { clipPath: "inset(0 0 0 0)", opacity: 0.9, offset: 0.75 }, { clipPath: "inset(0 0 0 100%)", opacity: 0 }], { duration: 560, easing: "ease-out" })));
+                for (let k = 0; k < n; k++) { const e = put("pk-shot", ax, ay, emo(k)); fly.push(gone(e, e.animate([{ transform: "translate(-50%,-50%) scale(0.5)", left: ax + "px", top: ay + "px" }, { transform: "translate(-50%,-50%) scale(1.2) rotate(360deg)", left: bx + "px", top: by + "px" }], { duration: 300, delay: k * 45, easing: "ease-in", fill: "backwards" }))); }
+            } else if (p.kind === "rain") {
+                for (let k = 0; k < n + 2; k++) { const x = bx + ((k * 37) % 90) - 45, e = put("pk-shot", x, -30, emo(k)); fly.push(gone(e, e.animate([{ transform: "translate(-50%,-50%) rotate(0)", top: "-30px", opacity: 1 }, { transform: "translate(-50%,-50%) rotate(200deg)", top: (by + ((k * 13) % 30) - 15) + "px", opacity: 1, offset: 0.85 }, { transform: "translate(-50%,-50%) scale(1.6)", top: (by + 5) + "px", opacity: 0 }], { duration: 480, delay: k * 55, easing: "ease-in", fill: "backwards" }))); }
+            } else if (p.kind === "spin") {
+                for (let k = 0; k < n + 2; k++) { const f0 = k / (n + 2) * Math.PI * 2, e = put("pk-shot", ax, ay, emo(k)), kf = [];
+                    for (let t = 0; t <= 6; t++) { const q = t / 6, rad = 46 * (1 - q) + 6, an = f0 + q * Math.PI * 3; kf.push({ left: (ax + (bx - ax) * q + Math.cos(an) * rad) + "px", top: (ay + (by - ay) * q + Math.sin(an) * rad) + "px", transform: `translate(-50%,-50%) scale(${0.7 + q * 0.6})` }); }
+                    fly.push(gone(e, e.animate(kf, { duration: 560, delay: k * 25, easing: "ease-in", fill: "backwards" }))); }
+            } else if (p.kind === "wave") {
+                for (let k = 0; k <= p.power; k++) { const e = put("pk-ring", ax, ay); fly.push(gone(e, e.animate([{ left: ax + "px", top: ay + "px", transform: "translate(-50%,-50%) scale(0.3)", opacity: 1 }, { left: bx + "px", top: by + "px", transform: "translate(-50%,-50%) scale(1.4)", opacity: 0.9 }], { duration: 460, delay: k * 110, easing: "ease-in", fill: "backwards" }))); }
+                for (let k = 0; k < n; k++) { const e = put("pk-shot", ax, ay, emo(k)); fly.push(gone(e, e.animate([{ left: ax + "px", top: ay + "px", transform: "translate(-50%,-50%)" }, { left: (ax + bx) / 2 + "px", top: (Math.min(ay, by) - 30 - (k % 3) * 14) + "px", transform: "translate(-50%,-50%) scale(1.1)" }, { left: bx + "px", top: by + "px", transform: "translate(-50%,-50%) scale(0.8)" }], { duration: 470, delay: k * 60, fill: "backwards" }))); }
+            } else {   // toss: thrown in an arc, spinning, one after another
+                for (let k = 0; k < n; k++) { const e = put("pk-shot", ax, ay, emo(k)), hi = 40 + (k % 3) * 22; fly.push(gone(e, e.animate([{ left: ax + "px", top: ay + "px", transform: "translate(-50%,-50%) scale(0.6) rotate(0)" }, { left: (ax + bx) / 2 + "px", top: (Math.min(ay, by) - hi) + "px", transform: "translate(-50%,-50%) scale(1.3) rotate(360deg)" }, { left: bx + "px", top: by + "px", transform: "translate(-50%,-50%) scale(1) rotate(720deg)" }], { duration: 430, delay: k * 70, easing: "ease-in", fill: "backwards" }))); }
+            }
+            await wait(p.kind === "beam" ? 260 : 400);
+            if (!field.isConnected) return;
+            // the hit
+            const boom = put("pk-boom", bx, by, p.ult ? "💥" : "💥");
+            gone(boom, boom.animate([{ transform: "translate(-50%,-50%) scale(0)", opacity: 1 }, { transform: `translate(-50%,-50%) scale(${1.6 + p.power * 0.3})`, opacity: 1, offset: 0.35 }, { transform: "translate(-50%,-50%) scale(2.4)", opacity: 0 }], { duration: 520, easing: "ease-out" }));
+            for (let k = 0; k < (p.ult ? 2 : 1); k++) { const ring = put("pk-ring hit", bx, by); gone(ring, ring.animate([{ transform: "translate(-50%,-50%) scale(0.2)", opacity: 1 }, { transform: `translate(-50%,-50%) scale(${2.2 + p.power * 0.6})`, opacity: 0 }], { duration: 560, delay: k * 140, easing: "ease-out", fill: "backwards" })); }
+            for (let k = 0; k < 6 + p.power * 2; k++) { const an = k / (6 + p.power * 2) * Math.PI * 2, d = 50 + p.power * 14, e = put("pk-spark2", bx, by, emo(k + 1));
+                gone(e, e.animate([{ transform: "translate(-50%,-50%) scale(0.4)", opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(an) * d}px), calc(-50% + ${Math.sin(an) * d}px)) scale(1) rotate(${k * 60}deg)`, opacity: 0 }], { duration: 600, easing: "cubic-bezier(.2,.8,.4,1)" })); }
+            if (p.ult) { const fl = put("pk-ultflash", 0, 0); gone(fl, fl.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: 420 })); }
+            const sh = 3 + p.power * 2;
+            field.animate([{ transform: "translate(0,0)" }, { transform: `translate(${-sh}px,${sh / 2}px)` }, { transform: `translate(${sh}px,${-sh / 2}px)` }, { transform: `translate(${-sh / 2}px,0)` }, { transform: "translate(0,0)" }], { duration: 320 });
+            to.animate([{ opacity: 1, filter: "none" }, { opacity: 0.2, filter: `drop-shadow(0 0 8px ${col})` }, { opacity: 1 }, { opacity: 0.2 }, { opacity: 1, filter: "none" }], { duration: 500 });
+            await Promise.race([Promise.all(fly), wait(500)]);
         }
         async function battleStart() {
             const token = ++battleToken, panel = document.getElementById("battle-panel");
@@ -6661,14 +6751,10 @@
             if (!alive()) return;
             const attack = async from => {   // the attacker leaps at the other one; a flash, the target blinks, the lead changes
                 const to = 1 - from;
-                await say(`${[A, B][from].name} תוקף!`, 250);
-                const dx = from ? -1 : 1, dy = from ? 1 : -1;
-                await side[from].fig.animate([{ transform: "translate(0,0) scale(1)" }, { transform: `translate(${dx * 30}px, ${dy * 10}px) scale(1.15)`, offset: 0.3 },
-                    { transform: `translate(${dx * 120}px, ${dy * 55}px) scale(1.1)`, offset: 0.55 }, { transform: "translate(0,0) scale(1)" }], { duration: 650, easing: "ease-in-out" }).finished.catch(() => {});
+                const p = punchOf([A, B][from], lvs[from]);
+                text.textContent = `${[A, B][from].name} תוקף!`;
+                await punchFx(field, side[from].fig, side[to].fig, p, from ? -1 : 1);   // 💥 its own special punch
                 if (!alive()) return;
-                const flash = gEl("div", "pk-flash"); field.append(flash); setTimeout(() => flash.remove(), 300);
-                side[to].fig.animate([{ opacity: 1 }, { opacity: 0.1 }, { opacity: 1 }, { opacity: 0.1 }, { opacity: 1 }], { duration: 500 });
-                avatarBurst(lvs[from] >= 6 ? ["🔥", "💥", "⭐"] : lvs[from] >= 3 ? ["⚡", "💥", "⭐"] : ["💥", "⭐", "💫"], 9, side[to].fig, true);
                 lead += from ? -1 : 1; showLead();
             };
             const end = async () => {
@@ -6691,7 +6777,7 @@
                     saveBattle();
                     side[0].hpEl.textContent = `💎${hp1}`; houseBadge();
                     if (after > before) { await battleEvolve(side[0], A, after, say); if (!alive()) return; lines[0] = `🌟 ${A.name} השתדרג לרמה ${after}!`; }
-                    lines.push(`🏆 +1 (${battleWins(A.id)})`, `💎 +${BATTLE_GEM_WIN} (${hp1})`, winCoin());
+                    lines.push(`🏆 +1 (${battleWins(A.id)})`, `💎 +${BATTLE_GEM_WIN} (${hp1})`, battlePotionWin(A.id), winCoin());
                     if (after === before && after < BATTLE_MAX) lines.push(`עוד ${BATTLE_STEP * after - battleWins(A.id)} ניצחונות לרמה ${after + 1}`);
                 } else {   // 🔵 lost: -1 🏆 (its level stays)
                     battleSave.lv[A.id] = battleLv(A.id);
@@ -7015,7 +7101,7 @@
                 const lvs = D.lvs = [battleLv(A.id), Math.max(1, Math.min(BATTLE_MAX, d[his + "Lv"] || 1))];
                 const field = gEl("div", "pk-field"); field.dir = "ltr";
                 const mk = (c, k) => {
-                    const spot = gEl("div", "pk-spot " + (k ? "foe" : "me")), fig = battleFig(c, lvs[k]);
+                    const spot = gEl("div", "pk-spot " + (k ? "foe" : "me")), fig = battleFig(c, lvs[k], "", !k);
                     if (k) wearFrom(fig.querySelector(".pk-pic"), d[his + "Wear"]);
                     spot.append(gEl("div", "pk-base"), fig);
                     const box = gEl("div", "pk-box " + (k ? "foe" : "me")), bar = gEl("div", "pk-bar"), fill = gEl("div", "pk-fill"), num = gEl("div", "pk-num");
@@ -7028,7 +7114,7 @@
                     return { spot, fig, fill, num, box, hpEl };
                 };
                 D.side = [mk(A, 0), mk(B, 1)];
-                D.field = field;
+                D.field = field; D.chars = [A, B];
                 panel.replaceChildren(field, D.text, D.q);
                 duelShowLead(D);
                 D.side[0].spot.animate([{ transform: "translateX(-140%)" }, { transform: "translateX(0)" }], { duration: 700, easing: "cubic-bezier(.2,.8,.3,1.2)" });
@@ -7312,13 +7398,9 @@
                 await wait(1300);
             } else {
                 D.text.textContent = res.ok ? `${D.names[from]} תוקף!` : `${D.names[by]} טעה – ${D.names[from]} תוקף!`;
-                const dx = from ? -1 : 1, dy = from ? 1 : -1, s = D.side;
-                await s[from].fig.animate([{ transform: "translate(0,0) scale(1)" }, { transform: `translate(${dx * 30}px, ${dy * 10}px) scale(1.15)`, offset: 0.3 },
-                    { transform: `translate(${dx * 120}px, ${dy * 55}px) scale(1.1)`, offset: 0.55 }, { transform: "translate(0,0) scale(1)" }], { duration: 650, easing: "ease-in-out" }).finished.catch(() => {});
+                const s = D.side;
+                await punchFx(D.field, s[from].fig, s[1 - from].fig, punchOf(D.chars[from], D.lvs[from], !from), from ? -1 : 1);   // 💥 its own special punch
                 if (duel !== D) return;
-                const flash = gEl("div", "pk-flash"); D.field.append(flash); setTimeout(() => flash.remove(), 300);
-                s[1 - from].fig.animate([{ opacity: 1 }, { opacity: 0.1 }, { opacity: 1 }, { opacity: 0.1 }, { opacity: 1 }], { duration: 500 });
-                avatarBurst(D.lvs[from] >= 6 ? ["🔥", "💥", "⭐"] : D.lvs[from] >= 3 ? ["⚡", "💥", "⭐"] : ["💥", "⭐", "💫"], 9, s[1 - from].fig, true);
                 D.lead = my === "a" ? d.lead : -d.lead; duelShowLead(D);
             }
             if (duel !== D) return;
