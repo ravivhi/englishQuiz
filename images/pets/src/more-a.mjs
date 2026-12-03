@@ -287,7 +287,7 @@ function head(d, id, sp, G, face) {
 
   // --- behind the head ---
   if (sp.marks === 'mane') {
-    const n = adult ? 16 : 12, R = adult ? 1.3 : 1.06, r = hrx * (adult ? 0.44 : 0.32);
+    const n = adult ? 16 : 12, R = adult ? 1.16 : 1.0, r = hrx * (adult ? 0.4 : 0.3);
     const mc = c(sp.mane);
     for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2; d.add(shape(d, 'circle', { cx: CX + Math.cos(t) * hrx * R, cy: hy + hry * 0.1 + Math.sin(t) * hry * R, r }, mc, { grad: { cx: 0.5, cy: 0.4 } })); }
     d.add(flat('ellipse', { cx: CX, cy: hy + hry * 0.1, rx: hrx * R, ry: hry * R, fill: d.rg(mc) }));
@@ -611,8 +611,8 @@ export function evolve(id, stage) {
 
   // ---- proportions ----
   const P = adult
-    ? { H: 57, hy: 84, y0: 138, sw: 76, yw: 240, ww: 46, yh: 266, hw: 54, ybot: 290, arm: 30, leg: 44, footX: 62, hipX: 32 }
-    : { H: 62, hy: 98, y0: 160, sw: 43, yw: 230, ww: 35, yh: 270, hw: 43, ybot: 290, arm: 25, leg: 33, footX: 30, hipX: 21 };
+    ? { H: 66, hy: 82, y0: 138, sw: 76, yw: 240, ww: 46, yh: 266, hw: 54, ybot: 290, arm: 30, leg: 44, footX: 62, hipX: 32 }
+    : { H: 74, hy: 96, y0: 160, sw: 48, yw: 230, ww: 40, yh: 270, hw: 47, ybot: 290, arm: 29, leg: 38, footX: 32, hipX: 23 };
   if (bird) Object.assign(P, adult ? { yw: 260, ww: 60, yh: 300, hw: 66, ybot: 336, hipX: 30, footX: 44 } : { yw: 245, ww: 44, yh: 300, hw: 48, ybot: 336, hipX: 20, footX: 26, sw: 44 });
   if (whale) Object.assign(P, adult ? { ww: 60, hw: 52 } : { ww: 42, hw: 36 });
   if (id === 'hamster' || id === 'pig' || id === 'panda' || id === 'koala') Object.assign(P, adult ? {} : { ww: 38, hw: 44 });
@@ -623,7 +623,7 @@ export function evolve(id, stage) {
   if (sp.headK) { hrx *= sp.headK[0]; hry *= sp.headK[1]; }
   if (sp.headUp) hy -= sp.headUp * (adult ? 1.1 : 1);
   if (sp.P) Object.assign(P, adult ? sp.P.adult || {} : sp.P.young || {});
-  const G = { stage, H: P.H, hy, hrx, hry, c, es: adult ? 0.95 : 1.02 };
+  const G = { stage, H: P.H, hy, hrx, hry, c, es: adult ? 1.2 : 1.3 };
   const { y0, sw, yw, ww, yh, hw, ybot } = P;
   const X = { d, id, sp, G, c, stage, adult, baby: false, Y, Gx, P, ground, hy, hrx, hry, main, belly, limbs, ...P, hy };
   const hk = (layer, more = {}) => { const fn = HOOKS[id] && HOOKS[id][layer]; if (fn) fn({ ...X, ...more }); };
@@ -1943,7 +1943,7 @@ function drawHead(X) {
   const hc = d.clip(`<path d="${hp}"/>`);
   X.inHead = (s) => d.add(`<g clip-path="${hc}">${s}</g>`);
   // eyes
-  const es = baby ? 1.12 : adult ? 0.92 : 1.0;
+  const es = baby ? 1.12 : adult ? 1.1 : 1.2;
   const E = { ey: hy + hry * 0.14, ex: hrx * 0.4, erx: H * 0.16 * es, ery: H * 0.2 * es };
   X.E = E;
   ch.faceUnder?.(X);
@@ -2050,8 +2050,8 @@ function drawBaby(id) {
 function drawStanding(id, stage) {
   const X = ctx(id, stage); const { d, ch, c, adult, S } = X;
   const P = adult
-    ? { H: 57, hy: 84, y0: 138, sw: 74, yw: 236, ww: 48, yh: 262, hw: 54, ybot: 286, arm: 29, leg: 38, footX: 50, hipX: 28 }
-    : { H: 62, hy: 98, y0: 160, sw: 42, yw: 228, ww: 33, yh: 266, hw: 40, ybot: 286, arm: 21, leg: 27, footX: 26, hipX: 19 };
+    ? { H: 63, hy: 83, y0: 138, sw: 74, yw: 236, ww: 48, yh: 262, hw: 54, ybot: 286, arm: 29, leg: 38, footX: 50, hipX: 28 }
+    : { H: 70, hy: 97, y0: 160, sw: 42, yw: 228, ww: 33, yh: 266, hw: 40, ybot: 286, arm: 21, leg: 27, footX: 26, hipX: 19 };
   if (ch.P && ch.P[stage]) Object.assign(P, ch.P[stage]); // per-character build (more-a addition)
   const ground = 380;
   Object.assign(X, P, { ground, hrx: P.H * 1.02, hry: P.H * 0.98 });

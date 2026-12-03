@@ -316,7 +316,7 @@ function drawHead(X) {
   const hc = d.clip(`<path d="${hp}"/>`);
   X.inHead = (s) => d.add(`<g clip-path="${hc}">${s}</g>`);
   // eyes
-  const es = baby ? 1.12 : adult ? 0.92 : 1.0;
+  const es = baby ? 1.12 : adult ? 1.1 : 1.2;
   const E = { ey: hy + hry * 0.14, ex: hrx * 0.4, erx: H * 0.16 * es, ery: H * 0.2 * es };
   X.E = E;
   ch.faceUnder?.(X);
@@ -423,8 +423,8 @@ function drawBaby(id) {
 function drawStanding(id, stage) {
   const X = ctx(id, stage); const { d, ch, c, adult, S } = X;
   const P = adult
-    ? { H: 57, hy: 84, y0: 138, sw: 74, yw: 236, ww: 48, yh: 262, hw: 54, ybot: 286, arm: 29, leg: 38, footX: 50, hipX: 28 }
-    : { H: 62, hy: 98, y0: 160, sw: 42, yw: 228, ww: 33, yh: 266, hw: 40, ybot: 286, arm: 21, leg: 27, footX: 26, hipX: 19 };
+    ? { H: 63, hy: 83, y0: 138, sw: 74, yw: 236, ww: 48, yh: 262, hw: 54, ybot: 286, arm: 29, leg: 38, footX: 50, hipX: 28 }
+    : { H: 70, hy: 97, y0: 160, sw: 42, yw: 228, ww: 33, yh: 266, hw: 40, ybot: 286, arm: 21, leg: 27, footX: 26, hipX: 19 };
   const ground = 380;
   Object.assign(X, P, { ground, hrx: P.H * 1.02, hry: P.H * 0.98 });
   X.face = adult ? { eyes: 'brave', brows: true, mouth: 'grin', ...(S.face || {}) } : { eyes: 'normal', mouth: 'grin', ...(S.face || {}) };

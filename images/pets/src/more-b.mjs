@@ -780,8 +780,8 @@ export function figure(id, stage) {
   const bird = sp.body === 'bird', fish = sp.body === 'fish', snow = sp.body === 'snow', ghost = sp.body === 'ghost';
   const ground = 380;
   const P = adult
-    ? { H: 57, hy: 84, y0: 138, sw: 76, yw: 240, ww: 46, yh: 266, hw: 54, ybot: 290, arm: 30, leg: 44, footX: 62, hipX: 32 }
-    : { H: 62, hy: 98, y0: 160, sw: 43, yw: 230, ww: 35, yh: 270, hw: 43, ybot: 290, arm: 25, leg: 33, footX: 30, hipX: 21 };
+    ? { H: 66, hy: 82, y0: 138, sw: 76, yw: 240, ww: 46, yh: 266, hw: 54, ybot: 290, arm: 30, leg: 44, footX: 62, hipX: 32 }
+    : { H: 74, hy: 96, y0: 160, sw: 48, yw: 230, ww: 40, yh: 270, hw: 47, ybot: 290, arm: 29, leg: 38, footX: 32, hipX: 23 };
   if (bird) Object.assign(P, adult ? { yw: 260, ww: 60, yh: 300, hw: 66, ybot: 336, hipX: 30, footX: 44 } : { yw: 245, ww: 44, yh: 300, hw: 48, ybot: 336, hipX: 20, footX: 26, sw: 44 });
   if (bird && sp.longLegs) Object.assign(P, adult ? { yw: 230, yh: 260, ybot: 286 } : { yw: 222, yh: 255, ybot: 280 });
   if (fish) Object.assign(P, adult ? { ww: 60, hw: 52 } : { ww: 42, hw: 36 });
@@ -792,7 +792,7 @@ export function figure(id, stage) {
   if (sp.head === 'alien') { hrx *= 1.1; hry *= 1.02; }
   if (sp.neck === 'swan') { hrx *= 0.92; hry *= 0.92; hy -= adult ? 30 : 40; } else if (sp.neck) { hrx *= 0.88; hry *= 0.88; hy -= adult ? 46 : 52; }
   const { y0, sw, yw, ww, yh, hw, ybot } = P;
-  const X = { d, c, sp, id, baby: false, adult, hy, hrx, hry, es: adult ? 0.95 : 1.02, top: y0, bot: ybot, w: Math.max(sw, hw), ground, ay: y0 + 36, neckBot: y0 + 10, neckY: y0 - 2, neckW: sw * 0.8, noAntenna: !adult && Y.acc === 'phones' };
+  const X = { d, c, sp, id, baby: false, adult, hy, hrx, hry, es: adult ? 1.2 : 1.3, top: y0, bot: ybot, w: Math.max(sw, hw), ground, ay: y0 + 36, neckBot: y0 + 10, neckY: y0 - 2, neckW: sw * 0.8, noAntenna: !adult && Y.acc === 'phones' };
 
   d.add(shadow(CX, ground + 2, adult ? 120 : 75, adult ? 14 : 10));
   // cape
