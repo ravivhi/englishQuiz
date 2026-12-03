@@ -5076,8 +5076,7 @@
         }
         // 🥚 a character whose pet hatched is drawn as its pet, at the stage it reached (🐣 / 😎 / 💪) - in the worlds and the upgrades store
         const petStageOf = id => { const p = pets[id]; return p && typeof p.stage === "number" ? p.stage : -1; };
-        function putPetPic(el, a) {
-            const st = petStageOf(a.id);
+        function putPetPic(el, a, st = petStageOf(a.id)) {   // (st: a stage given - a friend's pet in a battle together)
             if (st < 0) return putPic(el, a);
             el.textContent = "";
             const i = new Image(); i.src = `images/pets/${PET_KINDS[st]}-${a.id}.png`; i.alt = ""; i.draggable = false; i.className = "pet-pic st" + st;
@@ -6628,9 +6627,9 @@
             10: ["#f6e05e", "rgba(255,255,255,0.9)", "rgba(246,224,94,0.6)"] };
         // a fighter's look: from level 2 bigger with a glow and an aura; ⚡ from 3, 💪 from 4, 🔥 from 6, ✨ circling from 7,
         // 👑 from 8, and at level 10 a rainbow aura and a 🌟
-        function battleFig(c, lv, cls = "", mine = true) {   // (mine: false for a friend's character - not drawn as your pet)
+        function battleFig(c, lv, cls = "", pet = true) {   // pet: true = yours (as your pet grew); a friend's: its stage (-1: not a pet)
             const f = gEl("div", `pk-fig lv${lv} ${lv > 1 ? "up" : ""} ${cls}`), pic = gEl("span", "pk-pic");
-            (mine ? putPetPic : putPic)(pic, c); wearGear(pic, c.id);
+            putPetPic(pic, c, pet === true ? petStageOf(c.id) : typeof pet === "number" ? pet : -1); wearGear(pic, c.id);
             f.append(gEl("span", "pk-aura"), pic);
             if (lv > 1) {
                 const [glow, aura, aura2] = BATTLE_LOOK[lv];
@@ -6652,8 +6651,8 @@
         const PUNCH_OWN = { messi: ["toss", "בעיטת הגול של מסי", ["⚽", "🏆"]], dragon: ["beam", "נשיפת האש של הדרקון", ["🔥", "💥"]], unicorn: ["beam", "קרן הקשת של החד־קרן", ["🌈", "✨"]],
             robot: ["beam", "לייזר הרובוט", ["⚡", "🔩"]], snowman: ["rain", "סופת השלג של איש השלג", ["❄️", "☃️"]], octopus: ["wave", "גל הדיו של התמנון", ["🫧", "🌊"]], bee: ["spin", "נחיל הדבורה", ["🐝", "🍯"]] };
         const PET_PUNCH = [["toss", "אגרוף קטן של"], ["spin", "סופת"], ["beam", "מתקפת־העל של"]];
-        function punchOf(c, lv, mine = true) {
-            const fx = (AVATAR_FX[c.id] || {}).fx || ["💥", "⭐"], st = mine ? petStageOf(c.id) : -1;
+        function punchOf(c, lv, pet = true) {   // (pet: as in battleFig)
+            const fx = (AVATAR_FX[c.id] || {}).fx || ["💥", "⭐"], st = pet === true ? petStageOf(c.id) : typeof pet === "number" ? pet : -1;
             const hue = [...c.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 3600, 7) % 360;
             const own = PUNCH_OWN[c.id], emo = own ? own[2] : fx.filter(e => e !== "💤");
             if (st >= 0) return { kind: PET_PUNCH[st][0], name: `${PET_PUNCH[st][1]} ${c.name}`, emo, hue, power: st + 1 + (lv >= 6 ? 1 : 0), ult: st === 2, stage: st };
@@ -6872,7 +6871,7 @@
         const duelGame = id => DUEL_GAMES.find(g => g.id === id) || DUEL_GAMES[0];
         var duel = null, duelChar = null, duelJoin = null, duelMsg = "", duelFriend = null, duelListTimer = 0;   // (var: leaving a page can ask before this line has run)
         const duelSeen = new Set();   // invitations already shown
-        const duelMine = () => SHOP_AVATARS.filter(a => shop.owned.includes(a.id));
+        const duelMine = () => SHOP_AVATARS.filter(a => shop.owned.includes(a.id) || petStageOf(a.id) >= 0);   // (the same ones as in the worlds and the battles)
         function duelMyChar() {
             const mine = duelMine();
             if (!mine.some(a => a.id === duelChar)) duelChar = mine.some(a => a.id === shop.avatar) ? shop.avatar : mine[0]?.id || null;
@@ -6978,7 +6977,7 @@
                 for (const a of duelMine()) {
                     const b = gEl("button", "gr-char" + (a.id === c.id ? " on" : "")), p = gEl("span", "pic");
                     b.type = "button"; b.dataset.id = a.id; b.setAttribute("aria-label", a.name);
-                    putPic(p, a); wearGear(p, a.id); b.append(p);
+                    putPetPic(p, a); wearGear(p, a.id); b.append(p);
                     b.onclick = () => { duelChar = a.id; duelGames(); };   // (the ⚔️ button: can this one fight - does it have 💎?)
                     chars.append(b);
                 }
@@ -6999,7 +6998,7 @@
             const panel = document.getElementById("duel-panel"), secs = gEl("div", "dl-wait"), cancel = gEl("button", "action-btn", "✖️ ביטול");
             cancel.type = "button"; cancel.id = "duel-cancel"; cancel.onclick = () => duelMenu();
             const fig = gEl("div", "dl-big");
-            if (c) { const pic = gEl("span", "pk-pic"); putPic(pic, c); wearGear(pic, c.id); fig.append(pic); } else fig.textContent = g.pic;
+            if (c) { const pic = gEl("span", "pk-pic"); putPetPic(pic, c); wearGear(pic, c.id); fig.append(pic); } else fig.textContent = g.pic;
             panel.replaceChildren(fig, gEl("div", "dl-wait", again ? `🔁 הזמנה למשחק חוזר נשלחה ל${p.name}` : `📨 הזמנה ל${g.name} נשלחה ל${p.name}`), secs, cancel);
             updateBackTrap();
             const t0 = Date.now(), tick = () => {
@@ -7010,8 +7009,8 @@
                 D.timers.push(setTimeout(tick, 1000));
             };
             tick();
-            const data = { game, aName: playerName, bName: p.name, again, src: gameSrc === "picture" ? "picture" : "level", aGems: duelGems() };
-            if (c) Object.assign(data, { aAv: c.id, aLv: battleLv(c.id), aWear: battleSave.wear[c.id] || {} });
+            const data = { game, aName: playerName, bName: p.name, again, src: gameSrc === "picture" && pictureWords().filter(g.ok).length >= 4 ? "picture" : "level", aGems: duelGems() };
+            if (c) Object.assign(data, { aAv: c.id, aLv: battleLv(c.id), aWear: battleSave.wear[c.id] || {}, aPet: petStageOf(c.id) });
             try { D.id = await cloud.duelInvite(p.uid, data); }
             catch (e) { if (duel === D) { duelMsg = "אין חיבור לאינטרנט, נסו שוב אחר כך"; duel = null; duelMenu(); } return; }
             if (duel !== D) { cloud.duelDelete(D.id).catch(() => {}); return; }
@@ -7064,7 +7063,7 @@
                 for (const a of duelMine().filter(a => battleGems(a.id) > 0)) {   // (only one with 💎 can fight)
                     const b = gEl("button", "gr-char" + (a.id === c.id ? " on" : "")), p = gEl("span", "pic");
                     b.type = "button"; b.dataset.id = a.id; b.setAttribute("aria-label", a.name);
-                    putPic(p, a); wearGear(p, a.id); b.append(p);
+                    putPetPic(p, a); wearGear(p, a.id); b.append(p);
                     b.onclick = () => { duelChar = a.id; name.textContent = `⚔️ הדמות שלך: ${a.name}`; chars.querySelectorAll(".gr-char").forEach(x => x.classList.toggle("on", x === b)); };
                     chars.append(b);
                 }
@@ -7085,7 +7084,7 @@
             }
             document.querySelectorAll("[data-duel-ask]").forEach(bg => { bg.dataset.gone = "1"; bg.querySelector("[data-cancel]").click(); });
             const mine = { state: "play", bName: playerName || v.bName, bGems: duelGems() };
-            if (battle) { const c = duelMyChar(); Object.assign(mine, { bAv: c.id, bLv: battleLv(c.id), bWear: battleSave.wear[c.id] || {} }); }
+            if (battle) { const c = duelMyChar(); Object.assign(mine, { bAv: c.id, bLv: battleLv(c.id), bWear: battleSave.wear[c.id] || {}, bPet: petStageOf(c.id) }); }
             try { await cloud.duelSet(v.id, mine); } catch (e) { return; }
             leaveToMenu();
             duelJoin = { id: v.id, data: { ...v, ...mine } };
@@ -7109,11 +7108,11 @@
             D.text = gEl("div", "pk-text"); D.q = gEl("div", "bt-q");
             if (battle) {
                 const A = SHOP_AVATARS.find(a => a.id === d[my + "Av"]) || duelMyChar(), B = SHOP_AVATARS.find(a => a.id === d[his + "Av"]) || SHOP_AVATARS[0];
-                D.A = A;
+                D.A = A; D.hisPet = typeof d[his + "Pet"] === "number" ? d[his + "Pet"] : -1;   // (the friend's pet: as it grew on their phone)
                 const lvs = D.lvs = [battleLv(A.id), Math.max(1, Math.min(BATTLE_MAX, d[his + "Lv"] || 1))];
                 const field = gEl("div", "pk-field"); field.dir = "ltr";
                 const mk = (c, k) => {
-                    const spot = gEl("div", "pk-spot " + (k ? "foe" : "me")), fig = battleFig(c, lvs[k], "", !k);
+                    const spot = gEl("div", "pk-spot " + (k ? "foe" : "me")), fig = battleFig(c, lvs[k], "", k ? D.hisPet : true);
                     if (k) wearFrom(fig.querySelector(".pk-pic"), d[his + "Wear"]);
                     spot.append(gEl("div", "pk-base"), fig);
                     const box = gEl("div", "pk-box " + (k ? "foe" : "me")), bar = gEl("div", "pk-bar"), fill = gEl("div", "pk-fill"), num = gEl("div", "pk-num");
@@ -7162,7 +7161,7 @@
             const g = duelGame(D.game), seen = new Set(), pool = [];
             const add = ws => { for (const w of ws) { const k = w.en.toLowerCase(); if (!w.he || seen.has(k) || !g.ok(w)) continue; seen.add(k); pool.push(w); } };
             if (d.src === "picture") add(pictureWords());   // 📷 the words from my photo (only them)
-            else {
+            if (pool.length < 4) {   // (no photo, or too few words in it: the levels' words)
                 try { add(await loadLevel(battle ? Math.min(D.lvs[0], D.lvs[1], LEVEL_COUNT) : await gameLevel())); } catch (e) {}
                 for (let l = 1; pool.length < 8 && l <= LEVEL_COUNT; l++) try { add(await loadLevel(l)); } catch (e) {}   // (too few: words from the first levels too)
             }
@@ -7411,7 +7410,7 @@
             } else {
                 D.text.textContent = res.ok ? `${D.names[from]} תוקף!` : `${D.names[by]} טעה – ${D.names[from]} תוקף!`;
                 const s = D.side;
-                await punchFx(D.field, s[from].fig, s[1 - from].fig, punchOf(D.chars[from], D.lvs[from], !from), from ? -1 : 1);   // 💥 its own special punch
+                await punchFx(D.field, s[from].fig, s[1 - from].fig, punchOf(D.chars[from], D.lvs[from], from ? D.hisPet : true), from ? -1 : 1);   // 💥 its own special punch
                 if (duel !== D) return;
                 D.lead = my === "a" ? d.lead : -d.lead; duelShowLead(D);
             }
@@ -7872,7 +7871,7 @@
             // earned = all the points ever earned (the 🏆 list is by these); topics = how many topics are green.
             // What is left to spend is not kept in the cloud (an entry saved before has it removed)
             // purple = how many topics are purple (passed twice); avatar = the chosen character's id ("" for none)
-            apps: { ...apps, [APP]: { points: deleteField(), earned: Math.max(0, Math.floor(earnedTotal) || 0), topics: topicsDone(), purple: purpleDone(), avatar: String(shop.avatar || ""), updatedAt: serverTimestamp() } }
+            apps: { ...apps, [APP]: { points: deleteField(), earned: Math.max(0, Math.floor(earnedTotal) || 0), topics: topicsDone(), purple: purpleDone(), avatar: String(shop.avatar || ""), away: false, updatedAt: serverTimestamp() } }
         }, { merge: true });
         // takes the name: "ok", "taken" (another player has it) or "offline" (try again later)
         async function claim(name) {
@@ -7931,7 +7930,7 @@
                 const same = out.findIndex(p => p.uid && p.uid === x.uid);   // (two entries of one player: the newer one)
                 if (same >= 0) { if (out[same].at >= at) return; out.splice(same, 1); }
                 seen.add(d.id);
-                out.push({ name: x.name, uid: x.uid || "", at, online: Date.now() - at < ONLINE_MS, points: a.earned || 0, topics: a.topics || 0, purple: a.purple || 0, avatar: typeof a.avatar === "string" ? a.avatar : "" });
+                out.push({ name: x.name, uid: x.uid || "", at, online: Date.now() - at < ONLINE_MS && !a.away, points: a.earned || 0, topics: a.topics || 0, purple: a.purple || 0, avatar: typeof a.avatar === "string" ? a.avatar : "" });
             };
             const byUid = [...new Set(uids.filter(Boolean))];
             for (let i = 0; i < byUid.length; i += 10)
@@ -7944,7 +7943,15 @@
         }
         // 🟢 "playing now": while the app is on the screen it saves every 30 seconds (and when it comes back to the screen)
         setInterval(() => { if (document.visibilityState === "visible") sync(); }, 30000);
-        document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync(); });
+        document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync(); else goneAway(); });
+        // 🔴 left the app (closed, or another app on the screen): marked away right away, so friends see it within seconds
+        function goneAway() {
+            const name = claimed(), u = auth.currentUser;
+            if (!name || !u || name !== playerName) return;
+            clearTimeout(timer);
+            setDoc(ref(name), { name, uid: u.uid, apps: { [APP]: { away: true } } }, { merge: true }).catch(() => {});
+        }
+        addEventListener("pagehide", goneAway);
         // ⚔️👫 live duels (see duelMenu): one entry per duel in "duels"; only its two players ("a" invites "b", by their
         // sign-in ids) can see or change it. It is removed once nobody needs it: the game is over, or the invitation was
         // cancelled, not answered or turned down.

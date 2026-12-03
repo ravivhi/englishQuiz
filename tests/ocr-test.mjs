@@ -3442,6 +3442,7 @@ async function testDuel() {
   await p2.click('#duel-ask .gr-char[data-id="dog"]');
   pk = await pick();
   check(pk.on === 'dog' && pk.name.includes('כלב'), `a tap chooses another one (${pk.name})`);
+  await p2.evaluate(() => { pets.dog = { stage: 2, fed: 0, played: 0 }; });   // (the friend's dog grew all the way: their friend sees it grown)
   await p2.click('#duel-ask [data-ok]');
   const inArena = (page, sel = '.pk-field') => until(page, sel => document.querySelector('#duel-panel ' + sel) && getComputedStyle(document.getElementById('house-screen')).display !== 'none', sel);
   check(await inArena(p1) && await inArena(p2), 'a yes: both phones go to the arena (the friend from the home screen)');
@@ -3450,7 +3451,9 @@ async function testDuel() {
   const g0 = await p1.evaluate(() => grandTotal), gm0 = await p1.evaluate(() => battleGems('dog'));
   await p1.evaluate(() => { battleSave.wands.dog = 1; });   // (a potion, to try it in a battle with a friend)
   let id = Object.keys(store).find(k => store[k].state === 'play');
-  check(store[id].bAv === 'dog' && await p2.evaluate(() => duel.A.id) === 'dog', 'the character chosen in the invitation is the one that fights');
+check(store[id].bAv === 'dog' && await p2.evaluate(() => duel.A.id) === 'dog', 'the character chosen in the invitation is the one that fights');
+  const grown = await p1.evaluate(() => document.querySelector('#duel-panel .pk-spot.foe .pk-pic img.pet-pic.st2')?.getAttribute('src'));
+  check(store[id].bPet === 2 && grown === 'images/pets/adult-dog.png', `the friend sees your pet as it grew (stage ${store[id].bPet}: ${grown})`);
   check((await p1.$eval('#duel-stake', e => e.textContent)).includes('💎') && (await p1.$eval('#duel-panel', e => e.textContent)).length > 0, 'both have 💎: the game is on a 💎');
   const round = n => Promise.all(pages.map(pg => until(pg, n => window.duel && duel.round2 >= n && document.querySelectorAll('#duel-panel .pk-move').length >= 2, n, 9000)));
   const click = (pg, t) => pg.evaluate(t => [...document.querySelectorAll('#duel-panel .pk-move')].find(b => b.textContent === t).click(), t);
@@ -3540,7 +3543,11 @@ async function testDuel() {
   check(await until(p1, () => document.querySelector('#duel-result') && document.querySelector('#duel-result').textContent.includes('יצא מהמשחק'), null, 8000), 'the friend left: you win');
   check(await until(p2, () => document.querySelector('#duel-games'), null, 3000), 'the one who left is back at the games (with the same friend)');
   // 🔁 a rematch only one asks for: the friend is asked
+  const keepW = await p1.evaluate(() => { const w = localStorage.getItem('englishquiz-words'), g = gameSrc; localStorage.removeItem('englishquiz-words'); gameSrc = 'picture'; return [w, g]; });   // (📷 photo words chosen on the games page, but none there)
   await p1.click('#duel-rematch');
+  const reSrc = Object.values(store).find(d => d.state === 'invite')?.src;
+  await p1.evaluate(([w, g]) => { if (w != null) localStorage.setItem('englishquiz-words', w); gameSrc = g; }, keepW);
+  check(reSrc === 'level', `a rematch never asks for photo words when there are too few: the levels' words (src: ${reSrc})`);
   check((await p1.$eval('#duel-panel', e => e.textContent)).includes('משחק חוזר'), 'a rematch: an invitation to the same game is sent');
   check(await until(p2, () => document.querySelector('#duel-ask') && document.querySelector('#duel-ask').textContent.includes('נועה רוצה משחק חוזר')), 'the friend is asked: a rematch');
   await p2.click('#duel-ask [data-cancel]');
