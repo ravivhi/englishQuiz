@@ -4812,6 +4812,8 @@
             { id: "fire", name: "אש", price: 550, bg: "linear-gradient(0deg, #b21f1f, #f12711, #f5af19)" },
             { id: "gold", name: "זהב", price: 900, bg: "linear-gradient(135deg, #8a6e2f, #d4af37, #f9e79f, #b8860b)" },
             { id: "galaxy", name: "גלקסיה", price: 1200, bg: "radial-gradient(circle at 70% 30%, #ff6ec4 0%, #7873f5 25%, #1e1b4b 60%, #000 100%)" },
+            // 📷 my own picture as the background (picked from the phone's pictures; kept on this device only, in englishquiz-bg-photo)
+            { id: "photo", name: "התמונה שלי", price: 400, icon: "📷", bg: "linear-gradient(135deg, #334155, #94a3b8)", photo: true },
             // 🖼️ picture backgrounds: a scene drawn on the device (see drawScene). big: [emoji, x, y, size, turn]
             // (x, y = where its middle is, as parts of the screen; size = part of the screen's short side; "capy" = the capybara drawing)
             { id: "winter", name: "חורף", price: 600, icon: "⛄", bg: "linear-gradient(180deg, #bfdbfe, #eff6ff)", scene: {
@@ -5117,9 +5119,12 @@
             avatarSkyId = undefined; showAvatarSky(a);   // (drawn again: its pet look may have changed)
             showWands();
             document.body.style.setProperty("--bg", t.bg);   // (a picture background starts as its colors, the picture comes a moment later)
-            document.body.classList.toggle("pic-theme", !!t.scene);
+            const ph = t.photo && bgPhoto();
+            document.body.classList.toggle("pic-theme", !!(t.scene || ph));
             document.body.classList.toggle("see-bg", t.id !== "purple");
             if (t.scene) paintScene(t);
+            else sceneKey = "";   // (a scene still being drawn is not put on)
+            if (ph) document.body.style.setProperty("--bg", `url(${ph}) center / cover no-repeat, ${t.bg}`);
             const meta = document.querySelector('meta[name="theme-color"]');
             if (meta) meta.setAttribute("content", t.bg.match(/#[0-9a-f]{6}/i)[0]);
         }
@@ -7610,13 +7615,14 @@
                     if (kind === "avatar") { pic.className = "shop-pic"; putPic(pic, it); }
                     else {
                         pic.className = "shop-swatch"; pic.style.background = it.bg;
-                        if (it.icon) { pic.classList.add("pic"); if (SCENE_IMGS[it.icon]) putPic(pic, { img: SCENE_IMGS[it.icon]() }); else pic.textContent = it.icon; }
+                        if (it.photo && bgPhoto()) pic.style.background = `url(${bgPhoto()}) center / cover`;
+                        else if (it.icon) { pic.classList.add("pic"); if (SCENE_IMGS[it.icon]) putPic(pic, { img: SCENE_IMGS[it.icon]() }); else pic.textContent = it.icon; }
                     }
                     const name = document.createElement("div");
                     name.className = "shop-name"; name.textContent = it.name;
                     const price = document.createElement("div");
                     price.className = "shop-price";
-                    price.textContent = active ? "✔ בשימוש" : owned ? "שלי – לבחירה" : shopConfirm === it.id ? "✋ החזיקו לקנייה" : `🪙 ${it.price}`;
+                    price.textContent = active && it.photo ? "📷 להחלפה" : active ? "✔ בשימוש" : owned ? "שלי – לבחירה" : shopConfirm === it.id ? "✋ החזיקו לקנייה" : `🪙 ${it.price}`;
                     b.append(pic, name, price);
                     b.onclick = () => shopTap(it, kind);
                     if (shopConfirm === it.id) holdToBuy(b, it, kind);
@@ -7626,6 +7632,34 @@
             fill("shop-avatars", SHOP_AVATARS, "avatar");
             fill("shop-themes", SHOP_THEMES, "theme");
         }
+
+        // ---- 📷 my picture as the background: picked from the phone, made smaller (a JPEG up to 1600 px) and kept on this device
+        function bgPhoto() { try { return localStorage.getItem("englishquiz-bg-photo") || ""; } catch (e) { return ""; } }   // (hoisted: applyShop runs early)
+        const bgPhotoInput = Object.assign(document.createElement("input"), { type: "file", accept: "image/*", id: "bg-photo-input" });
+        bgPhotoInput.style.display = "none";
+        document.body.append(bgPhotoInput);
+        const pickBgPhoto = () => { bgPhotoInput.value = ""; bgPhotoInput.click(); };
+        bgPhotoInput.addEventListener("change", async () => {
+            const f = bgPhotoInput.files && bgPhotoInput.files[0], msg = document.getElementById("shop-msg");
+            if (!f) return;
+            msg.style.color = "#2f855a"; msg.textContent = "📷 מכינים את התמונה...";
+            try {
+                const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
+                let saved = false;
+                for (const [max, q] of [[1600, 0.82], [1100, 0.72], [800, 0.6]]) {   // (smaller if there's no room)
+                    const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), cv = document.createElement("canvas");
+                    cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+                    cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+                    try { localStorage.setItem("englishquiz-bg-photo", cv.toDataURL("image/jpeg", q)); saved = true; break; } catch (e) {}
+                }
+                if (bmp.close) bmp.close();
+                if (!saved) throw new Error("no room");
+                shop.theme = "photo"; saveShop(); applyShop(); renderShop();
+                msg.style.color = "#2f855a"; msg.textContent = "🎉 התמונה שלכם ברקע! לחצו עליה שוב כדי להחליף";
+            } catch (e) {
+                msg.style.color = "#c05621"; msg.textContent = "😕 לא הצלחנו לפתוח את התמונה – נסו תמונה אחרת";
+            }
+        });
 
         function shopTap(it, kind) {
             if (heldId === it.id && Date.now() - heldAt < 800) return;   // the click that ends a finished hold (it lands on the just-bought item)
@@ -7637,8 +7671,11 @@
             const look = tryOn ? "👀 ככה זה נראה! " : "";
             if (shop.owned.includes(it.id)) {   // already mine: switch to it (tapping the character in use takes it off)
                 shopConfirm = null;
+                const again = shop.theme === it.id;
                 use(); saveShop(); applyShop();
                 msg.textContent = "";
+                if (it.photo && (again || !bgPhoto())) pickBgPhoto();   // 📷 in use (or no picture yet): pick a picture
+                else if (it.photo) { msg.style.color = "#2f855a"; msg.textContent = "📷 לחצו שוב כדי להחליף תמונה"; }
             } else if (grandTotal < it.price) {
                 shopConfirm = null;
                 msg.style.color = "#c05621";
@@ -7691,9 +7728,10 @@
             if (kind === "avatar") shop.avatar = it.id; else shop.theme = it.id;   // bought = in use
             saveShop(); applyShop(); showGrandTotal();
             msg.style.color = "#2f855a";
-            msg.textContent = `🎉 קניתם ${it.name}!`;
+            msg.textContent = it.photo ? "🎉 קניתם! עכשיו בוחרים תמונה 📷" : `🎉 קניתם ${it.name}!`;
             playUnlockSound();
             renderShop();
+            if (it.photo) pickBgPhoto();   // (right away: pick the picture)
         }
         applyShop();
 
