@@ -1293,6 +1293,7 @@ async function testShop() {
 async function testBox() {
   console.log('\n[box] a mystery box at the last emoji, then the streak starts over');
   const page = await openPage();
+  await page.evaluate(() => { shop.wands = 0; shop.ice = 0; saveShop(); showWands(); });   // (no first-time gift here)
   const vis = id => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
   const text = id => page.$eval('#' + id, e => e.textContent);
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('englishquiz-shop')) || {});
@@ -2064,6 +2065,11 @@ async function testPictures() {
 async function testWand() {
   console.log('\n[wand] a magic wand takes away a wrong answer in a quiz (an ordinary end-of-quiz box gives none)');
   const page = await openPage();
+  const gift = await page.evaluate(() => [shop.wands, shop.ice, JSON.parse(localStorage.getItem(SHOP_KEY)).wands]);
+  check(gift.join() === '2,2,2', `🎁 a first-time player starts with 2 🪄 magic wands and 2 🧊 ice cubes (${gift})`);
+  await page.evaluate(() => { localStorage.setItem('englishquiz-total-points', '5'); localStorage.setItem(SHOP_KEY, JSON.stringify({ owned: ['purple'] })); });
+  await page.reload();
+  check(await page.evaluate(() => (shop.wands || 0) + (shop.ice || 0)) === 0, 'a player who already played gets no gift again');
   await page.evaluate(() => {
     speechSynthesis.speak = u => setTimeout(() => u.onend && u.onend(), 50); speechSynthesis.cancel = () => {}; window.coinSound = () => {};
     document.getElementById('words-input').value = Array.from({ length: 6 }, (_, i) => `word${i + 1}\tמילה${i + 1}`).join('\n');
@@ -3282,7 +3288,7 @@ async function testBattle() {
   const pd = await page.evaluate(() => ({ b: document.getElementById('battle-potion').textContent, dis: document.getElementById('battle-potion').disabled, faded: document.querySelectorAll('.bt-ans .faded').length }));
   check(await lead() === '2:+2 0:' && pd.b === `🧪${w0 - 1}` && pd.dis && !pd.faded, `the potion gives a point: yours leads by 2; one potion a question (${await lead()}, ${JSON.stringify(pd)})`);
   check(await page.evaluate(id => JSON.parse(localStorage.getItem('englishquiz-battle')).wands[id], ids[1]) === w0 - 1, 'the potions left are saved');
-  check(await page.evaluate(() => shop.wands || 0) === 0, 'the quiz wands are not touched');
+  check(await page.evaluate(() => shop.wands || 0) === 2, 'the quiz wands are not touched (the 2 a first-time player gets)');
   // 🔊 the automatic reading: a switch in the arena, the same as the one in the settings
   const autoSt = () => page.$eval('#battle-auto', b => b.getAttribute('aria-pressed') + '|' + b.textContent);
   check((await autoSt()).startsWith('true|🔊'), `the arena has a switch for reading the word aloud by itself, on (${await autoSt()})`);

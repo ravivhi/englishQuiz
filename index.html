@@ -4864,6 +4864,8 @@
         let shop = { owned: ["purple"], avatar: null, theme: "purple", boxes: 0, awards: {} };
         try { const v = JSON.parse(localStorage.getItem(SHOP_KEY)); if (v && Array.isArray(v.owned)) shop = { ...shop, ...v }; } catch (e) {}
         if (!shop.owned.includes("purple")) shop.owned.push("purple");
+        // 🎁 a first-time player (nothing saved on this device yet) starts with 2 🪄 magic wands and 2 🧊 ice cubes
+        try { if (!localStorage.getItem(SHOP_KEY) && !localStorage.getItem("englishquiz-total-points")) { shop.wands = 2; shop.ice = 2; localStorage.setItem(SHOP_KEY, JSON.stringify(shop)); } } catch (e) {}
         // The unicorn background used the id "unicorn", the same as the unicorn character, so buying one gave both.
         // It is now "unicornland". Once per device: whoever had "unicorn" keeps the background too, and a unicorn background in use stays on.
         if (!shop.uniFix) {
