@@ -3918,6 +3918,13 @@
             for (const e of (j && j[1]) || []) out.push(...(e[1] || []));
             return out.map(s => String(s).toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean);
         }
+        // the free translation service blocks bursts of requests (they fail like a lost network): try again, slower
+        async function withRetry(fn) {
+            for (let a = 0; ; a++) {
+                try { return await fn(); }
+                catch (e) { if (a >= 3) throw e; await new Promise(r => setTimeout(r, 1000 * (a + 1))); }
+            }
+        }
         // true: the meaning fits the word; false: it doesn't seem to; null: couldn't check (no network)
         async function meaningOk(en, he, dict) {
             const key = en.trim().toLowerCase(), parts = heParts(he);
@@ -3925,11 +3932,11 @@
             if (chosen[key] && heNorm(chosen[key]) === heNorm(he)) return true;   // picked or confirmed by hand
             if (dict && dict.bankHe[key] && parts.some(p => dict.bankHe[key].has(p))) return true;   // as in the word bank
             try {
-                const alts = new Set((await fetchAlternatives(en.trim())).flatMap(g => g.terms).flatMap(heParts));
+                const alts = new Set((await withRetry(() => fetchAlternatives(en.trim()))).flatMap(g => g.terms).flatMap(heParts));
                 if (parts.some(p => alts.has(p))) return true;
                 const want = wordsOf(en).join(" "), wb = baseOf(want);
                 for (const p of parts) {
-                    const back = await backTranslations(p);
+                    const back = await withRetry(() => backTranslations(p));
                     if (back.some(b => b === want || b.replace(/^to /, "") === want || baseOf(b) === wb || (" " + b + " ").includes(" " + want + " "))) return true;
                 }
                 return false;
@@ -3956,7 +3963,7 @@
                     else res.flags[key] = { k: "meaning", he: it.he.trim() };
                 }
             };
-            await Promise.all([run(), run(), run(), run()]);
+            await Promise.all([run(), run()]);   // (two at a time: the translation service blocks bursts)
             return res;
         }
         // the photo's real words the reader left out, for the message (noise like "Jal" is not a word: left out)

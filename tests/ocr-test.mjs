@@ -3950,12 +3950,17 @@ async function testPhotoCheck() {
   const page = await openPage();
   await page.evaluate(() => setMode('picture'));
   const res = await page.evaluate(async () => {
-    fetchAlternatives = async en => ({ cry: [{ terms: ['לבכות', 'בכי'] }], outside: [{ terms: ['בחוץ', 'החוצה'] }], hello: [{ terms: ['שלום'] }] }[en.toLowerCase()] || []);
+    // the service blocks a burst now and then: the first request for each word fails, the check tries again
+    const failedOnce = new Set();
+    fetchAlternatives = async en => {
+      if (!failedOnce.has(en)) { failedOnce.add(en); throw new Error('blocked'); }
+      return { cry: [{ terms: ['לבכות', 'בכי'] }], outside: [{ terms: ['בחוץ', 'החוצה'] }], hello: [{ terms: ['שלום'] }] }[en.toLowerCase()] || [];
+    };
     backTranslations = async he => ({ 'כלב': ['dog'], 'ערוך': ['ready', 'edited'] }[he] || []);
     return checkPhotoWords([{ en: 'cry', he: 'לבכות' }, { en: 'cny', he: 'לבכות' }, { en: 'outside', he: 'כלב' }, { en: 'hello', he: 'שלום' }, { en: 'Ready', he: 'ערוך' }]);
   });
   const keys = Object.keys(res.flags).sort();
-  check(JSON.stringify(keys) === '["cny","outside"]' && res.ok === 3, `a misread word and a meaning that doesn't fit are marked, the rest pass (${JSON.stringify(res)})`);
+  check(JSON.stringify(keys) === '["cny","outside"]' && res.ok === 3 && !res.offline, `a misread word and a meaning that doesn't fit are marked, the rest pass - a blocked request is tried again (${JSON.stringify(res)})`);
   check(res.flags.cny?.k === 'word' && res.flags.cny.s.includes('cry'), `the misread word gets the nearest real words (${JSON.stringify(res.flags.cny)})`);
   check(res.flags.outside?.k === 'meaning', 'the doubtful meaning is marked as a meaning');
   const text = await page.evaluate(r => photoCheckText(5, r, ['teacher']), res);
