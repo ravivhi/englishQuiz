@@ -3696,7 +3696,7 @@
             // the second reading (a few seconds on a phone) isn't needed. (Not just a sure reading: "היה" can be read as "יה" surely.)
             const sure = i => i.he && (wordsOf(i.en).length === 1 ? offlineFits(i.en, i.he, dict) : i.heConf >= 80);
             if (dict && a.length >= 4 && !a.unsure.length && a.every(sure)) return Object.assign(a.map(i => ({ en: i.en, he: i.he })), { unsure: [] });
-            status.innerText = "קורא שוב (פריסה אחרת)...";
+            status.innerText = "בודק שוב כדי לא לפספס מילים...";
             await worker.setParameters({ tessedit_pageseg_mode: "3" });
             const { data } = await worker.recognize(best.canvas);
             const b = await itemsFromPage(data.lines, best.canvas, gray);
