@@ -3975,12 +3975,14 @@ async function testPhotoCheck() {
   const off = await page.evaluate(async () => {
     let asked = 0;
     fetchAlternatives = backTranslations = async () => { asked++; throw new Error('blocked'); };
-    const r = await checkPhotoWords([{ en: 'candy', he: 'ממתק' }, { en: 'throw', he: 'לזרוק' }, { en: 'candy', he: 'סמתק' }, { en: 'sweet', he: 'מתוק' }, { en: 'dog', he: 'חתול' }, { en: 'date', he: 'תמר' }]);
+    const r = await checkPhotoWords([{ en: 'candy', he: 'ממתק' }, { en: 'throw', he: 'לזרוק' }, { en: 'candy', he: 'סמתק' }, { en: 'sweet', he: 'מתוק' }, { en: 'dog', he: 'חתול' }, { en: 'date', he: 'תמר' }, { en: 'cat', he: 'שולחן', auto: true }]);
     return { r, asked };
   });
-  check(off.r.ok === 4 && off.r.flags.candy?.k === 'meaning' && JSON.stringify(off.r.flags.candy.s) === '["ממתק"]' && off.r.offline && !off.r.flags.dog,
-    `no translation service: real meanings pass from the offline dictionary, a misread one is still marked with the real meaning, the rest stay unchecked (${JSON.stringify(off.r)})`);
-  check(off.asked <= 8, `a blocked service isn't asked again and again (${off.asked} requests)`);
+  check(off.r.ok === 5 && off.r.flags.candy?.k === 'meaning' && JSON.stringify(off.r.flags.candy.s) === '["ממתק"]' && off.r.offline && !off.r.flags.dog,
+    `no translation service: real meanings pass from the offline dictionary, a misread one is still marked with the real meaning, a meaning the game translated itself isn't checked again, the rest stay unchecked (${JSON.stringify(off.r)})`);
+  const offText = await page.evaluate(r => photoCheckText(6, r, []), off.r);
+  check(/לא נבדקו: dog/.test(offText) && /לא ענה/.test(offText), `the message names the words that weren't checked and why (${offText})`);
+  check(off.asked <= 4, `a blocked service isn't asked again and again (${off.asked} requests)`);
   await page.evaluate(() => { trBlockedUntil = 0; });
   const text = await page.evaluate(r => photoCheckText(5, r, ['teacher']), res);
   check(/נקראו 5 מילים/.test(text) && /✅ 3/.test(text) && /⚠️ 2/.test(text) && /teacher/.test(text), `the message gives the count, the checked and the marked words, and the unclear ones (${text})`);

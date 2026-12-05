@@ -3942,15 +3942,15 @@
             return { main: clean(((j && j[0]) || []).map(s => s[0]).join("")), dict: dict.filter(Boolean) };
         }
         // the free translation service blocks bursts of requests (they fail like a lost network): try again, slower.
-        // When it still doesn't answer, it is left alone for a minute (asking more only makes the block longer).
+        // Tried twice; when it still doesn't answer, it is left alone for a minute (asking more only makes the block longer).
         let trBlockedUntil = 0;
         async function withRetry(fn) {
             for (let a = 0; ; a++) {
                 if (Date.now() < trBlockedUntil) throw new Error("blocked");
                 try { return await fn(); }
                 catch (e) {
-                    if (a >= 3) { trBlockedUntil = Date.now() + 60000; throw e; }
-                    await new Promise(r => setTimeout(r, 1000 * (a + 1)));
+                    if (a >= 1) { trBlockedUntil = Date.now() + 60000; throw e; }
+                    await new Promise(r => setTimeout(r, 1500));
                 }
             }
         }
@@ -3999,7 +3999,7 @@
         // checks a list of { en, he }: { flags: { word: { k: "word", s: [suggestions] } or { k: "meaning", he } }, ok,
         // offline (some meanings couldn't be checked), noDict (no dictionary: spelling not checked) }
         async function checkPhotoWords(list) {
-            const res = { flags: {}, ok: 0, offline: false, noDict: false };
+            const res = { flags: {}, ok: 0, offline: false, unchecked: [], noDict: false };
             let dict = null;
             try { dict = await loadDictionary(); } catch (e) { res.noDict = true; }
             let next = 0;
@@ -4011,8 +4011,10 @@
                         const bad = wordsOf(it.en).filter(w => w.length > 1 && !w.includes("'") && !dict.all.has(w));
                         if (bad.length) { res.flags[key] = { k: "word", s: suggestFix(it.en.trim(), bad[0], dict) }; continue; }
                     }
+                    // a meaning the game translated itself isn't checked: that would be asking the service about its own answer
+                    if (it.auto) { res.ok++; continue; }
                     const m = await meaningOk(it.en, it.he, dict);
-                    if (m === null) res.offline = true;
+                    if (m === null) { res.offline = true; res.unchecked.push(it.en.trim()); }
                     else if (m === true) res.ok++;
                     else res.flags[key] = { k: "meaning", he: it.he.trim(), s: m.s };
                 }
@@ -4031,7 +4033,9 @@
             const flagged = Object.keys(res.flags).length;
             let s = `נקראו ${n} מילים`;
             if (n) s += ` – ✅ ${res.ok} נבדקו ונראות תקינות` + (flagged ? `, ⚠️ ${flagged} לבדיקה (לחצו על ⚠️ ליד המילה)` : "");
-            if (res.offline) s += ". חלק מהתרגומים לא נבדקו (אין חיבור לשירות התרגום)";
+            // (the offline dictionary didn't know these meanings, and the translation service didn't answer: no internet, or it
+            // blocks a phone that asked a lot - it lets it ask again after a while)
+            if (res.offline) s += `. לא נבדקו: ${(res.unchecked || []).join(", ")} – שירות התרגום לא ענה כרגע. אפשר לבדוק אותן בעצמכם, או לקרוא את התמונה שוב בעוד כמה דקות`;
             if (res.noDict) s += ". בדיקת האיות לא זמינה כרגע";
             if (unsure.length) s += `.\nלא נקראו בבירור: ${unsure.join(", ")} – הוסיפו אותן ידנית אם הן בתמונה`;
             return s + ".";
@@ -4206,7 +4210,7 @@
                             let t = items[k].he;
                             if (!t) { t = await translateWithRetry(items[k].en); if (t === null) failed++; }
                             out[k] = `${items[k].en}\t${t === null ? "" : (t || items[k].en)}`;   // no answer -> blank cell to fill in
-                            checkList.push({ en: items[k].en, he: t === null ? "" : (t || "") });
+                            checkList.push({ en: items[k].en, he: t === null ? "" : (t || ""), auto: !items[k].he });   // (auto: translated by the game)
                             status.innerText = `מתרגם ${++done}/${items.length}...`;
                         }
                     };
