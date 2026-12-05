@@ -169,7 +169,7 @@ async function openPage(mode = () => 'ok', { fresh = false } = {}) {
   const closePage = page.close.bind(page);
   page.close = async () => { await closePage(); await ctx.close(); };
   await page.setViewport({ width: 360, height: 800 });   // small phone
-  page.pageErrors = []; page.tr = { total: 0, failed: 0, google: 0, mm: 0, bank: 0 };
+  page.pageErrors = []; page.tr = { total: 0, failed: 0, google: 0, mm: 0, bank: 0, check: 0 };
   page.on('pageerror', e => page.pageErrors.push(e.message));
   await page.setBypassServiceWorker(true);   // so every request below is seen (and can be stubbed) by the page
   await page.setRequestInterception(true);
@@ -188,6 +188,7 @@ async function openPage(mode = () => 'ok', { fresh = false } = {}) {
     }
     const service = u.includes('translate.googleapis.com') ? 'google' : u.includes('api.mymemory.translated.net') ? 'mm' : null;
     if (!service) return req.continue();
+    if (/dt=bd|sl=iw/.test(u)) page.tr.check++;   // (the photo check's requests: other meanings, translating back)
     const n = ++page.tr.total; page.tr[service]++;
     if (mode(n, service, u) === 'fail') { page.tr.failed++; return req.abort('failed'); }
     // Google answers with vowel marks (niqqud); the page must strip them -> 'תרגום'.
@@ -251,7 +252,7 @@ async function testPairs(fx) {
   check(/מוכן/.test(status), `OCR finished (${status})`);
   check(rows.length === Object.keys(exp).length, `row count is ${Object.keys(exp).length} (got ${rows.length})`);
   for (const [en, he] of Object.entries(exp)) check(got[en] === he, `${en} -> ${he}${got[en] === he ? '' : `   (got: ${got[en] ?? 'missing'})`}`);
-  check(page.tr.total === 0, `no translation requests needed (made ${page.tr.total})`);
+  check(page.tr.total - page.tr.check === 0, `no translation requests needed (made ${page.tr.total - page.tr.check})`);
 
   const parsed = await page.evaluate(() => parseWords(document.getElementById('words-input').value));
   check(!parsed.error && parsed.words.length === Object.keys(exp).length, `parseWords OK (${parsed.error || parsed.words?.length + ' words'})`);
@@ -3943,6 +3944,49 @@ async function testReading() {
   await page.close();
 }
 
+// ✅ the words read from a photo are checked (dictionary file + translation service, faked here)
+async function testPhotoCheck() {
+  console.log('\n[photocheck] words read from a photo are checked: real English words, meanings that fit the word');
+  const page = await openPage();
+  await page.evaluate(() => setMode('picture'));
+  const res = await page.evaluate(async () => {
+    fetchAlternatives = async en => ({ cry: [{ terms: ['לבכות', 'בכי'] }], outside: [{ terms: ['בחוץ', 'החוצה'] }], hello: [{ terms: ['שלום'] }] }[en.toLowerCase()] || []);
+    backTranslations = async he => ({ 'כלב': ['dog'], 'ערוך': ['ready', 'edited'] }[he] || []);
+    return checkPhotoWords([{ en: 'cry', he: 'לבכות' }, { en: 'cny', he: 'לבכות' }, { en: 'outside', he: 'כלב' }, { en: 'hello', he: 'שלום' }, { en: 'Ready', he: 'ערוך' }]);
+  });
+  const keys = Object.keys(res.flags).sort();
+  check(JSON.stringify(keys) === '["cny","outside"]' && res.ok === 3, `a misread word and a meaning that doesn't fit are marked, the rest pass (${JSON.stringify(res)})`);
+  check(res.flags.cny?.k === 'word' && res.flags.cny.s.includes('cry'), `the misread word gets the nearest real words (${JSON.stringify(res.flags.cny)})`);
+  check(res.flags.outside?.k === 'meaning', 'the doubtful meaning is marked as a meaning');
+  const text = await page.evaluate(r => photoCheckText(5, r, ['teacher']), res);
+  check(/נקראו 5 מילים/.test(text) && /✅ 3/.test(text) && /⚠️ 2/.test(text) && /teacher/.test(text), `the message gives the count, the checked and the marked words, and the unclear ones (${text})`);
+  const unsure = await page.evaluate(() => unsureWords(['Jal', 'teacher', 'Cry'], ['cry']));
+  check(JSON.stringify(unsure) === '["teacher"]', `"not read clearly" names only real words that aren't in the list (${JSON.stringify(unsure)})`);
+  // the table: ⚠️ on the marked rows; tapping it fixes the word or keeps the meaning
+  await page.evaluate(r => {
+    document.getElementById('words-input').value = 'cny\tלבכות\noutside\tכלב\nhello\tשלום';
+    photoFlags = r.flags; saveFlags(); renderWords();
+  }, res);
+  const marked = () => page.$$eval('#words-table tbody tr', trs => trs.filter(tr => getComputedStyle(tr.querySelector('.flag-btn')).display !== 'none').map(tr => tr.querySelector('input').value));
+  check(JSON.stringify(await marked()) === '["cny","outside"]', `⚠️ shows on the two marked rows (${JSON.stringify(await marked())})`);
+  check((await overflowOf(page)) <= 0, 'no horizontal overflow at 360px');
+  await page.click('#words-table tbody tr:nth-child(1) .flag-btn');
+  await page.waitForSelector('#flag-dialog');
+  await page.evaluate(() => [...document.querySelectorAll('#flag-dialog button')].find(b => b.textContent === 'cry').click());
+  await page.waitForFunction(() => document.querySelector('#words-table tbody tr input').value === 'cry', { timeout: 3000 }).catch(() => {});
+  check((await page.$eval('#words-input', e => e.value)).startsWith('cry\tלבכות') && JSON.stringify(await marked()) === '["outside"]', 'tapping a suggestion fixes the word (the meaning from the photo stays) and its ⚠️ goes');
+  await page.click('#words-table tbody tr:nth-child(2) .flag-btn');
+  await page.waitForSelector('#flag-dialog');
+  await page.evaluate(() => [...document.querySelectorAll('#flag-dialog button')].find(b => b.textContent.includes('התרגום נכון')).click());
+  await page.waitForFunction(() => !document.getElementById('flag-dialog'), { timeout: 3000 }).catch(() => {});
+  check(JSON.stringify(await marked()) === '[]' && await page.evaluate(() => chosen.outside === 'כלב'), '✔ keeps the meaning (remembered as confirmed) and the ⚠️ goes');
+  await page.reload({ waitUntil: 'load' });
+  await page.evaluate(() => setMode('picture'));
+  check(JSON.stringify(await marked()) === '[]', 'after a reload nothing is marked again');
+  check(!page.pageErrors.length, `no page errors (${page.pageErrors.join(' | ')})`);
+  await page.close();
+}
+
 // 📦 the new Android app opens the site once in Chrome with ?move=<secret> to take the player's progress with it
 async function testMove() {
   console.log('\n[move] ?move=<secret> sends the progress up for the new Android app, then offers to go back to it');
@@ -4002,7 +4046,7 @@ async function testMove() {
   await app.close(); await ctx.close();
 }
 
-const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, settings: testSettings, move: testMove };
+const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, settings: testSettings, move: testMove, photocheck: testPhotoCheck };
 try {
   let ran = 0;
   for (const [name, run] of Object.entries(TESTS)) {

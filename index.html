@@ -3010,12 +3010,17 @@
         function buildWordRow(body, r) {
             const tr = body.insertRow();
             tr.style.borderTop = "1px solid #e2e8f0";
-            let heInp, altBtn;
+            let heInp, altBtn, enInp, flagBtn;
             // light yellow = the meaning came from automatic translation and wasn't confirmed; ▾ only when there's a word
             const refresh = () => {
+                const f = flagOf(r);   // ⚠️ the photo check found something to look at
+                flagBtn.style.display = f ? "" : "none";
+                flagBtn.title = f ? (f.k === "word" ? "ייתכן שהמילה לא נקראה נכון" : "ייתכן שהתרגום לא מתאים") : "";
+                enInp.style.paddingRight = f ? "32px" : "8px";
+                enInp.style.borderColor = f && f.k === "word" ? "#ed8936" : "#cbd5e0";
                 const auto = isAutoMeaning(r);
                 heInp.style.background = auto ? "#fffbea" : "";
-                heInp.style.borderColor = auto ? "#ecc94b" : "#cbd5e0";
+                heInp.style.borderColor = f && f.k === "meaning" ? "#ed8936" : auto ? "#ecc94b" : "#cbd5e0";
                 altBtn.style.visibility = r.en.trim() ? "visible" : "hidden";
             };
             [["en", "ltr", "אנגלית"], ["he", "rtl", "עברית"]].forEach(([key, dir, label]) => {
@@ -3029,6 +3034,17 @@
                 inp.style.cssText = "width:100%;box-sizing:border-box;padding:8px;font-size:1rem;border:1px solid #cbd5e0;border-radius:8px;" + (key === "he" ? "padding-left:32px;" : "");
                 inp.addEventListener("input", () => { r[key] = inp.value; saveRows(); refresh(); });
                 td.appendChild(inp);
+                if (key === "en") {
+                    enInp = inp;
+                    flagBtn = document.createElement("button");
+                    flagBtn.type = "button";
+                    flagBtn.className = "flag-btn";
+                    flagBtn.textContent = "⚠️";
+                    flagBtn.setAttribute("aria-label", "לבדיקה");
+                    flagBtn.style.cssText = "position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:1rem;cursor:pointer;padding:4px;";
+                    flagBtn.onclick = () => onFlagTap(r);
+                    td.appendChild(flagBtn);
+                }
                 if (key === "he") {
                     heInp = inp;
                     // a meaning typed by hand counts as confirmed: remembered, so reading the same word again keeps it
@@ -3584,11 +3600,12 @@
             }
             const inGrid = q => (q.x0 + q.x1) / 2 > grid.x0 && (q.x0 + q.x1) / 2 < grid.x1 && (q.y0 + q.y1) / 2 > grid.y0 && (q.y0 + q.y1) / 2 < grid.y1;
             const items = [];
+            items.unsure = [];   // words left out because the reader wasn't sure of them (the photo check names the real ones)
             for (const sg of en) {
                 const he = hasHe ? pair.get(sg) : null;
                 if (hasHe && !he && !inGrid(sg)) continue;
-                if (he ? sg.conf < 60 : sg.conf < (hasHe ? 90 : EN_ONLY_MIN_CONF)) continue;
                 if (!he && sg.t.length === 2 && !TWO_LETTER.has(sg.t.toLowerCase())) continue;
+                if (he ? sg.conf < 60 : sg.conf < (hasHe ? 90 : EN_ONLY_MIN_CONF)) { if (sg.t.length >= 3 && sg.conf >= 30) items.unsure.push(sg.t); continue; }
                 items.push({ en: sg.t, he: he ? he.t : "", conf: sg.conf, heConf: he ? he.conf : 0, box: sg, heBox: he });
             }
             return items;
@@ -3685,7 +3702,8 @@
                 const sameSpot = m.he && hx > m.heBox.x0 && hx < m.heBox.x1 && hy > m.heBox.y0 - 10 && hy < m.heBox.y1 + 10;
                 if (o.he && (!m.he || (sameSpot && o.heConf > m.heConf))) { m.he = o.he; m.heConf = o.heConf; m.heBox = o.heBox; }
             }
-            return base.map(i => ({ en: i.en, he: i.he }));
+            const unsure = [...new Set([...(a.unsure || []), ...(b.unsure || [])])].filter(t => !base.some(i => i.en.toLowerCase() === t.toLowerCase()));
+            return Object.assign(base.map(i => ({ en: i.en, he: i.he })), { unsure });
         }
 
         // Google's public web translate endpoint: fast (~0.4s per word). Throws on network/HTTP errors so the
@@ -3828,6 +3846,208 @@
             return null;
         }
 
+        // ---- ✅ Checking the words read from a photo (free: a dictionary file on the device + the translation service
+        // the game already uses). A word that isn't a real English word may have been misread ("cny" for "cry"): it gets a
+        // ⚠️ with the nearest real words. A meaning is checked two ways: it is one of the word's meanings in the dictionary
+        // data, or translating it back to English gives the word. Nothing is changed without a tap; ✔ keeps it as it is.
+        let dictPromise = null;
+        // the real words (a common-words list with their forms, plus every word of the game's word bank)
+        function loadDictionary() {
+            return dictPromise || (dictPromise = (async () => {
+                const res = await fetch("wordbank/english-words.txt");
+                if (!res.ok) throw new Error("no dictionary");
+                const all = new Set((await res.text()).split(/\r?\n/).filter(l => l && l[0] !== "#"));
+                const bank = new Set(), bankHe = {};
+                for (let lv = 1; lv <= LEVEL_COUNT; lv++) {
+                    let words = [];
+                    try { words = await loadLevel(lv); } catch (e) {}
+                    for (const w of words) {
+                        for (const t of wordsOf(w.en)) { all.add(t); bank.add(t); }
+                        (bankHe[w.en.toLowerCase()] = bankHe[w.en.toLowerCase()] || new Set());
+                        for (const p of heParts(w.he)) bankHe[w.en.toLowerCase()].add(p);
+                    }
+                }
+                const rank = new Map();   // the file is most common first; the word bank's own words come after it
+                let i = 0;
+                for (const w of all) rank.set(w, i++);
+                return { all, bank, bankHe, rank };
+            })().catch(e => { dictPromise = null; throw e; }));
+        }
+        const wordsOf = s => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z' ]/g, " ").split(/\s+/).map(w => w.replace(/^'+|'+$/g, "").replace(/'s$/, "")).filter(Boolean);
+        const heNorm = s => String(s || "").replace(/[֑-ׇ]/g, "").replace(/["'״׳]/g, "").replace(/\s+/g, " ").trim();
+        const heParts = s => heNorm(s).split(/\s*[\/,;]\s*/).filter(Boolean);
+        const baseOf = w => w.replace(/ies$/, "y").replace(/(es|s|ed|ing)$/, "");
+        function editDist(a, b, max) {
+            if (Math.abs(a.length - b.length) > max) return max + 1;
+            // (two letters swapped, "thorw" for "throw", count as one mistake)
+            let prev2 = null, prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+            for (let i = 1; i <= a.length; i++) {
+                const cur = [i];
+                let low = i;
+                for (let j = 1; j <= b.length; j++) {
+                    cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+                    if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], prev2[j - 2] + 1);
+                    if (cur[j] < low) low = cur[j];
+                }
+                if (low > max) return max + 1;
+                prev2 = prev; prev = cur;
+            }
+            return prev[b.length];
+        }
+        // up to 3 real words close to a misread one, the word bank's first, in the phrase it came from
+        function suggestFix(phrase, bad, dict) {
+            const max = bad.length <= 4 ? 1 : 2, found = [];
+            for (const w of dict.all) {
+                const d = editDist(bad, w, max);
+                // closest first, then the more common word (the 5,000 most common, the rest of the list, the word bank's own)
+                const r = dict.rank.get(w), common = r < 5000 ? 0 : r < 20000 ? 1 : 2;
+                if (d <= max) found.push({ w, score: d * 10 + Math.abs(w.length - bad.length) + common - (dict.bank.has(w) ? 1 : 0) + r / 1e6 });
+            }
+            const at = phrase.toLowerCase().indexOf(bad);
+            return found.sort((p, q) => p.score - q.score).slice(0, 3).map(({ w }) => {
+                const fix = at >= 0 && /[A-Z]/.test(phrase[at]) ? w[0].toUpperCase() + w.slice(1) : w;
+                return at >= 0 ? phrase.slice(0, at) + fix + phrase.slice(at + bad.length) : fix;
+            });
+        }
+        // the English words a Hebrew meaning translates back to (the main translation and the dictionary data)
+        async function backTranslations(he) {
+            const r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=iw&tl=en&dt=t&dt=bd&q=" + encodeURIComponent(he));
+            if (!r.ok) throw new Error("תקלת רשת");
+            const j = await r.json();
+            const out = [((j && j[0]) || []).map(s => s[0]).join("")];
+            for (const e of (j && j[1]) || []) out.push(...(e[1] || []));
+            return out.map(s => String(s).toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean);
+        }
+        // true: the meaning fits the word; false: it doesn't seem to; null: couldn't check (no network)
+        async function meaningOk(en, he, dict) {
+            const key = en.trim().toLowerCase(), parts = heParts(he);
+            if (!parts.length) return true;   // an empty meaning is filled in by hand
+            if (chosen[key] && heNorm(chosen[key]) === heNorm(he)) return true;   // picked or confirmed by hand
+            if (dict && dict.bankHe[key] && parts.some(p => dict.bankHe[key].has(p))) return true;   // as in the word bank
+            try {
+                const alts = new Set((await fetchAlternatives(en.trim())).flatMap(g => g.terms).flatMap(heParts));
+                if (parts.some(p => alts.has(p))) return true;
+                const want = wordsOf(en).join(" "), wb = baseOf(want);
+                for (const p of parts) {
+                    const back = await backTranslations(p);
+                    if (back.some(b => b === want || b.replace(/^to /, "") === want || baseOf(b) === wb || (" " + b + " ").includes(" " + want + " "))) return true;
+                }
+                return false;
+            } catch (e) { return null; }
+        }
+        // checks a list of { en, he }: { flags: { word: { k: "word", s: [suggestions] } or { k: "meaning", he } }, ok,
+        // offline (some meanings couldn't be checked), noDict (no dictionary: spelling not checked) }
+        async function checkPhotoWords(list) {
+            const res = { flags: {}, ok: 0, offline: false, noDict: false };
+            let dict = null;
+            try { dict = await loadDictionary(); } catch (e) { res.noDict = true; }
+            let next = 0;
+            const run = async () => {
+                while (next < list.length) {
+                    const it = list[next++], key = it.en.trim().toLowerCase();
+                    if (!key) continue;
+                    if (dict) {
+                        const bad = wordsOf(it.en).filter(w => w.length > 1 && !w.includes("'") && !dict.all.has(w));
+                        if (bad.length) { res.flags[key] = { k: "word", s: suggestFix(it.en.trim(), bad[0], dict) }; continue; }
+                    }
+                    const m = await meaningOk(it.en, it.he, dict);
+                    if (m === null) res.offline = true;
+                    else if (m) res.ok++;
+                    else res.flags[key] = { k: "meaning", he: it.he.trim() };
+                }
+            };
+            await Promise.all([run(), run(), run(), run()]);
+            return res;
+        }
+        // the photo's real words the reader left out, for the message (noise like "Jal" is not a word: left out)
+        async function unsureWords(unsure, have) {
+            try {
+                const dict = await loadDictionary(), seen = new Set(have.map(w => w.toLowerCase()));
+                return [...new Set(unsure.filter(t => !seen.has(t.toLowerCase()) && wordsOf(t).length && wordsOf(t).every(w => dict.all.has(w))))].slice(0, 8);
+            } catch (e) { return []; }
+        }
+        function photoCheckText(n, res, unsure) {
+            const flagged = Object.keys(res.flags).length;
+            let s = `נקראו ${n} מילים`;
+            if (n) s += ` – ✅ ${res.ok} נבדקו ונראות תקינות` + (flagged ? `, ⚠️ ${flagged} לבדיקה (לחצו על ⚠️ ליד המילה)` : "");
+            if (res.offline) s += ". חלק מהתרגומים לא נבדקו (אין חיבור לשירות התרגום)";
+            if (res.noDict) s += ". בדיקת האיות לא זמינה כרגע";
+            if (unsure.length) s += `.\nלא נקראו בבירור: ${unsure.join(", ")} – הוסיפו אותן ידנית אם הן בתמונה`;
+            return s + ".";
+        }
+        // ⚠️ marks kept on the device until fixed or confirmed, by the word: { word: flag }
+        const FLAGS_KEY = "englishquiz-photo-flags";
+        let photoFlags = {};
+        try { photoFlags = JSON.parse(localStorage.getItem(FLAGS_KEY)) || {}; } catch (e) {}
+        const saveFlags = () => { try { localStorage.setItem(FLAGS_KEY, JSON.stringify(photoFlags)); } catch (e) {} };
+        // a row's mark: a misread word while the word is unchanged; a doubtful meaning while the meaning is unchanged
+        const flagOf = r => { const f = photoFlags[r.en.trim().toLowerCase()]; return f && (f.k === "word" || f.he === r.he.trim()) ? f : null; };
+        // the ⚠️ window: the suggestions (or another meaning), ✔ it's right, or delete the row
+        function fixFlag(r, f) {
+            return new Promise(resolve => {
+                const bg = document.createElement("div");
+                bg.dataset.dialog = "1";
+                bg.id = "flag-dialog";
+                bg.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;";
+                const box = document.createElement("div");
+                box.dir = "rtl";
+                box.style.cssText = "background:#fff;color:#1a202c;border-radius:16px;padding:18px 16px 14px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3);";
+                const title = document.createElement("div");
+                title.textContent = f.k === "word" ? "⚠️ ייתכן שהמילה לא נקראה נכון" : "⚠️ ייתכן שהתרגום לא מתאים";
+                title.style.cssText = "font-size:1.1rem;font-weight:bold;margin-bottom:8px;";
+                const what = document.createElement("div");
+                what.textContent = f.k === "word" ? r.en.trim() : `${r.en.trim()} = ${r.he.trim()}`;
+                what.style.cssText = "font-size:1.2rem;margin-bottom:10px;";
+                box.append(title, what);
+                const done = v => { bg.remove(); resolve(v); };
+                const btn = (text, onTap, bgc = "#e2e8f0") => {
+                    const b = document.createElement("button");
+                    b.type = "button"; b.textContent = text; b.onclick = onTap;
+                    b.style.cssText = `display:block;width:100%;margin-top:8px;padding:10px;font-size:1rem;border:none;border-radius:10px;background:${bgc};color:#2d3748;cursor:pointer;`;
+                    box.appendChild(b);
+                    return b;
+                };
+                if (f.k === "word") {
+                    if (f.s && f.s.length) {
+                        const sub = document.createElement("div");
+                        sub.textContent = "אולי התכוונתם ל:";
+                        sub.style.cssText = "font-size:0.9rem;color:#4a5568;";
+                        box.appendChild(sub);
+                        for (const w of f.s) btn(w, () => done({ en: w }), "#bee3f8").dir = "ltr";
+                    }
+                    btn("✔ המילה נכונה", () => done({ keep: true }));
+                } else {
+                    btn("▾ בחירת פירוש אחר", () => done({ pick: true }), "#bee3f8");
+                    btn("✔ התרגום נכון", () => done({ keep: true }));
+                }
+                btn("🗑️ מחיקת השורה", () => done({ del: true }));
+                btn("ביטול", () => done(null));
+                bg.onclick = e => { if (e.target === bg) done(null); };
+                bg.appendChild(box);
+                document.body.appendChild(bg);
+            });
+        }
+        async function onFlagTap(r) {
+            const f = flagOf(r), key = r.en.trim().toLowerCase();
+            if (!f) return;
+            const a = await fixFlag(r, f);
+            if (!a) return;
+            delete photoFlags[key];
+            if (a.del) rows.splice(rows.indexOf(r), 1);
+            else if (a.en) {
+                const auto = !r.he.trim() || isAutoMeaning(r);   // a meaning translated from the misread word goes too
+                r.en = a.en;
+                if (auto) { const t = await translateWithRetry(a.en).catch(() => null); r.he = t && t !== a.en ? t : ""; }
+            } else if (a.pick) {
+                const choice = await chooseMeaning(r.en.trim(), r.he.trim());
+                if (!choice) { photoFlags[key] = f; saveFlags(); return; }
+                r.he = choice;
+                chosen[key] = choice;
+            } else if (f.k === "meaning") chosen[key] = r.he.trim();   // ✔ the meaning is right: remembered as confirmed
+            try { localStorage.setItem(CH_KEY, JSON.stringify(chosen)); } catch (e) {}
+            saveFlags(); saveRows(); drawWords();
+        }
+
         // ---- Random words from the built-in word bank: wordbank/level-1.txt ... level-9.txt, "english|hebrew" per line.
         // Levels 1-2 are for young children and are split into small topic groups with "# topic" header lines (skipped here).
         // The level numbers changed when levels 1-2 were added, so the saved choice uses a new key.
@@ -3895,11 +4115,14 @@
             startBtn.disabled = true; document.getElementById("learn-list-btn").disabled = true;
             document.querySelectorAll(".tab-btn").forEach(b => b.disabled = true);   // stay on this tab until the photo is done
             let failed = 0;
+            const checkList = [], unsure = [];   // every word read (for the check), the words the reader wasn't sure of
             try {
                 for (let i = 0; i < files.length; i++) {
                     status.innerText = `תמונה ${i + 1}/${files.length}: טוען OCR...`;
                     const items = [], byEn = {};
-                    for (const it of await ocrPhoto(files[i], status)) {
+                    const read = await ocrPhoto(files[i], status);
+                    unsure.push(...(read.unsure || []));
+                    for (const it of read) {
                         const key = it.en.toLowerCase();
                         if (!(key in byEn)) { byEn[key] = items.length; items.push(it); }
                         else if (!items[byEn[key]].he) items[byEn[key]].he = it.he;
@@ -3912,6 +4135,7 @@
                             let t = items[k].he;
                             if (!t) { t = await translateWithRetry(items[k].en); if (t === null) failed++; }
                             out[k] = `${items[k].en}\t${t === null ? "" : (t || items[k].en)}`;   // no answer -> blank cell to fill in
+                            checkList.push({ en: items[k].en, he: t === null ? "" : (t || "") });
                             status.innerText = `מתרגם ${++done}/${items.length}...`;
                         }
                     };
@@ -3922,9 +4146,14 @@
                     renderWords();
                     saveRows();   // keep the words from the photo on the device right away
                 }
+                status.innerText = "בודק את המילים...";
+                const res = await checkPhotoWords(checkList);
+                for (const [k, f] of Object.entries(res.flags)) photoFlags[k] = f;
+                saveFlags(); drawWords();
+                const report = photoCheckText(checkList.length, res, await unsureWords(unsure, checkList.map(it => it.en)));
                 status.innerText = failed
-                    ? `מוכן! ${failed} מילים לא תורגמו (שירות התרגום עמוס) – השלימו אותן ידנית בטבלה, או נסו שוב עוד רגע.`
-                    : "מוכן! בדקו את הרשימה ולחצו התחל.";
+                    ? `מוכן! ${failed} מילים לא תורגמו (שירות התרגום עמוס) – השלימו אותן ידנית בטבלה, או נסו שוב עוד רגע.` + "\n" + report
+                    : `מוכן! ${report} בדקו את הרשימה ולחצו התחל.`;
             } catch (err) {
                 status.innerText = "שגיאה: " + err.message;
             } finally {
