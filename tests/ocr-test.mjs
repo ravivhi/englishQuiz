@@ -3948,6 +3948,10 @@ async function testMove() {
   console.log('\n[move] ?move=<secret> sends the progress up for the new Android app, then offers to go back to it');
   const page = await openPage();
   check(!(await page.$('#move-screen')), 'a normal start shows no moving screen');
+  // ☁️ taking back one's own name: the cloud's extra points come back to the phone (never fewer)
+  const pb = await page.evaluate(() => { const g = grandTotal, e = earnedTotal; const a = pointsBack(e + 50), b = pointsBack(e - 10);
+    return { a, b, coins: grandTotal - g, earned: earnedTotal - e, saved: +localStorage.getItem('englishquiz-total-points') === grandTotal }; });
+  check(pb.a === 50 && pb.b === 0 && pb.coins === 50 && pb.earned === 50 && pb.saved, `own name back: the cloud's 50 extra points come back as coins, a lower cloud number changes nothing (${JSON.stringify(pb)})`);
   await page.evaluate(() => { localStorage.setItem('englishquiz-total-points', '1234'); localStorage.setItem('englishquiz-bank-cached-v2', 'x'.repeat(50)); localStorage.setItem('other-app', 'no'); });
   const token = 'abcdef0123456789abcdef0123456789';
   // the first try fails (no network), the second gets through

@@ -4895,6 +4895,17 @@
             try { localStorage.setItem(EARNED_KEY, String(earnedTotal)); } catch (e) {}
             showEarned();
         }
+        // ☁️ a player who takes back their own name (e.g. on a new phone, with their name handed to it) and whom the cloud
+        // remembers with more points than this phone has: the missing points come back, as coins too
+        function pointsBack(cloudEarned) {
+            const d = Math.floor(cloudEarned) - earnedTotal;
+            if (!(d > 0)) return 0;
+            grandTotal += d;
+            try { localStorage.setItem(TOTAL_KEY, String(grandTotal)); } catch (e) {}
+            addEarned(d);
+            showGrandTotal();
+            return d;
+        }
         // 🏅 the all-time points on the home screen (before earnedTotal is read at startup: nothing yet)
         function showEarned() {
             const el = document.getElementById("home-earned");
@@ -7992,6 +8003,9 @@
                 const moving = old && ref(old).id !== ref(name).id;
                 // a new name takes the old name's points of all the apps with it
                 const oldApps = moving ? ((await getDoc(ref(old)).catch(() => null))?.data()?.apps || {}) : {};
+                // the name is already this player's (only its owner can read it): its points come back to this phone
+                const mine = (await getDoc(ref(name)).catch(() => null))?.data();
+                if (mine && mine.uid === u.uid) pointsBack(Number(mine.apps?.[APP]?.earned) || 0);
                 await write(u, name, oldApps);
                 if (moving) { deleteDoc(ref(old)).catch(() => {}); dropOld(old); }
                 dropOld(name);
