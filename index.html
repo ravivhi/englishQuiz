@@ -3692,6 +3692,8 @@
             try { localStorage.setItem(ANGLE_KEY, String(best.deg)); } catch (e) {}
             const gray = bmp.gray ? drawRotated(bmp.gray, best.deg) : null;
             const a = await itemsFromPage(best.lines, best.canvas, gray);
+            // every word read with its Hebrew and nothing unclear: the second reading (a few seconds on a phone) isn't needed
+            if (a.length >= 4 && a.every(i => i.he) && !a.unsure.length) return Object.assign(a.map(i => ({ en: i.en, he: i.he })), { unsure: [] });
             status.innerText = "קורא שוב (פריסה אחרת)...";
             await worker.setParameters({ tessedit_pageseg_mode: "3" });
             const { data } = await worker.recognize(best.canvas);
