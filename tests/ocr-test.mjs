@@ -3970,6 +3970,18 @@ async function testPhotoCheck() {
   const misread = await page.evaluate(() => checkPhotoWords([{ en: 'outside', he: 'בחוצ' }]));
   check(misread.flags.outside?.k === 'meaning' && JSON.stringify(misread.flags.outside.s) === '["בחוץ"]',
     `a Hebrew meaning misread by a letter is marked although its guessed translation fits, with the real meaning to pick (${JSON.stringify(misread)})`);
+  // the translation service blocks the phone: the offline dictionary still checks most meanings, and the service
+  // is left alone after it failed (asking again only makes the block longer)
+  const off = await page.evaluate(async () => {
+    let asked = 0;
+    fetchAlternatives = backTranslations = async () => { asked++; throw new Error('blocked'); };
+    const r = await checkPhotoWords([{ en: 'candy', he: 'ממתק' }, { en: 'throw', he: 'לזרוק' }, { en: 'candy', he: 'סמתק' }, { en: 'sweet', he: 'מתוק' }, { en: 'dog', he: 'חתול' }, { en: 'date', he: 'תמר' }]);
+    return { r, asked };
+  });
+  check(off.r.ok === 4 && off.r.flags.candy?.k === 'meaning' && JSON.stringify(off.r.flags.candy.s) === '["ממתק"]' && off.r.offline && !off.r.flags.dog,
+    `no translation service: real meanings pass from the offline dictionary, a misread one is still marked with the real meaning, the rest stay unchecked (${JSON.stringify(off.r)})`);
+  check(off.asked <= 8, `a blocked service isn't asked again and again (${off.asked} requests)`);
+  await page.evaluate(() => { trBlockedUntil = 0; });
   const text = await page.evaluate(r => photoCheckText(5, r, ['teacher']), res);
   check(/נקראו 5 מילים/.test(text) && /✅ 3/.test(text) && /⚠️ 2/.test(text) && /teacher/.test(text), `the message gives the count, the checked and the marked words, and the unclear ones (${text})`);
   const unsure = await page.evaluate(() => unsureWords(['Jal', 'teacher', 'Cry'], ['cry']));

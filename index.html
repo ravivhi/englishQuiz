@@ -3669,19 +3669,27 @@
             return itemsFromSegs(all);
         }
 
+        const ANGLE_KEY = "englishquiz-photo-angle";
         async function ocrPhoto(file, status) {
             const worker = await getWorker();
             const bmp = boxOnly(await createImageBitmap(file));
             let best = null;
             await worker.setParameters({ tessedit_pageseg_mode: "11" });
-            for (const deg of [0, 90, 270]) {
+            // the angle that worked last time first (a player photographs the same book the same way): a page read
+            // clearly (8+ sure real words) needs no other angle. Only real words count: text upside down or on its side
+            // gives sure-looking nonsense ("umop").
+            const dict = await loadDictionary().catch(() => null);
+            const last = +localStorage.getItem(ANGLE_KEY) || 0;
+            const angles = [0, 90, 270].includes(last) ? [last, ...[0, 90, 270].filter(d => d !== last)] : [0, 90, 270];
+            for (const deg of angles) {
                 status.innerText = `קורא תמונה (כיוון ${deg}°)...`;
                 const canvas = drawRotated(bmp, deg);
                 const { data } = await worker.recognize(canvas);
-                const good = data.words.filter(w => w.confidence > 75 && /^[A-Za-z]{3,}$/.test(w.text)).length;
+                const good = data.words.filter(w => w.confidence > 75 && /^[A-Za-z]{3,}$/.test(w.text) && (!dict || dict.all.has(w.text.toLowerCase()))).length;
                 if (!best || good > best.good) best = { good, deg, lines: data.lines, canvas };
-                if (good > 25) break;
+                if (dict ? good >= 8 : good > 25) break;
             }
+            try { localStorage.setItem(ANGLE_KEY, String(best.deg)); } catch (e) {}
             const gray = bmp.gray ? drawRotated(bmp.gray, best.deg) : null;
             const a = await itemsFromPage(best.lines, best.canvas, gray);
             status.innerText = "קורא שוב (פריסה אחרת)...";
@@ -3870,7 +3878,20 @@
                 const rank = new Map();   // the file is most common first; the word bank's own words come after it
                 let i = 0;
                 for (const w of all) rank.set(w, i++);
-                return { all, bank, bankHe, rank };
+                // an offline Hebrew-English dictionary (from Wiktionary): checks most meanings without the translation
+                // service, which blocks a phone that asks too often. Lines: hebrew<TAB>english words
+                const heEn = new Map(), enHe = new Map();
+                try {
+                    const r2 = await fetch("wordbank/he-en.txt");
+                    if (r2.ok) for (const l of (await r2.text()).split(/\r?\n/)) {
+                        const t = l.indexOf("\t");
+                        if (t < 1 || l[0] === "#") continue;
+                        const he = l.slice(0, t), ens = l.slice(t + 1).split(" ");
+                        heEn.set(he, new Set(ens));
+                        for (const e of ens) { if (!enHe.has(e)) enHe.set(e, []); enHe.get(e).push(he); }
+                    }
+                } catch (e) {}
+                return { all, bank, bankHe, rank, heEn, enHe };
             })().catch(e => { dictPromise = null; throw e; }));
         }
         const wordsOf = s => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z' ]/g, " ").split(/\s+/).map(w => w.replace(/^'+|'+$/g, "").replace(/'s$/, "")).filter(Boolean);
@@ -3920,12 +3941,23 @@
             for (const e of (j && j[1]) || []) dict.push(...(e[1] || []).map(clean));
             return { main: clean(((j && j[0]) || []).map(s => s[0]).join("")), dict: dict.filter(Boolean) };
         }
-        // the free translation service blocks bursts of requests (they fail like a lost network): try again, slower
+        // the free translation service blocks bursts of requests (they fail like a lost network): try again, slower.
+        // When it still doesn't answer, it is left alone for a minute (asking more only makes the block longer).
+        let trBlockedUntil = 0;
         async function withRetry(fn) {
             for (let a = 0; ; a++) {
+                if (Date.now() < trBlockedUntil) throw new Error("blocked");
                 try { return await fn(); }
-                catch (e) { if (a >= 3) throw e; await new Promise(r => setTimeout(r, 1000 * (a + 1))); }
+                catch (e) {
+                    if (a >= 3) { trBlockedUntil = Date.now() + 60000; throw e; }
+                    await new Promise(r => setTimeout(r, 1000 * (a + 1)));
+                }
             }
+        }
+        // the offline dictionary's word for a Hebrew meaning: as written, or without a leading ה/ו/ל ("הכלב", "לכלב")
+        function heEnOf(p, dict) {
+            if (!dict || !dict.heEn) return null;
+            return dict.heEn.get(p) || (/^[הול]/.test(p) && p.length > 2 ? dict.heEn.get(p.slice(1)) : null) || null;
         }
         // true: the meaning fits the word; { s: [close real meanings] }: it doesn't seem to; null: couldn't check (no network)
         async function meaningOk(en, he, dict) {
@@ -3933,6 +3965,18 @@
             if (!parts.length) return true;   // an empty meaning is filled in by hand
             if (chosen[key] && heNorm(chosen[key]) === heNorm(he)) return true;   // picked or confirmed by hand
             if (dict && dict.bankHe[key] && parts.some(p => dict.bankHe[key].has(p))) return true;   // as in the word bank
+            // the offline dictionary: the Hebrew word means the English one (no need to ask the translation service)
+            const ew = wordsOf(en), offS = [];
+            if (ew.length === 1) {
+                const w = ew[0], wb = baseOf(w);
+                if (parts.some(p => { const s = heEnOf(p, dict); return s && (s.has(w) || [...s].some(x => baseOf(x) === wb)); })) return true;
+                // a meaning that isn't a Hebrew word at all, a letter or two from the word's real meaning ("סמתק"/"ממתק"):
+                // marked even when the translation service doesn't answer
+                const real = (dict && dict.enHe && (dict.enHe.get(w) || dict.enHe.get(wb))) || [];
+                for (const p of parts) if (p.length >= 3 && !p.includes(" ") && !heEnOf(p, dict)) for (const a of real) {
+                    if (!a.includes(" ") && editDist(p, a, p.length <= 4 ? 1 : 2) <= (p.length <= 4 ? 1 : 2)) offS.push(heNorm(he).replace(p, a));
+                }
+            }
             try {
                 const alts = new Set((await withRetry(() => fetchAlternatives(en.trim()))).flatMap(g => g.terms).flatMap(heParts));
                 if (parts.some(p => alts.has(p))) return true;
@@ -3949,8 +3993,8 @@
                 for (const p of parts) for (const a of alts) {
                     if (editDist(p, a, p.length <= 4 ? 1 : 2) <= (p.length <= 4 ? 1 : 2)) s.push(heNorm(he).replace(p, a));
                 }
-                return { s: [...new Set(s)].slice(0, 3) };
-            } catch (e) { return null; }
+                return { s: [...new Set(s.concat(offS))].slice(0, 3) };
+            } catch (e) { return offS.length ? { s: [...new Set(offS)].slice(0, 3) } : null; }
         }
         // checks a list of { en, he }: { flags: { word: { k: "word", s: [suggestions] } or { k: "meaning", he } }, ok,
         // offline (some meanings couldn't be checked), noDict (no dictionary: spelling not checked) }
