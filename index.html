@@ -7892,6 +7892,62 @@
         placeStats("home-stats-slot");   // (the counters start on the home screen)
         restoreSession().finally(() => { if (pendingCoins && !shownEl("summary-screen")) collectCoins(); setTimeout(fireReminder, 1500); });   // a box can only wait on its result screen
     </script>
+    <script>
+        // 📦 Moving to the new Android app (Dec 2026). The old app was Chrome showing this site, so a player's progress
+        // is in Chrome's storage, which the new app (its own WebView) can't read. On its first start the new app opens
+        // this page once in Chrome with ?move=<a random secret>: the progress (every englishquiz-* entry) and the
+        // player's sign-in go up to Firebase under that secret (cloud.moveOut), then a button sends the child back to
+        // the app, which takes them down and deletes them. A player with nothing saved sends an empty list.
+        (function () {
+            const m = /[?&]move=([a-f0-9]{32})(?:&|$)/.exec(location.search);
+            if (!m) return;
+            const token = m[1];
+            const BACK = "intent://moved#Intent;scheme=englishquiz;package=com.raviv.englishQuiz;end";
+            const MAX = 900000;   // bytes: a Firebase document holds at most 1 MiB (the sign-in takes a little more)
+            const bytes = s => new Blob([s]).size;
+            function progress() {
+                const all = {};
+                if (!firstRun) for (const k of Object.keys(localStorage)) {
+                    if (/^englishquiz|^englishpractice/i.test(k) && !/bank-cached/.test(k)) all[k] = localStorage.getItem(k);
+                }
+                // too big for one document (a big background photo, a long history): the least needed go first
+                for (const k of ["englishquiz-bg-photo", "englishquiz-history"]) if (bytes(JSON.stringify(all)) > MAX) delete all[k];
+                while (bytes(JSON.stringify(all)) > MAX) delete all[Object.keys(all).sort((a, b) => all[b].length - all[a].length)[0]];
+                return JSON.stringify(all);
+            }
+            const box = document.createElement("div");
+            box.id = "move-screen";
+            box.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#4A00E0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px;text-align:center;font-size:24px;";
+            const say = (text, button, onTap) => {
+                box.innerHTML = "";
+                const p = document.createElement("div"); p.textContent = text; box.appendChild(p);
+                if (!button) return;
+                const b = document.createElement("button");
+                b.id = "move-btn"; b.textContent = button; b.onclick = onTap;
+                b.style.cssText = "font-size:26px;padding:16px 32px;border:none;border-radius:16px;background:#fff;color:#4A00E0;font-weight:bold;";
+                box.appendChild(b);
+            };
+            const back = () => { location.href = BACK; };
+            async function send() {
+                say("📦 מעבירים את ההתקדמות שלך לאפליקציה החדשה...");
+                try {
+                    const data = progress();
+                    for (let i = 0; !(window.cloud && cloud.moveOut); i++) {   // the cloud script is still loading
+                        if (i > 150) throw new Error("no cloud");
+                        await new Promise(r => setTimeout(r, 100));
+                    }
+                    await cloud.moveOut(token, data);
+                } catch (e) {
+                    say("😕 לא הצלחנו להעביר. בדקו שיש אינטרנט ונסו שוב", "🔄 נסו שוב", send);
+                    return;
+                }
+                say("✅ הכול עבר! אפשר לחזור למשחק", "▶ חזרה למשחק", back);
+                back();   // (Chrome may wait for a tap before opening an app: then the button does it)
+            }
+            document.body.appendChild(box);
+            send();
+        })();
+    </script>
     <script type="module">
         // ☁️ The player's name and points, saved in Firebase (project ravivh-apps, shared by all of Raviv's apps).
         // One document per player in "players": its id is the name (lower-cased), so a name is unique across all
@@ -8028,7 +8084,13 @@
             user().then(u => onSnapshot(query(collection(db, "duels"), where("b", "==", u.uid), where("state", "==", "invite")),
                 s => window.duelInvited && duelInvited(s.docs.map(d => ({ id: d.id, ...d.data() }))), () => { invitesOn = false; })).catch(() => { invitesOn = false; });
         }
-        window.cloud = { claim, sync, top, search, friends: friendsInfo, duelInvite, duelSet, duelDelete, duelWatch };
+        // 📦 moving to the new Android app: the progress and this device's sign-in (so the name, friends and duels stay
+        // this player's), under the secret the new app made; it reads them once and deletes them
+        async function moveOut(token, data) {
+            await auth.authStateReady();
+            await setDoc(doc(db, "moves", token), { data, auth: auth.currentUser ? JSON.stringify(auth.currentUser.toJSON()) : "", at: serverTimestamp() });
+        }
+        window.cloud = { claim, sync, top, search, friends: friendsInfo, duelInvite, duelSet, duelDelete, duelWatch, moveOut };
         sync();   // on start: take the name typed before this version, and send the points
     </script>
 </body>

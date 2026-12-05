@@ -30,5 +30,14 @@ service cloud.firestore {
       allow get, list, delete: if player();
       allow update: if player() && request.resource.data.a == resource.data.a && request.resource.data.b == resource.data.b;
     }
+    // 📦 englishQuiz moving to its new Android app: the old app (Chrome) leaves a player's progress here under a
+    // random 32-letter secret that the new app made, and the new app reads it once and deletes it. Only someone who
+    // knows the secret can reach it (no listing).
+    match /moves/{token} {
+      allow create, update: if token.matches('^[a-f0-9]{32}$')
+        && request.resource.data.keys().hasOnly(['data', 'auth', 'at'])
+        && request.resource.data.data is string && request.resource.data.auth is string;
+      allow get, delete: if token.matches('^[a-f0-9]{32}$');
+    }
   }
 }

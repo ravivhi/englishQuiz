@@ -3943,7 +3943,60 @@ async function testReading() {
   await page.close();
 }
 
-const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, settings: testSettings };
+// 📦 the new Android app opens the site once in Chrome with ?move=<secret> to take the player's progress with it
+async function testMove() {
+  console.log('\n[move] ?move=<secret> sends the progress up for the new Android app, then offers to go back to it');
+  const page = await openPage();
+  check(!(await page.$('#move-screen')), 'a normal start shows no moving screen');
+  await page.evaluate(() => { localStorage.setItem('englishquiz-total-points', '1234'); localStorage.setItem('englishquiz-bank-cached-v2', 'x'.repeat(50)); localStorage.setItem('other-app', 'no'); });
+  const token = 'abcdef0123456789abcdef0123456789';
+  // the first try fails (no network), the second gets through
+  await page.evaluateOnNewDocument(() => { let n = 0; window.sent = []; Object.defineProperty(window, 'cloud', { configurable: true, get: () => ({ sync() {}, moveOut: async (t, d) => { window.sent.push([t, d]); if (!n++) throw new Error('offline'); } }), set() {} }); });
+  await page.goto(url + '?move=' + token, { waitUntil: 'load' });
+  await page.waitForFunction(() => document.getElementById('move-btn'), { timeout: 8000 });
+  check(await page.$eval('#move-screen', e => e.textContent.includes('נסו שוב')), 'no network: it says so and offers to try again');
+  await page.click('#move-btn');
+  await page.waitForFunction(() => window.sent.length === 2 && document.getElementById('move-btn')?.textContent.includes('חזרה'), { timeout: 8000 }).catch(() => {});
+  const r = await page.evaluate(() => ({ t: window.sent[1]?.[0], d: JSON.parse(window.sent[1]?.[1] || '{}'), btn: document.getElementById('move-btn')?.textContent }));
+  check(r.t === token && r.d['englishquiz-total-points'] === '1234' && !('englishquiz-bank-cached-v2' in r.d) && !('other-app' in r.d) && /חזרה/.test(r.btn || ''),
+    `the progress goes up under the secret (not the word bank cache, not other sites' data), then a button goes back to the app (${JSON.stringify({ t: r.t, keys: Object.keys(r.d).length, btn: r.btn })})`);
+  await page.goto(url + '?move=nope', { waitUntil: 'load' });
+  check(!(await page.$('#move-screen')), 'a wrong secret does nothing');
+  check(!page.pageErrors.length, `no page errors (${page.pageErrors.join(' | ')})`);
+  await page.close();
+
+  // 🤖 in the Android app: its start script (android/.../eq-start.js) runs before the game, with fake Java bridges
+  console.log('  (the Android app\'s start script)');
+  const ctx = await browser.createBrowserContext();   // a brand-new phone: nothing saved yet
+  const app = await ctx.newPage();
+  app.pageErrors = [];
+  app.on('pageerror', e => app.pageErrors.push(e.message));
+  await app.setRequestInterception(true);
+  app.on('request', req => /gstatic\.com\/firebasejs|googleapis\.com|mymemory/.test(req.url()) ? req.abort('failed') : req.continue());
+  const moved = JSON.stringify({ data: JSON.stringify({ 'englishquiz-total-points': '777', 'englishquiz-player-name': 'נועה' }), auth: '{"uid":"old-uid"}' });
+  await app.evaluateOnNewDocument(m => {
+    window.said = []; window.restored = 0;
+    window.EnglishQuizApp = { takeMove: () => window.restored ? '' : m, moveRestored: () => { window.restored++; } };
+    window.EnglishQuizTTS = { hasVoice: () => true, stop() {}, speak: (text, rate, pitch, vol, id) => { window.said.push(text); setTimeout(() => window.__eqTtsDone(id), 10); } };
+  }, moved);
+  await app.evaluateOnNewDocument(fs.readFileSync(path.resolve(here, '../android/app/src/main/assets/bridge/eq-start.js'), 'utf8'));
+  await app.goto(url, { waitUntil: 'load' });
+  const a = await app.evaluate(async () => {
+    const r = { sw: 'serviceWorker' in navigator, points: localStorage.getItem('englishquiz-total-points'), name: localStorage.getItem('englishquiz-player-name'),
+      auth: localStorage.getItem('firebase:authUser:AIzaSyCGMszu_Wg7ttVZNehGT5wTyVnKQFRQopo:[DEFAULT]'), restored: window.restored, shownTotal: typeof grandTotal !== 'undefined' ? grandTotal : null };
+    await speakTexts(['hello', 'world']);
+    r.said = window.said;
+    return r;
+  });
+  check(!a.sw, 'no service worker in the app (its files are inside it)');
+  check(a.points === '777' && a.name === 'נועה' && a.auth === '{"uid":"old-uid"}' && a.restored === 1 && a.shownTotal === 777,
+    `the progress brought over is in place before the game starts, with the sign-in (${JSON.stringify(a)})`);
+  check(JSON.stringify(a.said) === '["hello","world"]', `words are read aloud by the phone's speech engine (${JSON.stringify(a.said)})`);
+  check(!app.pageErrors.length, `no page errors in the app (${app.pageErrors.join(' | ')})`);
+  await app.close(); await ctx.close();
+}
+
+const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, settings: testSettings, move: testMove };
 try {
   let ran = 0;
   for (const [name, run] of Object.entries(TESTS)) {
