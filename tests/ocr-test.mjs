@@ -3964,6 +3964,9 @@ async function testPhotoCheck() {
   check(JSON.stringify(keys) === '["cny","outside"]' && res.ok === 3 && !res.offline, `a misread word and a meaning that doesn't fit are marked, the rest pass - a blocked request is tried again (${JSON.stringify(res)})`);
   check(res.flags.cny?.k === 'word' && res.flags.cny.s.includes('cry'), `the misread word gets the nearest real words (${JSON.stringify(res.flags.cny)})`);
   check(res.flags.outside?.k === 'meaning', 'the doubtful meaning is marked as a meaning');
+  // a kids' game: a rude word is never offered as a fix ("shif" for "shirt" must not suggest "shit")
+  const clean = await page.evaluate(async () => { const d = await loadDictionary(); return { shif: suggestFix('shif', 'shif', d), rude: ['shit', 'porn', 'sex', 'fuck'].filter(w => d.all.has(w)), ok: ['spices', 'button', 'shirt'].every(w => d.all.has(w)) }; });
+  check(!clean.shif.some(w => /^(shit|shits)$/.test(w)) && !clean.rude.length && clean.ok, `no rude words in the dictionary or the suggestions, ordinary words stay (${JSON.stringify(clean)})`);
   const misread = await page.evaluate(() => checkPhotoWords([{ en: 'outside', he: 'בחוצ' }]));
   check(misread.flags.outside?.k === 'meaning' && JSON.stringify(misread.flags.outside.s) === '["בחוץ"]',
     `a Hebrew meaning misread by a letter is marked although its guessed translation fits, with the real meaning to pick (${JSON.stringify(misread)})`);
