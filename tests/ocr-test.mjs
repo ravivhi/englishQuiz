@@ -3956,13 +3956,17 @@ async function testPhotoCheck() {
       if (!failedOnce.has(en)) { failedOnce.add(en); throw new Error('blocked'); }
       return { cry: [{ terms: ['לבכות', 'בכי'] }], outside: [{ terms: ['בחוץ', 'החוצה'] }], hello: [{ terms: ['שלום'] }] }[en.toLowerCase()] || [];
     };
-    backTranslations = async he => ({ 'כלב': ['dog'], 'ערוך': ['ready', 'edited'] }[he] || []);
+    // (a misspelled Hebrew word has no dictionary entry, only a guessed translation: "סמתק" -> "a candy bar")
+    backTranslations = async he => ({ 'כלב': { main: 'dog', dict: ['dog'] }, 'ערוך': { main: 'edited', dict: ['ready', 'edited'] }, 'בכי': { main: 'crying', dict: ['crying', 'cry'] } }[he] || { main: he === 'בחוצ' ? 'outside' : '', dict: [] });
     return checkPhotoWords([{ en: 'cry', he: 'לבכות' }, { en: 'cny', he: 'לבכות' }, { en: 'outside', he: 'כלב' }, { en: 'hello', he: 'שלום' }, { en: 'Ready', he: 'ערוך' }]);
   });
   const keys = Object.keys(res.flags).sort();
   check(JSON.stringify(keys) === '["cny","outside"]' && res.ok === 3 && !res.offline, `a misread word and a meaning that doesn't fit are marked, the rest pass - a blocked request is tried again (${JSON.stringify(res)})`);
   check(res.flags.cny?.k === 'word' && res.flags.cny.s.includes('cry'), `the misread word gets the nearest real words (${JSON.stringify(res.flags.cny)})`);
   check(res.flags.outside?.k === 'meaning', 'the doubtful meaning is marked as a meaning');
+  const misread = await page.evaluate(() => checkPhotoWords([{ en: 'outside', he: 'בחוצ' }]));
+  check(misread.flags.outside?.k === 'meaning' && JSON.stringify(misread.flags.outside.s) === '["בחוץ"]',
+    `a Hebrew meaning misread by a letter is marked although its guessed translation fits, with the real meaning to pick (${JSON.stringify(misread)})`);
   const text = await page.evaluate(r => photoCheckText(5, r, ['teacher']), res);
   check(/נקראו 5 מילים/.test(text) && /✅ 3/.test(text) && /⚠️ 2/.test(text) && /teacher/.test(text), `the message gives the count, the checked and the marked words, and the unclear ones (${text})`);
   const unsure = await page.evaluate(() => unsureWords(['Jal', 'teacher', 'Cry'], ['cry']));

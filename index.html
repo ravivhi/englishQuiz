@@ -3909,14 +3909,16 @@
                 return at >= 0 ? phrase.slice(0, at) + fix + phrase.slice(at + bad.length) : fix;
             });
         }
-        // the English words a Hebrew meaning translates back to (the main translation and the dictionary data)
+        // what a Hebrew meaning translates back to: { main: the translation, dict: the English words of its dictionary
+        // entry }. A misspelled word has no dictionary entry, and its translation is only a guess ("סמתק" -> "a candy bar").
         async function backTranslations(he) {
             const r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=iw&tl=en&dt=t&dt=bd&q=" + encodeURIComponent(he));
             if (!r.ok) throw new Error("תקלת רשת");
             const j = await r.json();
-            const out = [((j && j[0]) || []).map(s => s[0]).join("")];
-            for (const e of (j && j[1]) || []) out.push(...(e[1] || []));
-            return out.map(s => String(s).toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean);
+            const clean = s => String(s).toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
+            const dict = [];
+            for (const e of (j && j[1]) || []) dict.push(...(e[1] || []).map(clean));
+            return { main: clean(((j && j[0]) || []).map(s => s[0]).join("")), dict: dict.filter(Boolean) };
         }
         // the free translation service blocks bursts of requests (they fail like a lost network): try again, slower
         async function withRetry(fn) {
@@ -3925,7 +3927,7 @@
                 catch (e) { if (a >= 3) throw e; await new Promise(r => setTimeout(r, 1000 * (a + 1))); }
             }
         }
-        // true: the meaning fits the word; false: it doesn't seem to; null: couldn't check (no network)
+        // true: the meaning fits the word; { s: [close real meanings] }: it doesn't seem to; null: couldn't check (no network)
         async function meaningOk(en, he, dict) {
             const key = en.trim().toLowerCase(), parts = heParts(he);
             if (!parts.length) return true;   // an empty meaning is filled in by hand
@@ -3935,11 +3937,19 @@
                 const alts = new Set((await withRetry(() => fetchAlternatives(en.trim()))).flatMap(g => g.terms).flatMap(heParts));
                 if (parts.some(p => alts.has(p))) return true;
                 const want = wordsOf(en).join(" "), wb = baseOf(want);
+                const fits = b => b === want || b.replace(/^to /, "") === want || baseOf(b) === wb || (" " + b + " ").includes(" " + want + " ");
                 for (const p of parts) {
                     const back = await withRetry(() => backTranslations(p));
-                    if (back.some(b => b === want || b.replace(/^to /, "") === want || baseOf(b) === wb || (" " + b + " ").includes(" " + want + " "))) return true;
+                    // one word: only its dictionary entry counts (the translation of a misspelling is a guess);
+                    // a few words ("פועל עזר בהווה") have no entry: their translation counts
+                    if ((p.includes(" ") ? [back.main, ...back.dict] : back.dict).some(fits)) return true;
                 }
-                return false;
+                // a meaning misread by a letter or two ("סמתק"): the word's real meanings that are close to it
+                const s = [];
+                for (const p of parts) for (const a of alts) {
+                    if (editDist(p, a, p.length <= 4 ? 1 : 2) <= (p.length <= 4 ? 1 : 2)) s.push(heNorm(he).replace(p, a));
+                }
+                return { s: [...new Set(s)].slice(0, 3) };
             } catch (e) { return null; }
         }
         // checks a list of { en, he }: { flags: { word: { k: "word", s: [suggestions] } or { k: "meaning", he } }, ok,
@@ -3959,8 +3969,8 @@
                     }
                     const m = await meaningOk(it.en, it.he, dict);
                     if (m === null) res.offline = true;
-                    else if (m) res.ok++;
-                    else res.flags[key] = { k: "meaning", he: it.he.trim() };
+                    else if (m === true) res.ok++;
+                    else res.flags[key] = { k: "meaning", he: it.he.trim(), s: m.s };
                 }
             };
             await Promise.all([run(), run()]);   // (two at a time: the translation service blocks bursts)
@@ -4024,6 +4034,13 @@
                     }
                     btn("✔ המילה נכונה", () => done({ keep: true }));
                 } else {
+                    if (f.s && f.s.length) {
+                        const sub = document.createElement("div");
+                        sub.textContent = "אולי התכוונתם ל:";
+                        sub.style.cssText = "font-size:0.9rem;color:#4a5568;";
+                        box.appendChild(sub);
+                        for (const w of f.s) btn(w, () => done({ he: w }), "#bee3f8");
+                    }
                     btn("▾ בחירת פירוש אחר", () => done({ pick: true }), "#bee3f8");
                     btn("✔ התרגום נכון", () => done({ keep: true }));
                 }
@@ -4045,6 +4062,9 @@
                 const auto = !r.he.trim() || isAutoMeaning(r);   // a meaning translated from the misread word goes too
                 r.en = a.en;
                 if (auto) { const t = await translateWithRetry(a.en).catch(() => null); r.he = t && t !== a.en ? t : ""; }
+            } else if (a.he) {
+                r.he = a.he;
+                chosen[key] = a.he;
             } else if (a.pick) {
                 const choice = await chooseMeaning(r.en.trim(), r.he.trim());
                 if (!choice) { photoFlags[key] = f; saveFlags(); return; }
