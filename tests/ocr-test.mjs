@@ -3976,6 +3976,8 @@ async function testMove() {
   const moved = JSON.stringify({ data: JSON.stringify({ 'englishquiz-total-points': '777', 'englishquiz-player-name': 'נועה' }), auth: '{"uid":"old-uid"}' });
   await app.evaluateOnNewDocument(m => {
     window.said = []; window.restored = 0;
+    // (the app had already started an empty game before the move: that is replaced)
+    try { localStorage.setItem('englishquiz-total-points', '5'); localStorage.setItem('englishquiz-empty-game', '1'); } catch (e) {}
     window.EnglishQuizApp = { takeMove: () => window.restored ? '' : m, moveRestored: () => { window.restored++; } };
     window.EnglishQuizTTS = { hasVoice: () => true, stop() {}, speak: (text, rate, pitch, vol, id) => { window.said.push(text); setTimeout(() => window.__eqTtsDone(id), 10); } };
   }, moved);
@@ -3983,14 +3985,14 @@ async function testMove() {
   await app.goto(url, { waitUntil: 'load' });
   const a = await app.evaluate(async () => {
     const r = { sw: 'serviceWorker' in navigator, points: localStorage.getItem('englishquiz-total-points'), name: localStorage.getItem('englishquiz-player-name'),
-      auth: localStorage.getItem('firebase:authUser:AIzaSyCGMszu_Wg7ttVZNehGT5wTyVnKQFRQopo:[DEFAULT]'), restored: window.restored, shownTotal: typeof grandTotal !== 'undefined' ? grandTotal : null };
+      auth: localStorage.getItem('firebase:authUser:AIzaSyCGMszu_Wg7ttVZNehGT5wTyVnKQFRQopo:[DEFAULT]'), old: localStorage.getItem('englishquiz-empty-game'), restored: window.restored, shownTotal: typeof grandTotal !== 'undefined' ? grandTotal : null };
     await speakTexts(['hello', 'world']);
     r.said = window.said;
     return r;
   });
   check(!a.sw, 'no service worker in the app (its files are inside it)');
-  check(a.points === '777' && a.name === 'נועה' && a.auth === '{"uid":"old-uid"}' && a.restored === 1 && a.shownTotal === 777,
-    `the progress brought over is in place before the game starts, with the sign-in (${JSON.stringify(a)})`);
+  check(a.points === '777' && a.name === 'נועה' && a.auth === '{"uid":"old-uid"}' && a.restored === 1 && a.shownTotal === 777 && a.old === null,
+    `the progress brought over replaces the empty game before the game starts, with the sign-in (${JSON.stringify(a)})`);
   check(JSON.stringify(a.said) === '["hello","world"]', `words are read aloud by the phone's speech engine (${JSON.stringify(a.said)})`);
   check(!app.pageErrors.length, `no page errors in the app (${app.pageErrors.join(' | ')})`);
   await app.close(); await ctx.close();

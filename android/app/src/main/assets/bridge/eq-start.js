@@ -49,10 +49,15 @@
   if (moved) {
     try {
       var m = JSON.parse(moved), data = JSON.parse(m.data || '{}');
-      var has = Object.keys(localStorage).some(function (k) { return /^englishquiz|^englishpractice/i.test(k); });
-      if (!has) {
+      // it replaces what this app saved before the move (a game started empty), but only with real progress
+      if (Object.keys(data).length) {
+        Object.keys(localStorage).forEach(function (k) { if (/^englishquiz|^englishpractice/i.test(k)) localStorage.removeItem(k); });
         Object.keys(data).forEach(function (k) { try { localStorage.setItem(k, data[k]); } catch (e) {} });
-        if (m.auth) localStorage.setItem('firebase:authUser:AIzaSyCGMszu_Wg7ttVZNehGT5wTyVnKQFRQopo:[DEFAULT]', m.auth);
+      }
+      if (m.auth) {
+        // this app's own sign-in (made while it played empty) would win over the old one: it goes first
+        try { indexedDB.deleteDatabase('firebaseLocalStorageDb'); } catch (e) {}
+        localStorage.setItem('firebase:authUser:AIzaSyCGMszu_Wg7ttVZNehGT5wTyVnKQFRQopo:[DEFAULT]', m.auth);
       }
     } catch (e) {}
     app.moveRestored();

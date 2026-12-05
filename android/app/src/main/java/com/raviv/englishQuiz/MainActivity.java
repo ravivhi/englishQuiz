@@ -112,9 +112,17 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("englishquiz", MODE_PRIVATE);
         if (!prefs.contains("move")) {
             // an update of the old Chrome app: its progress is to be brought over; a new install has none
-            prefs.edit().putString("move", wasUpdated() ? "pending" : "done").putString("token", newToken()).apply();
+            // (not sure - e.g. the old app was removed first, or Play installed this one fresh: the player is asked)
+            prefs.edit().putString("move", wasUpdated() ? "pending" : "ask").putString("token", newToken()).apply();
         }
-        if (!movePending()) {
+        // 2.0.0 (testers only) went straight to an empty game when it wasn't sure: ask those once more
+        if ("done".equals(prefs.getString("move", "")) && !prefs.contains("moveVia")) {
+            prefs.edit().putString("move", "ask").apply();
+        }
+        if ("ask".equals(prefs.getString("move", ""))) {
+            showMoveScreen();
+            askPlayedBefore();
+        } else if (!movePending()) {
             startGame(savedInstanceState);
         } else {
             showMoveScreen();
@@ -425,8 +433,7 @@ public class MainActivity extends Activity {
         moveButtons = new LinearLayout(this);
         moveButtons.setOrientation(LinearLayout.VERTICAL);
         moveButtons.setGravity(Gravity.CENTER);
-        moveButtons.addView(button("🔄 לנסות שוב", v -> launchMove()));
-        moveButtons.addView(button("להתחיל בלי ההתקדמות", v -> finishMove()));
+        resetMoveButtons();
         moveButtons.setVisibility(View.GONE);
         box.addView(moveButtons);
 
@@ -460,6 +467,26 @@ public class MainActivity extends Activity {
         moveText.setText(text);
         moveSpinner.setVisibility(View.GONE);
         moveButtons.setVisibility(View.VISIBLE);
+    }
+
+    // A first start that may or may not follow the old app: one question, so a new player never sees Chrome.
+    private void askPlayedBefore() {
+        moveText.setText("👋 שיחקת כבר ב-English Quiz בטלפון הזה?");
+        moveSpinner.setVisibility(View.GONE);
+        moveButtons.removeAllViews();
+        moveButtons.addView(button("✅ כן, להעביר את ההתקדמות שלי", v -> {
+            prefs.edit().putString("move", "pending").apply();
+            resetMoveButtons();
+            launchMove();
+        }));
+        moveButtons.addView(button("🆕 לא, להתחיל מההתחלה", v -> finishMove()));
+        moveButtons.setVisibility(View.VISIBLE);
+    }
+
+    private void resetMoveButtons() {
+        moveButtons.removeAllViews();
+        moveButtons.addView(button("🔄 לנסות שוב", v -> launchMove()));
+        moveButtons.addView(button("להתחיל בלי ההתקדמות", v -> finishMove()));
     }
 
     // Opens the old site in Chrome (where the old app kept its storage), with the secret.
@@ -522,7 +549,7 @@ public class MainActivity extends Activity {
     }
 
     private void finishMove() {
-        prefs.edit().putString("move", "done").remove("launched").apply();
+        prefs.edit().putString("move", "done").putString("moveVia", "2.0.1").remove("launched").apply();
         startGame(null);
     }
 
