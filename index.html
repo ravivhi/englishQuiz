@@ -3692,8 +3692,10 @@
             try { localStorage.setItem(ANGLE_KEY, String(best.deg)); } catch (e) {}
             const gray = bmp.gray ? drawRotated(bmp.gray, best.deg) : null;
             const a = await itemsFromPage(best.lines, best.canvas, gray);
-            // every word read with its Hebrew and nothing unclear: the second reading (a few seconds on a phone) isn't needed
-            if (a.length >= 4 && a.every(i => i.he) && !a.unsure.length) return Object.assign(a.map(i => ({ en: i.en, he: i.he })), { unsure: [] });
+            // every word read with a Hebrew meaning the offline dictionary confirms (a phrase: read surely), nothing unclear:
+            // the second reading (a few seconds on a phone) isn't needed. (Not just a sure reading: "היה" can be read as "יה" surely.)
+            const sure = i => i.he && (wordsOf(i.en).length === 1 ? offlineFits(i.en, i.he, dict) : i.heConf >= 80);
+            if (dict && a.length >= 4 && !a.unsure.length && a.every(sure)) return Object.assign(a.map(i => ({ en: i.en, he: i.he })), { unsure: [] });
             status.innerText = "קורא שוב (פריסה אחרת)...";
             await worker.setParameters({ tessedit_pageseg_mode: "3" });
             const { data } = await worker.recognize(best.canvas);
@@ -3727,9 +3729,16 @@
             return /^[֐-׿\s'"\-\/]+$/.test(t) && t.split(/\s+/).length <= 4 ? t : word;
         }
 
+        // Google first (the best translations); when it doesn't answer, the offline dictionary (not remembered, so Google is
+        // asked again next time); MyMemory last
+        const offlineTr = new Set();
         async function translate(word) {
             try { return await translateGoogle(word); }
-            catch (e) { return await translateMyMemory(word); }
+            catch (e) {
+                const d = await loadDictionary().catch(() => null), b = d && d.best && d.best.get(word.trim().toLowerCase());
+                if (b) { offlineTr.add(word.toLowerCase()); return b; }
+                return await translateMyMemory(word);
+            }
         }
 
         async function translateMyMemory(word) {
@@ -3846,7 +3855,7 @@
             for (let attempt = 0; attempt < 3; attempt++) {
                 try {
                     const t = await translate(word);
-                    if (t !== word) { trCache[key] = t; try { localStorage.setItem(TR_KEY, JSON.stringify(trCache)); } catch (e) {} }
+                    if (t !== word && !offlineTr.has(key)) { trCache[key] = t; try { localStorage.setItem(TR_KEY, JSON.stringify(trCache)); } catch (e) {} }
                     return t;
                 } catch (err) {
                     if (/מכסת/.test(err.message)) throw err;
@@ -3882,18 +3891,24 @@
                 for (const w of all) rank.set(w, i++);
                 // an offline Hebrew-English dictionary (from Wiktionary): checks most meanings without the translation
                 // service, which blocks a phone that asks too often. Lines: hebrew<TAB>english words
-                const heEn = new Map(), enHe = new Map();
+                // ("*word": this Hebrew is the word's best translation, used when the translation service doesn't answer)
+                const heEn = new Map(), enHe = new Map(), best = new Map();
                 try {
                     const r2 = await fetch("wordbank/he-en.txt");
                     if (r2.ok) for (const l of (await r2.text()).split(/\r?\n/)) {
                         const t = l.indexOf("\t");
                         if (t < 1 || l[0] === "#") continue;
-                        const he = l.slice(0, t), ens = l.slice(t + 1).split(" ");
-                        heEn.set(he, new Set(ens));
-                        for (const e of ens) { if (!enHe.has(e)) enHe.set(e, []); enHe.get(e).push(he); }
+                        const he = l.slice(0, t), key = heNorm(he), set = heEn.get(key) || new Set();
+                        for (let e of l.slice(t + 1).split(" ")) {
+                            if (e[0] === "*") { e = e.slice(1); best.set(e, he); }
+                            set.add(e);
+                            if (!enHe.has(e)) enHe.set(e, []);
+                            enHe.get(e).push(key);
+                        }
+                        heEn.set(key, set);
                     }
                 } catch (e) {}
-                return { all, bank, bankHe, rank, heEn, enHe };
+                return { all, bank, bankHe, rank, heEn, enHe, best };
             })().catch(e => { dictPromise = null; throw e; }));
         }
         const wordsOf = s => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z' ]/g, " ").split(/\s+/).map(w => w.replace(/^'+|'+$/g, "").replace(/'s$/, "")).filter(Boolean);
@@ -3961,6 +3976,13 @@
             if (!dict || !dict.heEn) return null;
             return dict.heEn.get(p) || (/^[הול]/.test(p) && p.length > 2 ? dict.heEn.get(p.slice(1)) : null) || null;
         }
+        // the offline dictionary says the Hebrew meaning (one of its parts) means the one English word
+        function offlineFits(en, he, dict) {
+            const ew = wordsOf(en);
+            if (ew.length !== 1) return false;
+            const w = ew[0], wb = baseOf(w);
+            return heParts(he).some(p => { const s = heEnOf(p, dict); return s && (s.has(w) || [...s].some(x => baseOf(x) === wb)); });
+        }
         // true: the meaning fits the word; { s: [close real meanings] }: it doesn't seem to; null: couldn't check (no network)
         async function meaningOk(en, he, dict) {
             const key = en.trim().toLowerCase(), parts = heParts(he);
@@ -3971,7 +3993,7 @@
             const ew = wordsOf(en), offS = [];
             if (ew.length === 1) {
                 const w = ew[0], wb = baseOf(w);
-                if (parts.some(p => { const s = heEnOf(p, dict); return s && (s.has(w) || [...s].some(x => baseOf(x) === wb)); })) return true;
+                if (offlineFits(en, he, dict)) return true;
                 // a meaning that isn't a Hebrew word at all, a letter or two from the word's real meaning ("סמתק"/"ממתק"):
                 // marked even when the translation service doesn't answer
                 const real = (dict && dict.enHe && (dict.enHe.get(w) || dict.enHe.get(wb))) || [];

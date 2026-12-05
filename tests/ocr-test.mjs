@@ -303,13 +303,17 @@ async function testTranslationRetry() {
   check(page.tr.total === 1, `a translated word is cached - no new request (total ${page.tr.total})`);
   await page.close();
 
+  // (a made-up word: a real one would come from the offline dictionary first)
   page = await openPage((n, service) => (service === 'google' ? 'fail' : 'ok'));
-  const t1 = await tr(page, 'apple');
+  const t1 = await tr(page, 'blorpish');
   check(t1 === 'תרגום' && page.tr.google === 1 && page.tr.mm === 1, `falls back to MyMemory when Google is unreachable (got ${JSON.stringify(t1)}; google ${page.tr.google}, mymemory ${page.tr.mm})`);
+  // a word the offline dictionary knows: its best translation (a verb as "to ..."), not MyMemory, and not remembered
+  const t1b = await page.evaluate(async () => [await translateWithRetry('give'), await translateWithRetry('giraffe'), 'give' in trCache]);
+  check(t1b[0] === 'לתת' && /^ג'ירפה?$|^ג'ירף$/.test(t1b[1]) && !t1b[2] && page.tr.mm === 1, `Google unreachable: the offline dictionary's translation, not remembered (got ${JSON.stringify(t1b)}, mymemory ${page.tr.mm})`);
   await page.close();
 
   page = await openPage(n => (n <= 4 ? 'fail' : 'ok'));
-  const t2 = await tr(page, 'apple');
+  const t2 = await tr(page, 'blorpish');
   check(t2 === 'תרגום' && page.tr.total === 5, `retries after both services failed twice (got ${JSON.stringify(t2)}, ${page.tr.total} requests)`);
   await page.close();
 
