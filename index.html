@@ -3579,8 +3579,11 @@
 
         // Returns [{en, he}] — he is the Hebrew found next to the word in the photo: on the same line,
         // or directly below it (card layouts: English word, Hebrew under it).
-        function itemsFromSegs(all) {
-            const heSegs = all.filter(x => x.he), en = all.filter(x => !x.he && !x.weak);
+        // real: the real English words (optional). A word the reader was very unsure of ("flour" read at 25%) is still kept
+        // when it is a real word of 4+ letters inside a table of English-Hebrew pairs: every word of the photo counts.
+        function itemsFromSegs(all, real) {
+            const realWeak = x => !!real && x.weak && x.t.length >= 4 && real.has(x.t.toLowerCase());
+            const heSegs = all.filter(x => x.he), en = all.filter(x => !x.he && (!x.weak || realWeak(x)));
             // "was" read as "Was": letters like w/s/c look the same in both cases, so the height decides.
             // A real capital is as tall as words with tall letters (b, d, h...); a small letter is clearly shorter.
             const tall = en.filter(q => /[bdfhkltA-Z]/.test(q.t) && !/[gjpqy]/.test(q.t)).map(q => q.y1 - q.y0).sort((a, b) => a - b);
@@ -3623,6 +3626,8 @@
                 if (!he && sg.t.length === 2 && !TWO_LETTER.has(sg.t.toLowerCase())) continue;
                 // (a word with no Hebrew in a photo with Hebrew must be read surely; a longer plain word a little less surely)
                 const noHeMin = sg.t.length >= 5 && /^[A-Za-z]+$/.test(sg.t) ? 80 : 90;
+                if (sg.weak && !(hasHe && (he || inGrid(sg)))) continue;   // (unsure real words only in a table of pairs)
+                if (sg.weak) { items.push({ en: sg.t, he: he ? he.t : "", conf: sg.conf, heConf: he ? he.conf : 0, box: sg, heBox: he }); continue; }
                 if (he ? sg.conf < 60 : sg.conf < (hasHe ? noHeMin : EN_ONLY_MIN_CONF)) { if (sg.t.length >= 3 && sg.conf >= 30) items.unsure.push(sg.t); continue; }
                 items.push({ en: sg.t, he: he ? he.t : "", conf: sg.conf, heConf: he ? he.conf : 0, box: sg, heBox: he });
             }
@@ -3638,7 +3643,7 @@
             [true, "7", 2, 0.15], [true, "8", 2, 0.15], [true, "7", 2, 0.3],
         ];
         let heWorker = null;
-        async function itemsFromPage(lines, canvas, gray, say = () => {}) {
+        async function itemsFromPage(lines, canvas, gray, say = () => {}, real = null) {
             let all = segsFromLines(lines);
             const rows = misreadHebrewRows(all);
             let fixing = 0;
@@ -3687,7 +3692,7 @@
             } catch (e) {   // no Hebrew model (offline) or the reader got stuck: keep the first reading
                 if (heWorker) { try { heWorker.terminate(); } catch (e2) {} heWorker = null; heWorkerP = null; }
             }
-            return itemsFromSegs(all);
+            return itemsFromSegs(all, real);
         }
 
         const ANGLE_KEY = "englishquiz-photo-angle";
@@ -3722,7 +3727,7 @@
             }
             try { localStorage.setItem(ANGLE_KEY, String(best.deg)); } catch (e) {}
             const gray = bmp.gray ? drawRotated(bmp.gray, best.deg) : null;
-            const a = await itemsFromPage(best.lines, best.canvas, gray, say);
+            const a = await itemsFromPage(best.lines, best.canvas, gray, say, dict && dict.all);
             // every word read with a Hebrew meaning the offline dictionary confirms (a phrase: read surely), nothing unclear:
             // the second reading (a few seconds on a phone) isn't needed. (Not just a sure reading: "היה" can be read as "יה" surely.)
             const sure = i => i.he && (wordsOf(i.en).length === 1 ? offlineFits(i.en, i.he, dict) : i.heConf >= 80);
@@ -3730,7 +3735,7 @@
             say("בודק שוב כדי לא לפספס מילים...");
             await worker.setParameters({ tessedit_pageseg_mode: "3" });
             const { data } = await worker.recognize(best.canvas);
-            const b = await itemsFromPage(data.lines, best.canvas, gray, say);
+            const b = await itemsFromPage(data.lines, best.canvas, gray, say, dict && dict.all);
             const score = items => items.filter(i => i.he).length * 2 + items.length;
             const [base, other] = score(b) > score(a) ? [b, a] : [a, b]; // a = sparse layout (cards), b = auto layout (lists)
             // A photo with Hebrew: each reading gets some words right that the other one misses, so combine them

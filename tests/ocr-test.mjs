@@ -31,8 +31,8 @@ const FIXTURES = {
     // the same page sent over WhatsApp: smaller, a little tilted (the top row sits above the rest), small Hebrew.
     // Not every letter is read right: at least `atLeast` words, these exact pairs, these words found.
     file: 'new-words-page29-tilted.jpg',
-    atLeast: 10,
-    found: ['July', 'sweet', 'everyone'],   // the tilted top row (it used to be dropped as outside the table)
+    atLeast: 12,   // every word of the page
+    found: ['July', 'sweet', 'everyone', 'flour'],   // the tilted top row (it used to be dropped as outside the table); flour is read at only 25%
     pairs: { then: 'אז', date: 'תאריך', give: 'לתת', ready: 'מוכן' },   // (the top row's Hebrew isn't read: it is translated)
   }, {
     file: 'new-words-card.jpg',          // sideways photo, Hebrew + Arabic under each word, a finger over the corner
