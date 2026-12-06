@@ -1070,7 +1070,8 @@
         .set-row:first-of-type { border-top: 0; }
         .set-row.set-sfx { justify-content: center; }
         /* ❓ the photo help: which pages can be photographed, an example of each kind */
-        #photo-help-btn { display: block; margin: 2px auto 6px; border: 0; background: none; color: #2b6cb0; font-family: inherit; font-size: 0.95rem; font-weight: bold; text-decoration: underline; cursor: pointer; }
+        #photo-row { display: flex; gap: 10px; align-items: center; justify-content: center; }
+        #photo-help-btn { display: block; max-width: 120px; line-height: 1.25; text-align: center; margin: 0; border: 0; background: none; color: #2b6cb0; font-family: inherit; font-size: 0.85rem; font-weight: bold; text-decoration: underline; cursor: pointer; }
         #photo-help { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; padding: 12px; }
         .ph-card { background: #fff; color: #1a202c; border-radius: 16px; padding: 16px 16px 12px; max-width: 420px; width: 100%; max-height: 92dvh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,.3); text-align: start; }
         .ph-title { font-size: 1.25rem; font-weight: bold; text-align: center; margin-bottom: 6px; }
@@ -1368,8 +1369,10 @@
             </div>
             <div id="panel-picture" role="tabpanel" style="display:none;">
                 <input type="file" id="photo-input" accept="image/*" multiple style="display:none;">
+                <div id="photo-row">   <!-- (the ❓ beside the photo button) -->
                 <button type="button" id="photo-btn" class="action-btn" onclick="document.getElementById('photo-input').click()" style="margin:4px 0;">📷 קריאת מילים מתמונה</button>
                 <button type="button" id="photo-help-btn" onclick="showPhotoHelp()">❓ איזה תמונות אפשר לצלם?</button>
+                </div>
                 <div id="photo-status" style="margin:4px 0 4px;font-size:0.9rem;color:#2b6cb0;"></div>
             </div>
             <div id="panel-category" role="tabpanel" style="display:none;">
