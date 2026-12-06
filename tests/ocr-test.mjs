@@ -1672,8 +1672,10 @@ async function testHouse() {
   check(w.shown && w.start === 'none', 'tapping the character on the main page opens the world');
   check(w.all && w.landed && w.lands === w.landsWant, `every shop character has a home in one of the ${w.landsWant} lands`);
   check(w.tools === 'house-party,house-night,house-tidy', `only 🎉, 🌙 and 🔄 above the world (${w.tools})`);
-  const cnt = await page.evaluate(() => ({ t: document.getElementById('house-count').textContent, want: `🧑 ${SHOP_AVATARS.filter(a => shop.owned.includes(a.id)).length}/${SHOP_AVATARS.length}` }));
-  check(cnt.t === cnt.want, `the worlds show how many characters you have of all of them (${cnt.t})`);
+  const cnt = await page.evaluate(() => { const inWorld = document.getElementById('house-count').offsetParent !== null; houseMode('menu');
+    const r = { inWorld, t: document.getElementById('house-count').offsetParent ? document.getElementById('house-count').textContent : '', n: SHOP_AVATARS.filter(a => shop.owned.includes(a.id)).length, all: SHOP_AVATARS.length };
+    houseMode('world'); return r; });
+  check(!cnt.inWorld && cnt.t === `🧑 יש לכם ${cnt.n} מתוך ${cnt.all} דמויות`, `"my characters" shows how many characters you have of all of them, the worlds don't (${cnt.t})`);
   check(w.full, 'the world fills the whole phone, ← back at the very top');
   check(w.wide && w.page, 'the world scrolls sideways (the page itself does not)');
   { const sn = await page.evaluate(async () => { const b = document.getElementById('house-body'), lw = b.querySelector('.w-land').offsetWidth, keep = b.scrollLeft;

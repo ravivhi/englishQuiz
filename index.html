@@ -762,7 +762,8 @@
         #house-stars.gems { color: #2b6cb0; background: #ebf8ff; border-color: #90cdf4; }
         #house-stars { font-weight: bold; color: #b7791f; background: #fffbeb; border: 2px solid #f6e05e; border-radius: 12px; padding: 2px 8px; font-size: 0.9rem; white-space: nowrap; }
         #house-tools { display: flex; gap: 8px; align-items: center; justify-content: center; margin-bottom: 6px; }
-        #house-count { font-weight: bold; font-size: 0.9rem; color: #2c7a7b; background: #e6fffa; border: 2px solid #81e6d9; border-radius: 12px; padding: 3px 6px; white-space: nowrap; }
+        #house-count { display: none; width: fit-content; margin: 6px auto 0; font-weight: bold; font-size: 1rem; color: #2c7a7b; background: #e6fffa; border: 2px solid #81e6d9; border-radius: 12px; padding: 4px 12px; }
+        #house-screen.menu #house-count { display: block; }
         #house-night { background: linear-gradient(135deg, #2c5282, #553c9a); color: #fff; box-shadow: 0 2px 6px rgba(44,82,130,0.5); }
         #house-party, #house-tidy, #house-night { flex: 0 0 auto; border: 0; border-radius: 14px; padding: 6px 10px; font-weight: bold; font-family: inherit; cursor: pointer; touch-action: manipulation; }
         #house-party { background: linear-gradient(135deg, #f687b3, #9f7aea); color: #fff; box-shadow: 0 2px 6px rgba(159,122,234,0.5); }
@@ -1486,13 +1487,13 @@
                 <div id="house-title">🌍 עולם הדמויות</div>
                 <div id="house-stars"></div>
             </div>
+            <div id="house-count"></div>
             <div id="house-menu"><button type="button" id="house-go-world" class="h-sq world" onclick="houseMode('world')"><span class="h-sq-pic">🌍</span><span class="h-sq-name">עולמות</span><span class="h-sq-sub">כל הדמויות שלכם בארצות שלהן</span></button><button type="button" id="house-go-battle" class="h-sq battle" onclick="houseMode('battle')"><span class="h-sq-pic">⚔️</span><span class="h-sq-name">קרב</span><span class="h-sq-sub">הדמות נלחמת, משתדרגת ומרוויחה 💎 יהלומים!</span></button><button type="button" id="house-go-gear" class="h-sq upgrades" onclick="houseMode('gear')"><span class="h-sq-pic">🛍️</span><span class="h-sq-name">חנות שדרוגים</span><span class="h-sq-sub">כובעים, משקפיים ועוד לדמויות – קונים ב־💎</span></button><button type="button" id="house-go-pets" class="h-sq pets" onclick="houseMode('pets')"><span class="h-sq-pic">🥚</span><span class="h-sq-name">חיות מחמד</span><span class="h-sq-sub">בוקעים מביצה ומגדלים – קונים ב־🪙</span></button></div>
             <div id="battle-panel" style="display:none;"></div>
             <div id="gear-panel" style="display:none;"></div>
             <div id="pets-panel" style="display:none;"></div>
             <div id="duel-panel" style="display:none;"></div>
             <div id="house-tools">
-                <span id="house-count" title="כמה דמויות יש לכם מכל הדמויות"></span>
                 <button type="button" id="house-party" onclick="houseParty()">🎉 מסיבה!</button>
                 <button type="button" id="house-night" onclick="houseNight()" aria-label="יום ולילה">🌙 לילה</button>
                 <button type="button" id="house-tidy" onclick="houseTidy()" aria-label="להחזיר את כולם הביתה">🔄</button>
@@ -6084,7 +6085,6 @@
             const owned = new Set(shop.owned), me = SHOP_AVATARS.find(a => a.id === shop.avatar);
             const mine = SHOP_AVATARS.filter(a => owned.has(a.id)), can = SHOP_AVATARS.filter(a => !owned.has(a.id) && a.price <= grandTotal);
             houseBadge();
-            document.getElementById("house-count").textContent = `🧑 ${mine.length}/${SHOP_AVATARS.length}`;   // (how many of all the characters)
             // the lands
             const world = gEl("div", "w-world" + (houseDark ? " night" : ""));
             world.style.width = plan.width + "px"; world.style.height = worldH + "px";
@@ -6340,6 +6340,10 @@
             else if (m === "gear") gearShop();
             else if (m === "duel") duelMenu();
             else if (m === "pets") petsMenu();
+            else if (m === "menu") {   // 🧑 how many of all the characters are yours
+                const n = SHOP_AVATARS.filter(a => shop.owned.includes(a.id)).length;
+                document.getElementById("house-count").textContent = `🧑 יש לכם ${n} מתוך ${SHOP_AVATARS.length} דמויות`;
+            }
             else if (m === "world") {
                 renderHouse(from !== "world");
                 const hint = document.getElementById("house-hint");
