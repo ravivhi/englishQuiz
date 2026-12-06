@@ -1869,14 +1869,14 @@ async function testFriends() {
   await page.waitForFunction(() => document.querySelectorAll('#fr-drop li').length === 2, { timeout: 3000 });
   drop = await page.$$eval('#fr-drop li', ls => ls.map(l => l.textContent));
   check(drop.join() === '➕ נוי,➕ נגה', `typing shows the names that start with it (${drop.join(', ')})`);
-  await page.evaluate(() => [...document.querySelectorAll('#fr-drop li')].find(l => l.textContent.includes('נגה')).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+  await page.evaluate(() => [...document.querySelectorAll('#fr-drop li')].find(l => l.textContent.includes('נגה')).click());
   await page.waitForSelector('#fr-body .fr-list li', { timeout: 3000 });
   check(JSON.parse(await page.evaluate(() => localStorage.getItem('englishquiz-friends'))).join() === 'נגה' && (await page.$eval('#fr-search', i => i.value)) === '' && !(await page.$('#fr-drop.on')),
     'picking a name adds the friend (saved on the device), and the box is cleared');
   await page.type('#fr-search', 'נ');
   await page.waitForFunction(() => document.querySelectorAll('#fr-drop li').length === 1, { timeout: 3000 });
   check((await page.$eval('#fr-drop li', l => l.textContent)) === '➕ נוי', 'a friend already on the list is not offered again');
-  await page.evaluate(() => [...document.querySelectorAll('#fr-drop li')][0].dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+  await page.evaluate(() => [...document.querySelectorAll('#fr-drop li')][0].click());
   await page.waitForFunction(() => document.querySelectorAll('#fr-body .fr-list li').length === 2, { timeout: 3000 });
   await page.type('#fr-search', 'xyz');
   await page.waitForFunction(() => document.querySelector('#fr-drop li')?.textContent === 'לא נמצאו שמות', { timeout: 3000 });

@@ -887,7 +887,7 @@
         #fr-search { width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 1.05rem; font-family: inherit; border: 2px solid #68d391; border-radius: 12px; }
         #fr-drop { position: absolute; top: 100%; left: 0; right: 0; z-index: 20; list-style: none; margin: 4px 0 0; padding: 4px; background: #fff;
                    border: 2px solid #68d391; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); max-height: 260px; overflow-y: auto; display: none; }
-        #fr-drop.on { display: block; }
+        #fr-drop.on { display: block; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
         #fr-drop li { text-align: right; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 1.05rem; }
         #fr-drop li:hover, #fr-drop li:focus { background: #f0fff4; outline: none; }
         #fr-drop li.fr-none { color: #718096; cursor: default; background: none; }
@@ -2815,7 +2815,7 @@
             fitNames(ol);
         }
         function closeFriendDrop() { const d = document.getElementById("fr-drop"); d.classList.remove("on"); d.replaceChildren(); frSearchToken++; }
-        // the list under the search box: up to 10 names from the cloud that start with what was typed (all of them, from
+        // the list under the search box (it scrolls): up to 10 names from the cloud that start with what was typed (all of them, from
         // the first letter, when nothing is typed yet) - without this player and the friends already on the list
         async function searchFriends() {
             const input = document.getElementById("fr-search"), drop = document.getElementById("fr-drop"), token = ++frSearchToken;
@@ -2830,7 +2830,7 @@
                 const li = item("➕ " + n);
                 li.setAttribute("role", "option"); li.tabIndex = 0;
                 const add = e => { e.preventDefault(); friends.push(n); saveFriends(); input.value = ""; closeFriendDrop(); renderFriends(); };
-                li.addEventListener("pointerdown", add);   // before the box loses focus
+                li.addEventListener("click", add);   // (a tap, not the touch that starts scrolling the list)
                 li.addEventListener("keydown", e => { if (e.key === "Enter") add(e); });
                 return li;
             }));
@@ -2840,6 +2840,7 @@
             const input = document.getElementById("fr-search");
             input.addEventListener("input", () => { clearTimeout(frSearchTimer); frSearchTimer = setTimeout(searchFriends, 250); });
             input.addEventListener("focus", searchFriends);
+            document.getElementById("fr-drop").addEventListener("mousedown", e => e.preventDefault());   // (the box keeps focus: the list stays open)
             input.addEventListener("blur", () => setTimeout(() => { if (!document.getElementById("fr-drop").contains(document.activeElement)) closeFriendDrop(); }, 150));
         });
 
