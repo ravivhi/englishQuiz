@@ -1070,6 +1070,9 @@
         .set-row:first-of-type { border-top: 0; }
         .set-row.set-sfx { justify-content: center; }
         /* ❓ the photo help: which pages can be photographed, an example of each kind */
+        #home-fire-msg { display: block; margin: 0 auto 8px; padding: 6px 12px; border: 2px solid #f6ad55; border-radius: 12px; background: #fffaf0; color: #c05621;
+                         font-family: inherit; font-size: 0.95rem; font-weight: bold; cursor: pointer; }
+        #home-fire-msg[hidden] { display: none; }
         #photo-row { display: flex; gap: 10px; align-items: center; justify-content: center; }
         #photo-help-btn { display: block; max-width: 120px; line-height: 1.25; text-align: center; margin: 0; border: 0; background: none; color: #2b6cb0; font-family: inherit; font-size: 0.85rem; font-weight: bold; text-decoration: underline; cursor: pointer; }
         #photo-help { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; padding: 12px; }
@@ -1323,6 +1326,7 @@
             <div id="home-earned" title="כל הנקודות שהרווחתם אי פעם – קניות בחנות לא מורידות מהן"></div>
             <div id="home-total" title="מטבעות"></div>
             <div id="home-stats-slot"></div>
+            <button type="button" id="home-fire-msg" hidden onclick="fireLearn()"></button>
             <div id="home-grid">
                 <button type="button" id="home-learn" class="home-sq" onclick="openMode('category')" style="--c:#68d391, #2f855a"><span class="hs-pic">📚</span><span class="hs-name">לימוד</span></button>
                 <button type="button" id="home-random" class="home-sq" onclick="openMode('random')" style="--c:#f6ad55, #dd6b20"><span class="hs-pic">🎲</span><span class="hs-name">מילים אקראיות</span></button>
@@ -1769,6 +1773,12 @@
             // today always counts as a day: a new (or broken) streak shows 1, not 0
             const el = document.getElementById("menu-fire"), n = Math.max(1, dailyDays());
             if (el) el.textContent = `🔥 ${n}${n >= DAILY_DOUBLE ? " ×2" : ""}`;
+            // more than 5 days in a row and no quiz yet today: a message on the home screen (its tap opens a quiz)
+            const msg = document.getElementById("home-fire-msg");
+            if (msg) {
+                msg.hidden = !(dailyDays() > 5 && daily.last !== dayStr());
+                msg.textContent = `❗ עוד לא עשיתם היום בוחן – עשו בוחן כדי לשמור על 🔥 ${dailyDays()} ימים ברצף`;
+            }
             // the shop's row: how many days, and what they give
             const sh = document.getElementById("shop-fire"), info = document.getElementById("fire-info");
             if (sh) sh.textContent = `🔥 × ${n}`;

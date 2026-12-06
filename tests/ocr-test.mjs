@@ -2453,6 +2453,17 @@ async function testFire() {
       bs.find(b => b.innerText !== c).click(); bs.find(b => b.innerText === c).click(); clearTimeout(nextQuestionTimer); nextQuestionTimer = null; currentIndex++; loadQuestion(); } });
   check((await saved()).days === 4 && (await page.evaluate(() => correctFirstTryCount)) === 0, 'a quiz with every answer wrong still adds the day (🔥 3 → 4)');
   check((await page.evaluate(() => { showStart(); return document.getElementById('menu-fire').textContent; })) === '🔥 4', 'opening the app alone adds nothing (only a quiz does)');
+  // on the home screen, from more than 5 days in a row: a message when today's quiz is not done yet (none when it is)
+  const mark = await page.evaluate(() => {
+    const st = () => { showDaily(); showHome(); const m = document.getElementById('home-fire-msg'); return m.hidden || !m.offsetParent ? '' : m.textContent; };
+    const saved = daily, r = {};
+    daily = { last: yesterdayStr(), days: 5 }; r.five = st();
+    daily = { last: yesterdayStr(), days: 6 }; r.notYet = st();
+    daily = { last: dayStr(), days: 7 }; r.done = st();
+    daily = saved; showDaily();
+    return r;
+  });
+  check(mark.five === '' && mark.notYet.includes('עוד לא עשיתם היום בוחן') && mark.notYet.includes('6') && mark.done === '', `the home screen says when today's quiz is not done yet, only from 6 days in a row, and nothing once it is done (${JSON.stringify(mark)})`);
   // 📝 once a day, when no quiz was done yet: a pop-up; its button opens the first topic not passed, in the easiest level
   await page.evaluate(() => { daily = { last: yesterdayStr(), days: 5 }; localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); localStorage.setItem('englishquiz-fire-ask', '2000-01-01');
     localStorage.setItem('englishquiz-learn-progress', JSON.stringify({ 1: Array.from({ length: 60 }, (_, i) => i), 2: [0, 1] })); localStorage.setItem('englishquiz-session', 'null'); });
