@@ -23,3 +23,10 @@ JAVA_HOME=~/.jdks/corretto-17.0.16 ./gradlew bundleRelease   # app/build/outputs
 ```
 
 It is signed with `~/signing-keys/englishQuiz` (see the README there). `local.properties` needs `sdk.dir`.
+
+## Updates (from 2.1.0)
+
+When the app opens and Google Play has a newer version, Play shows its own "update available" window (at most once
+a day). The update downloads while the game goes on; when it is ready the app asks "גרסה חדשה מוכנה – להפעיל עכשיו?"
+and restarts with it. Play takes a few hours after publishing before it offers the new version. This only works for
+the app installed from Play (not a test build installed by hand).

@@ -1,6 +1,7 @@
 package com.raviv.englishQuiz;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
@@ -49,6 +50,15 @@ import androidx.webkit.ServiceWorkerControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
+
+import com.google.android.play.core.appupdate.AppUpdateInfo;
+import com.google.android.play.core.appupdate.AppUpdateManager;
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory;
+import com.google.android.play.core.appupdate.AppUpdateOptions;
+import com.google.android.play.core.install.InstallStateUpdatedListener;
+import com.google.android.play.core.install.model.AppUpdateType;
+import com.google.android.play.core.install.model.InstallStatus;
+import com.google.android.play.core.install.model.UpdateAvailability;
 
 import org.json.JSONObject;
 
@@ -129,6 +139,7 @@ public class MainActivity extends Activity {
             if (prefs.getBoolean("launched", false)) checkMove();   // (the app was closed while Chrome was open)
             else launchMove();
         }
+        checkForUpdate();
     }
 
     private boolean wasUpdated() {
@@ -326,6 +337,49 @@ public class MainActivity extends Activity {
     // ---------------------------------------------------------------------------------------------------------
 
     private static final int REQ_CHOOSER = 4101;
+    private static final int REQ_UPDATE = 4102;
+
+    // ---- A new version on Google Play: Play's own "update available" window (at most once a day), the download
+    // in the background while the game goes on, then "restart now?" (Play's in-app updates)
+    private AppUpdateManager updates;
+    private InstallStateUpdatedListener updateListener;
+    private boolean restartAsked;
+
+    private void checkForUpdate() {
+        try {
+            updates = AppUpdateManagerFactory.create(this);
+            updateListener = state -> { if (state.installStatus() == InstallStatus.DOWNLOADED) askRestart(); };
+            updates.registerListener(updateListener);
+            updates.getAppUpdateInfo().addOnSuccessListener(info -> {
+                if (info.installStatus() == InstallStatus.DOWNLOADED) { askRestart(); return; }
+                long last = prefs.getLong("updateAsked", 0);
+                if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
+                        && info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
+                        && System.currentTimeMillis() - last > 24L * 3600 * 1000) {
+                    prefs.edit().putLong("updateAsked", System.currentTimeMillis()).apply();
+                    startUpdate(info);
+                }
+            });
+        } catch (Exception e) { /* no Google Play on this phone (or not installed from Play): no update check */ }
+    }
+
+    private void startUpdate(AppUpdateInfo info) {
+        try {
+            updates.startUpdateFlowForResult(info, this, AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build(), REQ_UPDATE);
+        } catch (Exception e) { /* Play couldn't show it: next time */ }
+    }
+
+    // the new version is downloaded: it starts after a restart of the app
+    private void askRestart() {
+        if (restartAsked || isFinishing()) return;
+        restartAsked = true;
+        new AlertDialog.Builder(this)
+                .setTitle("גרסה חדשה מוכנה ✨")
+                .setMessage("הגרסה החדשה של המשחק ירדה. להפעיל אותה עכשיו? (ההתקדמות נשמרת)")
+                .setPositiveButton("כן, להפעיל", (d, w) -> updates.completeUpdate())
+                .setNegativeButton("אחר כך", (d, w) -> {})
+                .show();
+    }
     private ValueCallback<Uri[]> chooserCallback;
     private Uri cameraUri;
     private File cameraFile;
@@ -621,6 +675,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (updates != null) updates.getAppUpdateInfo().addOnSuccessListener(info -> {
+            if (info.installStatus() == InstallStatus.DOWNLOADED) askRestart();
+        });
         if (webView != null) webView.onResume();
         else if (wentAway && movePending()) {
             wentAway = false;
@@ -630,6 +687,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (updates != null && updateListener != null) updates.unregisterListener(updateListener);
         if (tts != null) tts.shutdown();
         if (webView != null) webView.destroy();
         super.onDestroy();
