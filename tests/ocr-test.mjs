@@ -4086,7 +4086,8 @@ async function testMove() {
     window.said = []; window.restored = 0;
     // (the app had already started an empty game before the move: that is replaced)
     try { localStorage.setItem('englishquiz-total-points', '5'); localStorage.setItem('englishquiz-empty-game', '1'); } catch (e) {}
-    window.EnglishQuizApp = { takeMove: () => window.restored ? '' : m, moveRestored: () => { window.restored++; } };
+    window.streakCalls = [];
+    window.EnglishQuizApp = { takeMove: () => window.restored ? '' : m, moveRestored: () => { window.restored++; }, setStreak: (...a) => window.streakCalls.push(a) };
     window.EnglishQuizTTS = { hasVoice: () => true, stop() {}, speak: (text, rate, pitch, vol, id) => { window.said.push(text); setTimeout(() => window.__eqTtsDone(id), 10); } };
   }, moved);
   await app.evaluateOnNewDocument(fs.readFileSync(path.resolve(here, '../android/app/src/main/assets/bridge/eq-start.js'), 'utf8'));
@@ -4102,6 +4103,14 @@ async function testMove() {
   check(a.points === '777' && a.name === 'נועה' && a.auth === '{"uid":"old-uid"}' && a.restored === 1 && a.shownTotal === 777 && a.old === null,
     `the progress brought over replaces the empty game before the game starts, with the sign-in (${JSON.stringify(a)})`);
   check(JSON.stringify(a.said) === '["hello","world"]', `words are read aloud by the phone's speech engine (${JSON.stringify(a.said)})`);
+  // 🔥 the app is told the days in a row (for its daily reminder), and at once when today's quiz is done (no reminder then)
+  const fire = await app.evaluate(() => {
+    const before = window.streakCalls.length;
+    daily = { last: yesterdayStr(), days: 6 }; countDailyPlay();
+    return { before, last: window.streakCalls[window.streakCalls.length - 1], today: dayStr() };
+  });
+  check(fire.before > 0 && fire.last[0] === fire.today && fire.last[1] === 7 && typeof fire.last[2] === 'number',
+    `the app is told the 🔥 days, and at once when today's quiz is done (${JSON.stringify(fire)})`);
   check(!app.pageErrors.length, `no page errors in the app (${app.pageErrors.join(' | ')})`);
   await app.close(); await ctx.close();
 

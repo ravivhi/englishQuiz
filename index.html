@@ -1724,7 +1724,13 @@
             if (daily.last === today) return false;
             daily = { last: today, days: daily.last === yesterdayStr() ? daily.days + 1 : 1 };
             try { localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); } catch (e) {}
+            tellAppStreak();
             return true;
+        }
+        // 📱 in the Android app: it gets the 🔥 days, for its daily reminder on the phone (more than 5 days, no quiz yet today)
+        function tellAppStreak() {
+            let ice = 0; try { ice = shop.ice || 0; } catch (e) {}   // (the shop is not loaded yet)
+            try { if (window.EnglishQuizApp && EnglishQuizApp.setStreak) EnglishQuizApp.setStreak(daily.last || "", daily.days || 0, ice); } catch (e) {}
         }
         document.addEventListener("visibilitychange", () => { if (!document.hidden) { showDaily(); setTimeout(fireReminder, 1500); } });
         // 🔥 Once a day, when the app opens with no quiz done yet today: a pop-up reminding to do one (passing it is not
@@ -1756,6 +1762,7 @@
         }
         function showDaily() {
             useIce();
+            tellAppStreak();
             // today always counts as a day: a new (or broken) streak shows 1, not 0
             const el = document.getElementById("menu-fire"), n = Math.max(1, dailyDays());
             if (el) el.textContent = `🔥 ${n}${n >= DAILY_DOUBLE ? " ×2" : ""}`;

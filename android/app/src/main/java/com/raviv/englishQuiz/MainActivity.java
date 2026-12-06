@@ -334,6 +334,20 @@ public class MainActivity extends Activity {
             }
         }
 
+        // 🔥 the game's days in a row (last: the last day with a quiz, yyyy-MM-dd; ice: its 🧊), for the daily reminder.
+        // The first time there are more than 5, Android 13+ asks if the app may show notifications (once).
+        @JavascriptInterface
+        public void setStreak(String last, int days, int ice) {
+            prefs.edit().putString("streakLast", last == null ? "" : last).putInt("streakDays", days).putInt("streakIce", ice).apply();
+            if (days < FireReminder.MIN_DAYS) return;
+            FireReminder.schedule(MainActivity.this);
+            if (Build.VERSION.SDK_INT >= 33 && !prefs.getBoolean("notifAsked", false)
+                    && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                prefs.edit().putBoolean("notifAsked", true).apply();
+                runOnUiThread(() -> requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFY));
+            }
+        }
+
         @JavascriptInterface
         public String appVersion() {
             try {
@@ -350,6 +364,7 @@ public class MainActivity extends Activity {
 
     private static final int REQ_CHOOSER = 4101;
     private static final int REQ_UPDATE = 4102;
+    private static final int REQ_NOTIFY = 4103;
 
     // ---- A new version on Google Play: Play's own "update available" window (at most once a day), the download
     // in the background while the game goes on, then "restart now?" (Play's in-app updates)
@@ -687,6 +702,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        // (the app is open: the 🔥 reminder on the phone is not needed any more)
+        androidx.core.app.NotificationManagerCompat.from(this).cancel(FireReminder.NOTIFICATION_ID);
         if (updates != null) updates.getAppUpdateInfo().addOnSuccessListener(info -> {
             if (info.installStatus() == InstallStatus.DOWNLOADED) askRestart();
         });
