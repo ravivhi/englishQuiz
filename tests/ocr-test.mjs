@@ -3433,6 +3433,7 @@ async function testDuel() {
       window.fOn = true; window.asks = 0;
       window.cloud = { sync() {}, claim: async () => 'ok', top: async () => [], search: async () => [],
         friends: async names => { asks++; return names.map(n => ({ name: n, uid: n === friend ? fuid : '', online: n === friend && fOn, points: 10, avatar: n === friend ? 'robot' : '' })); },
+        online: async () => window.onlineNow || [],
         duelInvite: (to, data) => __dCreate({ ...data, a: uid, b: to, state: 'invite', at: Date.now() }),
         duelSet: (id, p) => __dSet(id, p), duelDelete: id => __dDel(id),
         duelWatch: (id, cb) => { let last = '?'; const t = setInterval(async () => { const d = await __dGet(id); const s = JSON.stringify(d); if (s !== last) { last = s; cb(d); } }, 120); return () => clearInterval(t); } };
@@ -3462,6 +3463,15 @@ async function testDuel() {
     `a friend who comes online meanwhile shows up by itself (checked again every 5 seconds: ${Date.now() - t0}ms)`);
   const fav = await p1.$eval('#duel-friends li.on .dl-av', e => ({ t: e.title, img: !!e.querySelector('img'), txt: e.textContent }));
   check(fav.t === await p1.evaluate(() => SHOP_AVATARS.find(a => a.id === 'robot').name) && (fav.img || fav.txt), `the friend's character is shown next to their name (${JSON.stringify(fav)})`);
+  // 🎲 a random player online now: none - it says so; some - one of them is picked, then a game is chosen as with a friend
+  await p1.click('#duel-random');
+  check(await until(p1, () => document.querySelector('#duel-panel .dl-msg')?.textContent.includes('אין עכשיו שחקנים מחוברים')), 'a random player: when nobody is online it says so');
+  await p1.evaluate(() => { window.onlineNow = [{ name: 'נועה', uid: 'u1', online: true }, { name: 'זר', uid: 'u9', online: true }]; });
+  await p1.click('#duel-random');
+  check(await until(p1, () => document.querySelector('#duel-games') && duelFriend && duelFriend.uid === 'u9' && document.querySelector('#duel-panel .dl-wait').textContent.includes('שחקן אקראי: זר')),
+    'a random player: one who is online is picked (never yourself), then the games to choose from');
+  await p1.click('#duel-other');
+  await until(p1, () => document.querySelector('#duel-friends .dl-go:not(:disabled)'));
   await p1.click('#duel-friends .dl-go');
   const games = await p1.$$eval('#duel-games .dl-game', bs => bs.map(b => b.dataset.game + (b.disabled ? '-' : '')).join());
   check(games === 'battle,listen,truefalse,picture,missing,memory' && (await p1.$eval('#duel-panel', e => e.textContent)).includes('עם דני'),

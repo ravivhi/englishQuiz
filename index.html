@@ -7348,7 +7348,22 @@
             if (duelFriend) return duelGames();
             const msg = gEl("p", "dl-msg", duelMsg), list = gEl("ul", "dl-list");
             duelMsg = ""; list.id = "duel-friends";
-            panel.replaceChildren(gEl("p", "bt-note", readsEnglish() ? "בוחרים חבר שמחובר עכשיו 🟢 ואז משחק\nלכל שאלה 15 שניות – מי שעונה ראשון עוצר את הזמן:\nנכון – נקודה לו, טעות – נקודה לחבר!" : "בוחרים חבר שמחובר עכשיו 🟢 ואז משחק\nבלי הגבלת זמן ⏳ – מי שעונה ראשון:\nנכון – נקודה לו, טעות – נקודה לחבר!"), msg, list);
+            // 🎲 or a player picked at random from all the players online now (they get an invitation, like from a friend)
+            const rnd = gEl("button", "action-btn", "🎲 לשחק עם שחקן אקראי שמחובר עכשיו");
+            rnd.type = "button"; rnd.id = "duel-random";
+            rnd.onclick = async () => {
+                rnd.disabled = true; rnd.textContent = "🔎 מחפשים שחקן מחובר...";
+                let rows = null;
+                try { rows = duelOk() && cloud.online ? await cloud.online() : null; } catch (e) {}
+                if (!duelShown() || duel || duelFriend || !rnd.isConnected) return;
+                rnd.disabled = false; rnd.textContent = "🎲 לשחק עם שחקן אקראי שמחובר עכשיו";
+                if (!rows) { msg.textContent = "אין חיבור לאינטרנט, נסו שוב אחר כך"; return; }
+                rows = rows.filter(p => !(playerName && sameName(p.name, playerName)));
+                if (!rows.length) { msg.textContent = "😴 אין עכשיו שחקנים מחוברים – נסו שוב עוד מעט"; return; }
+                const p = rows[Math.floor(Math.random() * rows.length)];
+                duelFriend = { name: p.name, uid: p.uid, random: true }; duelMenu();
+            };
+            panel.replaceChildren(gEl("p", "bt-note", readsEnglish() ? "בוחרים חבר שמחובר עכשיו 🟢 ואז משחק\nלכל שאלה 15 שניות – מי שעונה ראשון עוצר את הזמן:\nנכון – נקודה לו, טעות – נקודה לחבר!" : "בוחרים חבר שמחובר עכשיו 🟢 ואז משחק\nבלי הגבלת זמן ⏳ – מי שעונה ראשון:\nנכון – נקודה לו, טעות – נקודה לחבר!"), rnd, msg, list);
             if (!friends.length) { list.append(gEl("li", "dl-none", "עדיין אין חברים – הוסיפו חברים במסך החברים 👥")); return; }
             list.append(gEl("li", "dl-none", "⏳ טוען..."));
             const draw = async () => {
@@ -7398,9 +7413,9 @@
                 b.onclick = () => duelInvite(f, g.id);
                 grid.append(b);
             }
-            const back = gEl("button", "action-btn", "👥 חבר אחר"); back.type = "button"; back.id = "duel-other";
+            const back = gEl("button", "action-btn", f.random ? "🎲 שחקן אחר / חבר" : "👥 חבר אחר"); back.type = "button"; back.id = "duel-other";
             back.onclick = () => { duelFriend = null; duelMenu(); };
-            const parts = [gEl("div", "dl-wait", `🎮 עם ${f.name} – באיזה משחק?`), gEl("p", "bt-note dl-stake", "🪙 המשחקים: על 10 מטבעות – המנצח מקבל 10, המפסיד מפסיד 10\n⚔️ קרב דמויות: על 💎 יהלום – המנצח לוקח 💎 אחד מהחבר (ומקבל גם 🪙 1). אם לכם או לחבר אין יהלומים – אי אפשר לשחק קרב"), msg, src, grid];
+            const parts = [gEl("div", "dl-wait", `${f.random ? "🎲 שחקן אקראי: " : "🎮 עם "}${f.name} – באיזה משחק?`), gEl("p", "bt-note dl-stake", "🪙 המשחקים: על 10 מטבעות – המנצח מקבל 10, המפסיד מפסיד 10\n⚔️ קרב דמויות: על 💎 יהלום – המנצח לוקח 💎 אחד מהחבר (ומקבל גם 🪙 1). אם לכם או לחבר אין יהלומים – אי אפשר לשחק קרב"), msg, src, grid];
             if (c) {   // ⚔️ your character for a battle
                 const chars = gEl("div", "gr-chars");
                 for (const a of duelMine()) {
@@ -8472,6 +8487,14 @@
                 for (const d of (await getDocs(query(collection(db, "players"), where(documentId(), "in", ids.slice(i, i + 10)), limit(10)))).docs) add(d);
             return out;
         }
+        // 🎲 the players playing now (not this one): from the 10 whose app saved last (the most the rules let list)
+        async function onlinePlayers() {
+            const u = await user();
+            const snap = await getDocs(query(collection(db, "players"), orderBy("updatedAt", "desc"), limit(10)));
+            return snap.docs.map(d => { const x = d.data(), a = x.apps?.[APP] || {}, at = x.updatedAt?.toMillis?.() || 0;
+                return { name: x.name, uid: x.uid || "", online: Date.now() - at < ONLINE_MS && !a.away, avatar: typeof a.avatar === "string" ? a.avatar : "" }; })
+                .filter(p => p.online && p.uid && p.uid !== u.uid && typeof p.name === "string" && p.name);
+        }
         // 🟢 "playing now": while the app is on the screen it saves every 30 seconds (and when it comes back to the screen)
         setInterval(() => { if (document.visibilityState === "visible") sync(); }, 30000);
         document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync(); else goneAway(); });
@@ -8510,7 +8533,7 @@
             await setDoc(doc(db, "moves", token), { data, auth: auth.currentUser ? JSON.stringify(auth.currentUser.toJSON()) : "", at: serverTimestamp() });
         }
         if (!robot) {
-            window.cloud = { claim, sync, top, search, friends: friendsInfo, duelInvite, duelSet, duelDelete, duelWatch, moveOut };
+            window.cloud = { claim, sync, top, search, friends: friendsInfo, online: onlinePlayers, duelInvite, duelSet, duelDelete, duelWatch, moveOut };
             sync();
         }   // on start: take the name typed before this version, and send the points
     </script>
