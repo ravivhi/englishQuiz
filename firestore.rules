@@ -30,6 +30,16 @@ service cloud.firestore {
       allow get, list, delete: if player();
       allow update: if player() && request.resource.data.a == resource.data.a && request.resource.data.b == resource.data.b;
     }
+    // 👥 group games (up to 4 players): one document per game; p = the players' sign-in ids, the first is the host
+    // (who created it). Only its players can read it or change it, and nobody can change who the players are.
+    match /groups/{id} {
+      allow create: if request.auth != null && request.resource.data.host == request.auth.uid
+        && request.resource.data.p is list && request.resource.data.p.size() >= 2 && request.resource.data.p.size() <= 4
+        && request.resource.data.p[0] == request.auth.uid && request.resource.data.state == 'invite';
+      allow get, list, delete: if request.auth != null && request.auth.uid in resource.data.p;
+      allow update: if request.auth != null && request.auth.uid in resource.data.p
+        && request.resource.data.p == resource.data.p && request.resource.data.host == resource.data.host;
+    }
     // 📦 englishQuiz moving to its new Android app: the old app (Chrome) leaves a player's progress here under a
     // random 32-letter secret that the new app made, and the new app reads it once and deletes it. Only someone who
     // knows the secret can reach it (no listing).

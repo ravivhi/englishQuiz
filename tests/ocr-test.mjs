@@ -3433,6 +3433,95 @@ check(await page.evaluate(id => battleGems(id), ids[1]) === 10 && await page.eva
 
 // 🛍️ the upgrades store: things for your characters (hats, glasses...), bought with the character's 💎
 // 🤝 playing with a friend: two phones (two pages) share a fake cloud here in the test; one invites, the other gets the invitation
+async function testGroup() {
+  console.log('\n[group] 👥 a group game: up to 3 friends, the first right answer gets the point, each one who lost gives 10 coins to the winner');
+  const store = {}; let nid = 0;
+  const people = [['נועה', 'u1'], ['דני', 'u2'], ['יעל', 'u3']];
+  const pages = [await openPage(), await openPage(), await openPage()];
+  for (const [k, page] of pages.entries()) {
+    const [me, uid] = people[k], friendsOf = people.filter((_, j) => j !== k);
+    await page.exposeFunction('__gCreate', (host, uids, data) => {
+      const id = 'g' + (++nid);
+      store[id] = { ...data, host, p: [host, ...uids], names: { ...data.names, [host]: data.hostName }, acc: { [host]: 1 }, rd: { [host]: data.hostRead }, state: 'invite', at: Date.now() };
+      return id;
+    });
+    await page.exposeFunction('__gSet', (id, patch) => {   // (a key "a.b" changes only that part, as in Firestore)
+      const d = store[id]; if (!d) throw new Error('no such game');
+      for (const [key, v] of Object.entries(patch)) { const ks = key.split('.'); let o = d; for (const x of ks.slice(0, -1)) o = o[x] = o[x] || {}; o[ks.at(-1)] = v; }
+      return true;
+    });
+    await page.exposeFunction('__gDel', id => { delete store[id]; return true; });
+    await page.exposeFunction('__gGet', id => store[id] || null);
+    await page.exposeFunction('__gInv', u => Object.entries(store).filter(([, d]) => d.p.includes(u) && d.host !== u && d.state === 'invite').map(([id, d]) => ({ id, ...d })));
+    await page.evaluate((me, uid, fr) => {
+      speechSynthesis.speak = u => setTimeout(() => u.onend && u.onend(), 20); speechSynthesis.cancel = () => {};
+      window.cloud = { sync() {}, claim: async () => 'ok', top: async () => [], search: async () => [], online: async () => [],
+        friends: async names => names.map(n => { const f = fr.find(x => x[0] === n); return { name: n, uid: f ? f[1] : '', online: !!f, points: 1 }; }),
+        duelInvite: async () => 'x', duelSet: async () => true, duelDelete: async () => true, duelWatch: () => () => {},
+        myUid: async () => uid,
+        groupCreate: async (uids, data) => ({ id: await __gCreate(uid, uids, data), uid }),
+        groupSet: (id, p) => __gSet(id, p), groupDelete: id => __gDel(id),
+        groupWatch: (id, cb) => { let last = '?'; const t = setInterval(async () => { const d = await __gGet(id); const s = JSON.stringify(d); if (s !== last) { last = s; cb(d && JSON.parse(s)); } }, 120); return () => clearInterval(t); } };
+      setInterval(async () => groupInvited(await __gInv(uid)), 250);
+      grandTotal = 100; localStorage.setItem(TOTAL_KEY, '100');
+      setPlayerName(me); friends = fr.map(x => x[0]); saveFriends(); showHome();
+    }, me, uid, friendsOf);
+  }
+  const [p1, p2, p3] = pages;
+  const until = async (page, fn, arg, ms = 8000) => { try { await page.waitForFunction(fn, { timeout: ms, polling: 100 }, arg); return true; } catch (e) { return false; } };
+  // the host: the 👥 button, choose both friends, then a game
+  await p1.click('#home-duel');
+  await until(p1, () => document.getElementById('duel-group'));
+  await p1.click('#duel-group');
+  check(await until(p1, () => document.querySelectorAll('#group-friends .dl-go').length === 2) && await p1.$eval('#group-games .dl-game', b => b.disabled),
+    'the 👥 page: the online friends to choose from; the games wait until a friend is chosen');
+  for (const k of [0, 1]) { await p1.evaluate(k => document.querySelectorAll('#group-friends .dl-go')[k].click(), k); await until(p1, k => document.querySelectorAll('#group-friends .dl-go.picked').length === k + 1, k); }
+  const games = await p1.$$eval('#group-games .dl-game', bs => bs.map(b => b.dataset.game + (b.disabled ? '-' : '')).join());
+  check(games === 'listen,truefalse,picture,missing', `both chosen: the 4 question games can be played (${games})`);
+  await p1.click('#group-games .dl-game[data-game="truefalse"]');
+  check(await until(p1, () => document.querySelectorAll('#group-status li').length === 2), 'the invitation is sent: each friend\'s answer shows');
+  // the friends get the invitation, with the names of the others
+  for (const p of [p2, p3]) check(await until(p, () => document.querySelector('#group-ask')), 'the friend gets a question: join the group game?');
+  check((await p2.$eval('#group-ask', e => e.textContent)).includes('נועה') && (await p2.$eval('#group-ask', e => e.textContent)).includes('יעל'), 'it says who invites and who else plays');
+  for (const p of [p2, p3]) await p.evaluate(() => [...document.querySelectorAll('#group-ask button')].find(b => b.textContent.includes('להצטרף')).click());
+  // everyone joined: it starts by itself, with a board of 3
+  for (const p of pages) check(await until(p, () => document.querySelectorAll('#group-board .dl-gp').length === 3, null, 10000), 'everyone answered: the game starts by itself, a board with the 3 players');
+  check((await p1.$eval('#duel-stake', e => e.textContent)).includes('20'), 'the winner gets 10 coins from each one who lost (2 x 10)');
+  // דני answers right first every time: a point each time, 5 wins
+  for (let n = 1; n <= 5; n++) {
+    const ok = await until(p2, n => window.duel && duel.round2 === n && document.querySelector('#duel-panel .bt-ans button:not(:disabled)'), n, 10000);
+    if (!ok) { check(false, `question ${n} came`); break; }
+    const id = Object.keys(store).find(k => store[k].state === 'play' || store[k].state === 'end');
+    const right = store[id].r.ans;
+    if (n === 1) {   // יעל answers wrong first: no point for anyone for that, the round goes on
+      await until(p3, n => window.duel && duel.round2 === n, n);
+      await p3.evaluate(r => [...document.querySelectorAll('#duel-panel .bt-ans button')].find(b => b.textContent !== r).click(), right);
+      await new Promise(r => setTimeout(r, 400));
+      check(!store[id].res, 'a wrong answer only locks that player out of the question: the round goes on');
+    }
+    await p2.evaluate(r => [...document.querySelectorAll('#duel-panel .bt-ans button')].find(b => b.textContent === r).click(), right);
+    check(await until(p1, n => window.duel && duel.res === n, n, 6000), `question ${n}: the first right answer ends it`);
+  }
+  for (const p of pages) await until(p, () => document.getElementById('duel-result'), null, 8000);
+  const end = await Promise.all(pages.map(p => p.evaluate(() => ({ coins: grandTotal, res: document.getElementById('duel-result')?.textContent || '', sc: [...document.querySelectorAll('#group-board .dl-gsc')].map(e => e.textContent).join() }))));
+  check(end[1].coins === 120 && end[1].res.includes('ניצח'), `the winner gets 10 coins from each of the 2 who lost (${end[1].coins}: ${end[1].res})`);
+  check(end[0].coins === 90 && end[2].coins === 90, `each one who lost gives 10 coins (${end[0].coins}, ${end[2].coins})`);
+  check(end[0].sc === '0,5,0', `the board: 5 points to the winner (${end[0].sc})`);
+  // 🔁 again with the same friends: יעל can't now, דני joins - it starts with the two; דני leaves in the middle: נועה wins
+  await p1.click('#group-rematch');
+  for (const p of [p2, p3]) await until(p, () => document.querySelector('#group-ask'));
+  await p3.evaluate(() => document.querySelector('#group-ask [data-cancel]').click());
+  check(await until(p1, () => document.querySelector('#group-status')?.textContent.includes('לא יכול')), 'the host sees who cannot play now');
+  await p2.evaluate(() => [...document.querySelectorAll('#group-ask button')].find(b => b.textContent.includes('להצטרף')).click());
+  check(await until(p1, () => document.querySelectorAll('#group-board .dl-gp').length === 2, null, 10000), 'everyone answered: it starts with the ones who joined (2)');
+  await until(p2, () => document.querySelectorAll('#group-board .dl-gp').length === 2);
+  await p2.evaluate(() => duelMenu());   // (דני leaves)
+  check(await until(p1, () => document.getElementById('duel-result')?.textContent.includes('יצאו'), null, 8000), 'the others left: the one still playing wins');
+  const left = await Promise.all([p1, p2].map(p => p.evaluate(() => grandTotal)));
+  check(left[0] === 100 && left[1] === 110, `leaving in the middle gives your 10 coins to the winner (${left})`);
+  for (const p of pages) check(!p.pageErrors.length, `no page errors (${p.pageErrors.join(' | ')})`);
+  for (const p of pages) await p.close();
+}
 async function testDuel() {
   console.log('\n[duel] 🤝 playing with a friend: an online friend, a game, an invitation; 5 seconds a question, the first answer stops the time');
   const store = {}; let nid = 0;
@@ -4172,7 +4261,7 @@ async function testMove() {
   }
 }
 
-const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, settings: testSettings, move: testMove, photocheck: testPhotoCheck };
+const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, group: testGroup, settings: testSettings, move: testMove, photocheck: testPhotoCheck };
 try {
   let ran = 0;
   for (const [name, run] of Object.entries(TESTS)) {

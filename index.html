@@ -502,6 +502,14 @@
         .dl-miss { letter-spacing: 4px; }
         .pk-moves.dl-two { grid-template-columns: 1fr 1fr; }
         .dl-side.turn { box-shadow: 0 0 0 3px #f6e05e; }
+        .dl-btns { display: flex; flex-direction: column; gap: 6px; align-items: center; margin: 6px 0; }
+        .dl-go.picked { background: #c6f6d5; border-color: #38a169; }
+        .dl-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
+        .dl-gp { display: flex; justify-content: space-between; align-items: center; gap: 6px; border-radius: 14px; padding: 6px 10px; background: #fff5f5; border: 3px solid #fc8181; font-weight: bold; }
+        .dl-gp.me { background: #ebf8ff; border-color: #63b3ed; }
+        .dl-gp.gone { opacity: 0.45; }
+        .dl-gwho { color: #2d3748; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .dl-gsc { font-size: 1.6rem; font-weight: 900; color: #2d3748; }
         .dl-mem { grid-template-columns: repeat(4, 1fr); gap: 6px; } .dl-mem .mem-card { min-height: 58px; font-size: 0.95rem; }
         .dl-mem .mem-card:disabled { cursor: default; } .dl-mem .mem-card.done { background: #f0fff4; border-color: #68d391; }
         .dl-on { text-align: center; font-weight: bold; color: #2b6cb0; font-size: 0.9rem; margin: 2px 0; }
@@ -6366,9 +6374,10 @@
             if (houseView === "menu") return showHome();
             if (houseView === "duel") {   // 🤝 playing with a friend: a game → the friends; the games → the friends → the home screen
                 const D = duel;
-                if (!D) { if (duelFriend) { duelFriend = null; return duelMenu(); } return showHome(); }
+                if (!D) { if (duelFriend || groupSel) { duelFriend = null; groupSel = null; return duelMenu(); } return showHome(); }
                 if (!D.arena || D.over) return duelMenu();
                 if (document.querySelector("[data-dialog]")) return;   // (leaving in the middle asks first: the friend wins)
+                if (D.group) { askConfirm(`לצאת מהמשחק? תפסידו ${DUEL_COINS} מטבעות`, "🏃 לצאת", "#e53e3e").then(ok => { if (ok && duel === D) duelMenu(); }); return; }
                 askConfirm(`לצאת מהמשחק? הניצחון יילך ל${D.names[1]}`, "🏃 לצאת", "#e53e3e").then(ok => { if (ok && duel === D) duelMenu(); });
                 return;
             }
@@ -7315,7 +7324,8 @@
             { id: "memory", pic: "🃏", name: "זיכרון", desc: "בתורות: הופכים 2 קלפים, זוג = נקודה ועוד תור", ok: w => w.en.length <= 9 && w.he.length <= 14 },
         ];
         const duelGame = id => DUEL_GAMES.find(g => g.id === id) || DUEL_GAMES[0];
-        var duel = null, duelChar = null, duelJoin = null, duelMsg = "", duelFriend = null, duelListTimer = 0;   // (var: leaving a page can ask before this line has run)
+        var duel = null, duelChar = null, duelJoin = null, duelMsg = "", duelFriend = null, duelListTimer = 0;
+        var groupSel = null, groupJoin = null;   // 👥 the friends chosen for a group game; the group game joined (to open)   // (var: leaving a page can ask before this line has run)
         const duelSeen = new Set();   // invitations already shown
         const duelMine = () => SHOP_AVATARS.filter(a => shop.owned.includes(a.id) || petStageOf(a.id) >= 0);   // (the same ones as in the worlds and the battles)
         function duelMyChar() {
@@ -7345,6 +7355,7 @@
             D.timers.forEach(clearTimeout); clearInterval(D.hb); clearTimeout(D.memTimer);
             try { D.unsub && D.unsub(); } catch (e) {}
             try { speechSynthesis.cancel(); } catch (e) {}
+            if (D.group) return groupLeave(D);
             const set = p => cloud.duelSet(D.id, p).catch(() => {});
             if (D.over) cloud.duelDelete && cloud.duelDelete(D.id).catch(() => {});
             else if (D.arena) {   // left in the middle: the friend wins (a battle: yours loses a 🏆, as in a lost battle)
@@ -7360,9 +7371,11 @@
             duelLeave();
             const panel = document.getElementById("duel-panel");
             if (duelJoin) { const j = duelJoin; duelJoin = null; return duelOpen(j.id, "b", j.data); }
+            if (groupJoin) { const j = groupJoin; groupJoin = null; return groupWait(j); }
             updateBackTrap();
             if (!playerName) { panel.replaceChildren(gEl("p", "bt-note", "🤝 כדי לשחק עם חברים צריך שם – בחרו שם במסך הראשי")); return; }
             if (duelFriend) return duelGames();
+            if (groupSel) return groupPick();
             const msg = gEl("p", "dl-msg", duelMsg), list = gEl("ul", "dl-list");
             duelMsg = ""; list.id = "duel-friends";
             // 🎲 or a player picked at random from all the players online now (they get an invitation, like from a friend)
@@ -7380,7 +7393,12 @@
                 const p = rows[Math.floor(Math.random() * rows.length)];
                 duelFriend = { name: p.name, uid: p.uid, random: true }; duelMenu();
             };
-            panel.replaceChildren(gEl("p", "bt-note", readsEnglish() ? "בוחרים חבר שמחובר עכשיו 🟢 ואז משחק\nלכל שאלה 15 שניות – מי שעונה ראשון עוצר את הזמן:\nנכון – נקודה לו, טעות – נקודה לחבר!" : "בוחרים חבר שמחובר עכשיו 🟢 ואז משחק\nבלי הגבלת זמן ⏳ – מי שעונה ראשון:\nנכון – נקודה לו, טעות – נקודה לחבר!"), rnd, msg, list);
+            // 👥 or a group game with up to 3 friends
+            const grp = gEl("button", "action-btn", `👥 משחק קבוצתי – עם כמה חברים (עד ${GROUP_MAX - 1})`);
+            grp.type = "button"; grp.id = "duel-group";
+            grp.onclick = () => { groupSel = []; duelMenu(); };
+            const btns = gEl("div", "dl-btns"); btns.append(rnd, grp);
+            panel.replaceChildren(gEl("p", "bt-note", readsEnglish() ? "בוחרים חבר שמחובר עכשיו 🟢 ואז משחק\nלכל שאלה 15 שניות – מי שעונה ראשון עוצר את הזמן:\nנכון – נקודה לו, טעות – נקודה לחבר!" : "בוחרים חבר שמחובר עכשיו 🟢 ואז משחק\nבלי הגבלת זמן ⏳ – מי שעונה ראשון:\nנכון – נקודה לו, טעות – נקודה לחבר!"), btns, msg, list);
             if (!friends.length) { list.append(gEl("li", "dl-none", "עדיין אין חברים – הוסיפו חברים במסך החברים 👥")); return; }
             list.append(gEl("li", "dl-none", "⏳ טוען..."));
             const draw = async () => {
@@ -7620,18 +7638,22 @@
             D.hb = setInterval(beat, 3000); beat();
             if (!host) return;
             // the one who invited picks the words (a battle: from the level of the weaker character; a game: the games' level) and runs the rounds
-            const g = duelGame(D.game), seen = new Set(), pool = [];
-            const add = ws => { for (const w of ws) { const k = w.en.toLowerCase(); if (!w.he || seen.has(k) || !g.ok(w)) continue; seen.add(k); pool.push(w); } };
-            if (d.src === "picture") add(pictureWords());   // 📷 the words from my photo (only them)
-            if (pool.length < 4) {   // (no photo, or too few words in it: the levels' words)
-                try { add(await loadLevel(battle ? Math.min(D.lvs[0], D.lvs[1], LEVEL_COUNT) : await gameLevel())); } catch (e) {}
-                for (let l = 1; pool.length < 8 && l <= LEVEL_COUNT; l++) try { add(await loadLevel(l)); } catch (e) {}   // (too few: words from the first levels too)
-            }
-            D.words = shuffle(pool);
+            D.words = await duelPool(duelGame(D.game), d.src, battle ? Math.min(D.lvs[0], D.lvs[1], LEVEL_COUNT) : 0);
             if (duel !== D) return;
             if (D.words.length < 4) { duelSet(D, { state: "left", left: "a" }); return duelEnd(D, -1, "לא נמצאו מילים למשחק"); }
             if (D.game === "memory") return D.timers.push(setTimeout(() => duelMemStart(D), 1300));
             D.timers.push(setTimeout(() => duelRound(D), 1300));
+        }
+        // the words of a game with friends (src "picture": from my photo; lv: the level, 0 = the games' level), shuffled
+        async function duelPool(g, src, lv) {
+            const seen = new Set(), pool = [];
+            const add = ws => { for (const w of ws) { const k = w.en.toLowerCase(); if (!w.he || seen.has(k) || !g.ok(w)) continue; seen.add(k); pool.push(w); } };
+            if (src === "picture") add(pictureWords());   // 📷 the words from my photo (only them)
+            if (pool.length < 4) {   // (no photo, or too few words in it: the levels' words)
+                try { add(await loadLevel(lv || await gameLevel())); } catch (e) {}
+                for (let l = 1; pool.length < 8 && l <= LEVEL_COUNT; l++) try { add(await loadLevel(l)); } catch (e) {}   // (too few: words from the first levels too)
+            }
+            return shuffle(pool);
         }
         function duelShowLead(D) {
             D.side.forEach((x, k) => {
@@ -7645,19 +7667,24 @@
         // (the one who invited) a new question for both: { n, the question's parts, opts: the 4 (or 2) answers, ans: the right one }
         function duelRound(D) {
             if (duel !== D || D.over) return;
-            const n = ++D.round, ws = D.words, w = ws[Math.floor(Math.random() * ws.length)];
-            const others = (f, k) => shuffle([...new Set(ws.map(f))]).filter(t => t !== f(w)).slice(0, k);
-            let r;
-            if (D.game === "listen" || D.game === "picture") r = { en: w.en, pic: D.game === "picture" ? w.pic : "", ans: w.en, opts: shuffle([w.en, ...others(x => x.en, 3)]) };
-            else if (D.game === "truefalse") {
-                const yes = Math.random() < 0.5, he = yes ? w.he : others(x => x.he, 1)[0] || w.he;
-                r = { en: w.en, he, ans: he === w.he ? TF_YES : TF_NO, opts: [TF_YES, TF_NO] };
-            } else if (D.game === "missing") {
-                const word = w.en.toLowerCase(), at = Math.floor(Math.random() * word.length), ch = word[at];
-                r = { en: word, he: w.he, at, ans: ch, opts: shuffle([ch, ...shuffle([..."abcdefghijklmnopqrstuvwxyz"].filter(x => x !== ch)).slice(0, 3)]) };
-            } else r = { en: w.en, ans: w.he, opts: shuffle([w.he, ...others(x => x.he, 3)]) };
+            const n = ++D.round, r = duelMakeQ(D.game, D.words);
             duelSet(D, { r: { n, ...r } });
             if (!D.noTime) D.timers.push(setTimeout(() => duelResolve(D, n), DUEL_TURN_MS + 1500));   // (a slow phone gets a little more time to send its answer)
+        }
+        // a question of the game from the words: { the question's parts, opts: the 4 (or 2) answers, ans: the right one }
+        function duelMakeQ(game, ws) {
+            const w = ws[Math.floor(Math.random() * ws.length)];
+            const others = (f, k) => shuffle([...new Set(ws.map(f))]).filter(t => t !== f(w)).slice(0, k);
+            if (game === "listen" || game === "picture") return { en: w.en, pic: game === "picture" ? w.pic : "", ans: w.en, opts: shuffle([w.en, ...others(x => x.en, 3)]) };
+            if (game === "truefalse") {
+                const yes = Math.random() < 0.5, he = yes ? w.he : others(x => x.he, 1)[0] || w.he;
+                return { en: w.en, he, ans: he === w.he ? TF_YES : TF_NO, opts: [TF_YES, TF_NO] };
+            }
+            if (game === "missing") {
+                const word = w.en.toLowerCase(), at = Math.floor(Math.random() * word.length), ch = word[at];
+                return { en: word, he: w.he, at, ans: ch, opts: shuffle([ch, ...shuffle([..."abcdefghijklmnopqrstuvwxyz"].filter(x => x !== ch)).slice(0, 3)]) };
+            }
+            return { en: w.en, ans: w.he, opts: shuffle([w.he, ...others(x => x.he, 3)]) };
         }
         // 🃏 memory with a friend: one board for both; in turns, the one whose turn it is turns 2 cards (an English word and
         // its meaning are a pair). A pair = a point and another turn; not a pair = the friend's turn. An odd number of pairs
@@ -7797,22 +7824,8 @@
             if (D.over || r.n <= (D.round2 || 0)) return;
             D.round2 = r.n;
             const my = D.me === "a" ? "a" : "b", t0 = Date.now(), game = D.game;
-            const sayB = gEl("button", "g-speak", "🔊"); sayB.type = "button"; sayB.setAttribute("aria-label", "השמעת המילה"); sayB.onclick = () => speakText(r.en);
-            const head = gEl("div", "pk-ask");
-            let ask = "מה הפירוש? מי שעונה ראשון עוצר את הזמן!", ltr = false;
-            if (game === "listen") { ask = "👂 איזו מילה שמעתם?"; sayB.classList.add("dl-hear"); head.append(sayB); ltr = true; }
-            else if (game === "picture") { ask = "🖼️ מה בתמונה?"; head.append(gEl("div", "dl-pic", r.pic)); ltr = true; }
-            else if (game === "truefalse") {
-                ask = "⚡ הפירוש נכון?";
-                const pair = gEl("div", "dl-pair"), en = gEl("div", "bt-word", r.en); en.dir = "ltr";
-                pair.append(en, gEl("div", "dl-he", `= ${r.he}`));
-                head.append(pair, sayB);
-            } else if (game === "missing") {
-                ask = `🧩 איזו אות חסרה? (${r.he})`; ltr = true;
-                const shown = gEl("div", "bt-word dl-miss"); shown.dir = "ltr";
-                [...r.en].forEach((c, i) => shown.append(gEl("span", i === r.at ? "missing-slot" : "", i === r.at ? "_" : c)));
-                head.append(shown);
-            } else { const word = gEl("div", "bt-word", r.en); head.append(word, sayB); }
+            const { head, ltr } = duelQHead(game, r);
+            const ask = duelQHead.ask;
             if (game === "battle" && D.A) {   // 🧪 a potion: +1 point for yours (bought in the upgrades store)
                 const wand = gEl("button", "", "🧪"), wn = gEl("span", "n", String(battleWands(D.A.id)));
                 wand.type = "button"; wand.id = "duel-potion"; wand.className = "bt-potion"; wand.setAttribute("aria-label", "שיקוי קסם: נקודה בקרב"); wand.append(wn);
@@ -7854,6 +7867,27 @@
             if (game === "listen") speakText(r.en);   // 👂 the word is the question: always said
             else if (game !== "picture") sayAuto("battleWord", [r.en]);
         }
+        // the top of a question (its word, picture or sound): { head, ltr: the answers are English }; duelQHead.ask: its line
+        function duelQHead(game, r) {
+            const sayB = gEl("button", "g-speak", "🔊"); sayB.type = "button"; sayB.setAttribute("aria-label", "השמעת המילה"); sayB.onclick = () => speakText(r.en);
+            const head = gEl("div", "pk-ask");
+            let ask = "מה הפירוש? מי שעונה ראשון עוצר את הזמן!", ltr = false;
+            if (game === "listen") { ask = "👂 איזו מילה שמעתם?"; sayB.classList.add("dl-hear"); head.append(sayB); ltr = true; }
+            else if (game === "picture") { ask = "🖼️ מה בתמונה?"; head.append(gEl("div", "dl-pic", r.pic)); ltr = true; }
+            else if (game === "truefalse") {
+                ask = "⚡ הפירוש נכון?";
+                const pair = gEl("div", "dl-pair"), en = gEl("div", "bt-word", r.en); en.dir = "ltr";
+                pair.append(en, gEl("div", "dl-he", `= ${r.he}`));
+                head.append(pair, sayB);
+            } else if (game === "missing") {
+                ask = `🧩 איזו אות חסרה? (${r.he})`; ltr = true;
+                const shown = gEl("div", "bt-word dl-miss"); shown.dir = "ltr";
+                [...r.en].forEach((c, i) => shown.append(gEl("span", i === r.at ? "missing-slot" : "", i === r.at ? "_" : c)));
+                head.append(shown);
+            } else { const word = gEl("div", "bt-word", r.en); head.append(word, sayB); }
+            duelQHead.ask = ask;
+            return { head, ltr };
+        }
         // the round's result: the right answer lights up; a battle: the winner attacks; a game: the point is added
         async function duelHit(D, d) {
             const res = d.res;
@@ -7885,6 +7919,340 @@
             if (d.state === "end") return duelEnd(D, d.win === my ? 1 : 2);
             if (D.me === "a") D.timers.push(setTimeout(() => duelRound(D), 600));
             else if (D.data.r && D.data.r.n > D.round2) duelAskWord(D, D.data.r);   // (the next question came meanwhile)
+        }
+        // ---- 👥 Group games: up to 4 players (you and 3 friends), in the question games. Each question: everyone answers
+        // once, the first right answer gets the point (a wrong one only locks that player out of the question); first to 5
+        // wins. On coins: each one who lost gives DUEL_COINS to the winner. The one who invites (the host) runs the rounds.
+        // The cloud keeps (cloud.groupCreate): p (the players' ids), names, acc (1 joined / -1 can't), rd (reads English),
+        // act (the players who play), r (the question), ans (each one's answer), sc (the points), res (a round's result),
+        // h (each one's "still here"), left (who left), state: invite → play → end (win: the winner's id) / cancel
+        const GROUP_MAX = 4, GROUP_GAMES = ["listen", "truefalse", "picture", "missing"];
+        function groupPick() {
+            const panel = document.getElementById("duel-panel"), msg = gEl("p", "dl-msg", duelMsg), list = gEl("ul", "dl-list");
+            duelMsg = ""; list.id = "group-friends";
+            const pw = pictureWords(), photo = gameSrc === "picture";
+            const grid = gEl("div", "dl-games"); grid.id = "group-games";
+            const drawGames = () => {
+                grid.replaceChildren();
+                for (const g of DUEL_GAMES.filter(g => GROUP_GAMES.includes(g.id))) {
+                    const b = gEl("button", "dl-game"); b.type = "button"; b.dataset.game = g.id;
+                    const few = photo && pw.filter(g.ok).length < 4;
+                    b.append(gEl("span", "dl-gpic", g.pic), gEl("span", "dl-gname", g.name), gEl("span", "dl-gsub", few ? "לא מתאים למילים מהתמונה" : !groupSel.length ? "בחרו קודם חברים" : g.desc));
+                    b.disabled = few || !groupSel.length;
+                    b.onclick = () => groupInvite(groupSel.slice(), g.id);
+                    grid.append(b);
+                }
+            };
+            const back = gEl("button", "action-btn", "↩ חזרה"); back.type = "button"; back.id = "group-back";
+            back.onclick = () => { groupSel = null; duelMenu(); };
+            panel.replaceChildren(gEl("div", "dl-wait", `👥 משחק קבוצתי: בוחרים עד ${GROUP_MAX - 1} חברים מחוברים ואז משחק`),
+                gEl("p", "bt-note", `כל שאלה: הראשון שעונה נכון מקבל נקודה. הראשון ל־${DUEL_WIN_PTS} מנצח!\n🪙 כל מי שמפסיד נותן ${DUEL_COINS} מטבעות למנצח`), msg, list, grid, back);
+            list.append(gEl("li", "dl-none", "⏳ טוען..."));
+            drawGames();
+            const draw = async () => {
+                let rows = null;
+                try { rows = duelOk() && cloud.friends ? await friendsLookup(false) : null; } catch (e) {}
+                if (!duelShown() || duel || !groupSel || !list.isConnected) return;
+                if (!rows) { list.replaceChildren(gEl("li", "dl-none", "אין חיבור לאינטרנט, נסו שוב אחר כך")); return; }
+                const on = friends.map(n => rows.find(p => sameName(p.name, n))).filter(p => p && p.online && p.uid);
+                groupSel = groupSel.filter(s => on.some(p => p.uid === s.uid));   // (one who went offline is taken off)
+                list.replaceChildren();
+                if (!on.length) list.append(gEl("li", "dl-none", friends.length ? "אף חבר לא מחובר עכשיו – נסו שוב עוד מעט" : "עדיין אין חברים – הוסיפו חברים במסך החברים 👥"));
+                for (const p of on) {
+                    const picked = groupSel.some(s => s.uid === p.uid), li = gEl("li", "on"), go = gEl("button", "dl-go" + (picked ? " picked" : ""), picked ? "✅ נבחר" : "➕ לבחור");
+                    go.type = "button"; go.setAttribute("aria-pressed", String(picked));
+                    go.onclick = () => {
+                        if (picked) groupSel = groupSel.filter(s => s.uid !== p.uid);
+                        else if (groupSel.length >= GROUP_MAX - 1) { msg.textContent = `אפשר לבחור עד ${GROUP_MAX - 1} חברים`; return; }
+                        else groupSel.push({ name: p.name, uid: p.uid });
+                        msg.textContent = ""; draw();
+                    };
+                    const av = gEl("span", "dl-av"), ch = SHOP_AVATARS.find(a => a.id === p.avatar);
+                    if (ch) { putPic(av, ch); av.title = ch.name; } else av.textContent = "🙂";
+                    li.append(gEl("span", "fr-dot"), av, gEl("span", "dl-name", p.name), go);
+                    list.append(li);
+                }
+                drawGames();
+            };
+            draw();
+            clearInterval(duelListTimer);
+            duelListTimer = setInterval(() => { if (!duelShown() || duel || !groupSel || !list.isConnected) return clearInterval(duelListTimer); draw(); }, DUEL_LIST_MS);
+        }
+        // 📨 the host invites the chosen friends: each one's answer shows; it starts when all answered (or "start now")
+        async function groupInvite(sel, game) {
+            if (duel || !sel.length) return;
+            clearInterval(duelListTimer);
+            const g = duelGame(game), D = duel = { group: true, host: true, id: "", me: "", game, sel, names: {}, timers: [], arena: false, over: false };
+            const panel = document.getElementById("duel-panel"), rows = gEl("ul", "dl-list"), secs = gEl("div", "dl-wait");
+            rows.id = "group-status";
+            const start = gEl("button", "action-btn", "▶ להתחיל עכשיו"), cancel = gEl("button", "action-btn", "✖️ ביטול");
+            start.type = cancel.type = "button"; start.id = "group-start"; cancel.id = "group-cancel"; start.disabled = true;
+            cancel.onclick = () => { groupSel = sel; duelMenu(); };
+            const btns = gEl("div", "bt-btns"); btns.append(start, cancel);
+            panel.replaceChildren(gEl("div", "dl-big", g.pic), gEl("div", "dl-wait", `📨 הזמנה ל${g.name} נשלחה ל־${sel.length} חברים`), rows, secs, btns);
+            updateBackTrap();
+            const draw = d => {
+                rows.replaceChildren(...sel.map(s => { const a = d && d.acc ? d.acc[s.uid] : 0;
+                    return gEl("li", a === 1 ? "on" : "", `${a === 1 ? "✅" : a === -1 ? "❌" : "⏳"} ${s.name}${a === 1 ? " מצטרף" : a === -1 ? " לא יכול עכשיו" : " – מחכים שיענה..."}`); }));
+            };
+            draw(null);
+            const go = d => {   // ▶ the game starts with the ones who joined
+                if (duel !== D || D.arena) return;
+                const act = [D.me, ...sel.filter(s => d.acc && d.acc[s.uid] === 1).map(s => s.uid)];
+                if (act.length < 2) { duelMsg = "אף אחד מהחברים לא יכול לשחק עכשיו"; groupSel = sel; return duelMenu(); }
+                cloud.groupSet(D.id, { state: "play", act }).catch(() => {});
+                groupArena(D, { ...d, act, state: "play" });
+            };
+            const t0 = Date.now(), tick = () => {
+                if (duel !== D || D.arena) return;
+                const left = Math.ceil((DUEL_WAIT_MS - (Date.now() - t0)) / 1000);
+                if (left <= 0) return D.data ? go(D.data) : (groupSel = sel, duelMenu());
+                secs.textContent = `⏳ ${left}`;
+                D.timers.push(setTimeout(tick, 1000));
+            };
+            tick();
+            const names = Object.fromEntries(sel.map(s => [s.uid, s.name]));
+            const data = { game, hostName: playerName, hostRead: readsEnglish(), names, src: gameSrc === "picture" && pictureWords().filter(g.ok).length >= 4 ? "picture" : "level" };
+            try { const r = await cloud.groupCreate(sel.map(s => s.uid), data); D.id = r.id; D.me = r.uid; }
+            catch (e) { if (duel === D) { duelMsg = "אין חיבור לאינטרנט, נסו שוב אחר כך"; duel = null; groupSel = sel; duelMenu(); } return; }
+            if (duel !== D) { cloud.groupDelete(D.id).catch(() => {}); return; }
+            start.onclick = () => D.data && go(D.data);
+            D.unsub = cloud.groupWatch(D.id, d => {
+                if (duel !== D) return;
+                if (D.arena) return groupData(D, d);
+                if (!d) { duelMsg = "ההזמנה בוטלה"; duel = null; groupSel = sel; return duelMenu(); }
+                D.data = d; draw(d);
+                const answered = sel.filter(s => d.acc && d.acc[s.uid]).length, joined = sel.filter(s => d.acc && d.acc[s.uid] === 1).length;
+                start.disabled = !joined;
+                if (answered === sel.length) go(d);   // (everyone answered)
+            });
+        }
+        // 📨 group invitations to this player (from the cloud): a question on top of whatever is open
+        const groupSeen = new Set();
+        window.groupInvited = list => {
+            const now = Date.now();
+            for (const v of list) {
+                const at = typeof v.at === "number" ? v.at : v.at && v.at.toMillis ? v.at.toMillis() : now;
+                if (groupSeen.has(v.id) || now - at > DUEL_WAIT_MS) continue;
+                groupSeen.add(v.id);
+                groupAsk(v);
+            }
+            document.querySelectorAll("[data-group-ask]").forEach(bg => {   // started or cancelled meanwhile: the question goes away
+                if (!list.some(v => v.id === bg.dataset.groupAsk)) { bg.dataset.gone = "1"; bg.querySelector("[data-cancel]").click(); }
+            });
+        };
+        async function groupAsk(v) {
+            const g = duelGame(v.game), uid = await cloud.myUid().catch(() => "");
+            if (!uid) return;
+            const no = () => cloud.groupSet(v.id, { ["acc." + uid]: -1 }).catch(() => {});
+            if ((duel && duel.arena && !duel.over) || document.querySelector("[data-duel-ask], [data-group-ask]")) return no();   // (busy)
+            const others = v.p.filter(x => x !== uid && x !== v.host).map(x => v.names && v.names[x]).filter(Boolean);
+            const ask = askConfirm(`👥 ${v.hostName} מזמין אותך למשחק קבוצתי: ${g.pic} ${g.name}${others.length ? `\nעם ${others.join(", ")}` : ""}! להצטרף?`
+                + (v.src === "picture" ? `\n📷 במילים מהתמונה של ${v.hostName}` : ""), "🎮 להצטרף", "#38a169");
+            const bg = [...document.querySelectorAll("[data-dialog]")].pop();
+            bg.dataset.groupAsk = v.id; bg.id = "group-ask";
+            const ok = await ask;
+            if (bg.dataset.gone) return;
+            if (!ok) return no();
+            try { await cloud.groupSet(v.id, { ["acc." + uid]: 1, ["rd." + uid]: readsEnglish() }); } catch (e) { return; }
+            document.querySelectorAll("[data-duel-ask]").forEach(x => { x.dataset.gone = "1"; x.querySelector("[data-cancel]").click(); });
+            leaveToMenu();
+            groupJoin = { id: v.id, me: uid, data: v };
+            showHouse("duel");
+        }
+        // (a friend who joined) waiting for the host to start
+        function groupWait(j) {
+            const D = duel = { group: true, host: false, id: j.id, me: j.me, game: j.data.game, names: {}, timers: [], arena: false, over: false };
+            const g = duelGame(D.game), panel = document.getElementById("duel-panel");
+            panel.replaceChildren(gEl("div", "dl-big", g.pic), gEl("div", "dl-wait", `✅ הצטרפתם ל${g.name} של ${j.data.hostName} – מחכים שהמשחק יתחיל...`));
+            updateBackTrap();
+            D.unsub = cloud.groupWatch(D.id, d => {
+                if (duel !== D) return;
+                if (D.arena) return groupData(D, d);
+                if (!d || d.state === "cancel") { duelMsg = "ההזמנה בוטלה"; duel = null; return duelMenu(); }
+                D.data = d;
+                if (d.state === "play") {
+                    if (!(d.act || []).includes(D.me)) { duelMsg = "המשחק התחיל בלעדיכם"; D.over = true; return duelMenu(); }
+                    groupArena(D, d);
+                }
+            });
+        }
+        // 🏟️ the game: everyone's points (yours 🔵), the question, the answers
+        async function groupArena(D, d) {
+            D.arena = true; D.data = d; D.act = d.act; D.names = d.names || {};
+            D.round = 0; D.round2 = 0; D.res = 0; D.seen = {}; D.left = new Set();
+            D.noTime = D.act.some(u => d.rd && d.rd[u] === false);   // ⏳ one of them doesn't read yet: no time limit
+            updateBackTrap();
+            const g = duelGame(D.game), panel = document.getElementById("duel-panel");
+            const board = gEl("div", "dl-group"); board.id = "group-board";
+            D.rows = {};
+            for (const u of D.act) {
+                const row = gEl("div", "dl-gp" + (u === D.me ? " me" : "")), sc = gEl("span", "dl-gsc", "0");
+                row.append(gEl("span", "dl-gwho", (u === D.me ? "🔵 " : "") + (D.names[u] || "?")), sc);
+                board.append(row); D.rows[u] = { row, sc };
+                D.seen[u] = Date.now();
+            }
+            D.text = gEl("div", "pk-text"); D.q = gEl("div", "bt-q");
+            const losers = D.act.length - 1;
+            const stake = gEl("div", "dl-on", `🪙 כל מי שמפסיד נותן ${DUEL_COINS} מטבעות – המנצח מקבל ${DUEL_COINS * losers}`); stake.id = "duel-stake";
+            panel.replaceChildren(board, stake, D.text, D.q);
+            D.text.textContent = `${g.pic} ${g.name}: ${D.act.map(u => D.names[u]).join(", ")}! הראשון ל־${DUEL_WIN_PTS} נקודות מנצח`;
+            // 💓 still here: everyone marks the game every 3 seconds; no mark for 15 seconds = they left
+            const beat = () => {
+                if (duel !== D || D.over) return clearInterval(D.hb);
+                if (document.visibilityState !== "hidden") cloud.groupSet(D.id, { ["h." + D.me]: Date.now() }).catch(() => {});
+                const now = Date.now();
+                for (const u of D.act) if (u !== D.me && !D.left.has(u) && now - D.seen[u] > DUEL_GONE_MS) groupGone(D, u);
+            };
+            D.hb = setInterval(beat, 3000); beat();
+            if (!D.host) return;
+            D.words = await duelPool(g, d.src, 0);
+            if (duel !== D) return;
+            if (D.words.length < 4) { cloud.groupSet(D.id, { state: "end", win: "" }).catch(() => {}); return groupEnd(D, -1, "לא נמצאו מילים למשחק"); }
+            D.timers.push(setTimeout(() => groupRound(D), 1300));
+        }
+        // a player left (or stopped answering): the host stopping ends the game; the last one left wins
+        function groupGone(D, u) {
+            if (D.left.has(u) || D.over) return;
+            D.left.add(u);
+            if (D.rows[u]) { D.rows[u].row.classList.add("gone"); D.rows[u].sc.textContent = "🏃"; }
+            if (u === D.data.host) return groupEnd(D, -1, `${D.names[u]} (שהזמין) יצא – המשחק נגמר`);
+            const still = D.act.filter(x => !D.left.has(x));
+            if (still.length === 1 && still[0] === D.me) return groupEnd(D, 0, "כל השאר יצאו – ניצחתם!");
+            if (D.host && D.round2 && D.data.r) groupCheck(D, D.data);   // (the round may be waiting for their answer)
+        }
+        // (the host) a new question for everyone
+        function groupRound(D) {
+            if (duel !== D || D.over) return;
+            const n = ++D.round, r = duelMakeQ(D.game, D.words);
+            cloud.groupSet(D.id, { r: { n, ...r } }).catch(() => {});
+            if (!D.noTime) D.timers.push(setTimeout(() => groupResolve(D, n), DUEL_TURN_MS + 1500));
+        }
+        // (the host) the round ends at the first right answer, or when everyone answered
+        function groupCheck(D, d) {
+            const n = d.r && d.r.n;
+            if (!n || D.resolved >= n) return;
+            const a = d.ans || {}, still = D.act.filter(u => !D.left.has(u)), of = u => a[u] && a[u].n === n ? a[u] : null;
+            if (still.some(u => of(u) && of(u).ok) || still.every(u => of(u))) groupResolve(D, n);
+        }
+        function groupResolve(D, n) {
+            if (duel !== D || D.over || D.resolved >= n) return;
+            D.resolved = n;
+            const d = D.data || {}, a = d.ans || {};
+            const right = D.act.filter(u => a[u] && a[u].n === n && a[u].ok).sort((x, y) => a[x].ms - a[y].ms);
+            const w = right[0] || "", sc = { ...(d.sc || {}) };
+            if (w) sc[w] = (sc[w] || 0) + 1;
+            const patch = { res: { n, w }, sc };
+            if (w && sc[w] >= DUEL_WIN_PTS) Object.assign(patch, { state: "end", win: w });
+            cloud.groupSet(D.id, patch).catch(() => {});
+        }
+        // a change in the game (from the cloud), on every phone
+        function groupData(D, d) {
+            if (duel !== D) return;
+            if (!d) { if (!D.over) groupEnd(D, -1, "המשחק הופסק"); return; }
+            const prev = D.data || {};
+            D.data = d;
+            for (const u of D.act) if ((d.h || {})[u] !== (prev.h || {})[u]) D.seen[u] = Date.now();
+            for (const u of Object.keys(d.left || {})) if (u !== D.me) groupGone(D, u);
+            if (D.over) return;
+            if (D.host && d.state === "play") groupCheck(D, d);
+            if (d.res && d.res.n > D.res) groupHit(D, d);
+            else if (d.r && d.r.n > D.round2) groupAskWord(D, d.r);
+        }
+        // the question: everyone answers once (the time goes on for the others)
+        function groupAskWord(D, r) {
+            if (D.over || r.n <= D.round2) return;
+            D.round2 = r.n;
+            const t0 = Date.now(), { head, ltr } = duelQHead(D.game, r);
+            D.text.textContent = duelQHead.ask.replace("מי שעונה ראשון עוצר את הזמן!", "הראשון שעונה נכון מקבל נקודה!");
+            const timer = gEl("div", "dl-timer"), fill = gEl("div", "dl-tfill"); timer.append(fill); timer.id = "duel-timer";
+            const ans = gEl("div", "bt-ans pk-moves" + (r.opts.length === 2 ? " dl-two" : ""));
+            const send = (t, b) => {
+                if (ans.dataset.done || duel !== D || D.round2 !== r.n) return;
+                ans.dataset.done = "1";
+                [...ans.children].forEach(x => x.disabled = true);
+                if (b) b.classList.add("picked");
+                D.text.textContent = t == null ? "⌛ נגמר הזמן!" : "✋ עניתם! מחכים לשאר...";
+                const p = t == null ? { n: r.n, ok: false, none: true, ms: DUEL_TURN_MS } : { n: r.n, ok: t === r.ans, ms: Date.now() - t0 };
+                cloud.groupSet(D.id, { ["ans." + D.me]: p }).catch(() => {});
+            };
+            for (const t of r.opts) {
+                const b = gEl("button", "btn-answer pk-move", t); b.type = "button";
+                if (ltr) b.dir = "ltr";
+                b.onclick = () => send(t, b);
+                ans.append(b);
+            }
+            D.ans = ans; D.tfill = fill; D.q.dataset.word = r.en;
+            D.q.replaceChildren(head, timer, ans);
+            if (D.noTime) timer.hidden = true;
+            else {
+                fill.animate([{ width: "100%" }, { width: "0%" }], { duration: DUEL_TURN_MS, fill: "forwards" });
+                D.timers.push(setTimeout(() => send(null), DUEL_TURN_MS));
+            }
+            if (D.game === "listen") speakText(r.en);
+            else if (D.game !== "picture") sayAuto("battleWord", [r.en]);
+        }
+        // the round's result: the right answer lights up, the point is added
+        async function groupHit(D, d) {
+            const res = d.res, r = d.r || {};
+            D.res = res.n;
+            if (D.ans && D.round2 === res.n) {
+                D.ans.dataset.done = "1"; D.tfill.getAnimations().forEach(a => a.pause());
+                [...D.ans.children].forEach(b => { b.disabled = true; if (b.textContent === r.ans) b.classList.add("correct"); else if (b.classList.contains("picked")) b.classList.add("wrong"); });
+            }
+            if (D.game === "picture" && r.ans) sayAuto("picture", [r.ans]);
+            D.sc = d.sc || {};
+            for (const u of D.act) if (D.rows[u] && !D.left.has(u)) D.rows[u].sc.textContent = String(D.sc[u] || 0);
+            if (res.w) {
+                D.text.textContent = `✅ ${D.names[res.w]} ענה ראשון נכון – נקודה!`;
+                D.rows[res.w].sc.animate([{ transform: "scale(1)" }, { transform: "scale(1.6)" }, { transform: "scale(1)" }], { duration: 500 });
+                if (res.w === D.me) avatarBurst(["⭐", "✨"], 6, D.rows[res.w].row, true);
+            } else D.text.textContent = "אף אחד לא צדק – אין נקודה";
+            await new Promise(f => D.timers.push(setTimeout(f, 1300)));
+            if (duel !== D || D.over) return;
+            if (d.state === "end") return groupEnd(D, d.win === D.me ? 1 : 2);
+            if (D.host) D.timers.push(setTimeout(() => groupRound(D), 600));
+            else if (D.data.r && D.data.r.n > D.round2) groupAskWord(D, D.data.r);
+        }
+        // the end: won = 1 (0: the others left), lost = 2, -1: stopped (nothing changes)
+        function groupEnd(D, how, why) {
+            if (D.over || duel !== D) return;
+            D.over = true;
+            D.timers.forEach(clearTimeout); clearInterval(D.hb);
+            const g = duelGame(D.game), win = how === 0 || how === 1, others = D.act.filter(u => u !== D.me).map(u => D.names[u]);
+            const sc = D.act.map(u => `${D.names[u]} ${(D.sc || {})[u] || 0}`).join(" · ");
+            const winner = D.data && D.data.win ? D.names[D.data.win] : "";
+            const lines = [why || (win ? `🏆 ${D.names[D.me]} ניצח!` : `🏆 ${winner} ניצח`)];
+            if (how > 0) lines.push(sc);
+            const g0 = grandTotal;
+            if (win) {   // 🪙 from each one who lost (also the ones who left: they paid when they left)
+                const pay = DUEL_COINS * (D.act.length - 1);
+                if (pay) { pendingCoins += pay; savePending(); collectCoins(); lines.push(`🪙 +${pay} מטבעות (🪙 ${grandTotal})`); }
+                avatarBurst(["🏆", "🎉", "⭐", "✨"], 18, D.rows[D.me].row, true); playUnlockSound();
+            } else if (how === 2) lines.push(duelPay());
+            if (how !== -1) { const he = histAdd({ k: "duel", name: g.name, pic: g.pic, vs: others.join(", "), ok: win, left: how === 0, sc: how > 0 ? sc : "" }); he.coins = grandTotal - g0; histSave(); }
+            D.text.textContent = lines[0];
+            const res = gEl("div", "bt-end", lines.join("\n")); res.id = "duel-result";
+            const again = gEl("button", "action-btn", "🎮 משחק אחר"); again.type = "button"; again.id = "duel-again";
+            again.onclick = () => { groupSel = null; duelMenu(); };
+            // 🔁 again with the same friends (whoever presses it invites the others)
+            const re = gEl("button", "action-btn", "🔁 שוב עם אותם חברים"); re.type = "button"; re.id = "group-rematch";
+            re.onclick = () => {
+                const sel = D.act.filter(u => u !== D.me && !D.left.has(u)).map(u => ({ name: D.names[u], uid: u }));
+                groupSel = sel; duelMenu();
+                if (sel.length) groupInvite(sel, D.game);
+            };
+            const btns = gEl("div", "bt-btns"); btns.append(re, again);
+            D.q.replaceChildren(res, btns);
+            updateBackTrap();
+        }
+        // leaving a group game: in the middle it is lost (its 🪙 go to the winner); the host leaving before it started cancels it
+        function groupLeave(D) {
+            if (!D.id) return;
+            if (D.over) { if (D.host) cloud.groupDelete(D.id).catch(() => {}); return; }
+            if (D.arena) { cloud.groupSet(D.id, { ["left." + D.me]: true }).catch(() => {}); duelPay(); return; }
+            if (D.host) cloud.groupDelete(D.id).catch(() => {});
+            else cloud.groupSet(D.id, { ["acc." + D.me]: -1 }).catch(() => {});
         }
         // the end: won = 1 (or 0: the friend left), lost = 2, -1: stopped (nothing changes)
         async function duelEnd(D, how, why) {
@@ -8535,9 +8903,30 @@
         const duelSet = (id, patch) => updateDoc(doc(db, "duels", id), patch);
         const duelDelete = id => deleteDoc(doc(db, "duels", id));
         const duelWatch = (id, cb) => onSnapshot(doc(db, "duels", id), s => cb(s.exists() ? s.data() : null), () => cb(null));
+        // 👥 group games (up to 4 players, see groupInvite): one entry per game in "groups"; p = the players' sign-in ids
+        // (the first one is the host, who invited and runs the rounds). Only its players can read or change it.
+        async function groupCreate(uids, data) {
+            const u = await user(), r = doc(collection(db, "groups"));
+            await setDoc(r, { ...data, host: u.uid, p: [u.uid, ...uids], names: { ...data.names, [u.uid]: data.hostName }, acc: { [u.uid]: 1 }, rd: { [u.uid]: data.hostRead },
+                state: "invite", at: serverTimestamp(), expireAt: Timestamp.fromMillis(Date.now() + 864e5) });
+            return { id: r.id, uid: u.uid };
+        }
+        const groupSet = (id, patch) => updateDoc(doc(db, "groups", id), patch);   // (a key "ans.<id>" changes only that part)
+        const groupDelete = id => deleteDoc(doc(db, "groups", id));
+        const groupWatch = (id, cb) => onSnapshot(doc(db, "groups", id), s => cb(s.exists() ? s.data() : null), () => cb(null));
+        const myUid = async () => (await user()).uid;
+        let groupsOn = false;
+        function listenGroups() {
+            if (groupsOn) return;
+            groupsOn = true;
+            user().then(u => onSnapshot(query(collection(db, "groups"), where("p", "array-contains", u.uid)),
+                s => window.groupInvited && groupInvited(s.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => d.state === "invite" && d.host !== u.uid)),
+                () => { groupsOn = false; })).catch(() => { groupsOn = false; });
+        }
         // invitations sent to this player: listened to while the app is open (once it has a name in the cloud)
         let invitesOn = false;
         function listenInvites() {
+            listenGroups();
             if (invitesOn) return;
             invitesOn = true;
             user().then(u => onSnapshot(query(collection(db, "duels"), where("b", "==", u.uid), where("state", "==", "invite")),
@@ -8550,7 +8939,8 @@
             await setDoc(doc(db, "moves", token), { data, auth: auth.currentUser ? JSON.stringify(auth.currentUser.toJSON()) : "", at: serverTimestamp() });
         }
         if (!robot) {
-            window.cloud = { claim, sync, top, search, friends: friendsInfo, online: onlinePlayers, duelInvite, duelSet, duelDelete, duelWatch, moveOut };
+            window.cloud = { claim, sync, top, search, friends: friendsInfo, online: onlinePlayers, duelInvite, duelSet, duelDelete, duelWatch, moveOut,
+                groupCreate, groupSet, groupDelete, groupWatch, myUid };
             sync();
         }   // on start: take the name typed before this version, and send the points
     </script>
