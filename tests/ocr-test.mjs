@@ -28,6 +28,13 @@ const FIXTURES = {
       give: 'לתת', ready: 'מוכן',
     },
   }, {
+    // the same page sent over WhatsApp: smaller, a little tilted (the top row sits above the rest), small Hebrew.
+    // Not every letter is read right: at least `atLeast` words, these exact pairs, these words found.
+    file: 'new-words-page29-tilted.jpg',
+    atLeast: 10,
+    found: ['July', 'sweet', 'everyone'],   // the tilted top row (it used to be dropped as outside the table)
+    pairs: { then: 'אז', date: 'תאריך', give: 'לתת', ready: 'מוכן' },   // (the top row's Hebrew isn't read: it is translated)
+  }, {
     file: 'new-words-card.jpg',          // sideways photo, Hebrew + Arabic under each word, a finger over the corner
     pairs: {
       card: 'כרטיס ברכה', for: 'ל-, עבור, למשך', market: 'שוק', sell: 'למכור',
@@ -250,6 +257,15 @@ async function testPairs(fx) {
   const { page, status, rows } = await openAndRead(fx.file);
   const exp = fx.pairs, got = Object.fromEntries(rows.map(r => [r[0], r[1]]));
   check(/מוכן/.test(status), `OCR finished (${status})`);
+  if (fx.atLeast) {   // a hard photo: enough words, the important ones right
+    const lc = rows.map(r => r[0].toLowerCase());
+    check(rows.length >= fx.atLeast, `at least ${fx.atLeast} words (got ${rows.length}: ${rows.map(r => r[0] + '=' + r[1]).join(', ')})`);
+    for (const w of fx.found) check(lc.includes(w.toLowerCase()), `"${w}" is found`);
+    for (const [en, he] of Object.entries(exp)) check(got[en] === he, `${en} -> ${he}${got[en] === he ? '' : `   (got: ${got[en] ?? 'missing'})`}`);
+    check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
+    await page.close();
+    return;
+  }
   check(rows.length === Object.keys(exp).length, `row count is ${Object.keys(exp).length} (got ${rows.length})`);
   for (const [en, he] of Object.entries(exp)) check(got[en] === he, `${en} -> ${he}${got[en] === he ? '' : `   (got: ${got[en] ?? 'missing'})`}`);
   check(page.tr.total - page.tr.check === 0, `no translation requests needed (made ${page.tr.total - page.tr.check})`);
