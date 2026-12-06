@@ -4003,7 +4003,20 @@ async function testPhotoCheck() {
   const offText = await page.evaluate(r => photoCheckText(6, r, []), off.r);
   check(/לא נבדקו: dog/.test(offText) && /לא ענה/.test(offText), `the message names the words that weren't checked and why (${offText})`);
   check(off.asked <= 4, `a blocked service isn't asked again and again (${off.asked} requests)`);
-  await page.evaluate(() => { trBlockedUntil = 0; });
+  await page.evaluate(() => { trBlockedUntil = 0; trFails = 0; });
+  // a passing glitch: one word's requests fail for a moment - the other words are still checked, and it gets one more try
+  const glitch = await page.evaluate(async () => {
+    let n = 0;
+    fetchAlternatives = async en => { if (en === 'dog' && n++ < 2) throw new Error('glitch'); return []; };
+    backTranslations = async he => ({ main: '', dict: he === 'כלב' ? ['dog'] : he === 'חתול' ? ['cat'] : [] });
+    return checkPhotoWords([{ en: 'dog', he: 'כלבלב' }, { en: 'cat', he: 'חתולון' }]);
+  });
+  check(glitch.ok + Object.keys(glitch.flags).length === 2 && !glitch.offline && !glitch.unchecked.length,
+    `a passing glitch doesn't leave words unchecked (${JSON.stringify(glitch)})`);
+  await page.evaluate(() => { trBlockedUntil = 0; trFails = 0; });
+  // the status line counts the checked words
+  const steps = await page.evaluate(async () => { const st = []; await checkPhotoWords([{ en: 'hello', he: 'שלום' }, { en: 'cny', he: 'x' }, { en: 'cat', he: 'חתול', auto: true }], (d, t) => st.push(d + '/' + t)); return st; });
+  check(JSON.stringify(steps) === '["1/3","2/3","3/3"]', `the check counts the words as it goes (${JSON.stringify(steps)})`);
   const text = await page.evaluate(r => photoCheckText(5, r, ['teacher']), res);
   check(/נקראו 5 מילים/.test(text) && /✅ 3/.test(text) && /⚠️ 2/.test(text) && /teacher/.test(text), `the message gives the count, the checked and the marked words, and the unclear ones (${text})`);
   const unsure = await page.evaluate(() => unsureWords(['Jal', 'teacher', 'Cry'], ['cry']));

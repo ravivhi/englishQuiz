@@ -3339,12 +3339,12 @@
         }
 
         // (one reader, even when the photo screen started it early and a photo asks for it before it is ready)
-        let ocrWorkerP = null, heWorkerP = null;
+        let ocrWorkerP = null, heWorkerP = null, ocrLog = () => {};   // ocrLog: the reader's progress, for the status line
         async function getWorker() {
             if (ocrWorker) return ocrWorker;
             return ocrWorkerP || (ocrWorkerP = (async () => {
                 if (!window.Tesseract) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js");
-                return (ocrWorker = await Tesseract.createWorker("eng+heb+ara"));
+                return (ocrWorker = await Tesseract.createWorker("eng+heb+ara", 1, { logger: m => ocrLog(m) }));
             })().catch(e => { ocrWorkerP = null; throw e; }));
         }
         // the Hebrew-only reader (for doubtful Hebrew words)
@@ -3638,11 +3638,12 @@
             [true, "7", 2, 0.15], [true, "8", 2, 0.15], [true, "7", 2, 0.3],
         ];
         let heWorker = null;
-        async function itemsFromPage(lines, canvas, gray) {
+        async function itemsFromPage(lines, canvas, gray, say = () => {}) {
             let all = segsFromLines(lines);
             const rows = misreadHebrewRows(all);
+            let fixing = 0;
             try {
-                if (rows.length && !heWorker) await getHeWorker();
+                if (rows.length && !heWorker) { say("טוען את קורא העברית..."); await getHeWorker(); }
                 const done = new Set();
                 for (const row of rows) for (const s of row.segs) {
                     if (done.has(s) || (s.he && s.conf >= 80)) continue;
@@ -3656,6 +3657,7 @@
                     const x0 = Math.min(...group.map(q => q.x0)), x1 = Math.max(...group.map(q => q.x1));
                     const y0 = Math.min(...group.map(q => q.y0)), y1 = Math.max(...group.map(q => q.y1)), h = y1 - y0;
                     if (h < 8 || x1 - x0 < 8) continue;
+                    say(`מתקן מילים בעברית שלא נקראו טוב (${++fixing})...`);
                     const votes = new Map();
                     for (const [useGray, psm, k, myf] of REREADS) {
                         if (useGray && !gray) continue;
@@ -3689,7 +3691,17 @@
         }
 
         const ANGLE_KEY = "englishquiz-photo-angle";
-        async function ocrPhoto(file, status) {
+        async function ocrPhoto(file, status, prefix = "") {
+            let step = "";   // what the reader is doing now; its percent is added as it goes
+            ocrLog = m => {
+                const pct = Math.round((m.progress || 0) * 100) + "%";
+                if (m.status === "recognizing text") { if (step) status.innerText = `${prefix}${step} ${pct}`; }
+                else if (!ocrWorker) status.innerText = `${prefix}טוען OCR (קורא התמונות, בפעם הראשונה זה לוקח יותר זמן)... ${pct}`;
+            };
+            try { return await readPhoto(file, status, prefix, t => { step = t; status.innerText = prefix + t; }); }
+            finally { ocrLog = () => {}; }
+        }
+        async function readPhoto(file, status, prefix, say) {
             const worker = await getWorker();
             const bmp = boxOnly(await createImageBitmap(file));
             let best = null;
@@ -3701,7 +3713,7 @@
             const last = +localStorage.getItem(ANGLE_KEY) || 0;
             const angles = [0, 90, 270].includes(last) ? [last, ...[0, 90, 270].filter(d => d !== last)] : [0, 90, 270];
             for (const deg of angles) {
-                status.innerText = `קורא תמונה (כיוון ${deg}°)...`;
+                say(deg === angles[0] ? "קורא את התמונה..." : `קורא את התמונה (מנסה לסובב ${deg}°)...`);
                 const canvas = drawRotated(bmp, deg);
                 const { data } = await worker.recognize(canvas);
                 const good = data.words.filter(w => w.confidence > 75 && /^[A-Za-z]{3,}$/.test(w.text) && (!dict || dict.all.has(w.text.toLowerCase()))).length;
@@ -3710,15 +3722,15 @@
             }
             try { localStorage.setItem(ANGLE_KEY, String(best.deg)); } catch (e) {}
             const gray = bmp.gray ? drawRotated(bmp.gray, best.deg) : null;
-            const a = await itemsFromPage(best.lines, best.canvas, gray);
+            const a = await itemsFromPage(best.lines, best.canvas, gray, say);
             // every word read with a Hebrew meaning the offline dictionary confirms (a phrase: read surely), nothing unclear:
             // the second reading (a few seconds on a phone) isn't needed. (Not just a sure reading: "היה" can be read as "יה" surely.)
             const sure = i => i.he && (wordsOf(i.en).length === 1 ? offlineFits(i.en, i.he, dict) : i.heConf >= 80);
             if (dict && a.length >= 4 && !a.unsure.length && a.every(sure)) return Object.assign(a.map(i => ({ en: i.en, he: i.he })), { unsure: [] });
-            status.innerText = "בודק שוב כדי לא לפספס מילים...";
+            say("בודק שוב כדי לא לפספס מילים...");
             await worker.setParameters({ tessedit_pageseg_mode: "3" });
             const { data } = await worker.recognize(best.canvas);
-            const b = await itemsFromPage(data.lines, best.canvas, gray);
+            const b = await itemsFromPage(data.lines, best.canvas, gray, say);
             const score = items => items.filter(i => i.he).length * 2 + items.length;
             const [base, other] = score(b) > score(a) ? [b, a] : [a, b]; // a = sparse layout (cards), b = auto layout (lists)
             // A photo with Hebrew: each reading gets some words right that the other one misses, so combine them
@@ -3979,13 +3991,14 @@
         }
         // the free translation service blocks bursts of requests (they fail like a lost network): try again, slower.
         // Tried twice; when it still doesn't answer, it is left alone for a minute (asking more only makes the block longer).
-        let trBlockedUntil = 0;
+        // (one word failing can be a passing glitch: the pause starts when two words in a row failed)
+        let trBlockedUntil = 0, trFails = 0;
         async function withRetry(fn) {
             for (let a = 0; ; a++) {
                 if (Date.now() < trBlockedUntil) throw new Error("blocked");
-                try { return await fn(); }
+                try { const r = await fn(); trFails = 0; return r; }
                 catch (e) {
-                    if (a >= 1) { trBlockedUntil = Date.now() + 60000; throw e; }
+                    if (a >= 1) { if (++trFails >= 2) trBlockedUntil = Date.now() + 60000; throw e; }
                     await new Promise(r => setTimeout(r, 1500));
                 }
             }
@@ -4045,14 +4058,15 @@
         }
         // checks a list of { en, he }: { flags: { word: { k: "word", s: [suggestions] } or { k: "meaning", he } }, ok,
         // offline (some meanings couldn't be checked), noDict (no dictionary: spelling not checked) }
-        async function checkPhotoWords(list) {
+        async function checkPhotoWords(list, onStep = () => {}) {
             const res = { flags: {}, ok: 0, offline: false, unchecked: [], noDict: false };
             let dict = null;
             try { dict = await loadDictionary(); } catch (e) { res.noDict = true; }
-            let next = 0;
+            let next = 0, done = 0;
             const run = async () => {
                 while (next < list.length) {
                     const it = list[next++], key = it.en.trim().toLowerCase();
+                    try {   // (finally: counted when this word is done)
                     if (!key) continue;
                     if (dict) {
                         const bad = wordsOf(it.en).filter(w => w.length > 1 && !w.includes("'") && !dict.all.has(w));
@@ -4061,12 +4075,24 @@
                     // a meaning the game translated itself isn't checked: that would be asking the service about its own answer
                     if (it.auto) { res.ok++; continue; }
                     const m = await meaningOk(it.en, it.he, dict);
-                    if (m === null) { res.offline = true; res.unchecked.push(it.en.trim()); }
-                    else if (m === true) res.ok++;
-                    else res.flags[key] = { k: "meaning", he: it.he.trim(), s: m.s };
+                    if (m === null) later.push(it);
+                    else record(it, m);
+                    } finally { onStep(++done, list.length); }
                 }
             };
+            const later = [];   // couldn't be checked (no answer from the translation service)
+            const record = (it, m) => {
+                if (m === true) res.ok++;
+                else res.flags[it.en.trim().toLowerCase()] = { k: "meaning", he: it.he.trim(), s: m.s };
+            };
             await Promise.all([run(), run()]);   // (two at a time: the translation service blocks bursts)
+            // one more try for those, a moment later (a passing glitch), unless the service is blocking for now
+            if (later.length && Date.now() >= trBlockedUntil) { onStep(0, 0, later.length); await new Promise(r => setTimeout(r, 2000)); }
+            for (const it of later) {
+                const m = Date.now() < trBlockedUntil ? null : await meaningOk(it.en, it.he, dict);
+                if (m === null) { res.offline = true; res.unchecked.push(it.en.trim()); }
+                else record(it, m);
+            }
             return res;
         }
         // the photo's real words the reader left out, for the message (noise like "Jal" is not a word: left out)
@@ -4240,9 +4266,10 @@
             const checkList = [], unsure = [];   // every word read (for the check), the words the reader wasn't sure of
             try {
                 for (let i = 0; i < files.length; i++) {
-                    status.innerText = `תמונה ${i + 1}/${files.length}: טוען OCR...`;
+                    const prefix = files.length > 1 ? `תמונה ${i + 1}/${files.length}: ` : "";
+                    status.innerText = `${prefix}טוען OCR...`;
                     const items = [], byEn = {};
-                    const read = await ocrPhoto(files[i], status);
+                    const read = await ocrPhoto(files[i], status, prefix);
                     unsure.push(...(read.unsure || []));
                     for (const it of read) {
                         const key = it.en.toLowerCase();
@@ -4251,14 +4278,18 @@
                     }
                     const out = new Array(items.length);
                     let next = 0, done = 0;
+                    const need = items.filter(it => !it.he).length;   // the words with no Hebrew in the photo
                     const run = async () => {
                         while (next < items.length) {
                             const k = next++;
                             let t = items[k].he;
-                            if (!t) { t = await translateWithRetry(items[k].en); if (t === null) failed++; }
+                            if (!t) {
+                                t = await translateWithRetry(items[k].en);
+                                if (t === null) failed++;
+                                status.innerText = `${prefix}מתרגם מילים שאין להן תרגום בתמונה ${++done}/${need}...`;
+                            }
                             out[k] = `${items[k].en}\t${t === null ? "" : (t || items[k].en)}`;   // no answer -> blank cell to fill in
                             checkList.push({ en: items[k].en, he: t === null ? "" : (t || ""), auto: !items[k].he });   // (auto: translated by the game)
-                            status.innerText = `מתרגם ${++done}/${items.length}...`;
                         }
                     };
                     await Promise.all([run(), run(), run(), run()]);
@@ -4269,7 +4300,9 @@
                     saveRows();   // keep the words from the photo on the device right away
                 }
                 status.innerText = "בודק את המילים...";
-                const res = await checkPhotoWords(checkList);
+                const res = await checkPhotoWords(checkList, (d, t, again) => {
+                    status.innerText = again ? `מנסה שוב לבדוק ${again} מילים...` : `בודק את המילים ${d}/${t}...`;
+                });
                 for (const [k, f] of Object.entries(res.flags)) photoFlags[k] = f;
                 saveFlags(); drawWords();
                 const report = photoCheckText(checkList.length, res, await unsureWords(unsure, checkList.map(it => it.en)));
