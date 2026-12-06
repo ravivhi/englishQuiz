@@ -8802,16 +8802,9 @@
             apps: { ...apps, [APP]: { points: deleteField(), earned: Math.max(0, Math.floor(earnedTotal) || 0), topics: topicsDone(), purple: purpleDone(), avatar: String(shop.avatar || ""), away: false, updatedAt: serverTimestamp() } }
         }, { merge: true });
         // takes the name: "ok", "taken" (another player has it) or "offline" (try again later)
-        // 🤖 a new player is saved in the cloud only from their first point: before that the name is only checked (Google
-        // Play's test robots type made-up names and never earn a point, so they don't become players)
-        const unsaved = () => !claimed() && !(earnedTotal > 0);
         async function claim(name) {
             try {
                 const u = await user(), old = claimed();
-                if (unsaved()) {   // (is the name another player's? - read from the list, which anyone signed in may read)
-                    const q = await getDocs(query(collection(db, "players"), where(documentId(), "==", idOf(name)), limit(1)));
-                    return q.docs.some(d => d.data().uid !== u.uid) ? "taken" : "ok";
-                }
                 const moving = old && ref(old).id !== ref(name).id;
                 // a new name takes the old name's points of all the apps with it
                 const oldApps = moving ? ((await getDoc(ref(old)).catch(() => null))?.data()?.apps || {}) : {};
@@ -8830,7 +8823,7 @@
         function sync() {
             clearTimeout(timer);
             timer = setTimeout(async () => {
-                if (!playerName || unsaved()) return;
+                if (!playerName) return;
                 if (claimed() !== playerName) {
                     if (await claim(playerName) === "taken" && localStorage.getItem(TAKEN_ASKED_KEY) !== playerName) {
                         try { localStorage.setItem(TAKEN_ASKED_KEY, playerName); } catch (e) {}

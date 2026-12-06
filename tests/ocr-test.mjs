@@ -1800,7 +1800,7 @@ async function testFriends() {
   const shown = id => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
   const rect = id => page.$eval('#' + id, e => e.getBoundingClientRect().toJSON());
   // 🏠 the home screen: the name, the counters under it, and 9 big squares, 3 in a row, all the same size
-  await page.evaluate(() => { shop.owned.push('dog'); shop.avatar = 'dog'; applyShop(); setPlayerName('נועה'); showHome(); });
+  await page.evaluate(() => { shop.owned.push('dog'); shop.avatar = 'dog'; applyShop(); setPlayerName('test'); showHome(); });
   await new Promise(r => setTimeout(r, 500));   // the screen comes in with a short animation (it scales the buttons)
   const sqs = await page.$$eval('#home-grid .home-sq:not(#home-duel):not(#home-history)', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
   const sqRows = [...new Set(sqs.map(q => Math.round(q.top)))];
@@ -1857,10 +1857,10 @@ async function testFriends() {
   // the cloud is a stand-in: names of all the players, and the friends' entries
   await page.evaluate(() => {
     window.searched = [];
-    const all = ['נועה', 'נוי', 'נגה', 'Noam', 'דני', 'דנה'];
+    const all = ['test', 'test11', 'test12', 'Test5', 'test2', 'test3'];
     window.cloud = { sync() {}, claim: async () => 'ok', top: async () => [],
       search: async t => { searched.push(t); const k = t.trim().toLowerCase(); return all.filter(n => n.toLowerCase().startsWith(k)).slice(0, 10); },
-      friends: async names => names.filter(n => n !== 'רון').map(n => ({ name: n, online: n === 'נגה', points: n.length * 10, avatar: n === 'נגה' ? 'dog' : '' })) };
+      friends: async names => names.filter(n => n !== 'test4').map(n => ({ name: n, online: n === 'test12', points: n.length * 10, avatar: n === 'test12' ? 'dog' : '' })) };
   });
   await page.click('#friends-btn');
   check((await shown('friends-screen')) && !(await shown('start-screen')), 'the 👫 button opens the friends page');
@@ -1868,36 +1868,36 @@ async function testFriends() {
   await page.click('#fr-search');
   await page.waitForSelector('#fr-drop.on li', { timeout: 3000 });
   let drop = await page.$$eval('#fr-drop li', ls => ls.map(l => l.textContent));
-  check(drop.length === 5 && !drop.some(t => t.includes('נועה')), `a tap on the box lists all the names, without this player (${drop.join(', ')})`);
-  await page.type('#fr-search', 'נ');
+  check(drop.length === 5 && !drop.includes('➕ test'), `a tap on the box lists all the names, without this player (${drop.join(', ')})`);
+  await page.type('#fr-search', 'test1');
   await page.waitForFunction(() => document.querySelectorAll('#fr-drop li').length === 2, { timeout: 3000 });
   drop = await page.$$eval('#fr-drop li', ls => ls.map(l => l.textContent));
-  check(drop.join() === '➕ נוי,➕ נגה', `typing shows the names that start with it (${drop.join(', ')})`);
-  await page.evaluate(() => [...document.querySelectorAll('#fr-drop li')].find(l => l.textContent.includes('נגה')).click());
+  check(drop.join() === '➕ test11,➕ test12', `typing shows the names that start with it (${drop.join(', ')})`);
+  await page.evaluate(() => [...document.querySelectorAll('#fr-drop li')].find(l => l.textContent.includes('test12')).click());
   await page.waitForSelector('#fr-body .fr-list li', { timeout: 3000 });
-  check(JSON.parse(await page.evaluate(() => localStorage.getItem('englishquiz-friends'))).join() === 'נגה' && (await page.$eval('#fr-search', i => i.value)) === '' && !(await page.$('#fr-drop.on')),
+  check(JSON.parse(await page.evaluate(() => localStorage.getItem('englishquiz-friends'))).join() === 'test12' && (await page.$eval('#fr-search', i => i.value)) === '' && !(await page.$('#fr-drop.on')),
     'picking a name adds the friend (saved on the device), and the box is cleared');
-  await page.type('#fr-search', 'נ');
+  await page.type('#fr-search', 'test1');
   await page.waitForFunction(() => document.querySelectorAll('#fr-drop li').length === 1, { timeout: 3000 });
-  check((await page.$eval('#fr-drop li', l => l.textContent)) === '➕ נוי', 'a friend already on the list is not offered again');
+  check((await page.$eval('#fr-drop li', l => l.textContent)) === '➕ test11', 'a friend already on the list is not offered again');
   await page.evaluate(() => [...document.querySelectorAll('#fr-drop li')][0].click());
   await page.waitForFunction(() => document.querySelectorAll('#fr-body .fr-list li').length === 2, { timeout: 3000 });
   await page.type('#fr-search', 'xyz');
   await page.waitForFunction(() => document.querySelector('#fr-drop li')?.textContent === 'לא נמצאו שמות', { timeout: 3000 });
   check(true, 'no match: the list says no names were found');
   const rows = await page.$$eval('#fr-body .fr-list li', ls => ls.map(l => ({ text: l.textContent, on: l.classList.contains('on'), img: l.querySelector('.t-av').textContent, dot: getComputedStyle(l.querySelector('.fr-dot'), '::before').backgroundColor, label: l.querySelector('.fr-dot').getAttribute('aria-label') })));
-  check(rows[0].dot === 'rgb(56, 161, 105)' && rows[0].label === 'משחק עכשיו' && rows[0].text.includes('נגה') && !rows[0].text.includes('משחק עכשיו') && rows[0].on && rows[0].img,
+  check(rows[0].dot === 'rgb(56, 161, 105)' && rows[0].label === 'משחק עכשיו' && rows[0].text.includes('test12') && !rows[0].text.includes('משחק עכשיו') && rows[0].on && rows[0].img,
     `a friend playing now is first, with a green circle (no words) and their character (${rows[0].dot})`);
-  check(rows[1].dot === 'rgb(160, 174, 192)' && rows[1].label === 'לא מחובר' && rows[1].text.includes('נוי') && !rows[1].text.includes('לא מחובר') && rows[1].text.includes('⭐ 30'), `one not playing: a gray circle, with the points (${rows[1].dot})`);
+  check(rows[1].dot === 'rgb(160, 174, 192)' && rows[1].label === 'לא מחובר' && rows[1].text.includes('test11') && !rows[1].text.includes('לא מחובר') && rows[1].text.includes('⭐ 60'), `one not playing: a gray circle, with the points (${rows[1].dot})`);
   // a name that is no longer in the cloud
-  await page.evaluate(() => { friends.push('רון'); saveFriends(); renderFriends(); });
+  await page.evaluate(() => { friends.push('test4'); saveFriends(); renderFriends(); });
   await page.waitForFunction(() => document.querySelectorAll('#fr-body .fr-list li').length === 3, { timeout: 3000 });
-  check((await page.$$eval('#fr-body .fr-list li', ls => ls.map(l => l.textContent))).some(t => t.includes('רון') && t.includes('השם לא נמצא')), 'a name that is gone from the cloud says so');
+  check((await page.$$eval('#fr-body .fr-list li', ls => ls.map(l => l.textContent))).some(t => t.includes('test4') && t.includes('השם לא נמצא')), 'a name that is gone from the cloud says so');
   // remove one (asks first)
-  await page.evaluate(() => [...document.querySelectorAll('#fr-body .fr-list li')].find(l => l.textContent.includes('נוי')).querySelector('.fr-del').click());
+  await page.evaluate(() => [...document.querySelectorAll('#fr-body .fr-list li')].find(l => l.textContent.includes('test11')).querySelector('.fr-del').click());
   await page.waitForSelector('[data-dialog]', { timeout: 3000 });
   await page.evaluate(() => [...document.querySelectorAll('[data-dialog] button')].find(b => b.textContent.includes('הסרה')).click());
-  await page.waitForFunction(() => !JSON.parse(localStorage.getItem('englishquiz-friends')).includes('נוי'), { timeout: 3000 });
+  await page.waitForFunction(() => !JSON.parse(localStorage.getItem('englishquiz-friends')).includes('test11'), { timeout: 3000 });
   check(true, 'the ✕ removes a friend after asking');
   // the app reopens on this page; back goes to the main screen
   await page.reload({ waitUntil: 'load' });
@@ -1907,25 +1907,25 @@ async function testFriends() {
   check((await shown('home-screen')) && !(await shown('friends-screen')), 'the back button goes to the home screen');
   // ✏️ a friend who changes their name: found by their player id, and the new name replaces the old one on this device
   await page.evaluate(() => {
-    friends = ['דנה']; friendIds = {}; saveFriends(); saveFriendIds();
+    friends = ['test3']; friendIds = {}; saveFriends(); saveFriendIds();
     window.asked = [];
     window.cloud = { sync() {}, claim: async () => 'ok', top: async () => [], search: async () => [],
       friends: async (names, uids = []) => { window.asked.push([names, uids]);
-        return uids.includes('u-dana') ? [{ name: 'דנה הגדולה', uid: 'u-dana', points: 70 }] : names.includes('דנה') ? [{ name: 'דנה', uid: 'u-dana', points: 60 }] : []; } };
+        return uids.includes('u-dana') ? [{ name: 'test3 big', uid: 'u-dana', points: 70 }] : names.includes('test3') ? [{ name: 'test3', uid: 'u-dana', points: 60 }] : []; } };
   });
   await page.click('#friends-btn');
   await page.waitForFunction(() => document.querySelectorAll('#fr-body .t-name').length === 1, { timeout: 3000 });
-  check(await page.evaluate(() => friendIds['דנה'] === 'u-dana' && JSON.parse(localStorage.getItem('englishquiz-friend-ids'))['דנה'] === 'u-dana'), 'the first time a friend is found, their player id is kept on the device');
+  check(await page.evaluate(() => friendIds['test3'] === 'u-dana' && JSON.parse(localStorage.getItem('englishquiz-friend-ids'))['test3'] === 'u-dana'), 'the first time a friend is found, their player id is kept on the device');
   await page.click('#friends-back'); await page.click('#friends-btn');
-  await page.waitForFunction(() => document.querySelector('#fr-body .t-name')?.textContent === 'דנה הגדולה', { timeout: 3000 }).catch(() => {});
+  await page.waitForFunction(() => document.querySelector('#fr-body .t-name')?.textContent === 'test3 big', { timeout: 3000 }).catch(() => {});
   const ren = await page.evaluate(() => ({ shown: [...document.querySelectorAll('#fr-body .t-name')].map(n => n.textContent), saved: JSON.parse(localStorage.getItem('englishquiz-friends')), ids: JSON.parse(localStorage.getItem('englishquiz-friend-ids')), asked: window.asked[1] }));
-  check(JSON.stringify(ren.shown) === '["דנה הגדולה"]' && JSON.stringify(ren.saved) === '["דנה הגדולה"]' && ren.ids['דנה הגדולה'] === 'u-dana' && !ren.ids['דנה'] && ren.asked[1][0] === 'u-dana',
+  check(JSON.stringify(ren.shown) === '["test3 big"]' && JSON.stringify(ren.saved) === '["test3 big"]' && ren.ids['test3 big'] === 'u-dana' && !ren.ids['test3'] && ren.asked[1][0] === 'u-dana',
     `she changed her name: the friends page shows the new one, and it is saved (${JSON.stringify(ren)})`);
   // the 🏆 list of friends too
-  await page.evaluate(() => { friends = ['דנה']; friendIds = { 'דנה': 'u-dana' }; saveFriends(); saveFriendIds(); });
+  await page.evaluate(() => { friends = ['test3']; friendIds = { 'test3': 'u-dana' }; saveFriends(); saveFriendIds(); });
   await page.click('#friends-back'); await page.click('#top-btn');
-  await page.waitForFunction(() => [...document.querySelectorAll('#top-screen .t-name')].some(n => n.textContent === 'דנה הגדולה'), { timeout: 3000 }).catch(() => {});
-  check(await page.evaluate(() => [...document.querySelectorAll('#top-screen .t-name')].some(n => n.textContent === 'דנה הגדולה') && friends[0] === 'דנה הגדולה'), 'the 🏆 list of friends shows the new name too, and keeps it');
+  await page.waitForFunction(() => [...document.querySelectorAll('#top-screen .t-name')].some(n => n.textContent === 'test3 big'), { timeout: 3000 }).catch(() => {});
+  check(await page.evaluate(() => [...document.querySelectorAll('#top-screen .t-name')].some(n => n.textContent === 'test3 big') && friends[0] === 'test3 big'), 'the 🏆 list of friends shows the new name too, and keeps it');
   await page.evaluate(() => showStart());
   // without the cloud
   await page.evaluate(() => { window.cloud = undefined; });
@@ -2648,14 +2648,14 @@ async function testTop() {
   check((await shown('home-screen')) && !(await shown('top-screen')), 'the back button on the page goes back to the home screen');
   // with the cloud: 10 players, medals for the first 3, this player marked
   await page.evaluate(() => {
-    setPlayerName('נועה');
-    window.cloud = { sync() {}, claim: async () => 'ok', top: async () => Array.from({ length: 10 }, (_, i) => ({ name: i === 3 ? 'נועה' : `שחקן${i + 1}`, points: 1000 - i * 50, topics: 20 - i })) };
+    setPlayerName('test');
+    window.cloud = { sync() {}, claim: async () => 'ok', top: async () => Array.from({ length: 10 }, (_, i) => ({ name: i === 3 ? 'test' : `test${i + 1}`, points: 1000 - i * 50, topics: 20 - i })) };
   });
   await page.click('#top-btn');
   await page.waitForSelector('#top-screen .top-list', { timeout: 3000 });
   const rows = await page.$$eval('#top-screen .top-list li', ls => ls.map(l => ({ text: l.textContent, me: l.classList.contains('me') })));
   check(rows.length === 10, `it lists 10 players (${rows.length})`);
-  check(rows[0].text.includes('🥇') && rows[0].text.includes('שחקן1') && rows[0].text.includes('1000') && rows[2].text.includes('🥉') && rows[9].text.includes('10.'), 'in order: 🥇🥈🥉, then numbers, with the points');
+  check(rows[0].text.includes('🥇') && rows[0].text.includes('test1') && rows[0].text.includes('1000') && rows[2].text.includes('🥉') && rows[9].text.includes('10.'), 'in order: 🥇🥈🥉, then numbers, with the points');
   check(rows[0].text.includes('✅ 20') && rows[9].text.includes('✅ 11'), 'each line shows how many topics the player finished');
   check(await page.$eval('#menu-topics', e => e.textContent) === '', 'no green topics yet: the main screen shows no ✅ count');
   check(await page.evaluate(() => { const keep = learnProgress; learnProgress = { 1: [0, 2, 5], 3: 4 }; const n = topicsDone(); learnProgress = keep; return n; }) === 7, 'the count of finished topics adds up all the levels (old saves too)');
@@ -2664,17 +2664,17 @@ async function testTop() {
   check(await page.$eval('#top-screen .top-list li .t-pts', e => e.classList.contains('t-by')), 'on the points tab the points are the big number');
   // the categories tab: asks the cloud for the list by finished topics
   await page.evaluate(() => {
-    window.cloud.top = async by => by === 'topics' ? [{ name: 'דני', points: 40, topics: 30, purple: 5, avatar: SHOP_AVATARS[0].id }, { name: 'נועה', points: 900, topics: 12, avatar: 'capybara' }] : [];
+    window.cloud.top = async by => by === 'topics' ? [{ name: 'test2', points: 40, topics: 30, purple: 5, avatar: SHOP_AVATARS[0].id }, { name: 'test', points: 900, topics: 12, avatar: 'capybara' }] : [];
   });
   await page.click('#top-tab-topics');
   await page.waitForFunction(() => document.querySelectorAll('#top-screen .top-list li').length === 2, { timeout: 3000 });
   const trows = await page.$$eval('#top-screen .top-list li', ls => ls.map(l => ({ text: l.textContent, me: l.classList.contains('me'), big: l.querySelector('.t-by').textContent, av: l.querySelector('.t-av').textContent, img: !!l.querySelector('.t-av img') })));
-  check(await page.$eval('#top-tab-topics', b => b.getAttribute('aria-selected')) === 'true' && trows[0].text.includes('דני') && trows[0].big === '✅ 30 💜 5' && trows[1].big === '✅ 12' && trows[1].me, `the categories tab lists the players by finished topics, with the purple ones when there are any (${trows.map(t => t.big).join(' / ')})`);
+  check(await page.$eval('#top-tab-topics', b => b.getAttribute('aria-selected')) === 'true' && trows[0].text.includes('test2') && trows[0].big === '✅ 30 💜 5' && trows[1].big === '✅ 12' && trows[1].me, `the categories tab lists the players by finished topics, with the purple ones when there are any (${trows.map(t => t.big).join(' / ')})`);
   check(trows.every(t => !t.text.includes('⭐')) && !(await page.$('#top-screen .top-list .t-pts')), `the categories tab shows no points (${trows.map(t => t.text).join(' / ')})`);
   check(trows[0].av === (await page.evaluate(() => SHOP_AVATARS[0].pic)) && trows[1].img, `each line shows the player's character (${trows[0].av}, a drawn one as a picture)`);
   check(rows.every(x => !x.text.includes('💜')), 'no purple topics: no 💜 on the line');
   await page.evaluate(() => {
-    window.cloud.top = async () => Array.from({ length: 10 }, (_, i) => ({ name: i === 3 ? 'נועה' : i === 5 ? 'אלכסנדרה בת שבע כהן' : i === 6 ? 'Maximilian Alexander' : `שחקן${i + 1}`, points: 100000 - i * 50, topics: 20 - i }));
+    window.cloud.top = async () => Array.from({ length: 10 }, (_, i) => ({ name: i === 3 ? 'test' : i === 5 ? 'test8 long long name' : i === 6 ? 'Maximilian Alexander' : `test${i + 1}`, points: 100000 - i * 50, topics: 20 - i }));
   });
   await page.click('#top-tab-earned');
   await page.waitForFunction(() => document.querySelectorAll('#top-screen .top-list li').length === 10, { timeout: 3000 });
@@ -2683,7 +2683,7 @@ async function testTop() {
   const fit = await page.$$eval('#top-screen .top-list .t-name', ns => ns.map(n => ({ t: n.textContent, all: n.scrollWidth <= n.clientWidth + 1 && n.scrollHeight <= n.clientHeight + 1, small: !!n.style.fontSize, two: n.style.whiteSpace === 'normal' })));
   check(fit.filter(x => x.t.length > 15).every(x => x.all && x.small) && fit.filter(x => x.t.length < 8).every(x => !x.small), `long names get a smaller font and show whole; short ones stay as they are (${fit.filter(x => x.t.length > 15).map(x => x.t + (x.two ? ' (2 lines)' : '')).join(', ')})`);
   // a 16-letter name (the longest a new name can be) fits on one line
-  await page.evaluate(() => { window.cloud.top = async () => [{ name: 'אלכסנדרה בת שבע', points: 12000, topics: 30 }, { name: 'Maximilian Smith', points: 9999, topics: 25 }]; });
+  await page.evaluate(() => { window.cloud.top = async () => [{ name: 'test8 long name1', points: 12000, topics: 30 }, { name: 'Maximilian Smith', points: 9999, topics: 25 }]; });
   await page.click('#top-tab-topics'); await page.click('#top-tab-earned');
   await page.waitForFunction(() => document.querySelectorAll('#top-screen .top-list li').length === 2, { timeout: 3000 });
   const fit16 = await page.$$eval('#top-screen .top-list .t-name', ns => ns.map(n => n.scrollWidth <= n.clientWidth + 1 && n.scrollHeight <= n.clientHeight + 1 && !!n.style.fontSize));
@@ -2705,22 +2705,22 @@ async function testTop() {
   await page.waitForFunction(() => document.getElementById('top-msg')?.textContent.includes('עדיין אין חברים'), { timeout: 3000 });
   check(await page.$eval('#top-scope-friends', b => b.getAttribute('aria-checked')) === 'true', 'my friends, with no friends yet: it says to add some with 👫');
   await page.evaluate(() => {
-    setPlayerName('נועה'); friends = ['דני', 'נגה']; saveFriends();
+    setPlayerName('test'); friends = ['test2', 'test12']; saveFriends();
     window.asked = null;
     window.cloud = { sync() {}, claim: async () => 'ok', top: async () => [],
-      friends: async names => { asked = names; return [{ name: 'דני', points: 50, topics: 30 }, { name: 'נגה', points: 900, topics: 2, avatar: 'dog' }, { name: 'נועה', points: 300, topics: 9 }]; } };
+      friends: async names => { asked = names; return [{ name: 'test2', points: 50, topics: 30 }, { name: 'test12', points: 900, topics: 2, avatar: 'dog' }, { name: 'test', points: 300, topics: 9 }]; } };
   });
   await page.click('#top-scope-friends');
   await page.waitForSelector('#top-screen .top-list li', { timeout: 3000 });
   let fr = await page.$$eval('#top-screen .top-list li', ls => ls.map(l => ({ name: l.querySelector('.t-name').textContent, me: l.classList.contains('me'), big: l.querySelector('.t-by').textContent })));
-  check(JSON.stringify(await page.evaluate(() => asked)) === '["דני","נגה","נועה"]' && fr.map(x => x.name).join() === 'נגה,נועה,דני' && fr[1].me && fr[0].big === '⭐ 900',
+  check(JSON.stringify(await page.evaluate(() => asked)) === '["test2","test12","test"]' && fr.map(x => x.name).join() === 'test12,test,test2' && fr[1].me && fr[0].big === '⭐ 900',
     `my friends by points: my friends and me, in order, me marked (${fr.map(x => x.name + ' ' + x.big).join(' / ')})`);
   check((await page.$eval('#top-title', e => e.textContent)).includes('החברים שלי'), 'the title says it is me and my friends');
   await page.click('#top-tab-topics');
-  await page.waitForFunction(() => document.querySelector('#top-screen .top-list li .t-name')?.textContent === 'דני', { timeout: 3000 });
+  await page.waitForFunction(() => document.querySelector('#top-screen .top-list li .t-name')?.textContent === 'test2', { timeout: 3000 });
   fr = await page.$$eval('#top-screen .top-list li', ls => ls.map(l => l.querySelector('.t-name').textContent + ' ' + l.querySelector('.t-by').textContent));
   check(!(await page.$('#top-screen .top-list .t-pts')), 'the topics tab of my friends shows no points either');
-  check(fr.join() === 'דני ✅ 30,נועה ✅ 9,נגה ✅ 2' && await page.$eval('#top-scope-friends', b => b.getAttribute('aria-checked')) === 'true', `the topics tab keeps my friends, by topics (${fr.join(' / ')})`);
+  check(fr.join() === 'test2 ✅ 30,test ✅ 9,test12 ✅ 2' && await page.$eval('#top-scope-friends', b => b.getAttribute('aria-checked')) === 'true', `the topics tab keeps my friends, by topics (${fr.join(' / ')})`);
   await page.click('#top-scope-all');
   await page.waitForFunction(() => document.getElementById('top-msg')?.textContent.includes('עדיין אין'), { timeout: 3000 });
   check(await page.$eval('#top-tab-topics', b => b.getAttribute('aria-selected')) === 'true' && (await page.$eval('#top-title', e => e.textContent)).includes('10 השחקנים'), 'back to everyone keeps the topics tab');
@@ -3436,7 +3436,7 @@ check(await page.evaluate(id => battleGems(id), ids[1]) === 10 && await page.eva
 async function testGroup() {
   console.log('\n[group] 👥 a group game: up to 3 friends, the first right answer gets the point, each one who lost gives 10 coins to the winner');
   const store = {}; let nid = 0;
-  const people = [['נועה', 'u1'], ['דני', 'u2'], ['יעל', 'u3']];
+  const people = [['test', 'u1'], ['test2', 'u2'], ['test6', 'u3']];
   const pages = [await openPage(), await openPage(), await openPage()];
   for (const [k, page] of pages.entries()) {
     const [me, uid] = people[k], friendsOf = people.filter((_, j) => j !== k);
@@ -3482,18 +3482,18 @@ async function testGroup() {
   check(await until(p1, () => document.querySelectorAll('#group-status li').length === 2), 'the invitation is sent: each friend\'s answer shows');
   // the friends get the invitation, with the names of the others
   for (const p of [p2, p3]) check(await until(p, () => document.querySelector('#group-ask')), 'the friend gets a question: join the group game?');
-  check((await p2.$eval('#group-ask', e => e.textContent)).includes('נועה') && (await p2.$eval('#group-ask', e => e.textContent)).includes('יעל'), 'it says who invites and who else plays');
+  check((await p2.$eval('#group-ask', e => e.textContent)).includes('test') && (await p2.$eval('#group-ask', e => e.textContent)).includes('test6'), 'it says who invites and who else plays');
   for (const p of [p2, p3]) await p.evaluate(() => [...document.querySelectorAll('#group-ask button')].find(b => b.textContent.includes('להצטרף')).click());
   // everyone joined: it starts by itself, with a board of 3
   for (const p of pages) check(await until(p, () => document.querySelectorAll('#group-board .dl-gp').length === 3, null, 10000), 'everyone answered: the game starts by itself, a board with the 3 players');
   check((await p1.$eval('#duel-stake', e => e.textContent)).includes('20'), 'the winner gets 10 coins from each one who lost (2 x 10)');
-  // דני answers right first every time: a point each time, 5 wins
+  // test2 answers right first every time: a point each time, 5 wins
   for (let n = 1; n <= 5; n++) {
     const ok = await until(p2, n => window.duel && duel.round2 === n && document.querySelector('#duel-panel .bt-ans button:not(:disabled)'), n, 10000);
     if (!ok) { check(false, `question ${n} came`); break; }
     const id = Object.keys(store).find(k => store[k].state === 'play' || store[k].state === 'end');
     const right = store[id].r.ans;
-    if (n === 1) {   // יעל answers wrong first: no point for anyone for that, the round goes on
+    if (n === 1) {   // test6 answers wrong first: no point for anyone for that, the round goes on
       await until(p3, n => window.duel && duel.round2 === n, n);
       await p3.evaluate(r => [...document.querySelectorAll('#duel-panel .bt-ans button')].find(b => b.textContent !== r).click(), right);
       await new Promise(r => setTimeout(r, 400));
@@ -3507,7 +3507,7 @@ async function testGroup() {
   check(end[1].coins === 120 && end[1].res.includes('ניצח'), `the winner gets 10 coins from each of the 2 who lost (${end[1].coins}: ${end[1].res})`);
   check(end[0].coins === 90 && end[2].coins === 90, `each one who lost gives 10 coins (${end[0].coins}, ${end[2].coins})`);
   check(end[0].sc === '0,5,0', `the board: 5 points to the winner (${end[0].sc})`);
-  // 🔁 again with the same friends: יעל can't now, דני joins - it starts with the two; דני leaves in the middle: נועה wins
+  // 🔁 again with the same friends: test6 can't now, test2 joins - it starts with the two; test2 leaves in the middle: test wins
   await p1.click('#group-rematch');
   for (const p of [p2, p3]) await until(p, () => document.querySelector('#group-ask'));
   await p3.evaluate(() => document.querySelector('#group-ask [data-cancel]').click());
@@ -3515,7 +3515,7 @@ async function testGroup() {
   await p2.evaluate(() => [...document.querySelectorAll('#group-ask button')].find(b => b.textContent.includes('להצטרף')).click());
   check(await until(p1, () => document.querySelectorAll('#group-board .dl-gp').length === 2, null, 10000), 'everyone answered: it starts with the ones who joined (2)');
   await until(p2, () => document.querySelectorAll('#group-board .dl-gp').length === 2);
-  await p2.evaluate(() => duelMenu());   // (דני leaves)
+  await p2.evaluate(() => duelMenu());   // (test2 leaves)
   check(await until(p1, () => document.getElementById('duel-result')?.textContent.includes('יצאו'), null, 8000), 'the others left: the one still playing wins');
   const left = await Promise.all([p1, p2].map(p => p.evaluate(() => grandTotal)));
   check(left[0] === 100 && left[1] === 110, `leaving in the middle gives your 10 coins to the winner (${left})`);
@@ -3546,8 +3546,8 @@ async function testDuel() {
     }, me, uid, friend, fuid, av);
   };
   const [p1, p2] = pages;
-  await setup(p1, 'נועה', 'u1', 'דני', 'u2', 'dog');
-  await setup(p2, 'דני', 'u2', 'נועה', 'u1', 'dragon,dog');
+  await setup(p1, 'test', 'u1', 'test2', 'u2', 'dog');
+  await setup(p2, 'test2', 'u2', 'test', 'u1', 'dragon,dog');
   const vis = (page, id) => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
   const until = async (page, fn, arg, ms = 8000) => { try { await page.waitForFunction(fn, { timeout: ms, polling: 100 }, arg); return true; } catch (e) { return false; } };
   const sq = await p1.$$eval('#house-menu .h-sq', bs => bs.map(b => b.id).join());
@@ -3570,7 +3570,7 @@ async function testDuel() {
   // 🎲 a random player online now: none - it says so; some - one of them is picked, then a game is chosen as with a friend
   await p1.click('#duel-random');
   check(await until(p1, () => document.querySelector('#duel-panel .dl-msg')?.textContent.includes('אין עכשיו שחקנים מחוברים')), 'a random player: when nobody is online it says so');
-  await p1.evaluate(() => { window.onlineNow = [{ name: 'נועה', uid: 'u1', online: true }, { name: 'זר', uid: 'u9', online: true }]; });
+  await p1.evaluate(() => { window.onlineNow = [{ name: 'test', uid: 'u1', online: true }, { name: 'זר', uid: 'u9', online: true }]; });
   await p1.click('#duel-random');
   check(await until(p1, () => document.querySelector('#duel-games') && duelFriend && duelFriend.uid === 'u9' && document.querySelector('#duel-panel .dl-wait').textContent.includes('שחקן אקראי: זר')),
     'a random player: one who is online is picked (never yourself), then the games to choose from');
@@ -3578,12 +3578,12 @@ async function testDuel() {
   await until(p1, () => document.querySelector('#duel-friends .dl-go:not(:disabled)'));
   await p1.click('#duel-friends .dl-go');
   const games = await p1.$$eval('#duel-games .dl-game', bs => bs.map(b => b.dataset.game + (b.disabled ? '-' : '')).join());
-  check(games === 'battle,listen,truefalse,picture,missing,memory' && (await p1.$eval('#duel-panel', e => e.textContent)).includes('עם דני'),
+  check(games === 'battle,listen,truefalse,picture,missing,memory' && (await p1.$eval('#duel-panel', e => e.textContent)).includes('עם test2'),
     `a friend chosen: the games to play with them (${games})`);
   // ✖️ a "no"
   await p1.click('[data-game="battle"]');
-  check((await p1.$eval('#duel-panel', e => e.textContent)).includes('נשלחה לדני'), 'invited: it waits for the friend');
-  check(await until(p2, () => document.querySelector('#duel-ask') && document.querySelector('#duel-ask').textContent.includes('נועה מזמין אותך לקרב דמויות')), 'the friend gets the invitation, on top of what is open');
+  check((await p1.$eval('#duel-panel', e => e.textContent)).includes('נשלחה לtest2'), 'invited: it waits for the friend');
+  check(await until(p2, () => document.querySelector('#duel-ask') && document.querySelector('#duel-ask').textContent.includes('test מזמין אותך לקרב דמויות')), 'the friend gets the invitation, on top of what is open');
   await p2.click('#duel-ask [data-cancel]');
   check(await until(p1, () => document.querySelector('.dl-msg') && document.querySelector('.dl-msg').textContent.includes('לא יכול') && document.querySelector('#duel-games')),
     'a "no": the one who invited is told, and can choose a game again');
@@ -3603,7 +3603,7 @@ async function testDuel() {
   const inArena = (page, sel = '.pk-field') => until(page, sel => document.querySelector('#duel-panel ' + sel) && getComputedStyle(document.getElementById('house-screen')).display !== 'none', sel);
   check(await inArena(p1) && await inArena(p2), 'a yes: both phones go to the arena (the friend from the home screen)');
   const names = pg => pg.$$eval('#duel-panel .pk-name > span:first-child', s => s.map(x => x.textContent).join('|'));
-  check(await names(p1) === '🔵 נועה|🔴 דני' && await names(p2) === '🔵 דני|🔴 נועה', `each one sees their own character near (🔵) (${await names(p1)} / ${await names(p2)})`);
+  check(await names(p1) === '🔵 test|🔴 test2' && await names(p2) === '🔵 test2|🔴 test', `each one sees their own character near (🔵) (${await names(p1)} / ${await names(p2)})`);
   const g0 = await p1.evaluate(() => grandTotal), gm0 = await p1.evaluate(() => battleGems('dog'));
   await p1.evaluate(() => { battleSave.wands.dog = 1; });   // (a potion, to try it in a battle with a friend)
   let id = Object.keys(store).find(k => store[k].state === 'play');
@@ -3640,14 +3640,14 @@ check(store[id].bAv === 'dog' && await p2.evaluate(() => duel.A.id) === 'dog', '
     else if (n === 3) await click(p2, wrong);
     else { await click(p1, r.ans); await click(p2, wrong); }
     await until(p1, n => duel.res >= n, n, 9000);
-    if (n === 2) check(store[id].lead === -1, `the first one right (דני) gets the point (lead ${store[id].lead})`);
+    if (n === 2) check(store[id].lead === -1, `the first one right (test2) gets the point (lead ${store[id].lead})`);
     if (n === 3) check(store[id].lead === 0, `the first answer wrong: the point goes to the other one (lead ${store[id].lead})`);
   }
   let res = await Promise.all(pages.map(pg => until(pg, () => document.querySelector('#duel-result'), null, 10000).then(() => pg.$eval('#duel-result', e => e.textContent).catch(() => ''))));
-  check(store[id] && store[id].state === 'end' && res[0].includes('נועה ניצח') && res[0].includes('🏆 +1') && res[1].includes('הפסיד'), `5 ahead wins: the winner gets 🏆 +1 and 💎, the other loses a 🏆 (${res.join(' / ').replace(/\n/g, ' ')})`);
+  check(store[id] && store[id].state === 'end' && res[0].includes('test ניצח') && res[0].includes('🏆 +1') && res[1].includes('הפסיד'), `5 ahead wins: the winner gets 🏆 +1 and 💎, the other loses a 🏆 (${res.join(' / ').replace(/\n/g, ' ')})`);
   check(await p1.evaluate(() => battleWins('dog')) === 1, 'the battle counts like a battle: 🏆 1');
   const gB = await Promise.all([p1.evaluate(() => battleGems('dog')), p2.evaluate(() => battleGems('dog'))]);
-  check(res[0].includes('💎 +1 מדני') && res[1].includes('💎 −1') && gB[0] === gm0 + 1 && gB[1] === 0, `played for a 💎: the winner takes 1 from the friend (${gB.join(' / ')}; ${res.join(' / ').replace(/\n/g, ' ')})`);
+  check(res[0].includes('💎 +1 מtest2') && res[1].includes('💎 −1') && gB[0] === gm0 + 1 && gB[1] === 0, `played for a 💎: the winner takes 1 from the friend (${gB.join(' / ')}; ${res.join(' / ').replace(/\n/g, ' ')})`);
   // ⚡ another game with the same friend: true or false, first to 5 points
   await p1.click('#duel-again');
   check(await until(p1, () => document.querySelector('#duel-games')) && !store[id], '"another game": the games again (with the same friend); the last one is removed from the cloud');
@@ -3683,7 +3683,7 @@ check(store[id].bAv === 'dog' && await p2.evaluate(() => duel.A.id) === 'dog', '
   const sc = await p1.$$eval('#duel-board .dl-sc', e => e.map(x => x.textContent).join(':'));
   check(sc === '5:0', `the scoreboard counts the points; a wrong first answer gives the friend the point (${sc})`);
   res = await Promise.all(pages.map(pg => until(pg, () => document.querySelector('#duel-result'), null, 10000).then(() => pg.$eval('#duel-result', e => e.textContent).catch(() => ''))));
-  check(store[id].state === 'end' && res[0].includes('נועה ניצח') && res[0].includes('5 : 0') && res[1].includes('נועה ניצח'),
+  check(store[id].state === 'end' && res[0].includes('test ניצח') && res[0].includes('5 : 0') && res[1].includes('test ניצח'),
     `first to 5 points wins (${res.join(' / ').replace(/\n/g, ' ')})`);
   check(await p1.evaluate(() => battleWins('dog')) === 1, 'a game doesn\'t change the characters\' 🏆');
   const gm = await p1.evaluate(() => ({ g: battleGems('dog'), t: grandTotal, badge: document.getElementById('house-stars').textContent }));
@@ -3709,7 +3709,7 @@ check(store[id].bAv === 'dog' && await p2.evaluate(() => duel.A.id) === 'dog', '
   await p1.evaluate(([w, g]) => { if (w != null) localStorage.setItem('englishquiz-words', w); gameSrc = g; }, keepW);
   check(reSrc === 'level', `a rematch never asks for photo words when there are too few: the levels' words (src: ${reSrc})`);
   check((await p1.$eval('#duel-panel', e => e.textContent)).includes('משחק חוזר'), 'a rematch: an invitation to the same game is sent');
-  check(await until(p2, () => document.querySelector('#duel-ask') && document.querySelector('#duel-ask').textContent.includes('נועה רוצה משחק חוזר')), 'the friend is asked: a rematch');
+  check(await until(p2, () => document.querySelector('#duel-ask') && document.querySelector('#duel-ask').textContent.includes('test רוצה משחק חוזר')), 'the friend is asked: a rematch');
   await p2.click('#duel-ask [data-cancel]');
   check(await until(p1, () => document.querySelector('.dl-msg') && document.querySelector('#duel-games')), 'a "no" to the rematch: back at the games with the same friend');
   // ⚔️ a battle is on a 💎: without one (you or the friend) it can't be played
@@ -3750,7 +3750,7 @@ check(store[id].bAv === 'dog' && await p2.evaluate(() => duel.A.id) === 'dog', '
   check(await until(p1, t => duel.data.mem.turn !== t && duel.data.mem.open.length === 0, t0m, 5000) && (store[id].sa || 0) + (store[id].sb || 0) === 0, "not a pair: the cards turn back and it is the friend's turn, no point");
   // pairs: a point each and another turn, until more than half the pairs
   [tp, op] = who();
-  const pts0 = M().turn, nm = pts0 === 'a' ? 'נועה' : 'דני';
+  const pts0 = M().turn, nm = pts0 === 'a' ? 'test' : 'test2';
   for (let k = 0; k < 3; k++) {
     const pair = M().cards.map((c, i) => [c, i]).filter(([c]) => c.k === k).map(([, i]) => i), n0 = M().n;
     await flip(tp, pair[0]); await flip(tp, pair[1]);
@@ -4195,7 +4195,7 @@ async function testMove() {
   app.on('pageerror', e => app.pageErrors.push(e.message));
   await app.setRequestInterception(true);
   app.on('request', req => /gstatic\.com\/firebasejs|googleapis\.com|mymemory/.test(req.url()) ? req.abort('failed') : req.continue());
-  const moved = JSON.stringify({ data: JSON.stringify({ 'englishquiz-total-points': '777', 'englishquiz-player-name': 'נועה' }), auth: '{"uid":"old-uid"}' });
+  const moved = JSON.stringify({ data: JSON.stringify({ 'englishquiz-total-points': '777', 'englishquiz-player-name': 'test' }), auth: '{"uid":"old-uid"}' });
   await app.evaluateOnNewDocument(m => {
     window.said = []; window.restored = 0;
     // (the app had already started an empty game before the move: that is replaced)
@@ -4214,7 +4214,7 @@ async function testMove() {
     return r;
   });
   check(!a.sw, 'no service worker in the app (its files are inside it)');
-  check(a.points === '777' && a.name === 'נועה' && a.auth === '{"uid":"old-uid"}' && a.restored === 1 && a.shownTotal === 777 && a.old === null,
+  check(a.points === '777' && a.name === 'test' && a.auth === '{"uid":"old-uid"}' && a.restored === 1 && a.shownTotal === 777 && a.old === null,
     `the progress brought over replaces the empty game before the game starts, with the sign-in (${JSON.stringify(a)})`);
   check(JSON.stringify(a.said) === '["hello","world"]', `words are read aloud by the phone's speech engine (${JSON.stringify(a.said)})`);
   // 🔥 the app is told the days in a row (for its daily reminder), and at once when today's quiz is done (no reminder then)
@@ -4248,7 +4248,7 @@ async function testMove() {
       return /googleapis\.com|mymemory/.test(req.url()) ? req.abort('failed') : req.continue();
     });
     await pg.evaluateOnNewDocument(r => {
-      localStorage.setItem('englishquiz-player-name', 'רובוט'); localStorage.setItem('englishquiz-earned-points', '5');
+      localStorage.setItem('englishquiz-player-name', 'test7');
       window.EnglishQuizApp = { takeMove: () => '', moveRestored() {}, isTestDevice: () => r };
     }, robot);
     await pg.goto(url, { waitUntil: 'load' });
@@ -4256,27 +4256,6 @@ async function testMove() {
     const st = await pg.evaluate(() => ({ cloud: !!window.cloud, calls: window.fbCalls || [] }));
     if (robot) check(!st.cloud && !st.calls.includes('signIn') && !st.calls.includes('setDoc'), `on Google Play's test phones nothing signs in or is saved to the cloud (${JSON.stringify(st)})`);
     else check(st.cloud && st.calls.includes('signIn') && st.calls.includes('setDoc'), `on a real phone the name is saved to the cloud as before (${JSON.stringify({ cloud: st.cloud, calls: [...new Set(st.calls)] })})`);
-    check(!pg.pageErrors.length, `no page errors (${pg.pageErrors.join(' | ')})`);
-    await pg.close(); await c2.close();
-  }
-  {   // 🤖 a new player without a point yet (as Google's robots): the name is only checked; saved from the first point
-    const c2 = await browser.createBrowserContext(), pg = await c2.newPage();
-    pg.pageErrors = [];
-    pg.on('pageerror', e => pg.pageErrors.push(e.message));
-    await pg.setRequestInterception(true);
-    pg.on('request', req => {
-      const m = req.url().match(/gstatic\.com\/firebasejs\/[^/]+\/([\w-]+\.js)/);
-      if (m && fakeFb[m[1]]) return req.respond({ status: 200, contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: fakeFb[m[1]] });
-      return /googleapis\.com|mymemory/.test(req.url()) ? req.abort('failed') : req.continue();
-    });
-    await pg.evaluateOnNewDocument(() => { localStorage.setItem('englishquiz-player-name', 'חדש'); });
-    await pg.goto(url, { waitUntil: 'load' });
-    await new Promise(r => setTimeout(r, 3500));
-    const r0 = await pg.evaluate(async () => ({ claim: await cloud.claim('חדש2'), calls: [...window.fbCalls || []] }));
-    check(r0.claim === 'ok' && !r0.calls.includes('setDoc') && r0.calls.includes('getDocs'), `a new player with no points: the name is checked but not saved in the cloud (${JSON.stringify({ claim: r0.claim, calls: [...new Set(r0.calls)] })})`);
-    await pg.evaluate(() => { pendingCoins += 3; savePending(); collectCoins(); });
-    await new Promise(r => setTimeout(r, 3000));
-    check(await pg.evaluate(() => (window.fbCalls || []).includes('setDoc')), 'from the first point the player is saved in the cloud');
     check(!pg.pageErrors.length, `no page errors (${pg.pageErrors.join(' | ')})`);
     await pg.close(); await c2.close();
   }
