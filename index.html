@@ -3338,11 +3338,25 @@
             });
         }
 
+        // (one reader, even when the photo screen started it early and a photo asks for it before it is ready)
+        let ocrWorkerP = null, heWorkerP = null;
         async function getWorker() {
             if (ocrWorker) return ocrWorker;
-            if (!window.Tesseract) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js");
-            ocrWorker = await Tesseract.createWorker("eng+heb+ara");
-            return ocrWorker;
+            return ocrWorkerP || (ocrWorkerP = (async () => {
+                if (!window.Tesseract) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js");
+                return (ocrWorker = await Tesseract.createWorker("eng+heb+ara"));
+            })().catch(e => { ocrWorkerP = null; throw e; }));
+        }
+        // the Hebrew-only reader (for doubtful Hebrew words)
+        async function getHeWorker() {
+            if (heWorker) return heWorker;
+            return heWorkerP || (heWorkerP = (async () => (heWorker = await Tesseract.createWorker("heb")))().catch(e => { heWorkerP = null; throw e; }));
+        }
+        // Starting the readers takes several seconds on a phone: on the photo screen they start while the player
+        // is still choosing a photo. (Not in the automatic tests, which open the screen hundreds of times.)
+        function warmOcr() {
+            if (navigator.webdriver || ocrWorker) return;
+            setTimeout(() => { if (mode === "picture") getWorker().then(getHeWorker).catch(() => {}); }, 1500);
         }
 
         function drawRotated(bmp, deg) {
@@ -3628,7 +3642,7 @@
             let all = segsFromLines(lines);
             const rows = misreadHebrewRows(all);
             try {
-                if (rows.length && !heWorker) heWorker = await Tesseract.createWorker("heb");
+                if (rows.length && !heWorker) await getHeWorker();
                 const done = new Set();
                 for (const row of rows) for (const s of row.segs) {
                     if (done.has(s) || (s.he && s.conf >= 80)) continue;
@@ -3660,15 +3674,16 @@
                         const ws = res.data.words.filter(w => isHe(w.text)).sort((p, q) => q.bbox.x0 - p.bbox.x0);
                         const t = joinHeEnd(ws.map(w => w.text).join(" ").replace(/[^֐-׿' ,\-]/g, "").replace(/\s+/g, " ").replace(/^[ ,]+|[ ,]+$/g, "").trim());
                         if (t.length < 2) continue;
-                        const v = votes.get(t) || { t, sum: 0, best: 0 }, conf = Math.min(...ws.map(w => w.confidence));
-                        v.sum += conf; v.best = Math.max(v.best, conf); votes.set(t, v);
+                        const v = votes.get(t) || { t, sum: 0, best: 0, n: 0 }, conf = Math.min(...ws.map(w => w.confidence));
+                        v.sum += conf; v.best = Math.max(v.best, conf); v.n++; votes.set(t, v);
+                        if (v.n >= 2 && v.best >= 70) break;   // two readings agree, one of them sure: no need for the others
                     }
                     const win = [...votes.values()].sort((p, q) => q.sum - p.sum)[0];
                     if (!win || win.sum <= 0) continue;
                     all = all.filter(q => !group.includes(q)).concat({ he: true, t: win.t, li: -1 - done.size, conf: Math.max(win.best, 60), x0, x1, y0, y1 });
                 }
             } catch (e) {   // no Hebrew model (offline) or the reader got stuck: keep the first reading
-                if (heWorker) { try { heWorker.terminate(); } catch (e2) {} heWorker = null; }
+                if (heWorker) { try { heWorker.terminate(); } catch (e2) {} heWorker = null; heWorkerP = null; }
             }
             return itemsFromSegs(all);
         }
@@ -5029,6 +5044,7 @@
             }
             document.getElementById("start-screen").classList.toggle("cat-mode", mode === "category");
             if (mode === "category") renderPath();
+            if (mode === "picture") warmOcr();
         }
 
         function setMode(m) {
