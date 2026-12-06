@@ -4248,7 +4248,7 @@ async function testMove() {
       return /googleapis\.com|mymemory/.test(req.url()) ? req.abort('failed') : req.continue();
     });
     await pg.evaluateOnNewDocument(r => {
-      localStorage.setItem('englishquiz-player-name', 'רובוט');
+      localStorage.setItem('englishquiz-player-name', 'רובוט'); localStorage.setItem('englishquiz-earned-points', '5');
       window.EnglishQuizApp = { takeMove: () => '', moveRestored() {}, isTestDevice: () => r };
     }, robot);
     await pg.goto(url, { waitUntil: 'load' });
@@ -4256,6 +4256,27 @@ async function testMove() {
     const st = await pg.evaluate(() => ({ cloud: !!window.cloud, calls: window.fbCalls || [] }));
     if (robot) check(!st.cloud && !st.calls.includes('signIn') && !st.calls.includes('setDoc'), `on Google Play's test phones nothing signs in or is saved to the cloud (${JSON.stringify(st)})`);
     else check(st.cloud && st.calls.includes('signIn') && st.calls.includes('setDoc'), `on a real phone the name is saved to the cloud as before (${JSON.stringify({ cloud: st.cloud, calls: [...new Set(st.calls)] })})`);
+    check(!pg.pageErrors.length, `no page errors (${pg.pageErrors.join(' | ')})`);
+    await pg.close(); await c2.close();
+  }
+  {   // 🤖 a new player without a point yet (as Google's robots): the name is only checked; saved from the first point
+    const c2 = await browser.createBrowserContext(), pg = await c2.newPage();
+    pg.pageErrors = [];
+    pg.on('pageerror', e => pg.pageErrors.push(e.message));
+    await pg.setRequestInterception(true);
+    pg.on('request', req => {
+      const m = req.url().match(/gstatic\.com\/firebasejs\/[^/]+\/([\w-]+\.js)/);
+      if (m && fakeFb[m[1]]) return req.respond({ status: 200, contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: fakeFb[m[1]] });
+      return /googleapis\.com|mymemory/.test(req.url()) ? req.abort('failed') : req.continue();
+    });
+    await pg.evaluateOnNewDocument(() => { localStorage.setItem('englishquiz-player-name', 'חדש'); });
+    await pg.goto(url, { waitUntil: 'load' });
+    await new Promise(r => setTimeout(r, 3500));
+    const r0 = await pg.evaluate(async () => ({ claim: await cloud.claim('חדש2'), calls: [...window.fbCalls || []] }));
+    check(r0.claim === 'ok' && !r0.calls.includes('setDoc') && r0.calls.includes('getDocs'), `a new player with no points: the name is checked but not saved in the cloud (${JSON.stringify({ claim: r0.claim, calls: [...new Set(r0.calls)] })})`);
+    await pg.evaluate(() => { pendingCoins += 3; savePending(); collectCoins(); });
+    await new Promise(r => setTimeout(r, 3000));
+    check(await pg.evaluate(() => (window.fbCalls || []).includes('setDoc')), 'from the first point the player is saved in the cloud');
     check(!pg.pageErrors.length, `no page errors (${pg.pageErrors.join(' | ')})`);
     await pg.close(); await c2.close();
   }
