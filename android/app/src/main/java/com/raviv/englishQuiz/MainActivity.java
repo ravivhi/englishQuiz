@@ -15,6 +15,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
@@ -320,6 +321,17 @@ public class MainActivity extends Activity {
         public void moveRestored() {
             //noinspection ResultOfMethodCallIgnored
             file().delete();
+        }
+
+        // Google Play's test robots (the pre-launch report runs every new version on Firebase Test Lab phones and
+        // types random names): the page then saves nothing to the cloud, so no made-up players appear
+        @JavascriptInterface
+        public boolean isTestDevice() {
+            try {
+                return "true".equals(Settings.System.getString(getContentResolver(), "firebase.test.lab"));
+            } catch (Exception e) {
+                return false;
+            }
         }
 
         @JavascriptInterface

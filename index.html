@@ -2169,7 +2169,7 @@
         // In-app confirm dialog (the browser's confirm() shows the site's address)
         // 👋 the child's name: typed once (tap the greeting under the title), saved on the device, used in the praise
         const NAME_KEY = "englishquiz-player-name", NAME_MAX = 16;   // (names saved before, of up to 20 letters, stay as they are)
-        const NAME_OK = /^[A-Za-z\u05D0-\u05EA ]*$/;   // a name has only Hebrew or English letters (and spaces between words)
+        const NAME_OK = /^[A-Za-z\u05D0-\u05EA0-9 ]*$/;   // a name has only Hebrew or English letters, numbers (and spaces between words)
         let playerName = "";
         try { playerName = (localStorage.getItem(NAME_KEY) || "").trim().slice(0, 20); } catch (e) {}
         const praise = text => playerName ? `${text}, ${playerName}!` : `${text}!`;   // "כל הכבוד" → "כל הכבוד, נועה!"
@@ -2868,7 +2868,7 @@
             const input = bg.querySelector("[data-name]");
             input.value = playerName;
             const takenMsg = bg.querySelector("[data-taken]"), save = bg.querySelector("[type=submit]");
-            const TAKEN = "השם הזה כבר תפוס, נסו שם אחר", BAD = "אפשר רק אותיות בעברית או באנגלית";
+            const TAKEN = "השם הזה כבר תפוס, נסו שם אחר", BAD = "אפשר רק אותיות בעברית או באנגלית, ומספרים";
             takenMsg.textContent = taken ? TAKEN : "";
             input.oninput = () => { takenMsg.textContent = NAME_OK.test(input.value) ? "" : BAD; };   // says so as soon as it is typed
             bg.querySelector("form").onsubmit = async e => {
@@ -8376,7 +8376,11 @@
         const ref = name => doc(db, "players", idOf(name));
         // until Nov 2026 the id was the encoded name (%D7%A8...): once the entry is saved under the new id, the old one goes
         const dropOld = name => { const old = encodeURIComponent(name.toLowerCase()); if (old !== idOf(name)) deleteDoc(doc(db, "players", old)).catch(() => {}); };
-        let ready = null;
+        // Google Play's test robots (its pre-launch report runs each new version on test phones and types made-up
+        // names; the Android app tells): no sign-in and nothing saved to the cloud, as without a network
+        const robot = (() => { try { return !!(window.EnglishQuizApp && EnglishQuizApp.isTestDevice && EnglishQuizApp.isTestDevice()); } catch (e) { return false; } })();
+        let ready = robot ? Promise.reject(new Error("test device")) : null;
+        if (robot) ready.catch(() => {});
         const user = () => ready || (ready = (auth.authStateReady().then(() => auth.currentUser || signInAnonymously(auth).then(c => c.user))).catch(e => { ready = null; throw e; }));
         const claimed = () => { try { return localStorage.getItem(CLAIMED_KEY) || ""; } catch (e) { return ""; } };
         // writes the name with this app's points (merged: the other apps' points stay as they are)
@@ -8495,8 +8499,10 @@
             await auth.authStateReady();
             await setDoc(doc(db, "moves", token), { data, auth: auth.currentUser ? JSON.stringify(auth.currentUser.toJSON()) : "", at: serverTimestamp() });
         }
-        window.cloud = { claim, sync, top, search, friends: friendsInfo, duelInvite, duelSet, duelDelete, duelWatch, moveOut };
-        sync();   // on start: take the name typed before this version, and send the points
+        if (!robot) {
+            window.cloud = { claim, sync, top, search, friends: friendsInfo, duelInvite, duelSet, duelDelete, duelWatch, moveOut };
+            sync();
+        }   // on start: take the name typed before this version, and send the points
     </script>
 </body>
 </html>

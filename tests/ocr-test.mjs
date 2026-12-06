@@ -2526,10 +2526,10 @@ async function testName() {
   await page.evaluate(() => { document.querySelector('#name-dialog input').value = ''; document.querySelector('#name-dialog [type=submit]').click(); });
   b = await btn();
   check(b.empty && (await page.evaluate(() => localStorage.getItem('englishquiz-player-name'))) === null && (await page.evaluate(() => praise('כל הכבוד'))) === 'כל הכבוד!', 'an empty name removes it (back to asking, praise without a name)');
-  // only Hebrew or English letters (and spaces): anything else is not saved, and the box says so
+  // only Hebrew or English letters, numbers (and spaces): anything else is not saved, and the box says so
   await page.click('#player-name');
   await page.waitForSelector('#name-dialog input', { timeout: 3000 });
-  for (const bad of ['נועה😽', 'dan1', 'רון!', 'a.b', 'שיר_']) {
+  for (const bad of ['נועה😽', 'dan#', 'רון!', 'a.b', 'שיר_']) {
     await page.$eval('#name-dialog input', i => { i.value = ''; });
     await page.type('#name-dialog input', bad);
     const live = await page.$eval('#name-dialog [data-taken]', e => e.textContent);
@@ -2541,6 +2541,7 @@ async function testName() {
   await page.$eval('#name-dialog input', i => { i.value = ''; });
   await page.type('#name-dialog input', 'Noa כהן');
   check((await page.$eval('#name-dialog [data-taken]', e => e.textContent)) === '', 'fixing it clears the message');
+  check(await page.evaluate(() => NAME_OK.test('dan1') && NAME_OK.test('נועה 10') && NAME_OK.test('007')), 'numbers are allowed in a name');
   await page.click('#name-dialog [type=submit]');
   b = await btn();
   check(!(await page.$('#name-dialog')) && b.text === '👋 שלום, Noa כהן!', `Hebrew and English letters with a space are fine ("${b.text}")`);
@@ -4103,6 +4104,38 @@ async function testMove() {
   check(JSON.stringify(a.said) === '["hello","world"]', `words are read aloud by the phone's speech engine (${JSON.stringify(a.said)})`);
   check(!app.pageErrors.length, `no page errors in the app (${app.pageErrors.join(' | ')})`);
   await app.close(); await ctx.close();
+
+  // 🤖 Google Play's test robots (the app tells it runs on a Firebase Test Lab phone): no sign-in, nothing saved to
+  // the cloud. The Firebase files are fakes here that record every call.
+  const fakeFb = {
+    'firebase-app.js': 'export const initializeApp = () => ({});',
+    'firebase-auth.js': 'const L = (window.fbCalls = window.fbCalls || []); export const getAuth = () => ({ currentUser: null, authStateReady: async () => {} }); export const signInAnonymously = async () => { L.push("signIn"); return { user: { uid: "u1" } }; };',
+    'firebase-firestore.js': 'const L = (window.fbCalls = window.fbCalls || []); const f = n => (...a) => { L.push(n); return n === "getDocs" ? Promise.resolve({ docs: [] }) : n === "getDoc" ? Promise.resolve({ data: () => null }) : /Doc$/.test(n) ? Promise.resolve() : {}; };' +
+      ['getFirestore', 'doc', 'getDoc', 'setDoc', 'updateDoc', 'deleteDoc', 'deleteField', 'serverTimestamp', 'collection', 'query', 'orderBy', 'limit', 'getDocs', 'where', 'documentId', 'startAt', 'endAt', 'onSnapshot']
+        .map(n => `export const ${n} = f("${n}");`).join('') + 'export const Timestamp = { fromMillis: x => x };',
+  };
+  for (const robot of [true, false]) {
+    const c2 = await browser.createBrowserContext(), pg = await c2.newPage();
+    pg.pageErrors = [];
+    pg.on('pageerror', e => pg.pageErrors.push(e.message));
+    await pg.setRequestInterception(true);
+    pg.on('request', req => {
+      const m = req.url().match(/gstatic\.com\/firebasejs\/[^/]+\/([\w-]+\.js)/);
+      if (m && fakeFb[m[1]]) return req.respond({ status: 200, contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: fakeFb[m[1]] });
+      return /googleapis\.com|mymemory/.test(req.url()) ? req.abort('failed') : req.continue();
+    });
+    await pg.evaluateOnNewDocument(r => {
+      localStorage.setItem('englishquiz-player-name', 'רובוט');
+      window.EnglishQuizApp = { takeMove: () => '', moveRestored() {}, isTestDevice: () => r };
+    }, robot);
+    await pg.goto(url, { waitUntil: 'load' });
+    await new Promise(r => setTimeout(r, 3500));   // (the first save waits 2 s)
+    const st = await pg.evaluate(() => ({ cloud: !!window.cloud, calls: window.fbCalls || [] }));
+    if (robot) check(!st.cloud && !st.calls.includes('signIn') && !st.calls.includes('setDoc'), `on Google Play's test phones nothing signs in or is saved to the cloud (${JSON.stringify(st)})`);
+    else check(st.cloud && st.calls.includes('signIn') && st.calls.includes('setDoc'), `on a real phone the name is saved to the cloud as before (${JSON.stringify({ cloud: st.cloud, calls: [...new Set(st.calls)] })})`);
+    check(!pg.pageErrors.length, `no page errors (${pg.pageErrors.join(' | ')})`);
+    await pg.close(); await c2.close();
+  }
 }
 
 const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, settings: testSettings, move: testMove, photocheck: testPhotoCheck };
