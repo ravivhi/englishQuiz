@@ -3598,14 +3598,18 @@
             for (const [sg, h] of pair) for (const q of [sg, h]) {
                 grid.x0 = Math.min(grid.x0, q.x0); grid.x1 = Math.max(grid.x1, q.x1); grid.y0 = Math.min(grid.y0, q.y0); grid.y1 = Math.max(grid.y1, q.y1);
             }
-            const inGrid = q => (q.x0 + q.x1) / 2 > grid.x0 && (q.x0 + q.x1) / 2 < grid.x1 && (q.y0 + q.y1) / 2 > grid.y0 && (q.y0 + q.y1) / 2 < grid.y1;
+            // (with a margin of about two lines: in a tilted photo the first or last row sits a little outside the others)
+            const hs = en.map(q => q.y1 - q.y0).sort((p, q) => p - q), lh = hs.length ? hs[hs.length >> 1] : 0;
+            const inGrid = q => (q.x0 + q.x1) / 2 > grid.x0 - lh && (q.x0 + q.x1) / 2 < grid.x1 + lh && (q.y0 + q.y1) / 2 > grid.y0 - 2 * lh && (q.y0 + q.y1) / 2 < grid.y1 + 2 * lh;
             const items = [];
             items.unsure = [];   // words left out because the reader wasn't sure of them (the photo check names the real ones)
             for (const sg of en) {
                 const he = hasHe ? pair.get(sg) : null;
                 if (hasHe && !he && !inGrid(sg)) continue;
                 if (!he && sg.t.length === 2 && !TWO_LETTER.has(sg.t.toLowerCase())) continue;
-                if (he ? sg.conf < 60 : sg.conf < (hasHe ? 90 : EN_ONLY_MIN_CONF)) { if (sg.t.length >= 3 && sg.conf >= 30) items.unsure.push(sg.t); continue; }
+                // (a word with no Hebrew in a photo with Hebrew must be read surely; a longer plain word a little less surely)
+                const noHeMin = sg.t.length >= 5 && /^[A-Za-z]+$/.test(sg.t) ? 80 : 90;
+                if (he ? sg.conf < 60 : sg.conf < (hasHe ? noHeMin : EN_ONLY_MIN_CONF)) { if (sg.t.length >= 3 && sg.conf >= 30) items.unsure.push(sg.t); continue; }
                 items.push({ en: sg.t, he: he ? he.t : "", conf: sg.conf, heConf: he ? he.conf : 0, box: sg, heBox: he });
             }
             return items;
@@ -4017,7 +4021,11 @@
                 for (const p of parts) for (const a of alts) {
                     if (editDist(p, a, p.length <= 4 ? 1 : 2) <= (p.length <= 4 ? 1 : 2)) s.push(heNorm(he).replace(p, a));
                 }
-                return { s: [...new Set(s.concat(offS))].slice(0, 3) };
+                const sug = [...new Set(s.concat(offS))];
+                // nothing close to pick ("מחק" for "לזרוק"): offer the word's translation from the offline dictionary
+                const b = !sug.length && ew.length === 1 && dict && dict.best && dict.best.get(ew[0]);
+                if (b && !parts.includes(heNorm(b))) sug.push(b);
+                return { s: sug.slice(0, 3) };
             } catch (e) { return offS.length ? { s: [...new Set(offS)].slice(0, 3) } : null; }
         }
         // checks a list of { en, he }: { flags: { word: { k: "word", s: [suggestions] } or { k: "meaning", he } }, ok,
