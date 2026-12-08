@@ -744,7 +744,12 @@ async function testTabs() {
   // the quiz plays the list of the tab that is open
   await page.click('#tab-picture');
   await page.click('#start-btn');
-  check(await page.$eval('#total-progress', e => e.innerText) === '4', 'start plays the list of the open tab (picture: 4 words)');
+  check(await vis('start-screen') && !(await vis('game-screen')) && (await page.$eval('#start-error', e => e.innerText)).includes('לפחות 5 מילים'), `a photo list of 4 words: no quiz, it says at least 5 words are needed ("${await page.$eval('#start-error', e => e.innerText)}")`);
+  await page.click('#learn-list-btn');
+  check(await vis('start-screen') && !(await vis('learn-screen')), 'and no learning-then-quiz either');
+  await setText('cat\tחתול\nsun\tשמש\nmoon\tירח\nstar\tכוכב\nfish\tדג');
+  await page.click('#start-btn');
+  check(await page.$eval('#total-progress', e => e.innerText) === '5', 'start plays the list of the open tab (picture: 5 words)');
   await page.evaluate(() => showStart());
   await page.click('#tab-random');
   await page.evaluate(() => { document.getElementById('words-input').value = 'apple\tתפוח\ndog\tכלב\ncat\tחתול\nsun\tשמש\nmoon\tירח\nstar\tכוכב'; renderWords(); saveRows(); });

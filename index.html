@@ -2169,12 +2169,15 @@
             restartGame();
         }
 
+        const MIN_QUIZ = 5;
         // the word list (random words / from a photo) as quiz words, or null (the error is shown)
         function readInput() {
             if (rows.some(r => !r.en.trim() !== !r.he.trim())) { document.getElementById("start-error").innerText = 'יש שורות שחסרים בהן מילה או פירוש.'; return null; }
             const text = document.getElementById("words-input").value;
             const res = parseWords(text);
             if (res.error) { document.getElementById("start-error").innerText = res.error; return null; }
+            // 📷 a list read from a photo: a quiz needs at least MIN_QUIZ words (like every topic in the levels)
+            if (mode === "picture" && res.words.length < MIN_QUIZ) { document.getElementById("start-error").innerText = `צריך לפחות ${MIN_QUIZ} מילים לבוחן (ברשימה יש ${res.words.length}) – צלמו עוד מילים או הוסיפו אותן לרשימה.`; return null; }
             document.getElementById("words-input").value = text.replace(/\s*[\(\[（][^)\]）]*[\)\]）]/g, "");
             renderWords();
             try { localStorage.setItem(storeKey(), document.getElementById("words-input").value); } catch (e) {}
