@@ -4633,9 +4633,9 @@
         }
         // 📝 the level's big quiz: EXAM_SIZE random words of the level (each once), wrong answers from the same topic first
         const EXAM_SIZE = 100, EXAM_PASS = { 1: 70, 2: 90 };   // how many right answers each box's quiz needs
-        // levels 1-2 (small children: fewer words in each topic): half - a 50-question quiz, 35 / 45 right
-        const examSize = level => level <= 2 ? EXAM_SIZE / 2 : EXAM_SIZE;
-        const examPass = (level, tier) => level <= 2 ? EXAM_PASS[tier] / 2 : EXAM_PASS[tier];
+        // every level: the same quiz (levels 1-2 give half the coins: see levelBonusOf)
+        const examSize = level => EXAM_SIZE;
+        const examPass = (level, tier) => EXAM_PASS[tier];
         async function startLevelExam(level, tier = 1) {
             let words;
             try { words = await loadLevel(level); } catch (e) { return; }

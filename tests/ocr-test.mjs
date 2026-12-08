@@ -3106,10 +3106,10 @@ async function testSplit() {
   check((await page.$$eval('#level-select option', os => os.map(o => o.value).join())) === '1,2,3,4,5,6,7,8,9,10', 'the level picker has levels 1-10');
   // the prize box: half in levels 1-2
   const box = await page.evaluate(lv => [1, 2, 3].map(lv => { const b = prizeCard(lv, true); return b.querySelector('.cat-name').textContent + ' | ' + b.querySelector('.cat-meta').textContent; }));
-  check(box[0].startsWith('500 מטבעות') && box[0].includes('50 שאלות') && box[0].includes('35') && box[1].startsWith('500') && box[2].startsWith('1000 מטבעות') && box[2].includes('100 שאלות') && box[2].includes('70'), `levels 1-2: 500 coins, 50 questions, 35 right; level 3: 1000, 100, 70 (${box.join(' / ')})`);
+  check(box[0].startsWith('500 מטבעות') && box[0].includes('100 שאלות') && box[0].includes('70') && box[1].startsWith('500') && box[2].startsWith('1000 מטבעות') && box[2].includes('100 שאלות') && box[2].includes('70'), `levels 1-2: 500 coins (half), the same 100 questions, 70 right; level 3: 1000, 100, 70 (${box.join(' / ')})`);
   await page.evaluate(() => { daily = { last: dayStr(), days: 0 }; startLevelExam(1); });
   await page.waitForFunction(() => wordsData.length > 0, { timeout: 5000 });
-  check(await page.evaluate(() => wordsData.length) === 50, 'the level-1 box quiz has 50 questions');
+  check(await page.evaluate(() => wordsData.length) === 100, 'the level-1 box quiz has 100 questions too');
   // an old save moves once: old level 1 (42 parts) -> new levels 1 and 2; everything else up by one level
   await page.evaluate(() => {
     localStorage.removeItem('englishquiz-level1-split');
