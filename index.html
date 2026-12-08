@@ -1967,7 +1967,7 @@
             const { level } = stepQuiz, tier = stepQuiz.exam === 2 ? 2 : 1, need = examPass(level, tier), left = need - correctFirstTryCount;
             if (bonusGiven(tier).includes(level)) {   // the prize was taken already: regular points only
                 el.classList.remove("done", "lost"); again.hidden = true;
-                text.textContent = "🔁 את הפרס כבר קיבלתם – הפעם על נקודות רגילות";
+                text.textContent = "🔁 את הפרס של הרמה כבר קיבלתם";
                 return;
             }
             const canStill = wordsData.length - currentIndex - (open ? 0 : 1);   // the questions that can still count
@@ -1978,6 +1978,12 @@
             text.textContent = left <= 0 ? `✅ ${got} תשובות נכונות! סיימו את הבוחן וקבלו ${levelPrize(level)} מטבעות`
                 : left > canStill ? `😕 ${got} – הפעם כבר אי אפשר להגיע ל־${need} תשובות נכונות`
                 : `🎯 ${got} תשובות נכונות – כדי לזכות ב־${levelPrize(level)} מטבעות`;
+        }
+        // 🔁 is this quiz one already finished? (asked before its result changes anything: a topic purple already, a prize won already)
+        function replayHalf() {
+            if (!stepQuiz || wordsData !== fullWords) return false;
+            if (stepQuiz.exam) return bonusGiven(stepQuiz.exam === 2 ? 2 : 1).includes(stepQuiz.level);
+            return stepQuiz.index >= 0 && purpleSet(stepQuiz.level).has(stepQuiz.index);
         }
         // 🔄 the prize quiz again, with new words of the level
         function examAgain() {
@@ -2057,6 +2063,9 @@
                 b.innerText = n === 1 ? "🔥 יום ראשון ברצף! שחקו גם מחר" : n === DAILY_DOUBLE ? `🔥 ${n} ימים ברצף! מעכשיו הנקודות בסוף כל בוחן כפולות!` : `🔥 ${n} ימים ברצף!`;
                 bonusContainer.appendChild(b);
             }
+            // 🔁 a quiz already finished - a purple topic, or the level's prize quiz after its prize was won: half the points
+            // (quietly: nothing on the screen says so)
+            if (replayHalf() && totalScore) totalScore = Math.ceil(totalScore / 2);
             if (pointsDoubled() && totalScore) {
                 totalScore *= 2;
                 const b = document.createElement("div");
@@ -4616,7 +4625,7 @@
             btn.querySelector(".cat-emoji").textContent = taken ? "💰" : open ? "🎁" : "🔒";
             const x2 = !taken && pointsDoubled();
             btn.querySelector(".cat-name").textContent = `${levelBonusOf(level) * (x2 ? 2 : 1)} מטבעות` + (x2 ? " 🔥" : "");
-            btn.querySelector(".cat-meta").textContent = taken ? `קיבלתם את הפרס! 🔁 אפשר לעשות שוב את הבוחן (${examSize(level)} שאלות) – על נקודות רגילות` : (open ? `בוחן של ${examSize(level)} שאלות – צדקו ב-${need} לפחות וקבלו את הפרס!` : tier === 2 ? "נפתח אחרי הפרס הראשון, כשכל הנושאים ברמה סגולים 💜 (עוברים כל נושא בפעם השנייה)" : "נפתח כשכל הנושאים ברמה ירוקים") + (x2 ? " · כפול בזכות הימים ברצף!" : "");
+            btn.querySelector(".cat-meta").textContent = taken ? `קיבלתם את הפרס! 🔁 אפשר לעשות שוב את הבוחן (${examSize(level)} שאלות) – בלי הפרס` : (open ? `בוחן של ${examSize(level)} שאלות – צדקו ב-${need} לפחות וקבלו את הפרס!` : tier === 2 ? "נפתח אחרי הפרס הראשון, כשכל הנושאים ברמה סגולים 💜 (עוברים כל נושא בפעם השנייה)" : "נפתח כשכל הנושאים ברמה ירוקים") + (x2 ? " · כפול בזכות הימים ברצף!" : "");
             btn.querySelector(".cat-state").textContent = taken ? "🔁" : open ? "👆" : "🔒";
             btn.setAttribute("aria-label", btn.querySelector(".cat-name").textContent + " – " + btn.querySelector(".cat-meta").textContent);
             btn.onclick = () => {
@@ -5124,7 +5133,7 @@
                     levelBonus(level, 1200, tier);
                 } else if (bonusGiven(tier).includes(level)) {   // 🔁 played again after the prize: regular points only
                     res.style.color = "#2f855a";
-                    res.textContent = `צדקתם ב-${n} מתוך ${wordsData.length}! את הפרס של הרמה כבר קיבלתם – הפעם קיבלתם נקודות רגילות.`;
+                    res.textContent = `צדקתם ב-${n} מתוך ${wordsData.length}! (את הפרס של הרמה כבר קיבלתם)`;
                     document.getElementById("exam-retry-btn").style.display = "";
                 } else {
                     res.style.color = "#c05621";

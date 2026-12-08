@@ -1097,15 +1097,15 @@ async function testLearn() {
   await page.waitForFunction(() => document.querySelector('#cat-list .cat-prize.taken'), { timeout: 10000 });
   pz = await prize();
   check(pz.cls.includes('taken'), 'the box now shows the prize was taken');
-  check(pz.meta.includes('נקודות רגילות'), `and that its quiz can be played again for regular points ("${pz.meta}")`);
+  check(pz.meta.includes('אפשר לעשות שוב') && !pz.meta.includes('חצי'), `and that its quiz can be played again (without saying it is for half the points) ("${pz.meta}")`);
   // 🔁 a taken box: its quiz again, for regular points only (no bonus)
   const t0 = await money();
   await openExam();
-  check((await page.$eval('#exam-need-text', e => e.textContent)).includes('נקודות רגילות') && (await page.$eval('#exam-again-btn', e => e.hidden)), 'played again, the quiz says it is for regular points');
+  check((await page.$eval('#exam-need-text', e => e.textContent)).includes('כבר קיבלתם') && (await page.$eval('#exam-again-btn', e => e.hidden)), 'played again, the quiz says the prize was taken');
   await playExam(100);
   await new Promise(r => setTimeout(r, 1500));
   const again = (await money()) - t0;
-  check(again > 0 && again < 1000 && !(await page.$('#level-bonus')) && JSON.stringify((await pts())[2]) === JSON.stringify(after[2]) && (await text('step-result')).includes('כבר קיבלתם'), `all right again: only the regular points (+${again}), no bonus ("${await text('step-result')}")`);
+  check(again === 50 && !(await page.evaluate(() => document.body.innerText.includes('חצי'))) && !(await page.$('#level-bonus')) && JSON.stringify((await pts())[2]) === JSON.stringify(after[2]) && (await text('step-result')).includes('כבר קיבלתם'), `all 100 right again: half the points (+${again}), no bonus, and nothing says "half" ("${await text('step-result')}")`);
   check(await vis('exam-retry-btn'), 'and it can be played again');
   await page.click('#change-words-btn');
   await page.waitForFunction(() => document.querySelector('#cat-list .cat-prize.taken'), { timeout: 10000 });
@@ -3308,6 +3308,14 @@ async function testPurple() {
   check((await page.evaluate(() => [...purpleSet(3)].join())) === '1' && (await res()).includes('סגול'), `passing a green topic again turns it purple ("${await res()}")`);
   await page.evaluate(() => quizStep(3, 2)); await play(0);
   check(!(await page.evaluate(() => purpleSet(3).has(2))), 'a quiz with mistakes turns nothing purple');
+  // 🔁 points: a green topic again (it turns purple) gives the full points; a purple topic again gives half
+  const quizPts = async i => { await page.evaluate(() => { daily = { last: dayStr(), days: 1 }; boxExtra.at = 999; }); await page.evaluate(i => quizStep(3, i), i);
+    const words = await page.evaluate(() => wordsData.length); await play(999); return { words, pts: await page.evaluate(() => totalScore), badge: await page.$eval('#bonus-container', e => e.textContent) }; };
+  let qp = await quizPts(1);
+  check(qp.pts === Math.ceil(qp.words / 2) && !qp.badge.includes('חצי'), `a purple topic again: half the points, not said on the screen (${qp.pts} for ${qp.words} right, "${qp.badge}")`);
+  qp = await quizPts(0);
+  check(qp.pts === qp.words && !qp.badge.includes('חצי'), `a green topic again (turning purple): the full points (${qp.pts} for ${qp.words})`);
+  await page.evaluate(() => { learnPurple[3] = [1]; localStorage.setItem(PURPLE_KEY, JSON.stringify(learnPurple)); });
   let c = await cards();
   const row = await page.$eval('#cat-list .cat-row:nth-child(2) .cat-step', e => ({ cls: e.className, state: e.querySelector('.cat-state').textContent }));
   check(row.cls.includes('purple') && row.state === '💜' && (await page.$eval('#path-progress', e => e.textContent)).includes('💜 1/'), `the path shows it purple with 💜 (${row.cls})`);
