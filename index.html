@@ -326,7 +326,7 @@
         .cat-prize .cat-state { flex: none; font-size: 1.3rem; }
         .cat-prize.open { border: 2px solid #d69e2e; background: linear-gradient(135deg, #f6e05e, #ed8936); color: #744210;
                           animation: prize-glow 1.2s ease-in-out infinite; }
-        .cat-prize.taken { border: 2px solid #d69e2e; background: linear-gradient(135deg, #fefcbf, #fbd38d); color: #975a16; cursor: default; }
+        .cat-prize.taken { border: 2px solid #d69e2e; background: linear-gradient(135deg, #fefcbf, #fbd38d); color: #975a16; cursor: pointer; }   /* (its quiz again: regular points) */
         @keyframes prize-glow { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(236,201,75,0); } 50% { transform: scale(1.03); box-shadow: 0 0 18px rgba(236,201,75,0.9); } }
         @media (prefers-reduced-motion: reduce) { .cat-prize.open { animation: none; } }
         /* 💜 the second box (all topics purple) */
@@ -1968,6 +1968,11 @@
             el.hidden = !exam;
             if (!exam) return;
             const { level } = stepQuiz, tier = stepQuiz.exam === 2 ? 2 : 1, need = examPass(level, tier), left = need - correctFirstTryCount;
+            if (bonusGiven(tier).includes(level)) {   // the prize was taken already: regular points only
+                el.classList.remove("done", "lost"); again.hidden = true;
+                text.textContent = "🔁 את הפרס כבר קיבלתם – הפעם על נקודות רגילות";
+                return;
+            }
             const canStill = wordsData.length - currentIndex - (open ? 0 : 1);   // the questions that can still count
             el.classList.toggle("done", left <= 0);
             el.classList.toggle("lost", left > 0 && left > canStill);
@@ -4613,11 +4618,10 @@
             btn.querySelector(".cat-emoji").textContent = taken ? "💰" : open ? "🎁" : "🔒";
             const x2 = !taken && pointsDoubled();
             btn.querySelector(".cat-name").textContent = `${levelBonusOf(level) * (x2 ? 2 : 1)} מטבעות` + (x2 ? " 🔥" : "");
-            btn.querySelector(".cat-meta").textContent = taken ? "קיבלתם את הפרס של הרמה הזאת!" : (open ? `בוחן של ${examSize(level)} שאלות – צדקו ב-${need} לפחות וקבלו את הפרס!` : tier === 2 ? "נפתח אחרי הפרס הראשון, כשכל הנושאים ברמה סגולים 💜 (עוברים כל נושא בפעם השנייה)" : "נפתח כשכל הנושאים ברמה ירוקים") + (x2 ? " · כפול בזכות הימים ברצף!" : "");
-            btn.querySelector(".cat-state").textContent = taken ? "✅" : open ? "👆" : "🔒";
+            btn.querySelector(".cat-meta").textContent = taken ? `קיבלתם את הפרס! 🔁 אפשר לעשות שוב את הבוחן (${examSize(level)} שאלות) – על נקודות רגילות` : (open ? `בוחן של ${examSize(level)} שאלות – צדקו ב-${need} לפחות וקבלו את הפרס!` : tier === 2 ? "נפתח אחרי הפרס הראשון, כשכל הנושאים ברמה סגולים 💜 (עוברים כל נושא בפעם השנייה)" : "נפתח כשכל הנושאים ברמה ירוקים") + (x2 ? " · כפול בזכות הימים ברצף!" : "");
+            btn.querySelector(".cat-state").textContent = taken ? "🔁" : open ? "👆" : "🔒";
             btn.setAttribute("aria-label", btn.querySelector(".cat-name").textContent + " – " + btn.querySelector(".cat-meta").textContent);
             btn.onclick = () => {
-                if (taken) return;
                 if (!open) {   // locked: a little shake and a hint
                     btn.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 300 });
                     document.getElementById("cat-status").textContent = tier === 2 ? (levelBonusGiven.includes(level) ? "🔒 עברו כל נושא ברמה בפעם השנייה (כולם סגולים 💜) כדי לפתוח את הבוחן השני" : "🔒 קודם זוכים בפרס הראשון, ואז עוברים כל נושא בפעם השנייה (כולם סגולים 💜)") : `🔒 השלימו את כל הנושאים ברמה (כולם ירוקים) כדי לפתוח את ${levelBonusOf(level)} המטבעות`;
@@ -5120,8 +5124,11 @@
                     res.style.color = "#2f855a";
                     res.textContent = `🏆 צדקתם ב-${n} מתוך ${wordsData.length} שאלות! קיבלתם ${levelPrize(level)} מטבעות!` + (tier === 1 ? " 💜 עכשיו עברו כל נושא בפעם השנייה – וייפתח בוחן נוסף!" : "");
                     levelBonus(level, 1200, tier);
-                } else if (won) res.style.display = "none";
-                else {
+                } else if (bonusGiven(tier).includes(level)) {   // 🔁 played again after the prize: regular points only
+                    res.style.color = "#2f855a";
+                    res.textContent = `צדקתם ב-${n} מתוך ${wordsData.length}! את הפרס של הרמה כבר קיבלתם – הפעם קיבלתם נקודות רגילות.`;
+                    document.getElementById("exam-retry-btn").style.display = "";
+                } else {
                     res.style.color = "#c05621";
                     res.textContent = `צדקתם ב-${n} מתוך ${wordsData.length}. כדי לקבל את ${levelPrize(level)} המטבעות צריך לצדוק ב-${need} לפחות – אפשר לנסות שוב! 💪`;
                     document.getElementById("exam-retry-btn").style.display = "";

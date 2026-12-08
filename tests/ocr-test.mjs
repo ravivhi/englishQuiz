@@ -1022,7 +1022,7 @@ async function testLearn() {
   await page.evaluate(n => { learnProgress = { 1: [0, 1], 5: Array.from({ length: n - 1 }, (_, i) => i) }; localStorage.setItem('englishquiz-learn-progress', JSON.stringify(learnProgress)); renderPath(); }, n5);
   await page.waitForFunction(n => document.querySelectorAll('#cat-list .cat-step.done').length === n - 1, { timeout: 10000 }, n5);
   const pts = () => page.evaluate(() => [grandTotal, +localStorage.getItem('englishquiz-total-points'), JSON.parse(localStorage.getItem('englishquiz-level-bonus') || '[]')]);
-  const prize = () => page.$eval('#cat-list .cat-prize', b => ({ cls: b.className, name: b.querySelector('.cat-name').textContent, last: b.nextElementSibling === b.parentNode.lastElementChild && b.nextElementSibling.classList.contains('tier2') }));
+  const prize = () => page.$eval('#cat-list .cat-prize', b => ({ cls: b.className, name: b.querySelector('.cat-name').textContent, meta: b.querySelector('.cat-meta').textContent, last: b.nextElementSibling === b.parentNode.lastElementChild && b.nextElementSibling.classList.contains('tier2') }));
   let pz = await prize();
   check(pz.cls.includes('locked') && pz.name.includes('1000') && pz.last, `after the last topic there is a locked box that says "${pz.name}" (and the second box under it)`);
   const before = await pts();
@@ -1105,10 +1105,19 @@ async function testLearn() {
   await page.waitForFunction(() => document.querySelector('#cat-list .cat-prize.taken'), { timeout: 10000 });
   pz = await prize();
   check(pz.cls.includes('taken'), 'the box now shows the prize was taken');
+  check(pz.meta.includes('נקודות רגילות'), `and that its quiz can be played again for regular points ("${pz.meta}")`);
+  // 🔁 a taken box: its quiz again, for regular points only (no bonus)
+  const t0 = await money();
+  await openExam();
+  check((await page.$eval('#exam-need-text', e => e.textContent)).includes('נקודות רגילות') && (await page.$eval('#exam-again-btn', e => e.hidden)), 'played again, the quiz says it is for regular points');
+  await playExam(100);
+  await new Promise(r => setTimeout(r, 1500));
+  const again = (await money()) - t0;
+  check(again > 0 && again < 1000 && !(await page.$('#level-bonus')) && JSON.stringify((await pts())[2]) === JSON.stringify(after[2]) && (await text('step-result')).includes('כבר קיבלתם'), `all right again: only the regular points (+${again}), no bonus ("${await text('step-result')}")`);
+  check(await vis('exam-retry-btn'), 'and it can be played again');
+  await page.click('#change-words-btn');
+  await page.waitForFunction(() => document.querySelector('#cat-list .cat-prize.taken'), { timeout: 10000 });
   const t1 = await money();
-  await page.click('#cat-list .cat-prize');
-  await new Promise(r => setTimeout(r, 300));
-  check((await money()) === t1 && !(await page.$('#level-bonus')) && !(await vis('game-screen')), 'the bonus is given only once per level (a taken box starts no quiz)');
   await page.evaluate(() => { levelBonus(4, 0); });
   await page.waitForSelector('#level-bonus', { timeout: 4000 });
   await page.evaluate(() => history.back());
