@@ -4252,6 +4252,7 @@
                 // an optional 3rd field is a picture (emoji) for the word, shown on its learning card
                 if (p.length >= 2 && p[0].trim() && p[1].trim()) words.push({ en: p[0].trim(), he: p[1].trim(), cat, pic: (p[2] || "").trim() });
             }
+            words.level = level;   // (levels 1-2 cut their topics into smaller parts: see learnSteps)
             return (levelCache[level] = words);
         }
 
@@ -4286,9 +4287,9 @@
         document.getElementById("cat-level-select").value = document.getElementById("level-select").value;
         // once, in the background: fetch all levels so the service worker keeps them for offline use
         window.addEventListener("load", () => setTimeout(() => {
-            try { if (localStorage.getItem("englishquiz-bank-cached-v2") === "1") return; } catch (e) {}
+            try { if (localStorage.getItem("englishquiz-bank-cached-v3") === "1") return; } catch (e) {}
             Promise.all(Array.from({ length: LEVEL_COUNT }, (_, i) => fetch(`wordbank/level-${i + 1}.txt`).then(r => { if (!r.ok) throw 0; })))
-                .then(() => { try { localStorage.setItem("englishquiz-bank-cached-v2", "1"); } catch (e) {} }).catch(() => {});
+                .then(() => { try { localStorage.setItem("englishquiz-bank-cached-v3", "1"); } catch (e) {} }).catch(() => {});
         }, 3000));
 
         document.getElementById("photo-input").addEventListener("change", async e => {
@@ -4361,7 +4362,7 @@
         // then a short quiz on those words; finishing it with no mistakes marks the part as passed (green).
         // Every part is open - learn or take the quiz of any part, in any order, any time.
         const LEARN_KEY = "englishquiz-learn-progress";   // { level: [indexes of the passed parts] }
-        const PART_MAX = 15;
+        const PART_MAX = 15, KID_PART_MAX = 10;   // levels 1-2 (small children): parts of up to 10 words
         let learnProgress = {};
         try { learnProgress = JSON.parse(localStorage.getItem(LEARN_KEY)) || {}; } catch (e) {}
         // once: level 1 "colors and shapes" (2 parts: steps 3, 4) became "colors" (1 step: 3); the shapes moved to the end
@@ -4436,6 +4437,30 @@
                 }
                 histLog.forEach(x => { if (x.lv >= 2) x.lv++; }); histSave();
                 localStorage.setItem("englishquiz-level1-split", "1");
+                localStorage.removeItem("englishquiz-kid-parts10");   // (just moved: in parts of up to 15, so the next move runs too)
+            }
+        } catch (e) {}
+        // once: in levels 1-2 a topic over 10 words became parts of up to 10 (they were up to 15). For each new part: the old
+        // part(s) it has words of; it is green (purple) if all of them were. A level 1-2 topic left open starts again from the main screen.
+        try {
+            if (!localStorage.getItem("englishquiz-kid-parts10")) {
+                const MAP = {
+                    1: [[0],[1],[1],[2],[3],[4],[5],[5],[6],[6],[7],[8],[9],[10],[11],[12],[13],[14],[14],[15],[16],[16],[17],[18],[18],[19],[20],[20],[21],[22],[22,23],[23],[24],[25],[26],[27]],
+                    2: [[0],[1],[2],[3],[4],[4],[5],[5],[6],[7],[8],[9],[10],[11],[12],[12],[13],[14],[14],[15],[16],[16],[17],[18],[18],[19],[20],[21],[22],[23],[24]] };
+                const remap = map => {
+                    for (const lv of [1, 2]) {
+                        if (!map || !Array.isArray(map[lv])) continue;
+                        const had = new Set(map[lv]);
+                        map[lv] = MAP[lv].map((old, j) => old.every(i => had.has(i)) ? j : -1).filter(j => j >= 0);
+                    }
+                    return map;
+                };
+                if (localStorage.getItem(LEARN_KEY)) { learnProgress = remap(learnProgress); localStorage.setItem(LEARN_KEY, JSON.stringify(learnProgress)); }
+                const purple0 = JSON.parse(localStorage.getItem("englishquiz-learn-purple"));
+                if (purple0) localStorage.setItem("englishquiz-learn-purple", JSON.stringify(remap(purple0)));
+                const s = JSON.parse(localStorage.getItem("englishquiz-session") || "null"), at = s && (s.step || s.learn);
+                if (at && +at.level >= 1 && +at.level <= 2) localStorage.removeItem("englishquiz-session");
+                localStorage.setItem("englishquiz-kid-parts10", "1");
             }
         } catch (e) {}
         // older versions saved how many parts were passed in order (a number): those are the first N parts
@@ -4475,7 +4500,7 @@
             }
             const steps = [];
             for (const c of cats) {
-                const parts = Math.ceil(c.words.length / PART_MAX), size = Math.ceil(c.words.length / parts);
+                const parts = Math.ceil(c.words.length / (words.level <= 2 ? KID_PART_MAX : PART_MAX)), size = Math.ceil(c.words.length / parts);
                 for (let p = 0; p < parts; p++) steps.push({ name: c.name, part: parts > 1 ? p + 1 : 0, parts, words: c.words.slice(p * size, (p + 1) * size) });
             }
             return steps;

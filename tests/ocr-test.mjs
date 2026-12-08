@@ -888,7 +888,7 @@ async function testLearn() {
     for (const l of fs.readFileSync(path.join(root, 'wordbank', `level-${lv}.txt`), 'utf8').split(/\r?\n/)) {
       if (l.startsWith('#')) cats.push({ name: l.slice(1).trim(), n: 0, words: [] }); else if (l.includes('|')) { cats[cats.length - 1].n++; cats[cats.length - 1].words.push(l.split('|')); }
     }
-    return cats.flatMap(c => { const parts = Math.ceil(c.n / 15), size = Math.ceil(c.n / parts); return Array.from({ length: parts }, (_, p) => ({ name: c.name, n: Math.min(size, c.n - p * size), catWords: c.words })); });
+    return cats.flatMap(c => { const parts = Math.ceil(c.n / (lv <= 2 ? 10 : 15)), size = Math.ceil(c.n / parts); return Array.from({ length: parts }, (_, p) => ({ name: c.name, n: Math.min(size, c.n - p * size), catWords: c.words })); });
   };
   const steps = () => page.$$eval('#cat-list .cat-row', rows => rows.map(r => {
     const c = r.querySelector('.cat-step');
@@ -921,7 +921,7 @@ async function testLearn() {
   const want = bankSteps(1);
   let st = await steps();
   check(st.length === want.length && st.every((s, i) => s.name === `${i + 1}. ${want[i].name}` && s.meta.endsWith(`${want[i].n} מילים`)), `level 1 shows one part per category (big ones split): ${st.length} parts, every Hebrew category name in order`);
-  check(want.every(w => w.n >= 4 && w.n <= 15), 'every part has 4-15 words');
+  check(want.every(w => w.n >= 4 && w.n <= 10), 'every part of level 1 has 4-10 words');
   check(st.every(s => s.learn && s.quiz && !s.done && s.state === ''), 'nothing is locked: every part has a 📖 learn and a 📝 quiz button, none is green yet');
   check(!(await page.$$eval('#cat-list .cat-row', rs => rs.some(r => r.textContent.includes('🔒')))), 'no topic is locked (only the 🎁 prize box at the end)');
   check((await text('path-progress')) === `✅ 0/${want.length}`, 'the path counts 0 passed parts');
@@ -3010,10 +3010,10 @@ async function testShapes() {
   const page = await openPage();
   const info = await page.evaluate(async () => {
     const s1 = learnSteps(await loadLevel(1)), s2 = learnSteps(await loadLevel(3));
-    return { l1: s1.map(s => s.name), colors: s1[3], days: s1[2], l2: s2.flatMap(s => s.words.map(w => w.en)), last2: s2[s2.length - 1] };
+    return { l1: s1.map(s => s.name), colors: s1[4], days: s1[3], l2: s2.flatMap(s => s.words.map(w => w.en)), last2: s2[s2.length - 1] };
   });
-  check(info.colors.name === 'צבעים' && info.colors.parts === 1 && info.colors.words.length === 9 && info.colors.words.every(w => !['circle', 'square', 'triangle', 'star', 'heart', 'line'].includes(w.en)), `level 1 step 4 is only the (easy) colors (${info.colors.words.length} words)`);
-  check(info.days.name === 'ימות השבוע' && info.days.words.map(w => w.en).join() === 'Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday' && !info.l2.includes('Sunday'), 'the days of the week are level 1 step 3 (after the numbers), not in level 3');
+  check(info.colors.name === 'צבעים' && info.colors.parts === 1 && info.colors.words.length === 9 && info.colors.words.every(w => !['circle', 'square', 'triangle', 'star', 'heart', 'line'].includes(w.en)), `level 1 step 5 is only the (easy) colors (${info.colors.words.length} words)`);
+  check(info.days.name === 'ימות השבוע' && info.days.words.map(w => w.en).join() === 'Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday' && !info.l2.includes('Sunday'), 'the days of the week are level 1 step 4 (after the 2 parts of numbers), not in level 3');
   check(!info.l1.some(n => n.includes('צורות')), 'level 1 has no shapes topic');
   check(info.last2.name === 'צורות' && info.last2.words.map(w => w.en).join() === 'circle,square,triangle,star,heart,line', 'the shapes are the last topic of level 3');
   // an old save: level 1 parts 0,1,2 green, colors+shapes part 2 (index 4) green, 5 and 7 green; a level-1 quiz open at index 5
@@ -3086,8 +3086,8 @@ async function testSplit() {
   await new Promise(r => setTimeout(r, 600));
   const m = await page.evaluate(() => ({ p: learnProgress, pur: JSON.parse(localStorage.getItem('englishquiz-learn-purple')), b1: levelBonusGiven, b2: levelBonus2Given,
     lv: document.getElementById('level-select').value, clv: document.getElementById('cat-level-select').value, h: histLog.map(x => x.lv), flag: localStorage.getItem('englishquiz-level1-split') }));
-  check(JSON.stringify(m.p[1]) === '[0,1,2,3,7,8,9,10]', `new level 1: greetings, numbers, days, colors, both wild-animal parts (one old part was green) and food (${JSON.stringify(m.p[1])})`);
-  check(JSON.stringify(m.p[2]) === '[0,1,2,8,9]', `new level 2: only topics whose old parts were all green - greetings, numbers, colors, food (${JSON.stringify(m.p[2])})`);
+  check(JSON.stringify(m.p[1]) === '[0,1,2,3,4,10,11,12,13]', `new level 1: greetings, numbers (2 parts), days, colors, both wild-animal parts (one old part was green) and food (${JSON.stringify(m.p[1])})`);
+  check(JSON.stringify(m.p[2]) === '[0,1,2,10,11]', `new level 2: only topics whose old parts were all green - greetings, numbers, colors, food (${JSON.stringify(m.p[2])})`);
   check(JSON.stringify(m.p[3]) === '[0,5]' && JSON.stringify(m.p[10]) === '[1]' && !m.p[9], `old levels 2 and 9 are now 3 and 10 (${JSON.stringify(m.p)})`);
   check(JSON.stringify(m.pur) === '{"1":[0],"2":[0],"5":[2]}', `purple marks move the same way (${JSON.stringify(m.pur)})`);
   check(JSON.stringify(m.b1) === '[1,2,5]' && JSON.stringify(m.b2) === '[3]', `a prize taken in old level 1 counts as taken in levels 1 and 2; the others move up (${JSON.stringify(m.b1)} ${JSON.stringify(m.b2)})`);
@@ -3096,6 +3096,21 @@ async function testSplit() {
   await page.evaluate(() => { learnProgress[1] = [0]; localStorage.setItem('englishquiz-learn-progress', JSON.stringify(learnProgress)); });
   await page.reload({ waitUntil: 'load' });
   check(JSON.stringify(await page.evaluate(() => learnProgress)) === JSON.stringify({ ...m.p, 1: [0] }), 'the move happens only once');
+  // levels 1-2: no part over 10 words; a save from 2.3.4 (parts of up to 15) moves once
+  const big = await page.evaluate(() => Promise.all([1, 2, 3].map(async lv => Math.max(...learnSteps(await loadLevel(lv)).map(s => s.words.length)))));
+  check(big[0] <= 10 && big[1] <= 10 && big[2] > 10, `levels 1-2 have parts of up to 10 words, level 3 still up to 15 (${big.join(', ')})`);
+  await page.evaluate(() => {
+    localStorage.removeItem('englishquiz-kid-parts10');
+    // level 1 (up to 15): numbers 1 (11 words), things we do 22-23 (2 x 11), little place words 27; level 2: body 4 (13 words); level 3 stays
+    localStorage.setItem('englishquiz-learn-progress', JSON.stringify({ 1: [1, 22, 23, 27], 2: [4], 3: [0, 5] }));
+    localStorage.setItem('englishquiz-learn-purple', JSON.stringify({ 1: [22], 2: [4] }));
+    localStorage.setItem('englishquiz-session', JSON.stringify({ screen: 'learn', learn: { level: 2, index: 4, i: 0 } }));
+  });
+  await page.reload({ waitUntil: 'load' });
+  await new Promise(r => setTimeout(r, 600));
+  const k = await page.evaluate(() => ({ p: learnProgress, pur: JSON.parse(localStorage.getItem('englishquiz-learn-purple')), learnShown: getComputedStyle(document.getElementById('learn-screen')).display !== 'none' }));
+  check(JSON.stringify(k.p) === '{"1":[1,2,29,30,31,35],"2":[4,5],"3":[0,5]}', `a green topic stays green in all its new parts; a new part with words of a part not green is not (${JSON.stringify(k.p)})`);
+  check(JSON.stringify(k.pur) === '{"1":[29],"2":[4,5]}' && !k.learnShown, `purple the same way; a level 1-2 topic left open starts again from the main screen (${JSON.stringify(k.pur)})`);
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
 }
