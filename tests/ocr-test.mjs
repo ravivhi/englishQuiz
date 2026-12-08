@@ -2439,8 +2439,11 @@ async function testFire() {
   check((await fire()) === '🔥 1' && (await page.evaluate(() => { openShop(); const t = document.getElementById('shop-fire').textContent; showStart(); return t; })) === '🔥 × 1', 'before playing the first day already shows 🔥 1 (main screen and shop)');
   await page.evaluate(() => { if (!shop.owned.includes('dog')) shop.owned.push('dog'); shop.avatar = 'dog'; saveShop(); applyShop(); });
   const gift = () => page.evaluate(() => ({ gift: document.getElementById('day-gift')?.innerText || '', gems: battleGems('dog'), coins: grandTotal + pendingCoins }));
+  const grey = () => page.evaluate(() => { showStart(); const e = document.getElementById('menu-fire'); return e.classList.contains('not-today') && getComputedStyle(e).filter.includes('grayscale'); });
+  check(await grey(), "before today's quiz the 🔥 counter is grey");
   const g0 = await gift();
   let r = await finishQuiz();
+  check(!(await grey()), "after today's quiz it is bright (orange) again");
   let g1 = await gift();
   check(r.points === 6 && r.badges.length === 1 && r.badges[0].includes('יום ראשון') && (await fire()) === '🔥 1', `the first quiz of the day: 🔥 1 (${r.badges.join(' | ')})`);
   check(g1.gift.includes('💎 +1') && g1.gift.includes('🪙 +1') && g1.gems === g0.gems + 1 && g1.coins >= g0.coins + 1, `🎁 the first quiz of the day: 💎 +1 to the character in use and 🪙 +1 (${g1.gift}; 💎 ${g0.gems} → ${g1.gems})`);
