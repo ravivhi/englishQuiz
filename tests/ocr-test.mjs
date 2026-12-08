@@ -847,15 +847,7 @@ async function testStreak() {
   check((await menu()).text === emojis[3] && (await menu()).visible, 'main screen: the small emoji of the current streak is visible');
   await page.evaluate(() => { streak = 11; updateStreakEmoji(); });
   check((await menu()).text === emojis[1], 'main screen: it follows the streak (11 -> 2nd emoji)');
-  const nextText = () => page.$eval('#streak-next', e => e.textContent);
-  await page.evaluate(() => { streak = 0; updateStreakEmoji(); });
-  check(await nextText() === 'עוד 5', `game: 0 in a row -> 5 more to the 1st emoji (${await nextText()})`);
-  await page.evaluate(() => { streak = 11; updateStreakEmoji(); });
-  check(await nextText() === 'עוד 4', `game: 11 in a row -> 4 more to the 3rd emoji (${await nextText()})`);
-  await page.evaluate(() => { streak = 80; updateStreakEmoji(); });
-  check(await nextText() === 'עוד 5', `game: 80 in a row -> 5 more to the 16th emoji (${await nextText()})`);
-  await page.evaluate(() => { streak = 215; updateStreakEmoji(); });
-  check(await nextText() === '🎁 עוד 10', `game: before the last emoji it counts down to it and the mystery box (${await nextText()})`);
+  check(!(await page.$('#streak-next')), 'the quiz has no "more to the next emoji" counter');
   await page.evaluate(() => { streak = 11; updateStreakEmoji(); });
   check(!(await page.$('#menu-streak-count')), 'main screen: the small emoji has no stage number next to it');
   await page.evaluate(() => { streak = 11; updateStreakEmoji(); });
@@ -1387,14 +1379,14 @@ async function testBox() {
   await page.reload();
   await page.evaluate(() => { window.unlockSounds = 0; playUnlockSound = () => window.unlockSounds++; });
   await start();
-  check((await text('streak-next')) === '🎁 עוד 2', `before the last emoji the game counts down to it and the box (${await text('streak-next')})`);
+  check((await page.evaluate(() => streak)) === 223, 'the streak goes on in the quiz (223)');
   await answer(false);   // 222
   await answer(true);    // 223
   await answer(true);    // 224
-  check(((await saved()).boxes || 0) === 0 && (await text('streak-next')) === '🎁 עוד 1', '224: no box yet (a mistake took 1 off)');
+  check(((await saved()).boxes || 0) === 0 && (await page.evaluate(() => streak)) === 224, '224: no box yet (a mistake took 1 off)');
   await answer(true);    // 225
   check((await saved()).boxes === 1 && await vis('box-toast') && (await text('box-toast')).includes('קופסת הפתעה') && (await page.evaluate(() => window.unlockSounds)) === 1, 'reaching the last emoji (225) earns a box right away: a note in the game and the happy sound');
-  check((await page.evaluate(() => streak)) === 0 && (await page.evaluate(() => localStorage.getItem('englishQuizStreak'))) === '0' && (await text('streak-next')) === 'עוד 5', 'and the streak starts again from 0 (5 more to the first face)');
+  check((await page.evaluate(() => streak)) === 0 && (await page.evaluate(() => localStorage.getItem('englishQuizStreak'))) === '0', 'and the streak starts again from 0');
   check((await page.$eval('#streak-emoji', e => e.classList.contains('on') && e.textContent)) === '👑' && (await text('menu-streak')) === '', 'the last face (👑) shows with the box; the menu faces start over');
   await answer(true);    // 1
   check(!(await page.$eval('#streak-emoji', e => e.classList.contains('on'))) && (await page.evaluate(() => streak)) === 1 && ((await saved()).boxes) === 1, 'on the next answer the big emoji goes away (streak 1, still 1 box)');

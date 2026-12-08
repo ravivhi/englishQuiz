@@ -1440,7 +1440,6 @@
             <div class="header-info">
                 <button type="button" id="back-btn" class="action-btn" onclick="leaveGame()" aria-label="חזרה לתפריט הראשי" title="חזרה לתפריט הראשי" style="padding:5px 10px;font-size:0.9rem;">→ תפריט</button>
                 <div class="score-box">נקודות: <span id="score">0</span></div>
-                <div id="streak-next" title="תשובות נכונות ברצף עד האימוג׳י הבא" style="font-size:0.85rem;font-weight:normal;color:#718096;white-space:nowrap;"></div>
                 <div class="progress-box">שאלה: <span id="current-progress">1</span>/<span id="total-progress">0</span></div>
             </div>
             <div id="exam-need" hidden><span id="exam-need-text"></span><button type="button" id="exam-again-btn" onclick="examAgain()" hidden>🔄 להתחיל מחדש</button></div>
@@ -1856,8 +1855,6 @@
             const stage = streakStage(streak);
             const menuEl = document.getElementById("menu-streak");   // small copy of the emoji on the main screen
             if (menuEl) menuEl.textContent = stage ? STREAK_EMOJIS[stage - 1] : "";
-            const nextEl = document.getElementById("streak-next");   // in the game: how many more right answers to the next emoji
-            if (nextEl) nextEl.textContent = stage >= STREAK_EMOJIS.length ? "" : (stage === STREAK_EMOJIS.length - 1 ? "🎁 עוד " : "עוד ") + (streakThreshold(stage + 1) - streak);   // the last face brings the box
             if (stage === shownStage || keepBig) return;
             shownStage = stage;
             if (stage === 0) { el.classList.remove("on", "pop"); return; }   // a mistake: the emoji fades away
