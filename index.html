@@ -1014,6 +1014,10 @@
         /* a chosen background (any but the first, "nothing"): it fills the whole screen and the card is mostly see-through,
            so it shows faded behind the game (the topic rows a bit less, to keep them easy to read) */
         body.see-bg .game-container { background: rgba(255, 255, 255, 0.3); }
+        /* a bought background shows through the card: plain text on it (blue, purple, green...) gets a soft white glow, so it
+           stays readable on any background; buttons and fields have their own background and keep their text as it is */
+        body.see-bg .game-container { text-shadow: 0 0 2px #fff, 0 0 5px rgba(255, 255, 255, 0.95), 0 0 9px rgba(255, 255, 255, 0.8); }
+        body.see-bg .game-container :is(button, input, select, textarea, .cat-step) { text-shadow: none; }
         body.see-bg .cat-step:not(.done) { background: rgba(255, 255, 255, 0.72); }
         .pic-img { width: 1.1em; height: 1.1em; vertical-align: -0.2em; display: inline-block; pointer-events: none; }
         #summary-say .ss-he { font-size: 0.8rem; color: #4a5568; margin-top: 2px; }
