@@ -2991,7 +2991,7 @@ async function testGames() {
   await page.waitForSelector('.game-end', { timeout: 3000 });
   await page.evaluate(() => { localStorage.setItem('englishquiz-words', 'apple\tתפוח\ndog\tכלב'); gamesMenu(); });
   await play('listen');
-  check((await page.$eval('#game-few', e => e.textContent)).includes('4'), 'a list too short for a game (listening needs 4 words) says so');
+  check((await page.$eval('#game-few', e => e.textContent)).includes('5'), 'a photo list too short for a game (a game on photo words needs 5) says so');
   await page.evaluate(() => { localStorage.removeItem('englishquiz-words'); gamesMenu(); });
   check((await srcNote('אין עדיין')).includes('אין עדיין מילים מתמונה'), 'no photo list yet: it says how to make one');
   await page.reload({ waitUntil: 'load' });
@@ -3252,13 +3252,13 @@ async function testGames2() {
   check(t1 - t0 === 2, `10 bubbles, 2 after a mistake: +2 ⭐ (bubbles gives 1-2) (${t1 - t0})`);
 
   // a list with no pictures: the picture game says what it needs
-  await page.evaluate(() => { localStorage.setItem('englishquiz-words', 'apple\tתפוח\ndog\tכלב\ncat\tחתול\nsun\tשמש'); gameSrc = 'picture'; showHome(); });   // (the games on the 📷 photo list)
+  await page.evaluate(() => { localStorage.setItem('englishquiz-words', 'apple\tתפוח\ndog\tכלב\ncat\tחתול\nsun\tשמש\nbook\tספר'); gameSrc = 'picture'; showHome(); });   // (the games on the 📷 photo list)
   await page.click('#games-btn');
   await play('picture');
   check((await page.$eval('#game-few', e => e.textContent)).includes('תמונה'), 'on a list with no pictures the picture game says it needs words with pictures');
   await page.click('#games-back');
   await play('match');
-  check(await page.$$eval('.match-cell', c => c.length) === 8, 'matching on a list of 4 words: one board of 4 pairs');
+  check(await page.$$eval('.match-cell', c => c.length) === 10, 'matching on a list of 5 words: one board of 5 pairs');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
 }

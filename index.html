@@ -2169,7 +2169,7 @@
             restartGame();
         }
 
-        const MIN_QUIZ = 5;
+        const MIN_QUIZ = 5;   // 📷 a quiz or a game (also with friends) on the words from a photo needs at least this many
         // the word list (random words / from a photo) as quiz words, or null (the error is shown)
         function readInput() {
             if (rows.some(r => !r.en.trim() !== !r.he.trim())) { document.getElementById("start-error").innerText = 'יש שורות שחסרים בהן מילה או פירוש.'; return null; }
@@ -2343,8 +2343,9 @@
                 if (seenEn.has(en) || seenHe.has(w.he)) return false;
                 seenEn.add(en); seenHe.add(w.he); return true;
             }));
-            if (pool.length < g.min) {   // a short list: say how many words this game needs
-                const msg = gEl("p", "games-note", `למשחק הזה צריך לפחות ${g.min} ${g.min === 1 ? "מילה מתאימה" : "מילים מתאימות"} ברשימה${g.id === "spell" ? " (מילה של 3–7 אותיות)" : g.id === "missing" ? " (מילה של 3–8 אותיות)" : g.id === "picture" ? " עם תמונה (יש תמונות במילים של ריבוע הלימוד)" : ""}. אפשר להוסיף מילים ברשימה בריבוע שלה במסך הבית.`);
+            const min = gameSrc === "picture" ? Math.max(g.min, MIN_QUIZ) : g.min;   // (📷 words from a photo: at least MIN_QUIZ, as for its quiz)
+            if (pool.length < min) {   // a short list: say how many words this game needs
+                const msg = gEl("p", "games-note", `למשחק הזה צריך לפחות ${min} ${min === 1 ? "מילה מתאימה" : "מילים מתאימות"} ברשימה${g.id === "spell" ? " (מילה של 3–7 אותיות)" : g.id === "missing" ? " (מילה של 3–8 אותיות)" : g.id === "picture" ? " עם תמונה (יש תמונות במילים של ריבוע הלימוד)" : ""}. אפשר להוסיף מילים ברשימה בריבוע שלה במסך הבית.`);
                 msg.id = "game-few";
                 const back = gEl("button", "btn-restart", "🎮 משחקים"); back.type = "button"; back.onclick = () => gamesMenu();
                 gBody().replaceChildren(msg, back);
@@ -7514,7 +7515,7 @@
             const grid = gEl("div", "dl-games"); grid.id = "duel-games";
             for (const g of DUEL_GAMES) {
                 const b = gEl("button", "dl-game"); b.type = "button"; b.dataset.game = g.id;
-                const noChar = g.id === "battle" && !c, few = photo && pw.filter(g.ok).length < 4, noGem = g.id === "battle" && c && battleGems(c.id) === 0;
+                const noChar = g.id === "battle" && !c, few = photo && pw.filter(g.ok).length < MIN_QUIZ, noGem = g.id === "battle" && c && battleGems(c.id) === 0;
                 b.append(gEl("span", "dl-gpic", g.pic), gEl("span", "dl-gname", g.name), gEl("span", "dl-gsub", noChar ? "צריך דמות – קונים בעולמות או בחנות"
                     : noGem ? `ל${c.name} אין 💎 – אי אפשר לשחק קרב`
 
@@ -7563,7 +7564,7 @@
                 D.timers.push(setTimeout(tick, 1000));
             };
             tick();
-            const data = { game, aName: playerName, bName: p.name, again, src: gameSrc === "picture" && pictureWords().filter(g.ok).length >= 4 ? "picture" : "level", aGems: duelGems(), aRead: readsEnglish() };
+            const data = { game, aName: playerName, bName: p.name, again, src: gameSrc === "picture" && pictureWords().filter(g.ok).length >= MIN_QUIZ ? "picture" : "level", aGems: duelGems(), aRead: readsEnglish() };
             if (c) Object.assign(data, { aAv: c.id, aLv: battleLv(c.id), aWear: battleSave.wear[c.id] || {}, aPet: petStageOf(c.id) });
             try { D.id = await cloud.duelInvite(p.uid, data); }
             catch (e) { if (duel === D) { duelMsg = "אין חיבור לאינטרנט, נסו שוב אחר כך"; duel = null; duelMenu(); } return; }
@@ -7724,7 +7725,7 @@
             const seen = new Set(), pool = [];
             const add = ws => { for (const w of ws) { const k = w.en.toLowerCase(); if (!w.he || seen.has(k) || !g.ok(w)) continue; seen.add(k); pool.push(w); } };
             if (src === "picture") add(pictureWords());   // 📷 the words from my photo (only them)
-            if (pool.length < 4) {   // (no photo, or too few words in it: the levels' words)
+            if (pool.length < MIN_QUIZ) {   // (no photo, or too few words in it: the levels' words)
                 try { add(await loadLevel(lv || await gameLevel())); } catch (e) {}
                 for (let l = 1; pool.length < 8 && l <= LEVEL_COUNT; l++) try { add(await loadLevel(l)); } catch (e) {}   // (too few: words from the first levels too)
             }
@@ -8011,7 +8012,7 @@
                 grid.replaceChildren();
                 for (const g of DUEL_GAMES.filter(g => GROUP_GAMES.includes(g.id))) {
                     const b = gEl("button", "dl-game"); b.type = "button"; b.dataset.game = g.id;
-                    const few = photo && pw.filter(g.ok).length < 4;
+                    const few = photo && pw.filter(g.ok).length < MIN_QUIZ;
                     b.append(gEl("span", "dl-gpic", g.pic), gEl("span", "dl-gname", g.name), gEl("span", "dl-gsub", few ? "לא מתאים למילים מהתמונה" : !groupSel.length ? "בחרו קודם חברים" : g.desc));
                     b.disabled = few || !groupSel.length;
                     b.onclick = () => groupInvite(groupSel.slice(), g.id);
@@ -8087,7 +8088,7 @@
             };
             tick();
             const names = Object.fromEntries(sel.map(s => [s.uid, s.name]));
-            const data = { game, hostName: playerName, hostRead: readsEnglish(), names, src: gameSrc === "picture" && pictureWords().filter(g.ok).length >= 4 ? "picture" : "level" };
+            const data = { game, hostName: playerName, hostRead: readsEnglish(), names, src: gameSrc === "picture" && pictureWords().filter(g.ok).length >= MIN_QUIZ ? "picture" : "level" };
             try { const r = await cloud.groupCreate(sel.map(s => s.uid), data); D.id = r.id; D.me = r.uid; }
             catch (e) { if (duel === D) { duelMsg = "אין חיבור לאינטרנט, נסו שוב אחר כך"; duel = null; groupSel = sel; duelMenu(); } return; }
             if (duel !== D) { cloud.groupDelete(D.id).catch(() => {}); return; }
