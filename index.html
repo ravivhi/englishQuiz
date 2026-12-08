@@ -102,6 +102,13 @@
             color: #dd6b20;
         }
 
+        /* 🎁 the level's prize quiz: how many right answers are still needed (see examNeed) */
+        #exam-need { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 4px auto 0; padding: 5px 12px;
+                     border-radius: 14px; background: #fefcbf; border: 2px solid #f6e05e; color: #744210; font-weight: bold; font-size: 0.95rem; width: fit-content; max-width: 100%; }
+        #exam-need[hidden] { display: none; }
+        #exam-need.done { background: #c6f6d5; border-color: #68d391; color: #22543d; }
+        #exam-need.lost { background: #fed7d7; border-color: #fc8181; color: #822727; }
+        #exam-again-btn { border: 0; border-radius: 10px; padding: 4px 10px; background: #d69e2e; color: #fff; font-family: inherit; font-weight: bold; font-size: 0.9rem; cursor: pointer; }
         .progress-box {
             font-size: 0.9rem;
             color: #718096;
@@ -1436,6 +1443,7 @@
                 <div id="streak-next" title="תשובות נכונות ברצף עד האימוג׳י הבא" style="font-size:0.85rem;font-weight:normal;color:#718096;white-space:nowrap;"></div>
                 <div class="progress-box">שאלה: <span id="current-progress">1</span>/<span id="total-progress">0</span></div>
             </div>
+            <div id="exam-need" hidden><span id="exam-need-text"></span><button type="button" id="exam-again-btn" onclick="examAgain()" hidden>🔄 להתחיל מחדש</button></div>
             
             <div class="instruction-text"><span id="game-avatar" aria-hidden="true"></span>מה הפירוש הנכון של המילה:</div>
             <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
@@ -1604,6 +1612,7 @@
             <button class="btn-restart" id="practice-missed-btn" style="display:none;margin-top:10px;background:#dd6b20;" onclick="practiceMissed()">תרגול המילים שטעיתי</button>
             <button class="btn-restart" id="all-words-btn" style="display:none;margin-top:10px;background:#805ad5;" onclick="playAll()">כל המילים</button>
             <button class="btn-restart" id="next-step-btn" style="display:none;margin-top:10px;background:#38a169;" onclick="nextLearnCategory()"></button>
+            <button class="btn-restart" id="exam-retry-btn" style="display:none;margin-top:10px;background:#d69e2e;" onclick="examAgain()">🔄 לנסות שוב את הבוחן</button>
             <button class="btn-restart" id="change-words-btn" style="margin-top:10px;background:#805ad5;" onclick="showStart()">החלפת מילים</button>
         </div>
     </div>
@@ -1877,6 +1886,7 @@
 
             canAnswer = true;
             document.getElementById("current-progress").innerText = currentIndex + 1;
+            examNeed(true);
 
             const currentData = wordsData[currentIndex];
             document.getElementById("question-word").innerText = currentData.word;
@@ -1950,6 +1960,31 @@
             saveSession("game");
         }
 
+        // 🎁 in the level's prize quiz: how many right answers (on the first try) are still needed to win, under the header.
+        // Once it can no longer be won, it says so and offers to start again (new words); open = this question can still count.
+        function examNeed(open) {
+            const el = document.getElementById("exam-need"), text = document.getElementById("exam-need-text"), again = document.getElementById("exam-again-btn");
+            const exam = stepQuiz && stepQuiz.exam && wordsData === fullWords;
+            el.hidden = !exam;
+            if (!exam) return;
+            const { level } = stepQuiz, tier = stepQuiz.exam === 2 ? 2 : 1, need = examPass(level, tier), left = need - correctFirstTryCount;
+            const canStill = wordsData.length - currentIndex - (open ? 0 : 1);   // the questions that can still count
+            el.classList.toggle("done", left <= 0);
+            el.classList.toggle("lost", left > 0 && left > canStill);
+            again.hidden = !(left > 0 && left > canStill);
+            text.textContent = left <= 0 ? `✅ יש לכם ${need} תשובות נכונות! סיימו את הבוחן וקבלו ${levelPrize(level)} מטבעות`
+                : left > canStill ? "😕 הפעם כבר אי אפשר להגיע ל־" + need + " תשובות נכונות"
+                : `🎯 עוד ${left} ${left === 1 ? "תשובה נכונה" : "תשובות נכונות"} כדי לזכות ב־${levelPrize(level)} מטבעות`;
+        }
+        // 🔄 the prize quiz again, with new words of the level
+        function examAgain() {
+            if (!stepQuiz || !stepQuiz.exam) return;
+            const { level, exam } = stepQuiz;
+            clearTimeout(nextQuestionTimer); nextQuestionTimer = null;
+            collectCoins();
+            startLevelExam(level, exam === 2 ? 2 : 1);
+        }
+
         function handleAnswer(selectedButton, selectedAnswer, correctAnswer) {
             if (!canAnswer) return;
 
@@ -1975,6 +2010,7 @@
                 selectedButton.disabled = true;
                 if (wrongCount === 0) { totalScore = Math.max(0, totalScore - 1); streak = Math.max(0, streak - 1); updateStreakEmoji(); }
                 wrongCount++;
+                examNeed(false);
                 document.getElementById("score").innerText = totalScore;
                 const cur = wordsData[currentIndex];
                 if (!missed.includes(cur)) missed.push(cur);
@@ -5075,6 +5111,7 @@
             const res = document.getElementById("step-result"), nextBtn = document.getElementById("next-step-btn");
             document.getElementById("change-words-btn").textContent = stepQuiz ? "🗺️ חזרה למסלול" : "החלפת מילים";
             res.style.display = nextBtn.style.display = "none";
+            document.getElementById("exam-retry-btn").style.display = "none";
             if (!stepQuiz) return;
             if (stepQuiz.exam) {   // 📝 the level's big quiz: EXAM_PASS right on the first try (a whole round) gives the 1000 coins
                 const { level } = stepQuiz, tier = stepQuiz.exam === 2 ? 2 : 1, need = examPass(level, tier), n = correctFirstTryCount, won = fullRound && n >= need;
@@ -5086,7 +5123,8 @@
                 } else if (won) res.style.display = "none";
                 else {
                     res.style.color = "#c05621";
-                    res.textContent = `צדקתם ב-${n} מתוך ${wordsData.length}. כדי לקבל את ${levelPrize(level)} המטבעות צריך לצדוק ב-${need} לפחות – אפשר לנסות שוב מהמסלול! 💪`;
+                    res.textContent = `צדקתם ב-${n} מתוך ${wordsData.length}. כדי לקבל את ${levelPrize(level)} המטבעות צריך לצדוק ב-${need} לפחות – אפשר לנסות שוב! 💪`;
+                    document.getElementById("exam-retry-btn").style.display = "";
                 }
                 return;
             }

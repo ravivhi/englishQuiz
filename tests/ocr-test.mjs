@@ -1052,12 +1052,38 @@ async function testLearn() {
   await openExam();
   const ex = await page.evaluate(() => ({ n: wordsData.length, uniq: new Set(wordsData.map(w => w.word.toLowerCase())).size, opts: wordsData.every(w => w.dynamics.length === 3 && !w.dynamics.includes(w.correct)) }));
   check(ex.n === 100 && ex.uniq === 100 && ex.opts, `tapping the open box starts a quiz of 100 different words of the level, each with 3 wrong answers (${ex.n}, ${ex.uniq} different)`);
+  // 🎯 under the header: how many right answers are still needed; once it can't be won any more, it says so and can start again
+  const need = () => page.evaluate(() => { const e = document.getElementById('exam-need'); return { shown: !e.hidden, text: document.getElementById('exam-need-text').textContent, again: !document.getElementById('exam-again-btn').hidden, cls: e.className }; });
+  let nd = await need();
+  check(nd.shown && nd.text.includes('עוד 70 תשובות נכונות') && nd.text.includes('1000') && !nd.again, `the prize quiz shows how many right answers are still needed ("${nd.text}")`);
+  const answer = (right, times = 1) => page.evaluate((right, times) => { for (let t = 0; t < times; t++) {
+    const c = wordsData[currentIndex].correct, bs = [...document.querySelectorAll('#answers-container .btn-answer')];
+    if (!right) bs.find(x => x.innerText !== c).click();
+    bs.find(x => x.innerText === c).click(); clearTimeout(nextQuestionTimer); nextQuestionTimer = null; currentIndex++; loadQuestion(); } }, right, times);
+  await answer(true);
+  check((await need()).text.includes('עוד 69 תשובות נכונות'), 'a right answer: one fewer needed');
+  await answer(false, 30);   // 31 questions done (1 right): 69 more right of the 69 left - still possible
+  nd = await need();
+  check(nd.text.includes('עוד 69') && !nd.again, `30 wrong: 69 still needed in the 69 questions left - still possible ("${nd.text}")`);
+  await page.evaluate(() => { const c = wordsData[currentIndex].correct; [...document.querySelectorAll('#answers-container .btn-answer')].find(x => x.innerText !== c).click(); });
+  nd = await need();
+  check(nd.again && nd.cls.includes('lost') && nd.text.includes('אי אפשר'), `one more wrong answer: it can't be won now - it says so and offers to start again ("${nd.text}")`);
+  await page.click('#exam-again-btn');
+  await page.waitForFunction(() => currentIndex === 0 && stepQuiz && stepQuiz.exam && wordsData.length === 100, { timeout: 5000 });
+  nd = await need();
+  check(nd.text.includes('עוד 70') && !nd.again && (await page.evaluate(() => correctFirstTryCount)) === 0, 'starting again: a new prize quiz from the first question');
   let base = await money();
   await playExam(69);
   await new Promise(r => setTimeout(r, 1500));
   after = await pts();
   check(!after[2].includes(5) && !(await page.$('#level-bonus')) && (await text('step-result')).includes('69') && (await text('step-result')).includes('70'), `69 right: no prize, and it says 70 are needed ("${await text('step-result')}")`);
-  check(!(await vis('restart-btn')) && !(await vis('practice-missed-btn')) && !(await vis('next-step-btn')) && (await text('change-words-btn')).includes('מסלול'), 'its result screen leads back to the path only');
+  check(!(await vis('restart-btn')) && !(await vis('practice-missed-btn')) && !(await vis('next-step-btn')) && (await text('change-words-btn')).includes('מסלול'), 'its result screen leads back to the path (no other quiz buttons)');
+  check(await vis('exam-retry-btn'), 'and offers to try the prize quiz again');
+  await page.click('#exam-retry-btn');
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('game-screen')).display !== 'none' && currentIndex === 0 && stepQuiz && stepQuiz.exam, { timeout: 5000 });
+  check((await need()).text.includes('עוד 70'), 'trying again starts a new prize quiz');
+  await playExam(69);
+  await new Promise(r => setTimeout(r, 1500));
   await page.click('#change-words-btn');
   await page.waitForFunction(() => document.querySelector('#cat-list .cat-prize.open'), { timeout: 10000 });
   check(true, 'the box stays open to try again');
