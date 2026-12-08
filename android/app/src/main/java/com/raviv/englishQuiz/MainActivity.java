@@ -328,10 +328,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean isTestDevice() {
             try {
-                return "true".equals(Settings.System.getString(getContentResolver(), "firebase.test.lab"));
-            } catch (Exception e) {
-                return false;
-            }
+                if ("true".equals(Settings.System.getString(getContentResolver(), "firebase.test.lab"))) return true;   // (a Firebase Test Lab phone)
+            } catch (Exception e) { /* next sign */ }
+            // a phone driven by a test program (Google's robots tap through the app with one): Android says so itself
+            if (android.app.ActivityManager.isUserAMonkey()) return true;
+            if (Build.VERSION.SDK_INT >= 29 && android.app.ActivityManager.isRunningInUserTestHarness()) return true;
+            return false;
         }
 
         // 🔥 the game's days in a row (last: the last day with a quiz, yyyy-MM-dd; ice: its 🧊), for the daily reminder.
