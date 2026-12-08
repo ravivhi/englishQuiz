@@ -1047,23 +1047,23 @@ async function testLearn() {
   // 🎯 under the header: how many right answers are still needed; once it can't be won any more, it says so and can start again
   const need = () => page.evaluate(() => { const e = document.getElementById('exam-need'); return { shown: !e.hidden, text: document.getElementById('exam-need-text').textContent, again: !document.getElementById('exam-again-btn').hidden, cls: e.className }; });
   let nd = await need();
-  check(nd.shown && nd.text.includes('עוד 70 תשובות נכונות') && nd.text.includes('1000') && !nd.again, `the prize quiz shows how many right answers are still needed ("${nd.text}")`);
+  check(nd.shown && nd.text.includes('0/70 תשובות נכונות') && nd.text.includes('1000') && !nd.again, `the prize quiz shows the right answers out of the 70 needed ("${nd.text}")`);
   const answer = (right, times = 1) => page.evaluate((right, times) => { for (let t = 0; t < times; t++) {
     const c = wordsData[currentIndex].correct, bs = [...document.querySelectorAll('#answers-container .btn-answer')];
     if (!right) bs.find(x => x.innerText !== c).click();
     bs.find(x => x.innerText === c).click(); clearTimeout(nextQuestionTimer); nextQuestionTimer = null; currentIndex++; loadQuestion(); } }, right, times);
   await answer(true);
-  check((await need()).text.includes('עוד 69 תשובות נכונות'), 'a right answer: one fewer needed');
+  check((await need()).text.includes('1/70'), 'a right answer: 1/70');
   await answer(false, 30);   // 31 questions done (1 right): 69 more right of the 69 left - still possible
   nd = await need();
-  check(nd.text.includes('עוד 69') && !nd.again, `30 wrong: 69 still needed in the 69 questions left - still possible ("${nd.text}")`);
+  check(nd.text.includes('1/70') && !nd.again, `30 wrong: still 1/70, and 69 more right in the 69 questions left is still possible ("${nd.text}")`);
   await page.evaluate(() => { const c = wordsData[currentIndex].correct; [...document.querySelectorAll('#answers-container .btn-answer')].find(x => x.innerText !== c).click(); });
   nd = await need();
   check(nd.again && nd.cls.includes('lost') && nd.text.includes('אי אפשר'), `one more wrong answer: it can't be won now - it says so and offers to start again ("${nd.text}")`);
   await page.click('#exam-again-btn');
   await page.waitForFunction(() => currentIndex === 0 && stepQuiz && stepQuiz.exam && wordsData.length === 100, { timeout: 5000 });
   nd = await need();
-  check(nd.text.includes('עוד 70') && !nd.again && (await page.evaluate(() => correctFirstTryCount)) === 0, 'starting again: a new prize quiz from the first question');
+  check(nd.text.includes('0/70') && !nd.again && (await page.evaluate(() => correctFirstTryCount)) === 0, 'starting again: a new prize quiz from the first question');
   let base = await money();
   await playExam(69);
   await new Promise(r => setTimeout(r, 1500));
@@ -1073,7 +1073,7 @@ async function testLearn() {
   check(await vis('exam-retry-btn'), 'and offers to try the prize quiz again');
   await page.click('#exam-retry-btn');
   await page.waitForFunction(() => getComputedStyle(document.getElementById('game-screen')).display !== 'none' && currentIndex === 0 && stepQuiz && stepQuiz.exam, { timeout: 5000 });
-  check((await need()).text.includes('עוד 70'), 'trying again starts a new prize quiz');
+  check((await need()).text.includes('0/70'), 'trying again starts a new prize quiz');
   await playExam(69);
   await new Promise(r => setTimeout(r, 1500));
   await page.click('#change-words-btn');

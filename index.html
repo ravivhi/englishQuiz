@@ -1974,9 +1974,10 @@
             el.classList.toggle("done", left <= 0);
             el.classList.toggle("lost", left > 0 && left > canStill);
             again.hidden = !(left > 0 && left > canStill);
-            text.textContent = left <= 0 ? `✅ יש לכם ${need} תשובות נכונות! סיימו את הבוחן וקבלו ${levelPrize(level)} מטבעות`
-                : left > canStill ? "😕 הפעם כבר אי אפשר להגיע ל־" + need + " תשובות נכונות"
-                : `🎯 עוד ${left} ${left === 1 ? "תשובה נכונה" : "תשובות נכונות"} כדי לזכות ב־${levelPrize(level)} מטבעות`;
+            const got = `${correctFirstTryCount}/${need}`;   // the right answers so far, out of the ones needed
+            text.textContent = left <= 0 ? `✅ ${got} תשובות נכונות! סיימו את הבוחן וקבלו ${levelPrize(level)} מטבעות`
+                : left > canStill ? `😕 ${got} – הפעם כבר אי אפשר להגיע ל־${need} תשובות נכונות`
+                : `🎯 ${got} תשובות נכונות – כדי לזכות ב־${levelPrize(level)} מטבעות`;
         }
         // 🔄 the prize quiz again, with new words of the level
         function examAgain() {
