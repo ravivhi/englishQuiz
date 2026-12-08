@@ -1,591 +1,561 @@
-# רגשות
-feeling|הרגשה
-emotion|רגש
-fear|פחד|😨
-hope|תקווה
-joy|שמחה|😄
-anger|כעס|😠
-pride|גאווה
-shame|בושה
-worry|דאגה
-sadness|עצב|😢
-happiness|אושר
-excitement|התלהבות
-jealousy|קנאה
-comfort|נחמה
-confidence|ביטחון עצמי
-# מצבי רוח
-thrilled|נלהב
-puzzled|מבולבל
-delighted|שמח מאוד
-unhappy|לא מאושר|☹️
-fearless|חסר פחד
-restless|חסר מנוחה
-heartbroken|שבור לב|💔
-speechless|בלי מילים
-shocked|בהלם|😲
-insulted|נעלב
-# אופי וערכים
-trust|אמון
-courage|אומץ
-patience|סבלנות
-kindness|טוב לב
-honesty|יושר
-loyalty|נאמנות
-generosity|נדיבות
-fairness|הגינות
-politeness|נימוס
-laziness|עצלות
-cooperation|שיתוף פעולה
-talented|מוכשר
-hardworking|חרוץ
-energetic|נמרץ
-outgoing|חברותי
-unkind|לא נחמד
-bossy|שתלטן
-liar|שקרן|🤥
-show-off|רברבן
-role model|מודל לחיקוי
-rude|גס רוח
-curious|סקרן
-friendship|חברות
-bully|בריון
-# חיים ורעיונות
-luck|מזל|🍀
-success|הצלחה
-failure|כישלון
-effort|מאמץ
-chance|הזדמנות
-choice|בחירה
-decision|החלטה
-opinion|דעה
-experience|חוויה
-memory|זיכרון
-habit|הרגל
-danger|סכנה
-nightmare|סיוט
-past|עבר
-future|עתיד
-promise|הבטחה
-# בית הספר
-civics|אזרחות
-computer science|מדעי המחשב
-physical education|חינוך גופני
-report card|תעודה
-field trip|סיור לימודי
-encyclopedia|אנציקלופדיה
-atlas|אטלס
-workbook|חוברת עבודה
-worksheet|דף עבודה
-staff room|חדר מורים
-counselor|יועץ
-high school|תיכון
-middle school|חטיבת ביניים
-protractor|מד זווית
-locker|לוקר
-projector|מקרן|📽️
-binder|קלסר
-paper clip|אטב משרדי|📎
-bulletin board|לוח מודעות
-detention|ריתוק
-contest|תחרות
-textbook|ספר לימוד
-university|אוניברסיטה
-# קריאה וכתיבה
-explanation|הסבר
-punctuation|פיסוק
-illustration|איור
-syllable|הברה
-noun|שם עצם
-verb|פועל
-adjective|שם תואר
-plural|רבים
-singular|יחיד
-question mark|סימן שאלה|❓
-comma|פסיק
-capital letter|אות גדולה
-handwriting|כתב יד
-draft|טיוטה
-ending|סוף
-autograph|חתימה
-brochure|עלון
-spell|לאיית
-# מתמטיקה
-area|שטח
-million|מיליון
-billion|מיליארד
-multiplication|כפל
-division|חילוק
-subtraction|חיסור
-remainder|שארית
-quantity|כמות
-cube|קובייה
-cylinder|גליל
-cone|חרוט
-polygon|מצולע
-perimeter|היקף
-diagonal|אלכסון
-straight line|קו ישר
-infinite|אינסופי|♾️
-millimeter|מילימטר
-ton|טון
-sum|סכום
-angle|זווית
-digit|ספרה
-dozen|תריסר
-fraction|שבר
-height|גובה
-# מדע
-telescope|טלסקופ|🔭
-microscope|מיקרוסקופ|🔬
-experiment|ניסוי
-research|מחקר
-gas|גז
-crystal|גביש
-helium|הליום
-boiling point|נקודת רתיחה
-echo|הד
-vibration|רטט
-electric|חשמלי
-generator|גנרטור
-test tube|מבחנה|🧪
-funnel|משפך
-magnifying glass|זכוכית מגדלת|🔍
-magnet|מגנט|🧲
-# גילוי וידיעה
-discover|לגלות
-invent|להמציא
-invention|המצאה
-inventor|ממציא
-fact|עובדה
-truth|אמת
-lie|שקר
-proof|הוכחה
-information|מידע
-# הגוף
-lung|ריאה|🫁
-throat|גרון
-waist|מותניים
-wrist|פרק כף היד
-kidney|כליה
-skull|גולגולת|💀
-jaw|לסת
-eyelid|עפעף
-palm|כף יד
-knuckle|פרק אצבע
-thigh|ירך
-navel|טבור
-blood vessel|כלי דם
-heartbeat|פעימת לב
-saliva|רוק
-digestion|עיכול
-spine|עמוד שדרה
-rib|צלע
-nostril|נחיר
-skeleton|שלד
-# בריאות
-injection|זריקה|💉
-wound|פצע
-illness|מחלה
-health|בריאות
-diet|דיאטה
-operation|ניתוח
-check-up|בדיקה רפואית
-stethoscope|סטטוסקופ|🩺
-syrup|סירופ
-ointment|משחה
-cast|גבס
-stitches|תפרים
-braces|גשר שיניים
-chickenpox|אבעבועות רוח
-asthma|אסתמה
-sore throat|כאב גרון
-runny nose|נזלת
-nosebleed|דימום מהאף
-blister|שלפוחית
-pimple|פצעון
-cavity|חור בשן
-injured|פצוע
-poisonous|רעיל
-harmful|מזיק
-swallow|לבלוע
-itch|לגרד
-vomit|להקיא|🤮
-wheelchair|כיסא גלגלים|🦽
-thermometer|מדחום|🌡️
-blind|עיוור
-deaf|חירש|🧏
-breathe|לנשום
-sweat|להזיע
-X-ray|צילום רנטגן
-# החלל
-space station|תחנת חלל
-spacesuit|חליפת חלל
-Milky Way|שביל החלב|🌌
-black hole|חור שחור
-Mercury|כוכב חמה
-Venus|נוגה
-Mars|מאדים
-Jupiter|צדק
-Saturn|שבתאי|🪐
-Uranus|אורנוס
-Neptune|נפטון
-spaceship|חללית|🚀
-solar system|מערכת השמש
-comet|שביט|☄️
-# צמחים ובעלי חיים
-stem|גבעול
-bud|ניצן
-sprout|נבט|🌱
-pollen|אבקה
-moss|טחב
-fern|שרך
-vine|גפן
-vineyard|כרם
-herd|עדר
-flock|להקה
-swarm|נחיל
-hive|כוורת
-den|מאורה
-burrow|מחילה
-rodent|מכרסם
-tadpole|ראשן
-carnivore|אוכל בשר
-herbivore|אוכל עשב
-food chain|שרשרת מזון
-camouflage|הסוואה
-venom|ארס
-gill|זימים
-fin|סנפיר
-breed|גזע
-hatch|לבקוע
-hibernate|לישון שנת חורף
-mammal|יונק
-reptile|זוחל
-# כדור הארץ וגאוגרפיה
-equator|קו המשווה
-globe|גלובוס|🌍
-North Pole|הקוטב הצפוני
-South Pole|הקוטב הדרומי
-border|גבול
-capital|בירה
-mountain range|רכס הרים
-canyon|קניון
-crater|מכתש
-oasis|נווה מדבר
-dune|דיונה
-bay|מפרץ
-reef|שונית
-lagoon|לגונה
-pebble|חלוק נחל
-gem|אבן חן|💎
-continent|יבשת
-cliff|צוק
-lava|לבה
-iceberg|קרחון
-# מזג אוויר
-humidity|לחות
-drizzle|טפטוף
-thunderstorm|סופת רעמים|⛈️
-blizzard|סופת שלגים
-sandstorm|סופת חול
-damp|לח
-frozen|קפוא
-temperature|טמפרטורה|🌡️
-# סביבה ואנרגיה
-waste|פסולת
-recycle|למחזר|♻️
-pollution|זיהום
-environment|סביבה
-nature|טבע
-eco-friendly|ידידותי לסביבה
-nature reserve|שמורת טבע
-national park|פארק לאומי
-energy|אנרגיה
-electricity|חשמל|⚡
-power|כוח
-fuel|דלק|⛽
-coal|פחם
-solar panel|לוח סולארי
-dam|סכר
-# חומרים וכלים
-machine|מכונה
-screw|בורג
-chain|שרשרת|⛓️
-iron|ברזל
-steel|פלדה
-copper|נחושת
-aluminum|אלומיניום
-leather|עור
-concrete|בטון
-marble|שיש
-clay|חימר
-plank|קרש
-wire|חוט חשמל
-pipe|צינור
-pump|משאבה
-crane|מנוף|🏗️
-pulley|גלגלת
-tape measure|סרט מדידה
-wrench|מפתח ברגים|🔧
-pliers|צבת
-toolbox|ארגז כלים|🧰
-sandpaper|נייר זכוכית
-# מחשבים ומדיה
-scanner|סורק
-webcam|מצלמת רשת
-touchscreen|מסך מגע
-smartwatch|שעון חכם
-socket|שקע
-joystick|ג'ויסטיק|🕹️
-game console|קונסולת משחקים|🎮
-file|קובץ
-program|תוכנה
-coding|תכנות
-link|קישור|🔗
-icon|אייקון
-cursor|סמן במחשב
-avatar|אווטאר
-offline|לא מקוון
-article|כתבה
-advertisement|פרסומת
-upload|להעלות
-connect|לחבר
-paste|להדביק
-chat|לשוחח
-laptop|מחשב נייד|💻
-cable|כבל
-plug|תקע|🔌
-app|אפליקציה
-smartphone|טלפון חכם|📱
-selfie|סלפי|🤳
-charger|מטען
-copy|להעתיק
-scroll|לגלול
-screenshot|צילום מסך
-# קהילה ועיר
-community|קהילה
-city hall|עירייה
-downtown|מרכז העיר
-bus station|תחנה מרכזית
-parking lot|חניון|🅿️
-crosswalk|מעבר חצייה
-street light|פנס רחוב
-recycling bin|פח מיחזור
-alley|סמטה
-avenue|שדרה
-church|כנסייה|⛪
-mosque|מסגד|🕌
-planetarium|פלנטריום
-entrance|כניסה
-# תרבות ואמנות
-custom|מנהג
-tradition|מסורת
-culture|תרבות
-theater|תיאטרון|🎭
-musical|מחזמר
-ballet|בלט|🩰
-painting|ציור|🖼️
-cello|צ'לו
-harmonica|מפוחית
-drummer|מתופף
-violinist|כנר
-pianist|פסנתרן
-wedding|חתונה|💒
-parade|מצעד
-concert|קונצרט
-festival|פסטיבל
-fan|מעריץ
-# ספורט ותחביבים
-collection|אוסף
-archery|קשתות|🏹
-handball|כדוריד|🤾
-weightlifting|הרמת משקולות|🏋️
-wrestling|היאבקות|🤼
-sit-up|כפיפת בטן
-push-up|שכיבת סמיכה
-warm-up|חימום
-lap|הקפה
-finish line|קו סיום|🏁
-foul|עבירה
-scoreboard|לוח תוצאות
-bronze|ארד|🥉
-trophy|גביע|🏆
-champion|אלוף
-stadium|אצטדיון|🏟️
-teammate|חבר לקבוצה
+# משפחה ואנשים
+husband|בעל
+wife|אישה
+stranger|זר
+teenager|נער
+nephew|אחיין
+niece|אחיינית
+grandson|נכד
+granddaughter|נכדה
+member|חבר בקבוצה
 # מקצועות
-designer|מעצב
-translator|מתרגם
-receptionist|פקיד קבלה
-businessman|איש עסקים
-banker|בנקאי
-janitor|שרת
-cleaner|מנקה
-courier|שליח
-paramedic|חובש
-miner|כורה
-tour guide|מורה דרך
-flight attendant|דייל
-journalist|עיתונאי
-electrician|חשמלאי
-plumber|שרברב
-pharmacist|רוקח
-programmer|מתכנת|🧑‍💻
-boss|בוס
-# ממשל וחוק
-government|ממשלה
-law|חוק
-election|בחירות
-citizen|אזרח
-nation|אומה
-freedom|חופש
-ID card|תעודת זהות
-court|בית משפט
-crime|פשע
-prison|כלא
-punishment|עונש
-army|צבא
-weapon|נשק
-war|מלחמה
-president|נשיא
-leader|מנהיג
-steal|לגנוב
-escape|לברוח
-fight|להילחם
-enemy|אויב
-peace|שלום|🕊️
-protect|להגן
-attack|לתקוף
-# היסטוריה
-Stone Age|תקופת האבן
-Middle Ages|ימי הביניים
-archaeologist|ארכיאולוג
-astronomer|אסטרונום
-gladiator|גלדיאטור
-chariot|מרכבה
-sundial|שעון שמש
-armor|שריון
-spear|חנית
-cannon|תותח
-sword|חרב
-pyramid|פירמידה
-# טיולים וקניות
-speed|מהירות
-detour|דרך עוקפת
-gas station|תחנת דלק|⛽
-driver's license|רישיון נהיגה
-tram|רכבת קלה|🚊
-cable car|רכבל|🚡
-boarding pass|כרטיס עלייה
-lighthouse|מגדלור
-anchor|עוגן|⚓
-shekel|שקל
-buyer|קונה
-checkout|קופה
-shopping cart|עגלת קניות|🛒
-flight|טיסה|✈️
-cash|מזומן|💵
-credit card|כרטיס אשראי|💳
-customer|לקוח
-# פעלים: למידה ודיבור
-solve|לפתור
-summarize|לסכם
-sort|למיין
-mark|לסמן
-report|לדווח
-hum|לזמזם
-mumble|למלמל
-brag|להתרברב
-pray|להתפלל|🙏
-erase|למחוק
-agree|להסכים
-describe|לתאר
-# פעלים: פעולות
-lead|להוביל
-hunt|לצוד
-sneak|להתגנב
-slip|להחליק
-stumble|למעוד
-kneel|לכרוע
-shiver|לרעוד
-hiccup|לשהק
-pinch|לצבוט
-rub|לשפשף
-tear|לקרוע
-crush|למעוך
-smash|לנפץ
-flip|להפוך
-toss|לזרוק
-load|להעמיס
-roast|לצלות
-stir|לבחוש
-rinse|לשטוף
-sharpen|לחדד
-sail|לשוט|⛵
-fold|לקפל
-scream|לצרוח|😱
-knock|לדפוק
-wipe|לנגב
-wink|לקרוץ|😉
-splash|להתיז
-sniff|לרחרח
-roar|לשאוג
-borrow|לשאול
-lift|להרים
-wrap|לעטוף
-hang|לתלות
-blink|למצמץ
-chase|לרדוף
-spill|לשפוך
-boil|להרתיח
+judge|שופט|🧑‍⚖️
+lawyer|עורך דין
+engineer|מהנדס
+musician|נגן
+cashier|קופאי
+carpenter|נגר
+gardener|גנן
+fisherman|דייג|🎣
+hunter|צייד
+captain|קפטן
+sailor|מלח
+photographer|צלם
+athlete|ספורטאי
+shopkeeper|חנווני
+mechanic|מכונאי|🧑‍🔧
+librarian|ספרן
+butcher|קצב
+tailor|חייט
+barber|ספר|💈
+hairdresser|מעצב שיער
+secretary|מזכיר
+painter|צייר|🧑‍🎨
+chef|שף|🧑‍🍳
+lifeguard|מציל
+babysitter|בייביסיטר
+# בית ומטבח
+drawer|מגירה
+washing machine|מכונת כביסה
+freezer|מקפיא
+dishwasher|מדיח כלים
+microwave|מיקרוגל
+stove|כיריים
+kettle|קומקום
+pan|מחבת|🍳
+dish|כלי אוכל|🍽️
+napkin|מפית
+lid|מכסה
+sponge|ספוג|🧽
+trash|זבל|🗑️
+cupboard|ארון מטבח
+closet|ארון
+hanger|קולב
+armchair|כורסה
+sheet|סדין
+bunk bed|מיטת קומותיים
+bathtub|אמבטיה|🛁
+vase|אגרטל
+air conditioner|מזגן
+heater|תנור חימום
+light bulb|נורה|💡
+switch|מתג
+doorbell|פעמון דלת
+hallway|מסדרון
+basement|מרתף
+attic|עליית גג
+ceiling|תקרה
+chimney|ארובה
+needle|מחט|🪡
+zipper|רוכסן
+saw|מסור|🪚
+drill|מקדחה
+screwdriver|מברג|🪛
+alarm clock|שעון מעורר|⏰
+# אוכל ובישול
+cereal|דגני בוקר|🥣
+flour|קמח
+dough|בצק
+crumb|פירור
+raisin|צימוק
+apricot|משמש
+blueberry|אוכמנית|🫐
+almond|שקד
+spinach|תרד
+celery|סלרי
+beetroot|סלק
+cauliflower|כרובית
+zucchini|קישוא
+radish|צנונית
+parsley|פטרוזיליה
+mint|נענע
+lentil|עדשה
+tahini|טחינה
+meatball|קציצה
+salmon|סלמון
+pretzel|בייגלה|🥨
+sauce|רוטב
+mustard|חרדל
+mayonnaise|מיונז
+vinegar|חומץ
+spice|תבלין
+cinnamon|קינמון
+vanilla|וניל
+peel|קליפה
+pomegranate|רימון
+grapefruit|אשכולית
+tangerine|קלמנטינה|🍊
+eggplant|חציל|🍆
+cabbage|כרוב
+garlic|שום|🧄
+lettuce|חסה|🥬
+# גוף ובריאות
+hip|ירך
+heel|עקב
+eyelash|ריס
+muscle|שריר|💪
+brain|מוח|🧠
+ankle|קרסול
+forehead|מצח
+headache|כאב ראש
+stomachache|כאב בטן
+toothache|כאב שיניים
+earache|כאב אוזניים
+cough|שיעול
+flu|שפעת
+scar|צלקת
+bandage|פלסטר|🩹
+hiccups|שיהוק
+sunburn|כוויית שמש
+freckles|נמשים
+ambulance|אמבולנס|🚑
+pill|גלולה|💊
+pain|כאב
+# רגשות ואופי
+afraid|מפחד|😨
+glad|שמח|😊
+pleased|מרוצה
+upset|נסער
+nervous|עצבני
+lonely|בודד
+thankful|אסיר תודה
+popular|פופולרי
+serious|רציני
+friendly|חברותי
+naughty|שובב
+stupid|טיפש
+# בית ספר ולמידה
+principal|מנהל בית ספר
+timetable|מערכת שעות
+quiz|חידון
+question|שאלה|❓
+grade|ציון
+chapter|פרק
+sentence|משפט
+title|כותרת
+spelling|איות
+dictionary|מילון
+Bible|תנ"ך
+project|פרויקט
+exercise|תרגיל
+example|דוגמה
+result|תוצאה
+marker|טוש
+highlighter|מרקר
+blackboard|לוח
+sharpener|מחדד
+stapler|שדכן
+calculator|מחשבון
+schoolbag|ילקוט|🎒
+gym|אולם ספורט
+absent|נעדר
+idea|רעיון|💡
+plan|תוכנית
+problem|בעיה
+solution|פתרון
+reason|סיבה
+glue stick|דבק סטיק
+pupil|תלמיד|🧑‍🎓
+classmate|חבר לכיתה
+diary|יומן
+poem|שיר
+bookmark|סימנייה|🔖
+whiteboard|לוח מחיק
+crossword|תשבץ
+# ספורט ומשחקים
+player|שחקן
+coach|מאמן
+goalkeeper|שוער כדורגל
+medal|מדליה|🏅
+score|ניקוד
+level|רמה
+rule|כלל
+gymnastics|התעמלות|🤸
+cycling|רכיבה על אופניים|🚴
+hockey|הוקי|🏒
+judo|ג'ודו|🥋
+ping-pong|טניס שולחן|🏓
+bowling|באולינג|🎳
+yoga|יוגה|🧘
+boxing|אגרוף|🥊
+jogging|ריצה קלה|🏃
+surfing|גלישה|🏄
+sailing|שיט|⛵
+diving|צלילה|🤿
+fishing|דיג|🎣
+camping|קמפינג|🏕️
+skateboard|סקייטבורד|🛹
+racket|מחבט
+net|רשת
+whistle|משרוקית
+helmet|קסדה
+dice|קוביית משחק|🎲
+marbles|גולות
+# מוזיקה וחגיגות
+band|להקה
+flute|חליל
+trumpet|חצוצרה|🎺
+accordion|אקורדיון|🪗
+saxophone|סקסופון|🎷
+microphone|מיקרופון|🎤
+tune|מנגינה
+drawing|ציור
+paintbrush|מכחול|🖌️
+invitation|הזמנה
+celebration|חגיגה|🎉
+decoration|קישוט
+fireworks|זיקוקים|🎆
+Hanukkah|חנוכה|🕎
+Passover|פסח
+Purim|פורים
+# סיפורים והרפתקאות
+adventure|הרפתקה
+riddle|חידה
+knight|אביר
+shield|מגן|🛡️
+palace|ארמון|🏰
+tower|מגדל
+elf|שדון|🧝
+dwarf|גמד
+wand|שרביט|🪄
+potion|שיקוי
+alien|חייזר|👽
+villain|נבל
+detective|בלש|🕵️
+thief|גנב
+joke|בדיחה
+comic|קומיקס
+# עיר ותחבורה
+community center|מתנ"ס
+mall|קניון
+pharmacy|בית מרקחת
+factory|מפעל|🏭
+center|מרכז
+address|כתובת
+kiosk|קיוסק
+fountain|מזרקה|⛲
+bench|ספסל
+skyscraper|גורד שחקים
+sidewalk|מדרכה
+path|שביל
+tunnel|מנהרה
+crowd|קהל
+traffic|תנועה|🚦
+crossing|מעבר חציה
+roundabout|כיכר
+sign|שלט
+parking|חניה|🅿️
+van|טנדר
+garbage truck|משאית זבל
+subway|רכבת תחתית|🚇
+harbor|נמל
+engine|מנוע
+wheel|גלגל
+tire|צמיג
+seat|מושב|💺
+amusement park|לונה פארק|🎡
+aquarium|אקווריום
+fire station|תחנת כיבוי
+# טיולים וחופשות
+tourist|תייר
+guide|מדריך
+passport|דרכון
+passenger|נוסע
+luggage|כבודה|🧳
+journey|מסע
+hike|טיול רגלי
+camp|מחנה|⛺
+sleeping bag|שק שינה
+flashlight|פנס|🔦
+compass|מצפן|🧭
+picnic|פיקניק
+sunscreen|קרם הגנה
+postcard|גלויה
+view|נוף
+astronaut|אסטרונאוט|🧑‍🚀
+north|צפון
+south|דרום
+east|מזרח
+west|מערב
+# מזג אוויר וטבע
+season|עונה
+sunrise|זריחה|🌅
+sunset|שקיעה|🌇
+heat|חום
+warm|חמים
+sunny|שמשי|☀️
+cloudy|מעונן|☁️
+rainy|גשום|🌧️
+windy|עם רוח|🌬️
+stormy|סוער|⛈️
+snowy|מושלג|🌨️
+freezing|קפוא|🥶
+humid|לח
+breeze|בריזה
+thunder|רעם
+lightning|ברק|⚡
+fog|ערפל|🌫️
+hail|ברד
+frost|כפור
+dew|טל
+shade|צל
+waterfall|מפל
+volcano|הר געש|🌋
+valley|עמק
+shore|חוף|🏖️
+pond|בריכת מים
+stream|פלג
+root|שורש
+petal|עלה כותרת
+thorn|קוץ
+blossom|פריחה|🌸
+cactus|קקטוס|🌵
+anemone|כלנית
+weed|עשב שוטה
+pine|אורן|🌲
+oak|אלון
+foggy|ערפילי
+muddy|בוצי
+dusty|מאובק
+# בעלי חיים
+feather|נוצה|🪶
+beak|מקור
+claw|טופר
+paw|כפה|🐾
+hoof|פרסה
+mane|רעמה
+mosquito|יתוש|🦟
+grasshopper|חגב
+beetle|חיפושית|🪲
+cockroach|ג'וק|🪳
+scorpion|עקרב|🦂
+lizard|לטאה|🦎
+hedgehog|קיפוד|🦔
+porcupine|דורבן
+mole|חפרפרת
+rat|חולדה|🐀
+turkey|תרנגול הודו|🦃
+swan|ברבור|🦢
+stork|חסידה
+seagull|שחף
+woodpecker|נקר
+cheetah|ברדלס
+gazelle|צבי
+hyena|צבוע
+gorilla|גורילה|🦍
+raccoon|רקון|🦝
+llama|לאמה|🦙
+octopus|תמנון|🐙
+jellyfish|מדוזה
+seahorse|סוסון ים
+lobster|לובסטר|🦞
+# בגדים ואביזרים
+vest|וסט
+hoodie|קפוצ'ון
+tracksuit|טרנינג
+leggings|טייץ
+tights|גרביונים
+flip-flops|כפכפים|🩴
+collar|צווארון
+sleeve|שרוול
+hood|ברדס
+handbag|תיק יד|👜
+purse|ארנק|👛
+wristwatch|שעון יד|⌚
+jewelry|תכשיטים
+bracelet|צמיד
+earrings|עגילים
+# טכנולוגיה ומדיה
+tablet|טאבלט
+headphones|אוזניות|🎧
+speaker|רמקול|🔊
+battery|סוללה|🔋
+keyboard|מקלדת|⌨️
+website|אתר
+password|סיסמה
+folder|תיקייה|📁
+video game|משחק מחשב|🎮
+emoji|אימוג'י|😀
+envelope|מעטפה|✉️
+printer|מדפסת|🖨️
+click|ללחוץ
+type|להקליד
+print|להדפיס
+delete|למחוק
+search|לחפש
+download|להוריד
+turn on|להדליק
+turn off|לכבות
+# קניות וחפצים
+shopping|קניות|🛍️
+cheap|זול
+expensive|יקר
+sale|מבצע
+bill|חשבון
+list|רשימה
+cart|עגלה|🛒
+spend|להוציא כסף
+metal|מתכת
+plastic|פלסטיק
+jar|צנצנת
+pocket money|דמי כיס
+piggy bank|קופת חיסכון
+rubber|גומי
+cotton|כותנה
+wool|צמר|🧶
+cardboard|קרטון
+# צורות ומידות
+shape|צורה
+dot|נקודה
+size|גודל
+length|אורך
+width|רוחב
+centimeter|סנטימטר
+meter|מטר
+kilometer|קילומטר
+gram|גרם
+kilogram|קילוגרם
+liter|ליטר
+pair|זוג
+edge|קצה
+rectangle|מלבן
+oval|אליפסה
+diamond|מעוין|🔷
+plus|פלוס|➕
+minus|מינוס|➖
+# פעלים: פעולות יומיומיות
+get up|לקום
+die|למות
+invite|להזמין
+shake|לנער
+receive|לקבל
+arrive|להגיע
+enter|להיכנס
+return|לחזור
+rest|לנוח
+hurry|למהר
+follow|לעקוב
+cross|לחצות
+mix|לערבב
+fry|לטגן
+bake|לאפות
+feed|להאכיל
+unpack|לפרוק
+add|להוסיף
+drop|להפיל
+bounce|להקפיץ
+dig|לחפור
+shut|לסגור
+sew|לתפור
+knit|לסרוג
+check|לבדוק
+melt|להימס
+burn|לשרוף
+shine|לזרוח
+float|לצוף
+sink|לטבוע
+lick|ללקק
+chew|ללעוס
+enjoy|ליהנות
+fill|למלא
+snore|לנחור
+# פעלים: דיבור וחשיבה
+believe|להאמין
+understand|להבין
+decide|להחליט
+change|לשנות
+wish|לאחל
+belong|להשתייך
+thank|להודות
+nod|להנהן
+whisper|ללחוש
+behave|להתנהג
+guess|לנחש
+repeat|לחזור על
+giggle|לצחקק
 # מילות תיאור
-possible|אפשרי
-impossible|בלתי אפשרי
-clear|ברור
-main|ראשי
-advanced|מתקדם
-original|מקורי
-recent|מהזמן האחרון
-unpleasant|לא נעים
-alive|חי
-awake|ער
-tame|מאולף
-harmless|לא מזיק
-muscular|שרירי
-wrinkled|מקומט
-cracked|סדוק
-bent|כפוף
-crooked|עקום
-brand-new|חדש לגמרי
-second-hand|יד שנייה
-homemade|תוצרת בית
-handmade|עבודת יד
-weekly|שבועי
-monthly|חודשי
-yearly|שנתי
-terrible|נורא
-fantastic|נהדר
-strange|מוזר
-magical|קסום
-haunted|רדוף רוחות
-normal|רגיל
-useful|שימושי
-# מילים קטנות ושימושיות
-especially|במיוחד
-forever|לנצח
-against|נגד
-among|בין
-backwards|אחורה
-somehow|איכשהו
-exactly|בדיוק
-completely|לגמרי
-extremely|מאוד מאוד
-luckily|למזלי
-so far|עד עכשיו
-at least|לפחות
-at last|סוף סוף
-in fact|למעשה
-on purpose|בכוונה
-by accident|בטעות
-on time|בזמן
+fresh|טרי
+raw|נא
+spicy|חריף|🌶️
+juicy|עסיסי
+crispy|פריך
+delicious|טעים|😋
+fluffy|פרוותי
+smooth|חלק
+shiny|מבריק
+colorful|צבעוני
+thick|עבה
+narrow|צר
+whole|שלם
+bitter|מר
+noisy|רועש
+messy|מבולגן
+tidy|מסודר
+simple|פשוט
+perfect|מושלם
+wonderful|נפלא
+famous|מפורסם
+dangerous|מסוכן
+polite|מנומס
+curly|מתולתל
+bald|קירח
+wild|פראי
+striped|מפוספס
+spotted|מנוקד
+hairy|שעיר
+# מילים קטנות
+there|שם
+since|מאז
+too|יותר מדי
+quite|די
+almost|כמעט
+even|אפילו
+already|כבר
+still|עדיין
+really|באמת
+ever|אי פעם
+perhaps|אולי
+later|אחר כך
+ago|לפני
+toward|לעבר
+during|במהלך
+until|עד
+through|דרך
+suddenly|פתאום
+finally|לבסוף
+usually|בדרך כלל
+quickly|מהר
+slowly|לאט
+both|שניהם
+each|כל אחד
+every|כל
+everyone|כולם
+everything|הכול
+someone|מישהו
+something|משהו
+nothing|כלום
+nobody|אף אחד
+somewhere|איפשהו
+everywhere|בכל מקום
+once|פעם אחת
+twice|פעמיים

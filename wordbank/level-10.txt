@@ -1,0 +1,502 @@
+# ממשל ופוליטיקה
+regulation|תקנה
+sovereign|ריבוני
+protest|מחאה|🪧
+suppress|לדכא
+privilege|זכות
+liberal|ליברלי
+autonomy|אוטונומיה
+diplomacy|דיפלומטיה
+partisan|מפלגתי
+boycott|חרם
+ratify|לאשרר
+enact|לחוקק
+amend|לתקן חוק
+authorize|להסמיך
+polarize|לקטב
+rebellion|מרד
+conspiracy|קנוניה
+surveillance|מעקב
+segregation|הפרדה
+unanimous|פה אחד
+convene|להתכנס
+uphold|לשמור על
+mandate|מנדט
+totalitarian|טוטליטרי
+colonialism|קולוניאליזם
+austerity|צנע
+tenure|כהונה
+legitimacy|לגיטימיות
+# חוק ומשפט
+prohibit|לאסור|🚫
+suspend|להשעות
+restrict|להגביל
+procedure|הליך
+attorney|עורך דין
+offense|עבירה
+confiscate|להחרים
+allegation|האשמה
+testify|להעיד
+detain|לעצור לחקירה
+lenient|מקל
+impartial|לא משוחד
+negligent|רשלן
+liability|אחריות משפטית
+exempt|פטור
+mandatory|מחייב
+compulsory|חובה
+precedent|תקדים
+entitle|לזכות ב
+juvenile|קטין
+revoke|לשלול
+prosecute|להעמיד לדין
+jurisdiction|סמכות שיפוט
+exonerate|לנקות מאשמה
+infringe|להפר
+implicate|לסבך
+stipulate|לקבוע כתנאי
+# כלכלה ועסקים
+profit|רווח
+revenue|הכנסות ממכירות
+stake|הימור
+sector|מגזר
+investment|השקעה
+expenditure|הוצאה
+bankruptcy|פשיטת רגל
+incentive|תמריץ
+shortage|מחסור
+infrastructure|תשתית
+prosper|לשגשג
+lavish|ראוותני
+extravagant|בזבזני
+accessible|נגיש
+exorbitant|מופקע
+philanthropy|פילנתרופיה
+nepotism|נפוטיזם
+benchmark|אמת מידה
+# חברה ואנשים
+diversity|גיוון
+elite|עילית
+integration|שילוב
+isolation|בידוד
+nationality|לאום
+adolescent|מתבגר
+adolescence|גיל ההתבגרות
+bystander|עובר אורח
+indigenous|ילידי
+assimilate|להיטמע
+bilingual|דו לשוני
+plight|מצוקה
+grievance|תלונה
+conform|לציית לנורמות
+novice|טירון
+predecessor|קודם בתפקיד
+commitment|מחויבות
+dedication|התמסרות
+xenophobia|שנאת זרים
+egalitarian|שוויוני
+demographic|דמוגרפי
+stigma|סטיגמה
+cohesion|לכידות
+utopia|אוטופיה
+# מדע ומחקר
+simulate|לדמות
+segment|מקטע
+nucleus|גרעין
+electron|אלקטרון
+correlation|מתאם
+replicate|לשכפל
+hypothetical|היפותטי
+rigorous|יסודי
+validate|לתקף
+magnify|להגדיל|🔍
+dormant|רדום
+decay|ריקבון
+induce|לגרום
+anomaly|חריגה
+synthesis|סינתזה
+corroborate|לאשש
+substantiate|לבסס
+entity|ישות
+anatomy|אנטומיה
+# רפואה ובריאות
+remedy|תרופה
+impair|לפגוע ב
+lethal|קטלני
+susceptible|פגיע
+alleviate|לשכך
+precaution|אמצעי זהירות
+soothe|להרגיע
+reassure|להסיר דאגה
+onset|תחילת מחלה
+prone|נוטה ל
+placebo|פלצבו
+dementia|שיטיון
+prognosis|תחזית רפואית
+deficiency|ליקוי
+resilience|חוסן
+# סביבה וטבע
+extinction|הכחדה
+sustainable|בר קיימא
+debris|פסולת
+deplete|לדלדל
+eradicate|למגר
+sparse|דליל
+inhabit|לגור ב
+sanctuary|מקלט
+tranquil|שליו
+catastrophe|אסון
+devastate|להרוס כליל
+ascend|לטפס מעלה
+descend|לרדת
+arid|צחיח
+topography|טופוגרפיה
+precarious|רעוע
+proliferate|להתרבות
+subside|לשכוך
+# היסטוריה ותרבות
+monarch|מונרך
+exile|גלות
+holocaust|שואה
+ritual|טקס חוזר
+aftermath|תוצאות
+upheaval|תהפוכה
+turmoil|מהומה
+renowned|מפורסם
+eminent|דגול
+# דת, ערכים ומוסר
+spiritual|רוחני
+sacrifice|הקרבה
+pilgrimage|עלייה לרגל
+secular|חילוני
+orthodox|אורתודוקסי
+prophet|נביא
+divine|אלוהי
+morality|מוסר
+virtue|מידה טובה
+conscience|מצפון
+superstition|אמונה תפלה
+vow|נדר
+# מדיה ותקשורת
+reception|קבלת פנים
+reputation|מוניטין
+anecdote|אנקדוטה
+discourse|שיח
+disinformation|דיסאינפורמציה
+sensationalism|סנסציוניות
+manifesto|מניפסט
+defamation|הוצאת דיבה
+# חשיבה ורעיונות
+rational|הגיוני
+speculate|לשער
+reflect|להשתקף
+sensible|הגיוני ושקול
+misconception|תפיסה שגויה
+ponder|להרהר|🤔
+nuance|ניואנס
+envision|לדמיין
+foresee|לחזות
+essence|מהות
+inclination|נטייה
+intrinsic|פנימי
+innate|מולד
+irrelevant|לא רלוונטי
+relevance|רלוונטיות
+literal|מילולי
+coherent|קוהרנטי
+ambivalent|אמביוולנטי
+apathy|אדישות
+pragmatic|פרגמטי
+scrutiny|בדיקה מדוקדקת
+dichotomy|דיכוטומיה
+facet|היבט
+discretion|שיקול דעת
+lucid|בהיר
+pertinent|נוגע לעניין
+deem|להחשיב
+ascertain|לברר
+erroneous|שגוי
+# טיעון ודיון
+refute|להפריך
+concede|להודות
+advocate|לצדד ב
+articulate|לנסח
+reiterate|לחזור ולומר
+denounce|להוקיע
+endorse|לתמוך רשמית
+contend|לטעון
+concise|תמציתי
+candid|גלוי לב
+credible|מהימן
+blunt|בוטה
+commend|לשבח
+concur|להסכים
+dissent|אי הסכמה
+credibility|אמינות
+unequivocal|חד משמעי
+tenuous|קלוש
+allude|לרמוז
+exemplify|להדגים
+judicious|שקול
+# חינוך ועבודה אקדמית
+thesis|עבודת גמר
+plagiarism|גניבה ספרותית
+bibliography|ביבליוגרפיה
+footnote|הערת שוליים
+excerpt|קטע
+assessment|הערכה
+matriculation|בגרות
+seminar|סמינריון
+appendix|נספח
+# אישיות והתנהגות
+reluctant|מסויג
+spontaneous|ספונטני
+persistent|מתמיד
+sincere|כן
+obedient|צייתן
+competent|כשיר
+assertive|אסרטיבי
+prudent|נבון
+discreet|דיסקרטי
+complacent|שאנן
+keen|להוט
+benevolent|טוב לב
+wary|חשדן
+agile|זריז
+proficient|בקיא
+persevere|להתמיד
+solitary|בודד
+apprehensive|חושש
+accustomed|רגיל ל
+indulge|לפנק
+meticulous|קפדני
+tenacious|עיקש
+austere|סגפני
+adhere|לדבוק
+# רגשות ועמדות
+humiliation|השפלה
+pessimism|פסימיות
+hostility|עוינות
+devotion|מסירות
+astonish|להדהים|😲
+aspiration|שאיפה
+outrage|זעם ציבורי
+contempt|בוז
+indignation|התמרמרות
+# עימותים וביטחון
+secure|מאובטח
+provoke|לעורר
+casualty|נפגע
+retreat|נסיגה
+aggression|תוקפנות
+espionage|ריגול
+deter|להרתיע
+adversary|יריב
+retaliate|לנקום
+escalate|להסלים
+bombard|להפציץ
+animosity|איבה
+inflict|להסב נזק
+defy|להתריס
+vigilant|ערני
+avert|למנוע
+incite|להסית
+brutal|אכזרי
+setback|כישלון זמני
+withstand|לעמוד בפני
+# שינוי והתפתחות
+shift|תזוזה
+renew|לחדש
+reverse|הפוך
+abolish|לבטל
+revive|להחיות
+alter|לשנות
+flourish|לפרוח
+stagnant|קופא על שמריו
+breakthrough|פריצת דרך
+cease|לחדול
+commence|להתחיל
+initiate|ליזום
+prolong|להאריך
+curtail|לקצץ
+curb|לרסן
+refine|לשכלל
+drastic|דרסטי
+abrupt|פתאומי
+stagnation|קיפאון
+fragment|שבר
+unprecedented|חסר תקדים
+deviate|לסטות
+distort|לעוות
+momentum|תנופה
+mitigate|למתן
+exacerbate|להחמיר
+dismantle|לפרק
+culminate|להגיע לשיא
+resurgence|התחדשות
+obliterate|למחוק כליל
+supersede|להחליף
+impetus|דחף
+thwart|לסכל
+inhibit|לבלום
+# כמות, מידה וזמן
+proportion|יחס
+scope|היקף
+slight|קל ביותר
+scarce|דל
+spare|רזרבי
+subsequent|עוקב
+excessive|מופרז
+negligible|זניח
+minimal|מינימלי
+simultaneous|בו זמני
+prior|קודם
+occasional|מזדמן
+contemporary|בן זמננו
+abundance|שפע
+substantial|ניכר
+cumulative|מצטבר
+consecutive|רצוף
+perpetual|נצחי
+preliminary|מקדים
+provisional|זמני
+imminent|ממשמש ובא
+proximity|קרבה
+equivalent|שווה ערך
+optimal|אופטימלי
+prevalent|נפוץ
+widespread|נרחב
+dominant|שולט
+# פעלים: פעולות אקדמיות
+proceed|להמשיך הלאה
+render|להפוך
+retain|לשמר בידיו
+sustain|לקיים
+stimulate|לגרות
+attribute|לייחס
+constitute|להוות
+undergo|לעבור
+categorize|לסווג
+consult|להתייעץ
+attain|להשיג
+comprise|לכלול
+incorporate|לשלב
+depict|לתאר
+designate|לייעד
+devise|להמציא
+precede|לקדום
+supplement|תוסף
+retrieve|לאחזר
+embark|לצאת לדרך
+evoke|לעורר רגש
+embody|לגלם
+disseminate|להפיץ
+encompass|להקיף
+entail|להיות כרוך ב
+exert|להפעיל
+circumvent|לעקוף
+foster|לטפח
+rectify|לתקן טעות
+# פעלים: אנשים וחברה
+scatter|לפזר
+pursue|לרדוף
+intervene|להתערב
+reconcile|להשלים
+cherish|להוקיר
+tolerate|לסבול
+compensate|לפצות
+deceive|לרמות
+condemn|לגנות
+collaborate|לשתף פעולה
+compel|לכפות
+deprive|לקפח
+empower|להעצים
+embrace|לחבק|🤗
+obstruct|לחסום
+hamper|להפריע
+jeopardize|לסכן
+resolve|לפתור
+confide|לגלות סוד
+prevail|לגבור
+surpass|לעלות על
+abstain|להימנע
+coerce|לאלץ
+condone|להעלים עין
+forgo|לוותר על
+reprimand|לנזוף
+impede|לעכב
+# מילות תיאור
+sophisticated|מתוחכם
+radical|קיצוני מאוד
+prompt|מיידי ומהיר
+marginal|שולי
+notorious|ידוע לשמצה
+obscure|לא ברור
+versatile|רב גוני
+inherent|מובנה
+prominent|בולט
+tedious|מייגע
+controversial|שנוי במחלוקת
+durable|עמיד
+intricate|מורכב
+elusive|חמקמק
+formidable|אדיר
+futile|חסר תועלת
+generic|כללי
+harsh|קשוח
+intact|שלם ולא פגוע
+mundane|שגרתי
+innovative|חדשני
+transparent|שקוף
+vivid|חי וצבעוני
+volatile|הפכפך
+viable|בר ביצוע
+tentative|מהוסס
+relentless|בלתי פוסק
+conventional|מקובל
+conspicuous|מושך תשומת לב
+benign|שפיר
+adverse|שלילי
+decisive|מכריע
+incompatible|לא תואם
+reciprocal|הדדי
+verbal|בעל פה
+deceased|נפטר
+vigorous|נמרץ
+stringent|מחמיר
+detrimental|מזיק
+indispensable|הכרחי
+mediocre|בינוני
+arduous|מפרך
+transient|חולף
+imperative|חיוני ביותר
+paramount|עליון
+redundant|מיותר
+cursory|שטחי
+meager|זעום
+inadvertent|לא מכוון
+# מילות קישור ותוארי פועל
+thereby|בכך
+albeit|אם כי
+predominantly|בעיקר
+thoroughly|ביסודיות
+nonetheless|עם זאת
+seemingly|לכאורה
+arguably|אפשר לטעון
+solely|אך ורק
+notably|במיוחד
+# שמות עצם כלליים
+prospect|סיכוי עתידי
+role|תפקיד
+site|אתר
+strategy|אסטרטגיה
+substitute|תחליף
+paradigm|פרדיגמה
+threshold|סף
+rationale|הצדקה
+discrepancy|אי התאמה
+disparity|פער
+hierarchy|היררכיה
+implication|השלכה
+predicament|מצב ביש
+pinnacle|פסגה

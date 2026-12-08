@@ -511,12 +511,12 @@ async function testPersist() {
 async function testWordbank() {
   console.log('\n[wordbank] built-in word bank files');
   const bank = {}, allEn = new Map();
-  for (let lv = 1; lv <= 9; lv++) {
+  for (let lv = 1; lv <= 10; lv++) {
     const f = path.join(root, 'wordbank', `level-${lv}.txt`);
     if (!fs.existsSync(f)) { check(false, `level-${lv}.txt exists`); continue; }
     bank[lv] = fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#')).map(l => l.split('|'));   // '# category' header lines (in Hebrew) group the words of every level
   }
-  check(Object.keys(bank).length === 9, 'there are 9 level files');
+  check(Object.keys(bank).length === 10, 'there are 10 level files');
   const total = Object.values(bank).flat().length;
   check(Object.values(bank).every(a => a.length >= 100), `every level has at least 100 words (${Object.entries(bank).map(([l, a]) => `L${l}:${a.length}`).join(' ')}; ${total} in total)`);
   const badFormat = [], badEn = [], badHe = [], longHe = [], dupEn = [], badPic = [];
@@ -3004,18 +3004,18 @@ async function testGames() {
   await page.close();
 }
 
-// level 1 keeps only the colors; the shapes are the last topic of level 2. Old green marks of level 1 move with their topics.
+// level 1 keeps only the colors; the shapes are the last topic of level 3 (was 2). Old green marks of level 1 move with their topics.
 async function testShapes() {
-  console.log('\n[shapes] colors in level 1, shapes at the end of level 2; old progress moves');
+  console.log('\n[shapes] colors in level 1, shapes at the end of level 3; old progress moves');
   const page = await openPage();
   const info = await page.evaluate(async () => {
-    const s1 = learnSteps(await loadLevel(1)), s2 = learnSteps(await loadLevel(2));
-    return { l1: s1.map(s => s.name), colors: s1[4], days: s1[3], l2: s2.flatMap(s => s.words.map(w => w.en)), last2: s2[s2.length - 1] };
+    const s1 = learnSteps(await loadLevel(1)), s2 = learnSteps(await loadLevel(3));
+    return { l1: s1.map(s => s.name), colors: s1[3], days: s1[2], l2: s2.flatMap(s => s.words.map(w => w.en)), last2: s2[s2.length - 1] };
   });
-  check(info.colors.name === 'צבעים' && info.colors.parts === 1 && info.colors.words.length === 14 && info.colors.words.every(w => !['circle', 'square', 'triangle', 'star', 'heart', 'line'].includes(w.en)), `level 1 step 4 is only the colors (${info.colors.words.length} words)`);
-  check(info.days.name === 'ימות השבוע' && info.days.words.map(w => w.en).join() === 'Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday' && !info.l2.includes('Sunday'), 'the days of the week are level 1 step 4 (after the numbers), not in level 2');
+  check(info.colors.name === 'צבעים' && info.colors.parts === 1 && info.colors.words.length === 9 && info.colors.words.every(w => !['circle', 'square', 'triangle', 'star', 'heart', 'line'].includes(w.en)), `level 1 step 4 is only the (easy) colors (${info.colors.words.length} words)`);
+  check(info.days.name === 'ימות השבוע' && info.days.words.map(w => w.en).join() === 'Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday' && !info.l2.includes('Sunday'), 'the days of the week are level 1 step 3 (after the numbers), not in level 3');
   check(!info.l1.some(n => n.includes('צורות')), 'level 1 has no shapes topic');
-  check(info.last2.name === 'צורות' && info.last2.words.map(w => w.en).join() === 'circle,square,triangle,star,heart,line', 'the shapes are the last topic of level 2');
+  check(info.last2.name === 'צורות' && info.last2.words.map(w => w.en).join() === 'circle,square,triangle,star,heart,line', 'the shapes are the last topic of level 3');
   // an old save: level 1 parts 0,1,2 green, colors+shapes part 2 (index 4) green, 5 and 7 green; a level-1 quiz open at index 5
   await page.evaluate(() => {
     localStorage.removeItem('englishquiz-shapes-moved');
@@ -3047,8 +3047,55 @@ async function testShapes() {
   // an older player: both moves at once (colors+shapes 3-4 -> colors 3 -> colors 4)
   dm = await daysMove(['englishquiz-days-moved', 'englishquiz-shapes-moved'], { 1: [0, 1, 2, 4, 5, 7] });
   check(JSON.stringify(dm.p[1]) === '[0,1,2,4,5,7]', `both moves at once keep every mark on its topic (${JSON.stringify(dm.p[1])})`);
-  const names = await page.evaluate(async () => { const st = learnSteps(await loadLevel(1)); return [4, 5, 7].map(i => st[i].name + (st[i].part ? ' ' + st[i].part : '')); });
-  check(names.join() === 'צבעים,משפחה ואנשים 1,הגוף 1', `the marks are on colors, family 1 and body 1 as before (${names.join(', ')})`);
+  check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
+  await page.close();
+}
+
+// level 1 was split in two: its easy words stay in level 1, the harder ones are a new level 2 (the same topics, at least 5
+// words each); levels 2-9 became 3-10. The prize box of levels 1-2 is half (500 coins, a 50-question quiz). Old saves move.
+async function testSplit() {
+  console.log('\n[split] old level 1 split by difficulty into levels 1 and 2; levels 2-9 are now 3-10; progress moves');
+  const page = await openPage();
+  const cats = lv => { const out = []; for (const l of fs.readFileSync(path.join(root, 'wordbank', `level-${lv}.txt`), 'utf8').split(/\r?\n/)) {
+    if (l.startsWith('#')) out.push({ name: l.slice(1).trim(), words: [] }); else if (l.includes('|')) out[out.length - 1].words.push(l.split('|')[0]); } return out; };
+  const c1 = cats(1), c2 = cats(2), n1 = c1.flatMap(c => c.words), n2 = c2.flatMap(c => c.words);
+  check(c1.every(c => c.words.length >= 5) && c2.every(c => c.words.length >= 5), `every topic of levels 1 and 2 has at least 5 words (${Math.min(...c1.concat(c2).map(c => c.words.length))} the fewest)`);
+  check(c2.every(c => c1.some(x => x.name === c.name)) && c2.map(c => c.name).join() === c1.filter(c => c2.some(x => x.name === c.name)).map(c => c.name).join(), `level 2 has the same topics as level 1, in the same order (${c2.length} of ${c1.length})`);
+  check(['hello', 'one', 'red', 'mom', 'dog', 'apple', 'car'].every(w => n1.includes(w)) && ['eleven', 'gray', 'aunt', 'kangaroo', 'broccoli', 'submarine'].every(w => n2.includes(w)), 'easy words are in level 1, harder ones in level 2');
+  check(n1.length + n2.length === 501 && !n1.some(w => n2.includes(w)), `the old level 1's 501 words are all there, each once (${n1.length} + ${n2.length})`);
+  check((await page.$$eval('#level-select option', os => os.map(o => o.value).join())) === '1,2,3,4,5,6,7,8,9,10', 'the level picker has levels 1-10');
+  // the prize box: half in levels 1-2
+  const box = await page.evaluate(lv => [1, 2, 3].map(lv => { const b = prizeCard(lv, true); return b.querySelector('.cat-name').textContent + ' | ' + b.querySelector('.cat-meta').textContent; }));
+  check(box[0].startsWith('500 מטבעות') && box[0].includes('50 שאלות') && box[0].includes('35') && box[1].startsWith('500') && box[2].startsWith('1000 מטבעות') && box[2].includes('100 שאלות') && box[2].includes('70'), `levels 1-2: 500 coins, 50 questions, 35 right; level 3: 1000, 100, 70 (${box.join(' / ')})`);
+  await page.evaluate(() => { daily = { last: dayStr(), days: 0 }; startLevelExam(1); });
+  await page.waitForFunction(() => wordsData.length > 0, { timeout: 5000 });
+  check(await page.evaluate(() => wordsData.length) === 50, 'the level-1 box quiz has 50 questions');
+  // an old save moves once: old level 1 (42 parts) -> new levels 1 and 2; everything else up by one level
+  await page.evaluate(() => {
+    localStorage.removeItem('englishquiz-level1-split');
+    // old level 1: greetings 0, numbers 1-2, days 3, colors 4, wild animals part 1 of 3 (11), food all 3 parts (14-16)
+    localStorage.setItem('englishquiz-learn-progress', JSON.stringify({ 1: [0, 1, 2, 3, 4, 11, 14, 15, 16], 2: [0, 5], 9: [1] }));
+    localStorage.setItem('englishquiz-learn-purple', JSON.stringify({ 1: [0], 4: [2] }));
+    localStorage.setItem('englishquiz-level-bonus', JSON.stringify([1, 4]));
+    localStorage.setItem('englishquiz-level-bonus2', JSON.stringify([2]));
+    localStorage.setItem('englishquiz-level-v2', '4');
+    localStorage.setItem('englishquiz-history', JSON.stringify([{ t: Date.now(), k: 'learn', name: 'x', lv: 3, n: 5, coins: 0 }, { t: Date.now(), k: 'learn', name: 'y', lv: 1, n: 5, coins: 0 }]));
+    localStorage.setItem('englishquiz-session', JSON.stringify({ screen: 'start' }));
+  });
+  await page.reload({ waitUntil: 'load' });
+  await new Promise(r => setTimeout(r, 600));
+  const m = await page.evaluate(() => ({ p: learnProgress, pur: JSON.parse(localStorage.getItem('englishquiz-learn-purple')), b1: levelBonusGiven, b2: levelBonus2Given,
+    lv: document.getElementById('level-select').value, clv: document.getElementById('cat-level-select').value, h: histLog.map(x => x.lv), flag: localStorage.getItem('englishquiz-level1-split') }));
+  check(JSON.stringify(m.p[1]) === '[0,1,2,3,7,8,9,10]', `new level 1: greetings, numbers, days, colors, both wild-animal parts (one old part was green) and food (${JSON.stringify(m.p[1])})`);
+  check(JSON.stringify(m.p[2]) === '[0,1,2,8,9]', `new level 2: only topics whose old parts were all green - greetings, numbers, colors, food (${JSON.stringify(m.p[2])})`);
+  check(JSON.stringify(m.p[3]) === '[0,5]' && JSON.stringify(m.p[10]) === '[1]' && !m.p[9], `old levels 2 and 9 are now 3 and 10 (${JSON.stringify(m.p)})`);
+  check(JSON.stringify(m.pur) === '{"1":[0],"2":[0],"5":[2]}', `purple marks move the same way (${JSON.stringify(m.pur)})`);
+  check(JSON.stringify(m.b1) === '[1,2,5]' && JSON.stringify(m.b2) === '[3]', `a prize taken in old level 1 counts as taken in levels 1 and 2; the others move up (${JSON.stringify(m.b1)} ${JSON.stringify(m.b2)})`);
+  check(m.lv === '5' && m.clv === '5', `the chosen level 4 is now 5 (${m.lv}, ${m.clv})`);
+  check(m.h.join() === '4,1' && m.flag === '1', `the history's levels move too (${m.h.join()})`);
+  await page.evaluate(() => { learnProgress[1] = [0]; localStorage.setItem('englishquiz-learn-progress', JSON.stringify(learnProgress)); });
+  await page.reload({ waitUntil: 'load' });
+  check(JSON.stringify(await page.evaluate(() => learnProgress)) === JSON.stringify({ ...m.p, 1: [0] }), 'the move happens only once');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
 }
@@ -4261,7 +4308,7 @@ async function testMove() {
   }
 }
 
-const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, group: testGroup, settings: testSettings, move: testMove, photocheck: testPhotoCheck };
+const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, split: testSplit, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, group: testGroup, settings: testSettings, move: testMove, photocheck: testPhotoCheck };
 try {
   let ran = 0;
   for (const [name, run] of Object.entries(TESTS)) {

@@ -1,540 +1,255 @@
-# ימים, חודשים ועונות
-weekend|סוף שבוע
-January|ינואר
-February|פברואר
-March|מרץ
-April|אפריל
-May|מאי
-June|יוני
-July|יולי
-August|אוגוסט
-September|ספטמבר
-October|אוקטובר
-November|נובמבר
-December|דצמבר
-summer|קיץ|🏖️
-winter|חורף|⛄
-spring|אביב|🌸
-autumn|סתיו|🍂
-# זמן
-today|היום
-tomorrow|מחר
-yesterday|אתמול
-morning|בוקר|🌅
-afternoon|אחר הצהריים
-evening|ערב|🌆
-night|לילה|🌙
-day|יום
-week|שבוע
-month|חודש
-year|שנה
-hour|שעה
-minute|דקה
-second|שנייה
-time|זמן|⏰
-now|עכשיו
-soon|בקרוב
-always|תמיד
-never|אף פעם
-sometimes|לפעמים
-often|הרבה פעמים
-early|מוקדם
-late|מאוחר
-# מספרים גדולים
-thirty|שלושים
-forty|ארבעים
-fifty|חמישים
-sixty|שישים
-seventy|שבעים
-eighty|שמונים
-ninety|תשעים
-hundred|מאה|💯
-thousand|אלף
-first|ראשון|🥇
-third|שלישי
-last|אחרון
-next|הבא
-half|חצי
-# מקצועות
-job|עבודה
-worker|עובד
-doctor|רופא|🧑‍⚕️
-nurse|אחות
-dentist|רופא שיניים|🦷
-vet|וטרינר
-farmer|חקלאי|🧑‍🌾
-driver|נהג
-pilot|טייס|🧑‍✈️
-police officer|שוטר|👮
-firefighter|כבאי|🧑‍🚒
-baker|אופה
-singer|זמר|🧑‍🎤
-dancer|רקדן|💃
-artist|אמן|🧑‍🎨
-actor|שחקן|🎭
-builder|בנאי|👷
-waiter|מלצר
-scientist|מדען|🧑‍🔬
-soldier|חייל
-postman|דוור
-# ספורט ותחביבים
-sport|ספורט
-football|כדורגל|⚽
-basketball|כדורסל|🏀
-tennis|טניס|🎾
-volleyball|כדורעף|🏐
-baseball|בייסבול|⚾
-swimming|שחייה|🏊
-running|ריצה|🏃
-skiing|סקי|⛷️
-karate|קראטה|🥋
-team|קבוצה
-race|מרוץ|🏁
-winner|מנצח|🏆
-goal|שער|🥅
-hobby|תחביב
-guitar|גיטרה|🎸
-piano|פסנתר|🎹
-drum|תוף|🥁
-violin|כינור|🎻
-chess|שחמט|♟️
-cards|קלפים|🃏
-camera|מצלמה|📷
-# העיר
-town|עיירה
-bank|בנק|🏦
-post office|דואר|🏤
-cinema|קולנוע|🎬
-museum|מוזיאון
-restaurant|מסעדה
-bakery|מאפייה
-airport|שדה תעופה
-station|תחנה|🚉
-bridge|גשר|🌉
-traffic light|רמזור|🚦
-market|שוק
-synagogue|בית כנסת|🕍
-police station|משטרה
-office|משרד|🏢
-corner|פינה
-road|כביש|🛣️
-village|כפר
-library|ספרייה
-# בעלי חיים
-insect|חרק
-worm|תולעת|🪱
-bat|עטלף|🦇
-seal|כלב ים|🦭
-bull|שור|🐂
-pigeon|יונה|🕊️
-shell|קונכייה|🐚
-nest|קן
-wing|כנף
-tail|זנב
-fur|פרווה
-horn|קרן
-ostrich|יען
-peacock|טווס|🦚
-goose|אווז
-calf|עגל
-# אוכל ושתייה
-breakfast|ארוחת בוקר
-lunch|ארוחת צהריים
-dinner|ארוחת ערב
-meal|ארוחה|🍽️
-dessert|קינוח
-menu|תפריט
-noodles|אטריות|🍜
-ice lolly|קרטיב
-steak|סטייק|🥩
-tuna|טונה
-jelly|ג'לי
-toast|טוסט
-oil|שמן
-pie|פשטידה|🥧
-cream|שמנת
-nut|אגוז
-peanut|בוטן|🥜
-olive|זית|🫒
-pickle|מלפפון חמוץ
-slice|פרוסה
-bite|ביס
-coconut|קוקוס|🥥
-avocado|אבוקדו|🥑
-kiwi|קיווי|🥝
-omelet|חביתה|🍳
-pita|פיתה|🥙
-schnitzel|שניצל
-muffin|מאפין
-waffle|ופל|🧇
-# בריאות וגוף
-sick|חולה|🤒
-healthy|בריא
-hurt|כואב|🤕
-fever|חום|🌡️
-medicine|תרופה|💊
-bone|עצם|🦴
-blood|דם|🩸
-thumb|אגודל|👍
-beard|זקן|🧔
-eyebrow|גבה
-stomach|קיבה
-chest|חזה
-voice|קול
-breath|נשימה
-chin|סנטר
-elbow|מרפק
-cheek|לחי
-skin|עור
-# רגשות
-excited|נרגש|🤩
-scared|מפוחד|😨
-surprised|מופתע|😮
-bored|משועמם
-proud|גאה
-worried|מודאג|😟
-shy|ביישן|😳
-sleepy|ישנוני|😴
-calm|רגוע|😌
-careful|זהיר
-brave|אמיץ
-# סיפורים וקסמים
-giant|ענק
-clown|ליצן|🤡
-wizard|קוסם|🧙
-hero|גיבור|🦸
-magic|קסם|🪄
-treasure|אוצר
-castle|טירה|🏰
-secret|סוד|🤫
-surprise|הפתעה|🎁
-# פעולות
-bring|להביא
-carry|לשאת
-catch|לתפוס
-throw|לזרוק
-kick|לבעוט
-climb|לטפס|🧗
-fall|ליפול
-push|לדחוף
-pull|למשוך
-wait|לחכות|⏳
-ask|לשאול
-answer|לענות
-learn|ללמוד
-teach|ללמד
-think|לחשוב|🤔
-know|לדעת
-remember|לזכור
-forget|לשכוח
-find|למצוא
-lose|לאבד
-call|להתקשר|📞
-meet|לפגוש|🤝
-visit|לבקר
-travel|לטייל
-wake up|להתעורר
-brush|לצחצח
-build|לבנות
-break|לשבור
-fix|לתקן|🔧
-cut|לחתוך|✂️
-paint|לצבוע|🖌️
-sweep|לטאטא|🧹
-wear|ללבוש
-put|לשים
-turn|להסתובב
-start|להתחיל
-finish|לסיים
-win|לנצח
-choose|לבחור
-try|לנסות
-show|להראות
-tell|לספר
-say|לומר
-speak|לדבר
-count|לספור
-ride|לרכוב
-drive|לנהוג|🚗
-shout|לצעוק|📢
-smell|להריח|👃
-taste|לטעום|👅
-touch|לגעת
-hide|להסתתר|🙈
-share|לחלוק
-save|להציל
-hold|להחזיק
-pick|לקטוף
-plant|לטעת|🌱
-grow|לגדול
-live|לגור
-send|לשלוח
-order|להזמין
-dream|לחלום|💭
-stay|להישאר
-leave|לעזוב
-yawn|לפהק|🥱
-sneeze|להתעטש|🤧
-crawl|לזחול
-tickle|לדגדג
-# מילות תיאור
-young|צעיר
-easy|קל
-difficult|מסובך
-important|חשוב
-safe|בטוח
-free|חופשי
-busy|עסוק
-lazy|עצלן
-kind|אדיב
-clever|חכם
-silly|מטופש|🤪
-sweet|מתוק
-sour|חמוץ
-salty|מלוח
-round|עגול
-flat|שטוח
-deep|עמוק
-high|גבוה
-low|נמוך
-thin|רזה
-wide|רחב
-dark|חשוך|🌑
-bright|בהיר
-lucky|בר מזל|🍀
-wrong|שגוי|❌
-correct|נכון|✅
-same|זהה
-different|שונה
-special|מיוחד
-favorite|אהוב
-ready|מוכן
-alone|לבד
-together|ביחד
-sharp|חד
-tiny|זעיר
-huge|ענקי
-enough|מספיק
-broken|שבור|💔
-crazy|מטורף
-tasty|טעים|😋
-boring|משעמם
-interesting|מעניין
-exciting|מרגש
-sticky|דביק
-furry|פרוותי
-weak|חלש
-nice|נחמד
-cool|מגניב|😎
-# איפה דברים נמצאים
-behind|מאחורי
-between|בין
-next to|ליד
-in front of|מול
-near|קרוב
-far|רחוק
-inside|בפנים
-outside|בחוץ
-above|מעל
-across|מעבר
-around|מסביב
-from|מ
-with|עם
-without|בלי
-before|לפני
-after|אחרי
-left|שמאל|⬅️
-right|ימין|➡️
-middle|אמצע
-top|חלק עליון
-bottom|תחתית
-side|צד
-away|הרחק
-# מילים קטנות
-what|מה
-where|איפה
-when|מתי
-who|מי
-why|למה
-how|איך
-which|איזה
-I|אני
-you|אתה
-he|הוא
-she|היא
-it|זה
-we|אנחנו
-they|הם
-that|ההוא
-these|אלה
-my|שלי
-your|שלך
-his|שלו
-her|שלה
-our|שלנו
-their|שלהם
-and|ו
-but|אבל
-or|או
-because|כי
-if|אם
-very|מאוד
-also|גם
-only|רק
-maybe|אולי
-again|שוב
-all|כל
-some|כמה
-many|הרבה
-more|יותר
-less|פחות
-another|נוסף
-# טיולים וחופשות
-holiday|חופשה|🏖️
-trip|טיול
-hotel|מלון|🏨
-tent|אוהל|⛺
-map|מפה|🗺️
-ticket|כרטיס|🎫
-suitcase|מזוודה|🧳
-country|מדינה
-flag|דגל|🚩
-backpack|תרמיל|🎒
-swimsuit|בגד ים|🩱
-sunglasses|משקפי שמש|🕶️
-campfire|מדורה|🔥
-island|אי|🏝️
-desert|מדבר|🏜️
-forest|יער|🌲
-lake|אגם
-ocean|אוקיינוס|🌊
-cave|מערה
-jungle|ג'ונגל
-hill|גבעה
-field|שדה
-planet|כוכב לכת|🪐
-earth|כדור הארץ|🌍
-space|חלל
-rocket|טיל|🚀
-world|עולם
-# טכנולוגיה ומדיה
-screen|מסך|🖥️
-internet|אינטרנט
-video|סרטון|📹
-photo|תצלום|📸
-message|הודעה|💬
-email|אימייל|📧
-radio|רדיו|📻
-movie|סרט|🎬
-cartoon|סרט מצויר
-news|חדשות
-newspaper|עיתון|📰
-magazine|מגזין
-letter|מכתב|✉️
-stamp|בול
-# בבית ומסביב
-balcony|מרפסת
-elevator|מעלית|🛗
-fridge|מקרר
-oven|תנור
-shower|מקלחת|🚿
-towel|מגבת
-blanket|שמיכה
-pillow|כרית
-curtain|וילון
-toothbrush|מברשת שיניים
-toothpaste|משחת שיניים
-comb|מסרק
-bucket|דלי|🪣
-broom|מטאטא|🧹
-garbage|זבל|🗑️
-ladder|סולם|🪜
-fence|גדר
-yard|חצר
-lock|מנעול|🔒
-candle|נר|🕯️
-tap|ברז
-hammer|פטיש|🔨
-tool|כלי עבודה|🔧
-rope|חבל
-button|כפתור
-pocket|כיס
-carpet|שטיח
-shelf|מדף
-basket|סל|🧺
-tray|מגש
-glass|זכוכית
-# בגדים ואביזרים
-uniform|מדים
-ring|טבעת|💍
-necklace|שרשרת
-wallet|ארנק
-jeans|ג'ינס|👖
-tie|עניבה|👔
-sandals|סנדלים|👡
-slippers|נעלי בית
-raincoat|מעיל גשם
-costume|תחפושת
-mask|מסכה|🎭
-# טבע
-seed|זרע|🌱
-branch|ענף
-bush|שיח
-stone|אבן|🪨
-dust|אבק
-mud|בוץ
-puddle|שלולית
-wave|גל|🌊
-shadow|צל
-smoke|עשן
-air|אוויר
-wood|עץ|🪵
-weather|מזג אוויר|🌦️
-# מקצועות לימוד ובית ספר
-homework|שיעורי בית
-exam|מבחן|📝
-mistake|טעות|❌
-word|מילה
-alphabet|אלפבית
-page|עמוד|📄
-story|סיפור|📖
-subject|מקצוע
-math|חשבון
-science|מדעים|🔬
-history|היסטוריה
-art|אמנות|🎨
-recess|הפסקה
-language|שפה
-English|אנגלית
-Hebrew|עברית
-Arabic|ערבית
-chalk|גיר
-lesson|שיעור
-# כסף וקניות
-coin|מטבע|🪙
-money|כסף|💰
-price|מחיר|🏷️
-prize|פרס|🏆
-buy|לקנות|🛒
-sell|למכור
-pay|לשלם|💳
-rich|עשיר|🤑
-poor|עני
+# ברכות ונימוסים
+goodbye|להתראות
+welcome|ברוכים הבאים
+good morning|בוקר טוב|🌅
+good night|לילה טוב|🌙
+name|שם
+# מספרים
+eleven|אחת עשרה
+twelve|שתים עשרה
+thirteen|שלוש עשרה
+fourteen|ארבע עשרה
+fifteen|חמש עשרה
+sixteen|שש עשרה
+seventeen|שבע עשרה
+eighteen|שמונה עשרה
+nineteen|תשע עשרה
+twenty|עשרים
+# צבעים
+brown|חום|🟫
+gray|אפור
+gold|זהב
+silver|כסף
+light blue|תכלת
 # משפחה ואנשים
-mother|אמא|👩
-father|אבא|👨
-grandmother|סבתא|👵
-grandfather|סבא|👴
-parents|הורים
-child|ילד/ה|🧒
-cousin|בן דוד
-twin|תאום
-neighbor|שכן
-guest|אורח
-# צורות
-circle|עיגול|⭕
-square|ריבוע|🔲
-triangle|משולש|🔺
-star|כוכב|⭐
-heart|לב|❤️
-line|קו
+aunt|דודה
+uncle|דוד
+family|משפחה|👪
+man|גבר
+woman|אישה
+kids|ילדים
+people|אנשים
+son|בן
+daughter|בת
+# הגוף
+eyes|עיניים|👀
+teeth|שיניים
+tongue|לשון|👅
+neck|צוואר
+shoulder|כתף
+knee|ברך
+feet|כפות רגליים
+toe|בוהן
+back|גב
+body|גוף
+lip|שפה
+nail|ציפורן|💅
+belly button|פופיק
+# חיות מחמד וחיות משק
+animal|חיה|🐾
+puppy|כלבלב|🐶
+kitten|חתלתול|🐱
+hamster|אוגר|🐹
+turtle|צב|🐢
+goat|עז|🐐
+rooster|תרנגול|🐓
+donkey|חמור
+pony|פוני
+bunny|ארנבון|🐰
+goldfish|דג זהב|🐠
+chick|אפרוח|🐤
+lamb|טלה
+# חיות בר
+crocodile|תנין|🐊
+hippo|היפופוטם|🦛
+kangaroo|קנגורו|🦘
+deer|צבי|🦌
+whale|לווייתן|🐳
+spider|עכביש|🕷️
+snail|חילזון|🐌
+owl|ינשוף|🦉
+eagle|נשר|🦅
+parrot|תוכי|🦜
+squirrel|סנאי|🐿️
+camel|גמל|🐫
+rhino|קרנף|🦏
+koala|קואלה|🐨
+caterpillar|זחל|🐛
+flamingo|פלמינגו|🦩
+starfish|כוכב ים
+dinosaur|דינוזאור|🦕
+ladybug|חיפושית|🐞
+crab|סרטן|🦀
+# אוכל
+salad|סלט|🥗
+butter|חמאה|🧈
+jam|ריבה
+honey|דבש|🍯
+sugar|סוכר
+salt|מלח|🧂
+meat|בשר|🍖
+sausage|נקניקייה|🌭
+snack|חטיף
+falafel|פלאפל|🧆
+hummus|חומוס
+lollipop|סוכרייה על מקל|🍭
+gum|מסטיק
+donut|סופגנייה|🍩
+popsicle|ארטיק
+cupcake|קאפקייק|🧁
+pancake|פנקייק|🥞
+yogurt|יוגורט
+ketchup|קטשופ
+# פירות
+fruit|פרי
+pear|אגס|🍐
+peach|אפרסק|🍑
+pineapple|אננס|🍍
+mango|מנגו|🥭
+melon|מלון|🍈
+plum|שזיף
+fig|תאנה
+# ירקות
+vegetable|ירק
+pea|אפונה
+bean|שעועית
+pumpkin|דלעת|🎃
+broccoli|ברוקולי|🥦
+mushroom|פטרייה|🍄
+sweet potato|בטטה|🍠
+# בגדים
+clothes|בגדים
+cap|כובע מצחייה|🧢
+jacket|ז'קט
+sweater|סוודר
+scarf|צעיף|🧣
+gloves|כפפות|🧤
+boots|מגפיים|👢
+pajamas|פיג'מה
+glasses|משקפיים|👓
+umbrella|מטרייה|☂️
+belt|חגורה
+sneakers|נעלי ספורט|👟
+# הבית
+bedroom|חדר שינה
+bathroom|אמבטיה|🛁
+living room|סלון
+garden|גינה|🏡
+roof|גג
+stairs|מדרגות
+toilet|שירותים|🚽
+# חפצים בבית
+mirror|מראה|🪞
+picture|תמונה|🖼️
+bowl|קערה|🥣
+bottle|בקבוק
+key|מפתח|🔑
+soap|סבון|🧼
+pot|סיר
+mug|ספל|☕
+straw|קש
+tissue|טישו
+hairbrush|מברשת שיער
+pacifier|מוצץ
+diaper|חיתול
+lunchbox|קופסת אוכל
+# בית הספר
+ruler|סרגל|📏
+desk|שולחן כתיבה
+scissors|מספריים|✂️
+glue|דבק
+crayon|עפרון צבעוני|🖍️
+color|צבע|🎨
+board|לוח
+pencil case|קלמר
+sticker|מדבקה
+# צעצועים ומשחקים
+blocks|קוביות
+swing|נדנדה
+slide|מגלשה
+music|מוזיקה|🎵
+song|שיר|🎤
+bubbles|בועות
+sandbox|ארגז חול
+trampoline|טרמפולינה
+snowman|איש שלג|⛄
+sandcastle|ארמון חול
+play dough|פלסטלינה
+puppet|בובת יד
+# כלי תחבורה
+ship|אונייה|🚢
+helicopter|מסוק|🚁
+motorcycle|אופנוע|🏍️
+scooter|קורקינט|🛴
+tractor|טרקטור|🚜
+fire truck|כבאית|🚒
+police car|ניידת|🚓
+submarine|צוללת
+# טבע ומזג אוויר
+wind|רוח|💨
+river|נהר
+mountain|הר|⛰️
+beach|חוף|🏖️
+sand|חול
+storm|סערה|⛈️
+leaf|עלה|🍃
+rock|סלע|🪨
+ice|קרח|🧊
+snowflake|פתית שלג|❄️
+sunflower|חמנייה|🌻
+rose|ורד|🌹
+# מקומות
+street|רחוב
+city|עיר|🏙️
+hospital|בית חולים|🏥
+supermarket|סופרמרקט|🛒
+kindergarten|גן ילדים
+# דברים שאנחנו עושים
+stand|לעמוד|🧍
+listen|להקשיב|👂
+hear|לשמוע
+like|לחבב|👍
+want|לרצות
+make|לעשות
+give|לתת
+take|לקחת
+wash|לשטוף
+cook|לבשל|🧑‍🍳
+clap|למחוא כפיים|👏
+cry|לבכות|😢
+laugh|לצחוק|😂
+smile|לחייך|😊
+help|לעזור
+roll|להתגלגל
+blow|לנשוף
+spin|להסתובב
+hug|לחבק|🤗
+kiss|לנשק|😘
+# מילות תיאור
+thirsty|צמא
+clean|נקי
+dirty|מלוכלך
+full|מלא
+empty|ריק
+soft|רך
+hard|קשה
+wet|רטוב
+dry|יבש
+heavy|כבד
+beautiful|יפה
+ugly|מכוער
+funny|מצחיק|😂
+scary|מפחיד|😱
+strong|חזק|💪
+loud|רועש|📢
+quiet|שקט|🤫
+cute|חמוד|🥰
+yummy|טעים|😋
+# אגדות
+fairy|פיה|🧚
+witch|מכשפה|🧙‍♀️
+ghost|רוח רפאים|👻
+crown|כתר|👑
+mermaid|בת ים|🧜‍♀️
+superhero|גיבור על|🦸
+unicorn|חד קרן|🦄
