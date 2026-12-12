@@ -17,12 +17,13 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 
-// 🔥 A daily reminder on the phone (17:00, also when the app is closed): when the player has more than 5 🔥 days in a
+// 🔥 A daily reminder on the phone (7:30 in the morning and 17:00, also when the app is closed): when the player has more than 5 🔥 days in a
 // row, hasn't done a quiz yet today, and the days are not lost yet (the days missed since are covered by 🧊).
 // The game tells the app its 🔥 days (MainActivity.AppBridge.setStreak); the phone's alarm checks them once a day.
 public class FireReminder extends BroadcastReceiver {
     static final int MIN_DAYS = 6;   // "more than 5"
-    static final int HOUR = 17;
+    // the times of the day's reminders: {hour, minute}; each has its own alarm (its index is the alarm's request code)
+    static final int[][] TIMES = {{17, 0}, {7, 30}};
     static final int NOTIFICATION_ID = 5101;
     private static final String CHANNEL = "fire";
 
@@ -30,22 +31,24 @@ public class FireReminder extends BroadcastReceiver {
         return c.getSharedPreferences("englishquiz", Context.MODE_PRIVATE);
     }
 
-    // the daily alarm (inexact: the phone may move it a little to save battery); setting it again replaces it
+    // the daily alarms (inexact: the phone may move them a little to save battery); setting them again replaces them
     static void schedule(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
-        Calendar at = Calendar.getInstance();
-        at.set(Calendar.HOUR_OF_DAY, HOUR);
-        at.set(Calendar.MINUTE, 0);
-        at.set(Calendar.SECOND, 0);
-        at.set(Calendar.MILLISECOND, 0);
-        if (at.getTimeInMillis() <= System.currentTimeMillis()) at.add(Calendar.DAY_OF_MONTH, 1);
-        am.setInexactRepeating(AlarmManager.RTC_WAKEUP, at.getTimeInMillis(), AlarmManager.INTERVAL_DAY, alarm(c));
+        for (int k = 0; k < TIMES.length; k++) {
+            Calendar at = Calendar.getInstance();
+            at.set(Calendar.HOUR_OF_DAY, TIMES[k][0]);
+            at.set(Calendar.MINUTE, TIMES[k][1]);
+            at.set(Calendar.SECOND, 0);
+            at.set(Calendar.MILLISECOND, 0);
+            if (at.getTimeInMillis() <= System.currentTimeMillis()) at.add(Calendar.DAY_OF_MONTH, 1);
+            am.setInexactRepeating(AlarmManager.RTC_WAKEUP, at.getTimeInMillis(), AlarmManager.INTERVAL_DAY, alarm(c, k));
+        }
     }
 
-    private static PendingIntent alarm(Context c) {
+    private static PendingIntent alarm(Context c, int k) {
         Intent i = new Intent(c, FireReminder.class).setAction("com.raviv.englishQuiz.FIRE");
-        return PendingIntent.getBroadcast(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        return PendingIntent.getBroadcast(c, k, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private static String day(Calendar d) {
