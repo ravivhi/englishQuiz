@@ -108,6 +108,8 @@
         #exam-need[hidden] { display: none; }
         #exam-need.done { background: #c6f6d5; border-color: #68d391; color: #22543d; }
         #exam-need.lost { background: #fed7d7; border-color: #fc8181; color: #822727; }
+        #exam-stop-btn { border: 0; border-radius: 10px; padding: 4px 10px; background: #38a169; color: #fff; font-family: inherit; font-weight: bold; font-size: 0.9rem; cursor: pointer; }
+        #exam-stop-btn[hidden] { display: none; }
         #exam-again-btn { border: 0; border-radius: 10px; padding: 4px 10px; background: #d69e2e; color: #fff; font-family: inherit; font-weight: bold; font-size: 0.9rem; cursor: pointer; }
         .progress-box {
             font-size: 0.9rem;
@@ -1443,7 +1445,7 @@
                 <div class="score-box">נקודות: <span id="score">0</span></div>
                 <div class="progress-box">שאלה: <span id="current-progress">1</span>/<span id="total-progress">0</span></div>
             </div>
-            <div id="exam-need" hidden><span id="exam-need-text"></span><button type="button" id="exam-again-btn" onclick="examAgain()" hidden>🔄 להתחיל מחדש</button></div>
+            <div id="exam-need" hidden><span id="exam-need-text"></span><button type="button" id="exam-again-btn" onclick="examAgain()" hidden>🔄 להתחיל מחדש</button><button type="button" id="exam-stop-btn" onclick="examFinish()" hidden>🏁 לסיים ולקבל את הפרס</button></div>
             
             <div class="instruction-text"><span id="game-avatar" aria-hidden="true"></span>מה הפירוש הנכון של המילה:</div>
             <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
@@ -1964,8 +1966,9 @@
         // Once it can no longer be won, it says so and offers to start again (new words); open = this question can still count.
         function examNeed(open) {
             const el = document.getElementById("exam-need"), text = document.getElementById("exam-need-text"), again = document.getElementById("exam-again-btn");
-            const exam = stepQuiz && stepQuiz.exam && wordsData === fullWords;
+            const exam = stepQuiz && stepQuiz.exam && wordsData === fullWords, stop = document.getElementById("exam-stop-btn");
             el.hidden = !exam;
+            stop.hidden = true;
             if (!exam) return;
             const { level } = stepQuiz, tier = stepQuiz.exam === 2 ? 2 : 1, need = examPass(level, tier), left = need - correctFirstTryCount;
             if (bonusGiven(tier).includes(level)) {   // the prize was taken already: regular points only
@@ -1975,10 +1978,11 @@
             }
             const canStill = wordsData.length - currentIndex - (open ? 0 : 1);   // the questions that can still count
             el.classList.toggle("done", left <= 0);
+            stop.hidden = left > 0;   // 🏁 reached: the quiz can end here, with the prize
             el.classList.toggle("lost", left > 0 && left > canStill);
             again.hidden = !(left > 0 && left > canStill);
             const got = `${correctFirstTryCount}/${need}`;   // the right answers so far, out of the ones needed
-            text.textContent = left <= 0 ? `✅ ${got} תשובות נכונות! סיימו את הבוחן וקבלו ${levelPrize(level)} מטבעות`
+            text.textContent = left <= 0 ? `✅ ${got} תשובות נכונות! אפשר לסיים עכשיו ולקבל ${levelPrize(level)} מטבעות (או להמשיך)`
                 : left > canStill ? `😕 ${got} – הפעם כבר אי אפשר להגיע ל־${need} תשובות נכונות`
                 : `🎯 ${got} תשובות נכונות – כדי לזכות ב־${levelPrize(level)} מטבעות`;
         }
@@ -1987,6 +1991,15 @@
             if (!stepQuiz || wordsData !== fullWords) return false;
             if (stepQuiz.exam) return bonusGiven(stepQuiz.exam === 2 ? 2 : 1).includes(stepQuiz.level);
             return stepQuiz.index >= 0 && purpleSet(stepQuiz.level).has(stepQuiz.index);
+        }
+        // 🏁 the prize quiz's goal reached: end it now, as if all of it was played (only the questions answered count)
+        function examFinish() {
+            if (!stepQuiz || !stepQuiz.exam || wordsData !== fullWords || currentIndex >= wordsData.length) return;
+            if (correctFirstTryCount < examPass(stepQuiz.level, stepQuiz.exam === 2 ? 2 : 1)) return;
+            clearTimeout(nextQuestionTimer); nextQuestionTimer = null;
+            stepQuiz.stoppedAt = canAnswer ? currentIndex : currentIndex + 1;   // (the open question doesn't count)
+            currentIndex = wordsData.length;
+            showSummary();
         }
         // 🔄 the prize quiz again, with new words of the level
         function examAgain() {
@@ -2036,7 +2049,7 @@
             const summaryScreen = document.getElementById("summary-screen");
             summaryScreen.style.display = "block";
 
-            const totalWords = wordsData.length;
+            const totalWords = (stepQuiz && stepQuiz.stoppedAt) || wordsData.length;   // (a prize quiz ended early: the questions answered)
             const successRate = (correctFirstTryCount / totalWords) * 100;
 
             let emoji = "💪";
@@ -5132,7 +5145,7 @@
                 res.style.display = "";
                 if (won && !bonusGiven(tier).includes(level)) {
                     res.style.color = "#2f855a";
-                    res.textContent = `🏆 צדקתם ב-${n} מתוך ${wordsData.length} שאלות! קיבלתם ${levelPrize(level)} מטבעות!` + (tier === 1 ? " 💜 עכשיו עברו כל נושא בפעם השנייה – וייפתח בוחן נוסף!" : "");
+                    res.textContent = `🏆 צדקתם ב-${n} מתוך ${stepQuiz.stoppedAt || wordsData.length} שאלות! קיבלתם ${levelPrize(level)} מטבעות!` + (tier === 1 ? " 💜 עכשיו עברו כל נושא בפעם השנייה – וייפתח בוחן נוסף!" : "");
                     levelBonus(level, 1200, tier);
                 } else if (bonusGiven(tier).includes(level)) {   // 🔁 played again after the prize: regular points only
                     res.style.color = "#2f855a";

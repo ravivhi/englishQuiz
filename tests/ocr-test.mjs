@@ -1081,7 +1081,15 @@ async function testLearn() {
   check(true, 'the box stays open to try again');
   await openExam();
   base = await money();
-  await playExam(70);
+  // 🏁 70 right: the quiz can end right there, with the prize (the other 30 questions not needed)
+  await answer(true, 69);
+  check(await page.$eval('#exam-stop-btn', e => e.hidden), 'at 69/70 there is no button to finish yet');
+  await answer(true);
+  nd = await need();
+  check(!(await page.$eval('#exam-stop-btn', e => e.hidden)) && nd.cls.includes('done') && nd.text.includes('70/70'), `at 70/70 a button to finish now and take the prize ("${nd.text}")`);
+  await page.click('#exam-stop-btn');
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('summary-screen')).display !== 'none', { timeout: 5000 });
+  check((await text('summary-stats')).includes('70 מתוך 70') && (await text('step-result')).includes('מתוך 70'), `finishing: the result counts only the 70 questions answered ("${await text('summary-stats')}")`);
   after = await pts();
   const got = (await money()) - base - (await page.evaluate(() => pendingCoins));
   check(got === 1000 && after[1] === after[0] && after[2].includes(5) && (await text('step-result')).includes('1000'), `70 right: 1000 points right away, saved (+${got}, levels ${JSON.stringify(after[2])}, "${await text('step-result')}")`);
