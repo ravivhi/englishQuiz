@@ -4349,7 +4349,7 @@ async function testMove() {
     'firebase-app.js': 'export const initializeApp = () => ({});',
     'firebase-auth.js': 'const L = (window.fbCalls = window.fbCalls || []); export const getAuth = () => ({ currentUser: null, authStateReady: async () => {} }); export const signInAnonymously = async () => { L.push("signIn"); return { user: { uid: "u1" } }; };',
     'firebase-firestore.js': 'const L = (window.fbCalls = window.fbCalls || []); const f = n => (...a) => { L.push(n); return n === "getDocs" ? Promise.resolve({ docs: [] }) : n === "getDoc" ? Promise.resolve({ data: () => null }) : /Doc$/.test(n) ? Promise.resolve() : {}; };' +
-      ['getFirestore', 'doc', 'getDoc', 'setDoc', 'updateDoc', 'deleteDoc', 'deleteField', 'serverTimestamp', 'collection', 'query', 'orderBy', 'limit', 'getDocs', 'where', 'documentId', 'startAt', 'endAt', 'onSnapshot']
+      ['getFirestore', 'doc', 'getDoc', 'setDoc', 'updateDoc', 'deleteDoc', 'deleteField', 'serverTimestamp', 'collection', 'query', 'orderBy', 'limit', 'getDocs', 'where', 'documentId', 'startAt', 'startAfter', 'endAt', 'onSnapshot']
         .map(n => `export const ${n} = f("${n}");`).join('') + 'export const Timestamp = { fromMillis: x => x };',
   };
   for (const robot of [true, false]) {
