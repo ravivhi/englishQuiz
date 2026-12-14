@@ -5352,6 +5352,9 @@
         // drawings used in the picture backgrounds (by name in a scene's "big" list) and as their icons in the shop
         const SCENE_IMGS = {
             capy: () => SHOP_AVATARS.find(a => a.id === "capybara").img,
+            // the dragons of "Reading with Butz" (pictures that are not square: drawn in their own shape)
+            dragon: () => "images/pets/adult-dragon.png", golddragon: () => "images/pets/adult-golddragon.png",
+            babydragon: () => "images/pets/baby-dragon.png", dragonegg: () => "images/pets/egg-dragon.png",
             messi: () => SHOP_AVATARS.find(a => a.id === "messi").img,
             // a goat wearing Argentina's sky-blue and white striped shirt
             goat: () => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>
@@ -5391,7 +5394,7 @@
             { id: "gold", name: "זהב", price: 900, bg: "linear-gradient(135deg, #8a6e2f, #d4af37, #f9e79f, #b8860b)" },
             { id: "galaxy", name: "גלקסיה", price: 1200, bg: "radial-gradient(circle at 70% 30%, #ff6ec4 0%, #7873f5 25%, #1e1b4b 60%, #000 100%)" },
             // 📷 my own picture as the background (picked from the phone's pictures; kept on this device only, in englishquiz-bg-photo)
-            { id: "photo", name: "התמונה שלי", price: 400, icon: "📷", bg: "linear-gradient(135deg, #334155, #94a3b8)", photo: true },
+            { id: "photo", name: "התמונה שלי", price: 3000, icon: "📷", bg: "linear-gradient(135deg, #334155, #94a3b8)", photo: true },
             // 🖼️ picture backgrounds: a scene drawn on the device (see drawScene). big: [emoji, x, y, size, turn]
             // (x, y = where its middle is, as parts of the screen; size = part of the screen's short side; "capy" = the capybara drawing)
             { id: "winter", name: "חורף", price: 600, icon: "⛄", bg: "linear-gradient(180deg, #bfdbfe, #eff6ff)", scene: {
@@ -5430,6 +5433,11 @@
             { id: "cosmos", name: "חלל רחוק", price: 1600, icon: "🚀", bg: "linear-gradient(180deg, #020617, #312e81)", scene: {
                 sky: ["#020617", "#1e1b4b", "#312e81"], stars: 120, scatter: { e: ["⭐", "✨"], n: 14, s: [0.03, 0.06] },
                 big: [["☄️", 0.5, 0.06, 0.2, 0], ["🌙", 0.15, 0.1, 0.28, 0], ["🪐", 0.8, 0.13, 0.4, -15], ["👽", 0.9, 0.55, 0.16, 0], ["🚀", 0.2, 0.86, 0.36, -30], ["🛸", 0.82, 0.84, 0.3, 10]] } },
+            // 🐉 the dragons' land: a volcano at dusk, the dragon and the golden dragon, a baby dragon and an egg (the pictures from Butz)
+            { id: "dragonland", name: "ארץ הדרקונים", price: 2500, icon: "dragon", bg: "linear-gradient(180deg, #4c1d95, #c2410c)", scene: {
+                sky: ["#1e1b4b", "#6d28d9", "#f97316"], stars: 30, ground: "#7c2d12", groundH: 0.16, scatter: { e: ["✨", "🔥"], n: 12, s: [0.03, 0.06] },
+                big: [["🌋", 0.8, 0.14, 0.42, 0], ["🌙", 0.16, 0.08, 0.2, 0], ["🏰", 0.2, 0.3, 0.26, 0], ["dragon", 0.27, 0.78, 0.5, 0],
+                      ["golddragon", 0.76, 0.8, 0.46, 0], ["babydragon", 0.52, 0.9, 0.18, 0], ["dragonegg", 0.62, 0.95, 0.1, 0]] } },
             // ⚽ Messi on the football pitch, next to a goat (the GOAT!) in Argentina's shirt
             { id: "messigoat", name: "מסי והעז", price: 2000, icon: "messi", bg: "linear-gradient(180deg, #7dd3fc, #16a34a)", scene: {
                 sky: ["#38bdf8", "#7dd3fc", "#e0f2fe"], ground: "#16a34a", groundH: 0.26, scatter: { e: ["⚽", "⭐"], n: 8, s: [0.03, 0.05], y: [0.8, 0.98] },
@@ -5621,7 +5629,10 @@
             }
             const put = (e, x, y, size, turn, alpha = 1) => {
                 ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(turn * Math.PI / 180);
-                if (SCENE_IMGS[e]) { if (imgs[e]) ctx.drawImage(imgs[e], -size / 2, -size / 2, size, size); }
+                if (SCENE_IMGS[e]) { const im = imgs[e]; if (im) {   // (a PNG keeps its shape inside the size; the drawings are square)
+                    const r = /\.png$/.test(im.src) && im.naturalHeight ? im.naturalWidth / im.naturalHeight : 1, w = size * Math.min(1, r), h = size * Math.min(1, 1 / r);
+                    ctx.drawImage(im, -w / 2, -h / 2, w, h);
+                } }
                 else { ctx.font = `${Math.round(size)}px ${EMOJI_FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(e, 0, 0); }
                 ctx.restore();
             };

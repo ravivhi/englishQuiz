@@ -1332,10 +1332,10 @@ async function testShop() {
   await page.reload();
   check((await earned())[0] === start0 + 62, 'it is kept after a reload');
   // 📷 my own picture as the background: bought, then a picture is picked from the phone
-  await page.evaluate(() => { grandTotal = 1000; localStorage.setItem('englishquiz-total-points', '1000'); renderShop(); });
+  await page.evaluate(() => { grandTotal = 3600; localStorage.setItem('englishquiz-total-points', '3600'); renderShop(); });
   await page.click(item('shop-themes', 'photo'));
   const [pick1] = await Promise.all([page.waitForFileChooser({ timeout: 5000 }).catch(() => null), hold(item('shop-themes', 'photo'))]);
-  check(!!pick1 && await page.evaluate(() => shop.owned.includes('photo') && grandTotal === 600), 'the "my picture" background is bought (400 🪙) and the phone asks for a picture right away');
+  check(!!pick1 && await page.evaluate(() => shop.owned.includes('photo') && grandTotal === 600), 'the "my picture" background is bought (3000 🪙) and the phone asks for a picture right away');
   if (pick1) await pick1.accept([path.resolve(root, 'images/pets/baby-dog.png')]);
   const ph = await page.waitForFunction(() => (localStorage.getItem('englishquiz-bg-photo') || '').startsWith('data:image/jpeg') && getComputedStyle(document.body).backgroundImage.includes('data:image/jpeg'), { timeout: 8000 }).then(() => true, () => false);
   check(ph && await page.evaluate(() => shop.theme === 'photo' && document.body.classList.contains('pic-theme')), 'the picture is the background (made small, kept on the device)');
