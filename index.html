@@ -2918,7 +2918,7 @@
             fitNames(ol);
         }
         function closeFriendDrop() { const d = document.getElementById("fr-drop"); d.classList.remove("on"); d.replaceChildren(); frSearchToken++; }
-        // the list under the search box (it scrolls): up to 10 names from the cloud that start with what was typed (all of them, from
+        // the list under the search box (it scrolls): up to 10 names from the cloud (players with 10 points or more) that start with what was typed (all of them, from
         // the first letter, when nothing is typed yet) - without this player and the friends already on the list
         async function searchFriends() {
             const input = document.getElementById("fr-search"), drop = document.getElementById("fr-drop"), token = ++frSearchToken;
@@ -8948,7 +8948,7 @@
         // its own points under apps.<app name>. Without a network the game works as before.
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, serverTimestamp, Timestamp, collection, query, orderBy, limit, getDocs, where, documentId, startAt, endAt, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, serverTimestamp, Timestamp, collection, query, orderBy, limit, getDocs, where, documentId, startAt, startAfter, endAt, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
         const APP = "englishQuiz";
         const app = initializeApp({
             apiKey: "AIzaSyCGMszu_Wg7ttVZNehGT5wTyVnKQFRQopo",
@@ -9024,12 +9024,24 @@
             return snap.docs.map(d => { const a = d.data().apps?.[APP] || {};
                 return { name: d.data().name, points: a.earned || 0, topics: a.topics || 0, purple: a.purple || 0, avatar: typeof a.avatar === "string" ? a.avatar : "" }; });
         }
-        // 👫 names of all the players that start with the text (up to 10; the first 10 when it is empty)
+        // 👫 names of the players that start with the text (up to 10; the first ones when it is empty) - only players with at
+        // least 10 points earned in this app (the others are not suggested). Filtered here (no index needed): a few pages of 30.
+        const SEARCH_MIN = 10;
         async function search(text) {
             await user();
-            const k = idOf(cleanName(text)), players = collection(db, "players");
-            const q = k ? query(players, orderBy(documentId()), startAt(k), endAt(k + "\uf8ff"), limit(10)) : query(players, orderBy(documentId()), limit(10));
-            return (await getDocs(q)).docs.map(d => d.data().name).filter(n => typeof n === "string" && n);
+            const k = idOf(cleanName(text)), players = collection(db, "players"), out = [];
+            let last = null;
+            for (let page = 0; page < 3 && out.length < 10; page++) {
+                const from = last ? [startAfter(last)] : k ? [startAt(k)] : [];
+                const snap = await getDocs(query(players, orderBy(documentId()), ...from, ...(k ? [endAt(k + "\uf8ff")] : []), limit(30)));
+                for (const d of snap.docs) {
+                    const x = d.data();
+                    if (typeof x.name === "string" && x.name && (x.apps?.[APP]?.earned || 0) >= SEARCH_MIN && out.length < 10) out.push(x.name);
+                }
+                if (snap.docs.length < 30) break;
+                last = snap.docs[snap.docs.length - 1];
+            }
+            return out;
         }
         // 👫 the friends' entries (10 at a time): online = their app saved something in the last minute. A friend whose
         // player id (uid) is known is looked up by it, so a new name of theirs is found too; the others by their name.
