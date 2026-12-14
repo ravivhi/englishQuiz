@@ -2113,6 +2113,8 @@ async function testPictures() {
   await page.evaluate(() => { avatarLastTap = 0; shop.theme = 'purple'; shop.avatar = null; saveShop(); applyShop(); });
   // the capybara: a drawing (no emoji exists) everywhere a character shows
   await page.evaluate(() => { shop.owned.push('capybara'); shop.avatar = 'capybara'; saveShop(); applyShop(); openShop(); });
+  // (the characters from Butz are PNG pictures: they take a moment to load)
+  await page.waitForFunction(() => [...document.querySelectorAll('img.pic-img')].every(i => i.complete && i.naturalWidth > 0), { timeout: 8000 }).catch(() => {});
   const capy = await page.evaluate(() => ({
     menu: !!document.querySelector('#menu-avatar img.pic-img'), game: !!document.querySelector('#game-avatar img.pic-img'),
     shop: !!document.querySelector('#shop-avatars [data-id="capybara"] img.pic-img'), swatch: !!document.querySelector('#shop-themes [data-id="capyspa"] img.pic-img'),
