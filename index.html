@@ -1971,8 +1971,8 @@
             el.hidden = !exam;
             stop.hidden = true;
             if (!exam) return;
-            const { level } = stepQuiz, tier = stepQuiz.exam === 2 ? 2 : 1, need = examPass(level, tier), left = need - correctFirstTryCount;
-            if (bonusGiven(tier).includes(level)) {   // the prize was taken already: regular points only
+            const { level } = stepQuiz, tier = stepQuiz.exam, need = examPass(level, tier), left = need - correctFirstTryCount;
+            if (prizeTaken(level, tier)) {   // the prize was taken already: regular points only
                 el.classList.remove("done", "lost"); again.hidden = true;
                 text.textContent = "🔁 את הפרס של הרמה כבר קיבלתם";
                 return;
@@ -1983,20 +1983,20 @@
             el.classList.toggle("lost", left > 0 && left > canStill);
             again.hidden = !(left > 0 && left > canStill);
             const got = `${correctFirstTryCount}/${need}`;   // the right answers so far, out of the ones needed
-            text.textContent = left <= 0 ? `✅ ${got} תשובות נכונות! אפשר לסיים עכשיו ולקבל ${levelPrize(level)} מטבעות (או להמשיך)`
+            text.textContent = left <= 0 ? `✅ ${got} תשובות נכונות! אפשר לסיים עכשיו ולקבל ${tierPrize(level, tier)} מטבעות (או להמשיך)`
                 : left > canStill ? `😕 ${got} – הפעם כבר אי אפשר להגיע ל־${need} תשובות נכונות`
-                : `🎯 ${got} תשובות נכונות – כדי לזכות ב־${levelPrize(level)} מטבעות`;
+                : `🎯 ${got} תשובות נכונות – כדי לזכות ב־${tierPrize(level, tier)} מטבעות`;
         }
         // 🔁 is this quiz one already finished? (asked before its result changes anything: a topic purple already, a prize won already)
         function replayHalf() {
             if (!stepQuiz || wordsData !== fullWords) return false;
-            if (stepQuiz.exam) return bonusGiven(stepQuiz.exam === 2 ? 2 : 1).includes(stepQuiz.level);
+            if (stepQuiz.exam) return prizeTaken(stepQuiz.level, stepQuiz.exam);
             return stepQuiz.index >= 0 && purpleSet(stepQuiz.level).has(stepQuiz.index);
         }
         // 🏁 the prize quiz's goal reached: end it now, as if all of it was played (only the questions answered count)
         function examFinish() {
             if (!stepQuiz || !stepQuiz.exam || wordsData !== fullWords || currentIndex >= wordsData.length) return;
-            if (correctFirstTryCount < examPass(stepQuiz.level, stepQuiz.exam === 2 ? 2 : 1)) return;
+            if (correctFirstTryCount < examPass(stepQuiz.level, stepQuiz.exam)) return;
             clearTimeout(nextQuestionTimer); nextQuestionTimer = null;
             stepQuiz.stoppedAt = canAnswer ? currentIndex : currentIndex + 1;   // (the open question doesn't count)
             currentIndex = wordsData.length;
@@ -2008,7 +2008,7 @@
             const { level, exam } = stepQuiz;
             clearTimeout(nextQuestionTimer); nextQuestionTimer = null;
             collectCoins();
-            startLevelExam(level, exam === 2 ? 2 : 1);
+            startLevelExam(level, exam);
         }
 
         function handleAnswer(selectedButton, selectedAnswer, correctAnswer) {
@@ -4589,7 +4589,7 @@
             try { words = await loadLevel(level); }
             catch (e) { if (token === pathToken) { list.innerHTML = ""; status.textContent = "לא הצלחנו לטעון את מאגר המילים – בדקו את החיבור לאינטרנט."; } return; }
             if (token !== pathToken) return;   // the level was changed meanwhile
-            const steps = learnSteps(words), passed = passedSet(level), purple = purpleSet(level);
+            const steps = learnSteps(words), passed = passedSet(level), purple = purpleSet(level), mids = midChunks(steps);
             list.innerHTML = "";
             // each row: the part (green with ✅ once its quiz was passed), a 📖 learn button and a 📝 quiz button
             const rowButton = (cls, icon, label, aria, onclick) => {
@@ -4618,13 +4618,15 @@
                     rowButton("cat-learn", "📖", "לימוד", `לימוד: ${s.name}`, () => startLearning(level, i)),
                     rowButton("cat-quiz", "📝", "בוחן", `בוחן: ${s.name}`, () => quizStep(level, i)));
                 list.appendChild(row);
+                const mid = mids.find(c => c.to === i);   // 🎁 every 100 words: a box for the topics since the last one
+                if (mid) { let all = true; for (let j = mid.from; j <= mid.to; j++) if (!passed.has(j)) all = false; list.appendChild(prizeCard(level, all, MID_TIER + mid.k, mid)); }
             });
             const count = steps.filter((s, i) => passed.has(i)).length, pcount = steps.filter((s, i) => passed.has(i) && purple.has(i)).length;
             list.appendChild(prizeCard(level, count === steps.length, 1));
             list.appendChild(prizeCard(level, levelBonusGiven.includes(level) && pcount === steps.length, 2));   // 💜 the second box: always shown, opens once the first was won and all topics are purple
             document.getElementById("path-progress").textContent = `✅ ${count}/${steps.length}` + (pcount ? ` · 💜 ${pcount}/${steps.length}` : "");
             const first = steps.findIndex((s, i) => !passed.has(i));   // the first part not passed yet, in view
-            const cur = list.children[first < 0 ? steps.length - 1 : first];
+            const cur = list.querySelectorAll(".cat-row")[first < 0 ? steps.length - 1 : first];
             if (cur) list.scrollTop = Math.max(0, cur.offsetTop - list.offsetTop - list.clientHeight / 3);
         }
 
@@ -4633,22 +4635,23 @@
         // (once per level; levels that already gave the bonus show it as taken).
         // A second box (tier 2), always shown under it: it opens once the first one was won and all the level's topics are purple (💜), and its
         // quiz needs EXAM_PASS[2] right.
-        function prizeCard(level, open, tier = 1) {
-            const taken = bonusGiven(tier).includes(level), need = examPass(level, tier);
+        // 🎁 Every MID_WORDS words along the path (midChunks): a box for those topics' words (tier MID_TIER + k), half the coins.
+        function prizeCard(level, open, tier = 1, mid = null) {
+            const taken = prizeTaken(level, tier), need = examPass(level, tier), topics = mid ? `${mid.from + 1}–${mid.to + 1}` : "";
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.className = "cat-prize " + (taken ? "taken" : open ? "open" : "locked") + (tier === 2 ? " tier2" : "");
+            btn.className = "cat-prize " + (taken ? "taken" : open ? "open" : "locked") + (tier === 2 ? " tier2" : mid ? " mid" : "");
             btn.innerHTML = '<span class="cat-emoji"></span><span class="cat-text"><span class="cat-name"></span><span class="cat-meta"></span></span><span class="cat-state"></span>';
             btn.querySelector(".cat-emoji").textContent = taken ? "💰" : open ? "🎁" : "🔒";
             const x2 = !taken && pointsDoubled();
-            btn.querySelector(".cat-name").textContent = `${levelBonusOf(level) * (x2 ? 2 : 1)} מטבעות` + (x2 ? " 🔥" : "");
-            btn.querySelector(".cat-meta").textContent = taken ? `קיבלתם את הפרס! 🔁 אפשר לעשות שוב את הבוחן (${examSize(level)} שאלות) – בלי הפרס` : (open ? `בוחן של ${examSize(level)} שאלות – צדקו ב-${need} לפחות וקבלו את הפרס!` : tier === 2 ? "נפתח אחרי הפרס הראשון, כשכל הנושאים ברמה סגולים 💜 (עוברים כל נושא בפעם השנייה)" : "נפתח כשכל הנושאים ברמה ירוקים") + (x2 ? " · כפול בזכות הימים ברצף!" : "");
+            btn.querySelector(".cat-name").textContent = `${tierBonusOf(level, tier) * (x2 ? 2 : 1)} מטבעות` + (x2 ? " 🔥" : "");
+            btn.querySelector(".cat-meta").textContent = taken ? `קיבלתם את הפרס! 🔁 אפשר לעשות שוב את הבוחן (${examSize(level)} שאלות) – בלי הפרס` : (open ? `בוחן של ${examSize(level)} שאלות${mid ? ` על המילים של נושאים ${topics}` : ""} – צדקו ב-${need} לפחות וקבלו את הפרס!` : mid ? `נפתח כשנושאים ${topics} ירוקים` : tier === 2 ? "נפתח אחרי הפרס הראשון, כשכל הנושאים ברמה סגולים 💜 (עוברים כל נושא בפעם השנייה)" : "נפתח כשכל הנושאים ברמה ירוקים") + (x2 ? " · כפול בזכות הימים ברצף!" : "");
             btn.querySelector(".cat-state").textContent = taken ? "🔁" : open ? "👆" : "🔒";
             btn.setAttribute("aria-label", btn.querySelector(".cat-name").textContent + " – " + btn.querySelector(".cat-meta").textContent);
             btn.onclick = () => {
                 if (!open) {   // locked: a little shake and a hint
                     btn.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 300 });
-                    document.getElementById("cat-status").textContent = tier === 2 ? (levelBonusGiven.includes(level) ? "🔒 עברו כל נושא ברמה בפעם השנייה (כולם סגולים 💜) כדי לפתוח את הבוחן השני" : "🔒 קודם זוכים בפרס הראשון, ואז עוברים כל נושא בפעם השנייה (כולם סגולים 💜)") : `🔒 השלימו את כל הנושאים ברמה (כולם ירוקים) כדי לפתוח את ${levelBonusOf(level)} המטבעות`;
+                    document.getElementById("cat-status").textContent = mid ? `🔒 השלימו את נושאים ${topics} (כולם ירוקים) כדי לפתוח את ${tierBonusOf(level, tier)} המטבעות` : tier === 2 ? (levelBonusGiven.includes(level) ? "🔒 עברו כל נושא ברמה בפעם השנייה (כולם סגולים 💜) כדי לפתוח את הבוחן השני" : "🔒 קודם זוכים בפרס הראשון, ואז עוברים כל נושא בפעם השנייה (כולם סגולים 💜)") : `🔒 השלימו את כל הנושאים ברמה (כולם ירוקים) כדי לפתוח את ${tierBonusOf(level, 1)} המטבעות`;
                     return;
                 }
                 startLevelExam(level, tier);
@@ -4656,15 +4659,24 @@
             return btn;
         }
         // 📝 the level's big quiz: EXAM_SIZE random words of the level (each once), wrong answers from the same topic first
-        const EXAM_SIZE = 100, EXAM_PASS = { 1: 70, 2: 90 };   // how many right answers each box's quiz needs
+        const EXAM_SIZE = 100, EXAM_PASS = { 1: 70, 2: 90 };   // how many right answers each box's quiz needs (the mid boxes: as the first)
         // every level: the same quiz (the coins grow every 2 levels: see levelBonusOf)
         const examSize = level => EXAM_SIZE;
-        const examPass = (level, tier) => EXAM_PASS[tier];
+        const examPass = (level, tier) => EXAM_PASS[tier === 2 ? 2 : 1];
+        // 🎁 the mid boxes: the path in chunks of at least MID_WORDS words (not after the last topic: the end box is there)
+        const MID_WORDS = 100, MID_TIER = 10, isMid = tier => tier > MID_TIER;
+        function midChunks(steps) {
+            const out = []; let from = 0, n = 0;
+            steps.forEach((s, i) => { n += s.words.length; if (n >= MID_WORDS && i < steps.length - 1) { out.push({ k: out.length + 1, from, to: i }); from = i + 1; n = 0; } });
+            return out;
+        }
         async function startLevelExam(level, tier = 1) {
             let words;
             try { words = await loadLevel(level); } catch (e) { return; }
-            const steps = learnSteps(words), seen = new Set();
-            const pool = shuffle(words.filter(w => { const k = w.en.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })).slice(0, examSize(level));
+            const steps = learnSteps(words), seen = new Set(), mid = isMid(tier) && midChunks(steps)[tier - MID_TIER - 1];
+            if (isMid(tier) && !mid) return;
+            const from = mid ? steps.slice(mid.from, mid.to + 1).flatMap(s => s.words) : words;   // a mid box: only its topics' words
+            const pool = shuffle(from.filter(w => { const k = w.en.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })).slice(0, examSize(level));
             const game = pool.map(w => {
                 const wrong = [];
                 for (const src of [words.filter(x => x.cat === w.cat), words]) {
@@ -5142,19 +5154,19 @@
             document.getElementById("exam-retry-btn").style.display = "none";
             if (!stepQuiz) return;
             if (stepQuiz.exam) {   // 📝 the level's big quiz: EXAM_PASS right on the first try (a whole round) gives the 1000 coins
-                const { level } = stepQuiz, tier = stepQuiz.exam === 2 ? 2 : 1, need = examPass(level, tier), n = correctFirstTryCount, won = fullRound && n >= need;
+                const { level } = stepQuiz, tier = stepQuiz.exam, need = examPass(level, tier), n = correctFirstTryCount, won = fullRound && n >= need;
                 res.style.display = "";
-                if (won && !bonusGiven(tier).includes(level)) {
+                if (won && !prizeTaken(level, tier)) {
                     res.style.color = "#2f855a";
-                    res.textContent = `🏆 צדקתם ב-${n} מתוך ${stepQuiz.stoppedAt || wordsData.length} שאלות! קיבלתם ${levelPrize(level)} מטבעות!` + (tier === 1 ? " 💜 עכשיו עברו כל נושא בפעם השנייה – וייפתח בוחן נוסף!" : "");
+                    res.textContent = `🏆 צדקתם ב-${n} מתוך ${stepQuiz.stoppedAt || wordsData.length} שאלות! קיבלתם ${tierPrize(level, tier)} מטבעות!` + (tier === 1 ? " 💜 עכשיו עברו כל נושא בפעם השנייה – וייפתח בוחן נוסף!" : "");
                     levelBonus(level, 1200, tier);
-                } else if (bonusGiven(tier).includes(level)) {   // 🔁 played again after the prize: regular points only
+                } else if (prizeTaken(level, tier)) {   // 🔁 played again after the prize: regular points only
                     res.style.color = "#2f855a";
                     res.textContent = `צדקתם ב-${n} מתוך ${wordsData.length}! (את הפרס של הרמה כבר קיבלתם)`;
                     document.getElementById("exam-retry-btn").style.display = "";
                 } else {
                     res.style.color = "#c05621";
-                    res.textContent = `צדקתם ב-${n} מתוך ${wordsData.length}. כדי לקבל את ${levelPrize(level)} המטבעות צריך לצדוק ב-${need} לפחות – אפשר לנסות שוב! 💪`;
+                    res.textContent = `צדקתם ב-${n} מתוך ${wordsData.length}. כדי לקבל את ${tierPrize(level, tier)} המטבעות צריך לצדוק ב-${need} לפחות – אפשר לנסות שוב! 💪`;
                     document.getElementById("exam-retry-btn").style.display = "";
                 }
                 return;
@@ -5183,8 +5195,8 @@
                 fireworks();   // 🎆 the topic's quiz is done
                 res.style.color = "#2f855a";
                 // 🏆 the last topic of the level just turned green: the 🎁 1000-coin box at the end of the path opens
-                res.textContent = becamePurple ? (allPurple && levelBonusGiven.includes(level) && !levelBonus2Given.includes(level) ? `💜 כל הנושאים ברמה ${level} סגולים! 🎁 בסוף המסלול נפתח בוחן שני על ${levelPrize(level)} מטבעות!` : "💜 עברתם את הנושא בפעם השנייה! הוא סגול עכשיו")
-                    : wasPassed ? "✅ עברתם את הבוחן!" : allPassed ? `🏆 עברתם את כל הנושאים ברמה ${level}!` + (levelBonusGiven.includes(level) ? "" : ` 🎁 בסוף המסלול נפתח בוחן של ${examSize(level)} שאלות על ${levelPrize(level)} מטבעות!`) : "✅ עברתם את הנושא! הוא מסומן עכשיו בירוק";
+                res.textContent = becamePurple ? (allPurple && levelBonusGiven.includes(level) && !levelBonus2Given.includes(level) ? `💜 כל הנושאים ברמה ${level} סגולים! 🎁 בסוף המסלול נפתח בוחן שני על ${tierPrize(level, 2)} מטבעות!` : "💜 עברתם את הנושא בפעם השנייה! הוא סגול עכשיו")
+                    : wasPassed ? "✅ עברתם את הבוחן!" : allPassed ? `🏆 עברתם את כל הנושאים ברמה ${level}!` + (levelBonusGiven.includes(level) ? "" : ` 🎁 בסוף המסלול נפתח בוחן של ${examSize(level)} שאלות על ${tierPrize(level, 1)} מטבעות!`) : "✅ עברתם את הנושא! הוא מסומן עכשיו בירוק";
             } else if (wasPassed) res.style.display = "none";   // already green: nothing to add
             else {
                 res.style.color = "#c05621";
@@ -5204,28 +5216,39 @@
         try { const v = JSON.parse(localStorage.getItem(LEVEL_BONUS_KEY)); if (Array.isArray(v)) levelBonusGiven = v; } catch (e) {}
         try { const v = JSON.parse(localStorage.getItem(LEVEL_BONUS2_KEY)); if (Array.isArray(v)) levelBonus2Given = v; } catch (e) {}
         const bonusGiven = tier => tier === 2 ? levelBonus2Given : levelBonusGiven;
+        // 🎁 the mid boxes won: ["level:k"]; the coins: half the level's prize, except the last box (all purple) - the whole of it
+        const LEVEL_BONUS_MID_KEY = "englishquiz-level-bonus-mid";
+        let levelBonusMidGiven = [];
+        try { const v = JSON.parse(localStorage.getItem(LEVEL_BONUS_MID_KEY)); if (Array.isArray(v)) levelBonusMidGiven = v; } catch (e) {}
+        const prizeTaken = (level, tier) => isMid(tier) ? levelBonusMidGiven.includes(`${level}:${tier - MID_TIER}`) : bonusGiven(tier).includes(level);
+        const tierBonusOf = (level, tier) => tier === 2 ? levelBonusOf(level) : levelBonusOf(level) / 2;
+        const tierPrize = (level, tier) => tierBonusOf(level, tier) * (pointsDoubled() ? 2 : 1);
         function levelBonus(level, delay = 1200, tier = 1) {
-            const given = bonusGiven(tier);
-            if (given.includes(level)) return;
-            given.push(level);
-            try { localStorage.setItem(tier === 2 ? LEVEL_BONUS2_KEY : LEVEL_BONUS_KEY, JSON.stringify(given)); } catch (e) {}
-            const prize = levelPrize(level);
+            if (prizeTaken(level, tier)) return;
+            if (isMid(tier)) { levelBonusMidGiven.push(`${level}:${tier - MID_TIER}`); try { localStorage.setItem(LEVEL_BONUS_MID_KEY, JSON.stringify(levelBonusMidGiven)); } catch (e) {} }
+            else {
+                const given = bonusGiven(tier);
+                given.push(level);
+                try { localStorage.setItem(tier === 2 ? LEVEL_BONUS2_KEY : LEVEL_BONUS_KEY, JSON.stringify(given)); } catch (e) {}
+            }
+            const prize = tierPrize(level, tier);
             grandTotal += prize;
             addEarned(prize);
             try { localStorage.setItem(TOTAL_KEY, String(grandTotal)); } catch (e) {} window.cloud && cloud.sync();
             showGrandTotal();
             setTimeout(() => showLevelBonus(level, prize, tier), delay);
         }
-        function showLevelBonus(level, prize = levelBonusOf(level), tier = 1) {
+        function showLevelBonus(level, prize, tier = 1) {
+            if (prize == null) prize = tierBonusOf(level, tier);
             document.getElementById("level-bonus")?.remove();
             const pop = document.createElement("div");
             pop.id = "level-bonus";
             pop.setAttribute("role", "dialog"); pop.dataset.dialog = "1";   // the phone back button closes it too
             pop.innerHTML = `<div class="lb-rain" aria-hidden="true"></div><div class="lb-card">
                 <div class="lb-trophy">🏆</div><div class="lb-title"></div>
-                <div class="lb-sub">בונוס מיוחד${prize > levelBonusOf(level) ? " · 🔥 כפול בזכות הימים ברצף!" : ""}</div><div class="lb-coins">+<span class="lb-n">0</span> 💰</div>
+                <div class="lb-sub">בונוס מיוחד${prize > tierBonusOf(level, tier) ? " · 🔥 כפול בזכות הימים ברצף!" : ""}</div><div class="lb-coins">+<span class="lb-n">0</span> 💰</div>
                 <div class="lb-tap">לחצו להמשך</div></div>`;
-            pop.querySelector(".lb-title").textContent = (playerName ? `${playerName}, ` : "") + (tier === 2 ? `כל הנושאים ברמה ${level} סגולים! 💜` : `כל הנושאים ברמה ${level} ירוקים!`);
+            pop.querySelector(".lb-title").textContent = (playerName ? `${playerName}, ` : "") + (tier === 2 ? `כל הנושאים ברמה ${level} סגולים! 💜` : isMid(tier) ? `עברתם את הבוחן הגדול ברמה ${level}! 🎯` : `כל הנושאים ברמה ${level} ירוקים!`);
             const rain = pop.querySelector(".lb-rain");
             if (!matchMedia("(prefers-reduced-motion: reduce)").matches) for (let k = 0; k < 36; k++) {
                 const c = document.createElement("span");
@@ -8898,7 +8921,7 @@
                 totalScore = s.score || 0;
                 correctFirstTryCount = s.firstTry || 0;
                 stepQuiz = null;
-                if (s.step && s.step.exam && steps) stepQuiz = { level: lv, index: -1, steps, exam: s.step.exam === 2 ? 2 : 1 };   // 📝 the level's big quiz
+                if (s.step && s.step.exam && steps) stepQuiz = { level: lv, index: -1, steps, exam: +s.step.exam === 2 || isMid(+s.step.exam) ? +s.step.exam : 1 };   // 📝 the level's big quiz
                 else if (s.step && steps && steps[s.step.index]) {
                     stepQuiz = { level: lv, index: s.step.index, steps };
                     learn = { level: lv, index: s.step.index, steps, step: steps[s.step.index], i: 0 };
