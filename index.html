@@ -9145,20 +9145,21 @@
                 return { name: d.data().name, points: a.earned || 0, topics: a.topics || 0, purple: a.purple || 0, avatar: typeof a.avatar === "string" ? a.avatar : "" }; });
         }
         // 👫 names of the players that start with the text (up to 10; the first ones when it is empty) - only players with at
-        // least 10 points earned in this app (the others are not suggested). Filtered here (no index needed): a few pages of 30.
-        const SEARCH_MIN = 10;
+        // least 10 points earned in this app (the others are not suggested). Filtered here (no index needed): up to 8 pages of 10
+        // (the database lets a list ask for 10 at most - more is refused, and would look like no internet).
+        const SEARCH_MIN = 10, SEARCH_PAGE = 10;
         async function search(text) {
             await user();
             const k = idOf(cleanName(text)), players = collection(db, "players"), out = [];
             let last = null;
-            for (let page = 0; page < 3 && out.length < 10; page++) {
+            for (let page = 0; page < 8 && out.length < 10; page++) {
                 const from = last ? [startAfter(last)] : k ? [startAt(k)] : [];
-                const snap = await getDocs(query(players, orderBy(documentId()), ...from, ...(k ? [endAt(k + "\uf8ff")] : []), limit(30)));
+                const snap = await getDocs(query(players, orderBy(documentId()), ...from, ...(k ? [endAt(k + "\uf8ff")] : []), limit(SEARCH_PAGE)));
                 for (const d of snap.docs) {
                     const x = d.data();
                     if (typeof x.name === "string" && x.name && (x.apps?.[APP]?.earned || 0) >= SEARCH_MIN && out.length < 10) out.push(x.name);
                 }
-                if (snap.docs.length < 30) break;
+                if (snap.docs.length < SEARCH_PAGE) break;
                 last = snap.docs[snap.docs.length - 1];
             }
             return out;

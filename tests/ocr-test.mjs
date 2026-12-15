@@ -4436,7 +4436,7 @@ async function testMove() {
     'firebase-auth.js': 'const L = (window.fbCalls = window.fbCalls || []); export const getAuth = () => ({ currentUser: null, authStateReady: async () => {} }); export const signInAnonymously = async () => { L.push("signIn"); return { user: { uid: "u1" } }; };',
     'firebase-firestore.js': 'const L = (window.fbCalls = window.fbCalls || []); const f = n => (...a) => { L.push(n); return n === "getDocs" ? Promise.resolve({ docs: [] }) : n === "getDoc" ? Promise.resolve({ data: () => null }) : /Doc$/.test(n) ? Promise.resolve() : {}; };' +
       ['getFirestore', 'doc', 'getDoc', 'setDoc', 'updateDoc', 'deleteDoc', 'deleteField', 'serverTimestamp', 'collection', 'query', 'orderBy', 'limit', 'getDocs', 'where', 'documentId', 'startAt', 'startAfter', 'endAt', 'onSnapshot']
-        .map(n => `export const ${n} = f("${n}");`).join('') + 'export const Timestamp = { fromMillis: x => x };',
+        .map(n => n === 'limit' ? 'export const limit = n => { L.push("limit:" + n); return "limit"; };' : `export const ${n} = f("${n}");`).join('') + 'export const Timestamp = { fromMillis: x => x };',
   };
   for (const robot of [true, false]) {
     const c2 = await browser.createBrowserContext(), pg = await c2.newPage();
@@ -4456,7 +4456,11 @@ async function testMove() {
     await new Promise(r => setTimeout(r, 3500));   // (the first save waits 2 s)
     const st = await pg.evaluate(() => ({ cloud: !!window.cloud, calls: window.fbCalls || [] }));
     if (robot) check(!st.cloud && !st.calls.includes('signIn') && !st.calls.includes('setDoc'), `on Google Play's test phones nothing signs in or is saved to the cloud (${JSON.stringify(st)})`);
-    else check(st.cloud && st.calls.includes('signIn') && st.calls.includes('setDoc'), `on a real phone the name is saved to the cloud as before (${JSON.stringify({ cloud: st.cloud, calls: [...new Set(st.calls)] })})`);
+    else {
+      check(st.cloud && st.calls.includes('signIn') && st.calls.includes('setDoc'), `on a real phone the name is saved to the cloud as before (${JSON.stringify({ cloud: st.cloud, calls: [...new Set(st.calls)] })})`);
+      const lim = await pg.evaluate(async () => { const r = await cloud.search('te').catch(e => 'error'); await cloud.search('').catch(() => {}); await cloud.top().catch(() => {}); return { r, lim: fbCalls.filter(c => c.startsWith('limit:')).map(c => +c.slice(6)) }; });
+      check(Array.isArray(lim.r) && lim.lim.length && lim.lim.every(n => n <= 10), `every list asked of the database is 10 at most - its rules refuse more (the friend search looked like "no internet") (${JSON.stringify(lim)})`);
+    }
     check(!pg.pageErrors.length, `no page errors (${pg.pageErrors.join(' | ')})`);
     await pg.close(); await c2.close();
   }
