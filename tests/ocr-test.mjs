@@ -1320,7 +1320,7 @@ async function testShop() {
   await page.evaluate(() => { pendingCoins = 12; savePending(); collectCoins(); renderShop(); });
   e = await earned();
   check(e[0] === start0 + 12 && e[1] === e[0] && e[2].includes(String(e[0])), `the points of a quiz add to it (+12 = ${e[0]})`);
-  await page.evaluate(() => { Math.random = () => 0.3; shop.boxes = 1; openBox(); });
+  await page.evaluate(() => { Math.random = () => 0.3; shop.boxes = 1; shop.ice = 3; openBox(); });
   await new Promise(r => setTimeout(r, 900));   // the box redraws the shop when it opens (clicking an item meanwhile would hit a removed one)
   await page.evaluate(() => document.getElementById('box-reveal')?.remove());   // (its pop-up)
   e = await earned();
@@ -1410,7 +1410,7 @@ async function testBox() {
       fits: c.left >= 0 && c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight }; });
   await page.click('#shop-btn');
   check((await text('box-count')).includes('1') && !(await page.$eval('#box-open', e => e.disabled)), 'the shop: 1 box to open');
-  await page.evaluate(() => { Math.random = () => 0; });
+  await page.evaluate(() => { Math.random = () => 0; shop.ice = 3; saveShop(); });   // (3 ice cubes: the box isn't forced to give one)
   await page.click('#box-open');
   await new Promise(r => setTimeout(r, 900));
   check((await saved()).boxes === 0 && !((await saved()).wands > 0) && !Object.keys((await saved()).awards || {}).length, 'opening the box gives no magic wand (saved; no medal)');
@@ -2472,7 +2472,7 @@ async function testFire() {
   sr = await shopRow();
   check(sr.n === '🔥 × 10' && sr.info.includes('כפולות') && sr.info.includes('כפול!'), `from 10 days the shop row says the points are doubled and so is the shop box (${sr.info})`);
   // the shop's surprise box: everything in it is doubled
-  await page.evaluate(() => { shop.boxes = 1; saveShop(); Math.random = () => 0.3; });
+  await page.evaluate(() => { shop.boxes = 1; shop.ice = 3; saveShop(); Math.random = () => 0.3; });
   const t0 = await page.evaluate(() => grandTotal);
   await page.evaluate(() => openBox());
   check((await page.evaluate(() => grandTotal)) - t0 === 100, '🔥 the shop box coins are doubled (50 → 100)');
@@ -3202,7 +3202,20 @@ async function testIce() {
   const rv = await page.evaluate(() => ({ cls: document.getElementById('box-reveal').className, big: document.querySelector('#box-reveal .br-big').textContent, ice: shop.ice, shopIce: document.getElementById('shop-ice').textContent }));
   check(rv.cls === 'ice' && rv.big === 'קוביית קרח!' && rv.ice === 2 && rv.shopIce === '🧊 × 2', `the box can give an ice cube: "${rv.big}" (now ${rv.ice})`);
   const chance = await page.$eval('#box-reveal .br-chance', e => e.textContent);
-  check(chance.includes('20%'), `the pop-up says how likely it was (${chance})`);
+  check(chance.includes('פחות מ-3') && chance.includes('בטוח'), `fewer than 3 ice cubes: the box always gives one, and the pop-up says why (${chance})`);
+  await page.evaluate(() => document.getElementById('box-reveal')?.remove());
+  // still fewer than 3: even a draw that would be coins gives an ice cube
+  const low = await page.evaluate(() => { Math.random = () => 0.3; shop.boxes = 1; const t = grandTotal; openBox(); return { ice: shop.ice, coins: grandTotal - t }; });
+  check(low.ice === 3 && low.coins === 0, `with 2 ice cubes a box still gives one, not coins (${JSON.stringify(low)})`);
+  await new Promise(r => setTimeout(r, 900)); await page.evaluate(() => document.getElementById('box-reveal')?.remove());
+  // 3 or more: back to the usual odds
+  const at3 = await page.evaluate(() => { Math.random = () => 0.3; shop.boxes = 1; const t = grandTotal; openBox(); return { ice: shop.ice, coins: grandTotal - t }; });
+  check(at3.ice === 3 && at3.coins === 50, `with 3 ice cubes the box can give coins again (${JSON.stringify(at3)})`);
+  await new Promise(r => setTimeout(r, 900)); await page.evaluate(() => document.getElementById('box-reveal')?.remove());
+  await page.evaluate(() => { Math.random = () => 0.95; shop.boxes = 1; openBox(); });
+  await page.waitForSelector('#box-reveal', { timeout: 3000 });
+  const chance3 = await page.$eval('#box-reveal .br-chance', e => e.textContent);
+  check(chance3.includes('20%'), `with 3 or more, the pop-up says how likely it was (${chance3})`);
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
 }

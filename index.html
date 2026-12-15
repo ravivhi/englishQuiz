@@ -5530,9 +5530,10 @@
             shop.boxes--;
             const r = Math.random(), x2 = pointsDoubled() ? 2 : 1;   // 🔥 from 10 days in a row everything in the box is doubled
             let it;
-            if (r >= 0.8) {   // 20%: an ice cube (🔥 two)
+            const lowIce = (shop.ice || 0) < 3;   // fewer than 3 ice cubes: the box always has one
+            if (lowIce || r >= 0.8) {   // 20%: an ice cube (🔥 two)
                 shop.ice = (shop.ice || 0) + x2;
-                it = { id: "ice", pic: "🧊", name: x2 === 2 ? "2 קוביות קרח" : "קוביית קרח", ice: true, chance: 20 };
+                it = { id: "ice", pic: "🧊", name: x2 === 2 ? "2 קוביות קרח" : "קוביית קרח", ice: true, chance: lowIce ? 100 : 20 };
             } else {         // 40%: 50 coins, 40%: 100 coins (🔥 100 / 200)
                 const coins = (r < 0.4 ? 50 : 100) * x2;
                 it = { id: "coins", pic: "💰", name: `${coins} מטבעות`, coins, chance: 40 };
@@ -5574,7 +5575,7 @@
                 : it.ice ? `יום בלי בוחן משתמש בקוביה אחת, והימים ברצף 🔥 נשמרים. יש לכם עכשיו ${shop.ice}`
                 : `בבוחן לוחצים על 🪄 והוא מוריד תשובה לא נכונה. יש לכם עכשיו ${shop.wands}`;
             // 🎲 how likely this prize was
-            if (it.chance) pop.querySelector(".br-chance").textContent = `🎲 הסיכוי לקבל את זה: ${it.chance}%`;
+            if (it.chance) pop.querySelector(".br-chance").textContent = it.chance === 100 ? "🎲 היו לכם פחות מ-3 קוביות קרח, אז הפעם קיבלתם אחת בטוח" : `🎲 הסיכוי לקבל את זה: ${it.chance}%`;
             const opened = Date.now();
             pop.onclick = e => { if (!e.isTrusted || Date.now() - opened > 500) pop.remove(); };
             document.body.appendChild(pop);
