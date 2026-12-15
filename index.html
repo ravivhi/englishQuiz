@@ -4657,7 +4657,7 @@
         }
         // 📝 the level's big quiz: EXAM_SIZE random words of the level (each once), wrong answers from the same topic first
         const EXAM_SIZE = 100, EXAM_PASS = { 1: 70, 2: 90 };   // how many right answers each box's quiz needs
-        // every level: the same quiz (levels 1-2 give half the coins: see levelBonusOf)
+        // every level: the same quiz (the coins grow every 2 levels: see levelBonusOf)
         const examSize = level => EXAM_SIZE;
         const examPass = (level, tier) => EXAM_PASS[tier];
         async function startLevelExam(level, tier = 1) {
@@ -5197,7 +5197,7 @@
 
         // 🏆 A whole level green opens the 🎁 box at the end of its path (prizeCard); passing its big quiz gives LEVEL_BONUS points (🔥 on a streak: double), once per
         // level (saved), added right away, shown with a golden pop-up, coins raining, fireworks and the points counting up.
-        const LEVEL_BONUS = 1000, levelBonusOf = level => level <= 2 ? LEVEL_BONUS / 2 : LEVEL_BONUS,   // (levels 1-2: half)
+        const LEVEL_BONUS = 500, levelBonusOf = level => LEVEL_BONUS * Math.ceil(level / 2),   // every 2 levels 500 more: 1-2 500, 3-4 1000, 5-6 1500 ...
             levelPrize = level => levelBonusOf(level) * (pointsDoubled() ? 2 : 1), LEVEL_BONUS_KEY = "englishquiz-level-bonus";   // [levels that already gave it]
         let levelBonusGiven = [], levelBonus2Given = [];   // the second box (all topics purple): its own list
         const LEVEL_BONUS2_KEY = "englishquiz-level-bonus2";

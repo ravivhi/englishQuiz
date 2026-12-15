@@ -1016,18 +1016,18 @@ async function testLearn() {
   const pts = () => page.evaluate(() => [grandTotal, +localStorage.getItem('englishquiz-total-points'), JSON.parse(localStorage.getItem('englishquiz-level-bonus') || '[]')]);
   const prize = () => page.$eval('#cat-list .cat-prize', b => ({ cls: b.className, name: b.querySelector('.cat-name').textContent, meta: b.querySelector('.cat-meta').textContent, last: b.nextElementSibling === b.parentNode.lastElementChild && b.nextElementSibling.classList.contains('tier2') }));
   let pz = await prize();
-  check(pz.cls.includes('locked') && pz.name.includes('1000') && pz.last, `after the last topic there is a locked box that says "${pz.name}" (and the second box under it)`);
+  check(pz.cls.includes('locked') && pz.name.includes('1500') && pz.last, `after the last topic there is a locked box that says "${pz.name}" (and the second box under it)`);
   const before = await pts();
   await page.click('#cat-list .cat-prize');
   check((await pts())[0] === before[0] && !(await page.$('#level-bonus')) && (await text('cat-status')).includes('🔒'), 'tapping it while locked gives nothing and says how to open it');
   await page.click(`${row(n5 - 1)} .cat-learn`);
   await doStep(0);
-  check((await text('step-result')).includes('ברמה 5') && (await text('step-result')).includes('1000') && !(await vis('next-step-btn')), 'passing the last part of level 5 says all its topics are passed and the 1000 box opened');
+  check((await text('step-result')).includes('ברמה 5') && (await text('step-result')).includes('1500') && !(await vis('next-step-btn')), 'passing the last part of level 5 says all its topics are passed and the 1500 box opened');
   let after = await pts();
   check(after[0] === before[0] && !(await page.$('#level-bonus')), 'the bonus is not given by itself: it waits in the box');
   await page.click('#change-words-btn');
   await page.waitForFunction(() => document.querySelector('#cat-list .cat-prize.open'), { timeout: 10000 });
-  // 🏆 tapping the open box starts the level's big quiz: 100 different words of the level; 70 right on the first try give 1000 points, once
+  // 🏆 tapping the open box starts the level's big quiz: 100 different words of the level; 70 right on the first try give 1500 points, once
   const playExam = n => page.evaluate(n => {   // the first n words right on the first try, the rest after a wrong answer
     for (let k = 0; currentIndex < wordsData.length; k++) {
       const c = wordsData[currentIndex].correct, bs = [...document.querySelectorAll('#answers-container .btn-answer')];
@@ -1047,7 +1047,7 @@ async function testLearn() {
   // 🎯 under the header: how many right answers are still needed; once it can't be won any more, it says so and can start again
   const need = () => page.evaluate(() => { const e = document.getElementById('exam-need'); return { shown: !e.hidden, text: document.getElementById('exam-need-text').textContent, again: !document.getElementById('exam-again-btn').hidden, cls: e.className }; });
   let nd = await need();
-  check(nd.shown && nd.text.includes('0/70 תשובות נכונות') && nd.text.includes('1000') && !nd.again, `the prize quiz shows the right answers out of the 70 needed ("${nd.text}")`);
+  check(nd.shown && nd.text.includes('0/70 תשובות נכונות') && nd.text.includes('1500') && !nd.again, `the prize quiz shows the right answers out of the 70 needed ("${nd.text}")`);
   const answer = (right, times = 1) => page.evaluate((right, times) => { for (let t = 0; t < times; t++) {
     const c = wordsData[currentIndex].correct, bs = [...document.querySelectorAll('#answers-container .btn-answer')];
     if (!right) bs.find(x => x.innerText !== c).click();
@@ -1092,13 +1092,13 @@ async function testLearn() {
   check((await text('summary-stats')).includes('70 מתוך 70') && (await text('step-result')).includes('מתוך 70'), `finishing: the result counts only the 70 questions answered ("${await text('summary-stats')}")`);
   after = await pts();
   const got = (await money()) - base - (await page.evaluate(() => pendingCoins));
-  check(got === 1000 && after[1] === after[0] && after[2].includes(5) && (await text('step-result')).includes('1000'), `70 right: 1000 points right away, saved (+${got}, levels ${JSON.stringify(after[2])}, "${await text('step-result')}")`);
+  check(got === 1500 && after[1] === after[0] && after[2].includes(5) && (await text('step-result')).includes('1500'), `70 right: 1500 points right away, saved (+${got}, levels ${JSON.stringify(after[2])}, "${await text('step-result')}")`);
   await page.waitForSelector('#level-bonus', { timeout: 4000 });
   await new Promise(r => setTimeout(r, 2300));
   const lb = await page.evaluate(() => { const p = document.getElementById('level-bonus'), c = p.querySelector('.lb-card').getBoundingClientRect();
     return { n: p.querySelector('.lb-n').textContent, title: p.querySelector('.lb-title').textContent, rain: p.querySelectorAll('.lb-rain span').length, fw: !!document.getElementById('fireworks'),
       fits: c.left >= 0 && c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight }; });
-  check(lb.n === '1000' && lb.title.includes('5') && lb.rain > 10 && lb.fw && lb.fits, `a golden pop-up: the points count up to +${lb.n}, coins rain (${lb.rain}), fireworks, and it fits the screen ("${lb.title}")`);
+  check(lb.n === '1500' && lb.title.includes('5') && lb.rain > 10 && lb.fw && lb.fits, `a golden pop-up: the points count up to +${lb.n}, coins rain (${lb.rain}), fireworks, and it fits the screen ("${lb.title}")`);
   await page.click('#level-bonus');
   check(!(await page.$('#level-bonus')), 'a tap closes it');
   await page.click('#change-words-btn');
@@ -3109,9 +3109,11 @@ async function testSplit() {
   check(['hello', 'one', 'red', 'mom', 'dog', 'apple', 'car'].every(w => n1.includes(w)) && ['eleven', 'gray', 'aunt', 'kangaroo', 'broccoli', 'submarine'].every(w => n2.includes(w)), 'easy words are in level 1, harder ones in level 2');
   check(n1.length + n2.length === 501 && !n1.some(w => n2.includes(w)), `the old level 1's 501 words are all there, each once (${n1.length} + ${n2.length})`);
   check((await page.$$eval('#level-select option', os => os.map(o => o.value).join())) === '1,2,3,4,5,6,7,8,9,10', 'the level picker has levels 1-10');
-  // the prize box: half in levels 1-2
+  // the prize box: every 2 levels 500 more (1-2 500, 3-4 1000 ... 9-10 2500)
+  const prizes = await page.evaluate(() => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(levelBonusOf).join());
+  check(prizes === '500,500,1000,1000,1500,1500,2000,2000,2500,2500', `the big quiz prize grows by 500 every 2 levels (${prizes})`);
   const box = await page.evaluate(lv => [1, 2, 3].map(lv => { const b = prizeCard(lv, true); return b.querySelector('.cat-name').textContent + ' | ' + b.querySelector('.cat-meta').textContent; }));
-  check(box[0].startsWith('500 מטבעות') && box[0].includes('100 שאלות') && box[0].includes('70') && box[1].startsWith('500') && box[2].startsWith('1000 מטבעות') && box[2].includes('100 שאלות') && box[2].includes('70'), `levels 1-2: 500 coins (half), the same 100 questions, 70 right; level 3: 1000, 100, 70 (${box.join(' / ')})`);
+  check(box[0].startsWith('500 מטבעות') && box[0].includes('100 שאלות') && box[0].includes('70') && box[1].startsWith('500') && box[2].startsWith('1000 מטבעות') && box[2].includes('100 שאלות') && box[2].includes('70'), `levels 1-2: 500 coins, the same 100 questions, 70 right; level 3: 1000, 100, 70 (${box.join(' / ')})`);
   await page.evaluate(() => { daily = { last: dayStr(), days: 0 }; startLevelExam(1); });
   await page.waitForFunction(() => wordsData.length > 0, { timeout: 5000 });
   check(await page.evaluate(() => wordsData.length) === 100, 'the level-1 box quiz has 100 questions too');
