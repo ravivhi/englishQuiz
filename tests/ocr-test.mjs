@@ -1123,11 +1123,11 @@ async function testLearn() {
   await page.evaluate(() => history.back());
   await page.waitForFunction(() => !document.getElementById('level-bonus'), { timeout: 4000 });
   check((await money()) === t1 + 1000, 'the phone back button closes it too (another level: another 1000)');
-  // 🔥 10 days in a row: the box says 2000 and its quiz gives 2000
+  // 🔥 10 days in a row: the box says 3000 and its quiz gives 3000
   await page.evaluate(() => { daily = { last: dayStr(), days: 10 }; levelBonusGiven = levelBonusGiven.filter(l => l !== 5); renderPath(); });
   await page.waitForFunction(() => document.querySelector('#cat-list .cat-prize.open'), { timeout: 10000 });
   pz = await prize();
-  check(pz.name.includes('2000') && pz.name.includes('🔥'), `on a 🔥 streak the box says "${pz.name}"`);
+  check(pz.name.includes('3000') && pz.name.includes('🔥'), `on a 🔥 streak the box says "${pz.name}"`);
   await openExam();
   base = await money();
   await playExam(100);
@@ -1135,11 +1135,11 @@ async function testLearn() {
   await page.waitForSelector('#level-bonus', { timeout: 4000 });
   await new Promise(r => setTimeout(r, 2300));
   const fireLb = await page.$eval('#level-bonus', p => [p.querySelector('.lb-n').textContent, p.querySelector('.lb-sub').textContent]);
-  check(got2 === 2000 && fireLb[0] === '2000' && fireLb[1].includes('🔥'), `and gives 2000 (+${got2}; the pop-up counts to +${fireLb[0]}, "${fireLb[1]}")`);
+  check(got2 === 3000 && fireLb[0] === '3000' && fireLb[1].includes('🔥'), `and gives 3000 (+${got2}; the pop-up counts to +${fireLb[0]}, "${fireLb[1]}")`);
   await page.click('#level-bonus');
   await page.click('#change-words-btn');
-  await page.evaluate(() => { daily = { last: '', days: 0 }; grandTotal -= 2000; });
-  await page.evaluate(() => { levelBonusGiven = []; localStorage.removeItem('englishquiz-level-bonus'); grandTotal -= 2000; localStorage.setItem('englishquiz-total-points', String(grandTotal)); });
+  await page.evaluate(() => { daily = { last: '', days: 0 }; grandTotal -= 3000; });
+  await page.evaluate(() => { levelBonusGiven = []; localStorage.removeItem('englishquiz-level-bonus'); grandTotal -= 3000; localStorage.setItem('englishquiz-total-points', String(grandTotal)); });
   await fireworks();   // clear them (the check below must not see these)
   // (already back on the path)
   await page.waitForFunction(() => document.querySelectorAll('#cat-list .cat-learn').length > 0, { timeout: 10000 });
