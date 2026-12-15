@@ -517,6 +517,7 @@
         .dl-gp { display: flex; justify-content: space-between; align-items: center; gap: 6px; border-radius: 14px; padding: 6px 10px; background: #fff5f5; border: 3px solid #fc8181; font-weight: bold; }
         .dl-gp.me { background: #ebf8ff; border-color: #63b3ed; }
         .dl-gp.gone { opacity: 0.45; }
+        .dl-gp.turn { box-shadow: 0 0 0 3px #f6ad55; }   /* 🃏 group memory: whose turn it is */
         .dl-gwho { color: #2d3748; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .dl-gsc { font-size: 1.6rem; font-weight: 900; color: #2d3748; }
         .dl-mem { grid-template-columns: repeat(4, 1fr); gap: 6px; } .dl-mem .mem-card { min-height: 58px; font-size: 0.95rem; }
@@ -8108,7 +8109,7 @@
         // The cloud keeps (cloud.groupCreate): p (the players' ids), names, acc (1 joined / -1 can't), rd (reads English),
         // act (the players who play), r (the question), ans (each one's answer), sc (the points), res (a round's result),
         // h (each one's "still here"), left (who left), state: invite → play → end (win: the winner's id) / cancel
-        const GROUP_MAX = 4, GROUP_GAMES = ["listen", "truefalse", "picture", "missing"];
+        const GROUP_MAX = 4, GROUP_GAMES = ["listen", "truefalse", "picture", "missing", "memory"];
         function groupPick() {
             const panel = document.getElementById("duel-panel"), msg = gEl("p", "dl-msg", duelMsg), list = gEl("ul", "dl-list");
             duelMsg = ""; list.id = "group-friends";
@@ -8278,7 +8279,7 @@
             const losers = D.act.length - 1;
             const stake = gEl("div", "dl-on", `🪙 כל מי שמפסיד נותן ${DUEL_COINS} מטבעות – המנצח מקבל ${DUEL_COINS * losers}`); stake.id = "duel-stake";
             panel.replaceChildren(board, stake, D.text, D.q);
-            D.text.textContent = `${g.pic} ${g.name}: ${D.act.map(u => D.names[u]).join(", ")}! הראשון ל־${DUEL_WIN_PTS} נקודות מנצח`;
+            D.text.textContent = `${g.pic} ${g.name}: ${D.act.map(u => D.names[u]).join(", ")}! ${D.game === "memory" ? "בתורות – מי שמוצא הכי הרבה זוגות מנצח" : `הראשון ל־${DUEL_WIN_PTS} נקודות מנצח`}`;
             // 💓 still here: everyone marks the game every 3 seconds; no mark for 15 seconds = they left
             const beat = () => {
                 if (duel !== D || D.over) return clearInterval(D.hb);
@@ -8291,7 +8292,7 @@
             D.words = await duelPool(g, d.src, 0);
             if (duel !== D) return;
             if (D.words.length < 4) { cloud.groupSet(D.id, { state: "end", win: "" }).catch(() => {}); return groupEnd(D, -1, "לא נמצאו מילים למשחק"); }
-            D.timers.push(setTimeout(() => groupRound(D), 1300));
+            D.timers.push(setTimeout(() => D.game === "memory" ? groupMemStart(D) : groupRound(D), 1300));
         }
         // a player left (or stopped answering): the host stopping ends the game; the last one left wins
         function groupGone(D, u) {
@@ -8302,6 +8303,8 @@
             const still = D.act.filter(x => !D.left.has(x));
             if (still.length === 1 && still[0] === D.me) return groupEnd(D, 0, "כל השאר יצאו – ניצחתם!");
             if (D.host && D.round2 && D.data.r) groupCheck(D, D.data);   // (the round may be waiting for their answer)
+            const m = D.data.mem;   // 🃏 it was their turn: the next one's
+            if (D.host && m && D.data.state === "play" && m.turn === u) cloud.groupSet(D.id, { mem: { ...m, open: [], n: m.n + 1, turn: groupNext(D, u) } }).catch(() => {});
         }
         // (the host) a new question for everyone
         function groupRound(D) {
@@ -8328,6 +8331,91 @@
             if (w && sc[w] >= DUEL_WIN_PTS) Object.assign(patch, { state: "end", win: w });
             cloud.groupSet(D.id, patch).catch(() => {});
         }
+        // 🃏 memory in a group: one board for everyone; in turns (in the order they joined), the one whose turn it is turns 2
+        // cards (an English word and its meaning are a pair). A pair = a point and another turn; not a pair = the next one's turn.
+        // Most pairs wins (a tie: the one who got there first); it ends when the leader can't be caught. 15 seconds a turn.
+        // The cloud keeps mem as in the game with a friend, but turn = a player's id, and got = who found each pair, in order.
+        function groupMemStart(D) {
+            if (duel !== D || D.over) return;
+            const P = Math.min(7, D.words.length);
+            const cards = shuffle(D.words.slice(0, P).flatMap((w, k) => [{ k, t: w.en, en: true }, { k, t: w.he, en: false }]));
+            cloud.groupSet(D.id, { mem: { cards, done: [], open: [], got: [], turn: D.act[0], n: 1 }, sc: {} }).catch(() => {});
+        }
+        // the next one still playing after u
+        const groupNext = (D, u) => { const still = D.act.filter(x => x === u || !D.left.has(x)); return still[(still.indexOf(u) + 1) % still.length]; };
+        // the winner: most pairs (of the ones still playing); a tie - the one who reached that number first
+        function groupMemWinner(D, sc, got) {
+            const still = D.act.filter(u => !D.left.has(u)), top = Math.max(0, ...still.map(u => sc[u] || 0)), cnt = {};
+            for (const u of got) if (still.includes(u) && (cnt[u] = (cnt[u] || 0) + 1) === top) return u;
+            return still[0] || "";
+        }
+        // (the host) after each change: 2 turned = a pair or not (a moment to look); nothing done in a turn = it passes on
+        function groupMemHost(D, m) {
+            if (duel !== D || D.over || D.memSeen === m.n) return;
+            D.memSeen = m.n;
+            clearTimeout(D.memTimer);
+            if (m.open.length === 2) return void (D.memTimer = setTimeout(() => {
+                if (duel !== D || D.over || D.data.mem.n !== m.n) return;
+                const [i, j] = m.open, pair = m.cards[i].k === m.cards[j].k;
+                const mem = { ...m, open: [], n: m.n + 1, last: { by: m.turn, pair, cards: [i, j] } }, patch = { mem };
+                if (pair) {
+                    mem.done = [...m.done, i, j]; mem.got = [...(m.got || []), m.turn];
+                    const sc = patch.sc = { ...(D.data.sc || {}) }; sc[m.turn] = (sc[m.turn] || 0) + 1;
+                    const rest = (m.cards.length - mem.done.length) / 2, best = Math.max(0, ...D.act.filter(u => u !== m.turn && !D.left.has(u)).map(u => sc[u] || 0));
+                    if (!rest || sc[m.turn] > best + rest) Object.assign(patch, { state: "end", win: groupMemWinner(D, sc, mem.got) });
+                } else mem.turn = groupNext(D, m.turn);
+                cloud.groupSet(D.id, patch).catch(() => {});
+            }, pair_ms(m)));
+            if (!D.noTime) D.memTimer = setTimeout(() => {   // ⌛ the turn's time is over: the next one's turn
+                if (duel !== D || D.over || D.data.mem.n !== m.n) return;
+                cloud.groupSet(D.id, { mem: { ...m, open: [], n: m.n + 1, turn: groupNext(D, m.turn), last: { by: m.turn, late: true } } }).catch(() => {});
+            }, DUEL_TURN_MS + 1500);
+        }
+        // on every phone: the board as it is now, and whose turn it is (their row lights up)
+        function groupMemDraw(D, d) {
+            const m = d.mem, mine = m.turn === D.me, who = D.names[m.turn] || "?";
+            D.sc = d.sc || {};
+            for (const u of D.act) if (D.rows[u]) { if (!D.left.has(u)) D.rows[u].sc.textContent = String(D.sc[u] || 0); D.rows[u].row.classList.toggle("turn", u === m.turn); }
+            if (D.memShown !== undefined && m.last && m.last.pair && m.n !== D.memShown && D.rows[m.last.by]) {   // a pair was found: the point jumps
+                D.rows[m.last.by].sc.animate([{ transform: "scale(1)" }, { transform: "scale(1.6)" }, { transform: "scale(1)" }], { duration: 500 });
+                if (m.last.by === D.me) avatarBurst(["⭐", "✨"], 6, D.rows[D.me].row, true);
+            }
+            const before = D.memOpen || [];
+            D.memShown = m.n; D.memOpen = m.open;
+            D.text.textContent = m.open.length === 2 ? (m.cards[m.open[0]].k === m.cards[m.open[1]].k ? `✅ זוג! נקודה ל${who}` : "❌ לא זוג")
+                : (m.last && m.last.late ? "⌛ נגמר הזמן – " : "") + (mine ? "🃏 התור שלכם: הופכים 2 קלפים" : `⏳ התור של ${who}`);
+            const grid = gEl("div", "mem-grid dl-mem"); grid.id = "duel-mem";
+            m.cards.forEach((c, i) => {
+                const done = m.done.includes(i), open = m.open.includes(i);
+                const b = gEl("button", "mem-card" + (done ? " done open" : open ? " open" : ""));
+                b.type = "button"; b.dataset.i = i;
+                if (done || open) { const t = gEl("span", c.en ? "mem-en" : "mem-he", c.t); if (c.en) t.dir = "ltr"; b.append(t); } else b.textContent = "❓";
+                if (open && c.en && !before.includes(i)) sayAuto("memory", [c.t]);
+                b.disabled = !mine || done || open || m.open.length >= 2;
+                b.onclick = () => {   // my turn: turn this card
+                    const now = D.data.mem;
+                    if (duel !== D || D.over || now.turn !== D.me || now.n !== m.n || now.open.length >= 2) return;
+                    const mem = { ...now, open: [...now.open, i], n: now.n + 1 };
+                    D.data = { ...D.data, mem }; groupMemDraw(D, D.data);   // (shown at once: a quick second tap builds on this one)
+                    cloud.groupSet(D.id, { mem }).catch(() => {});
+                };
+                grid.append(b);
+            });
+            const timer = gEl("div", "dl-timer"), fill = gEl("div", "dl-tfill"); timer.append(fill); timer.id = "duel-timer";
+            timer.hidden = !!D.noTime;
+            if (D.noTime) fill.style.width = "100%";
+            else if (m.open.length < 2 && D.memTurnN !== m.turn + m.n) {   // ⏱️ the turn's 15 seconds (a new turn or a new move: from the start)
+                D.memTurnN = m.turn + m.n;
+                fill.animate([{ width: "100%" }, { width: "0%" }], { duration: DUEL_TURN_MS, fill: "forwards" });
+            } else fill.style.width = "0%";
+            const list = gEl("div", "mem-list");   // every word and its meaning, as in the game alone
+            for (const c of m.cards) if (c.en) {
+                const he = m.cards.find(x => !x.en && x.k === c.k), row = gEl("div", "mem-pair"), en = gEl("span", "mem-en", c.t); en.dir = "ltr";
+                row.append(en, gEl("span", "", " – "), gEl("span", "mem-he", he ? he.t : "")); list.append(row);
+            }
+            list.id = "duel-mem-list";
+            D.q.replaceChildren(timer, list, grid);
+        }
         // a change in the game (from the cloud), on every phone
         function groupData(D, d) {
             if (duel !== D) return;
@@ -8337,6 +8425,14 @@
             for (const u of D.act) if ((d.h || {})[u] !== (prev.h || {})[u]) D.seen[u] = Date.now();
             for (const u of Object.keys(d.left || {})) if (u !== D.me) groupGone(D, u);
             if (D.over) return;
+            if (D.game === "memory") {
+                if (!d.mem) return;
+                if (D.memShown !== undefined && d.mem.n < D.memShown) { D.data = { ...d, mem: prev.mem }; return; }   // (an older step than the one shown)
+                if (d.mem.n !== D.memShown) groupMemDraw(D, d);
+                if (D.host && d.state === "play") groupMemHost(D, d.mem);
+                if (d.state === "end" && !D.endSeen) { D.endSeen = true; D.timers.push(setTimeout(() => duel === D && groupEnd(D, d.win === D.me ? 1 : 2), 900)); }
+                return;
+            }
             if (D.host && d.state === "play") groupCheck(D, d);
             if (d.res && d.res.n > D.res) groupHit(D, d);
             else if (d.r && d.r.n > D.round2) groupAskWord(D, d.r);
@@ -8400,7 +8496,7 @@
         function groupEnd(D, how, why) {
             if (D.over || duel !== D) return;
             D.over = true;
-            D.timers.forEach(clearTimeout); clearInterval(D.hb);
+            D.timers.forEach(clearTimeout); clearInterval(D.hb); clearTimeout(D.memTimer);
             const g = duelGame(D.game), win = how === 0 || how === 1, others = D.act.filter(u => u !== D.me).map(u => D.names[u]);
             const sc = D.act.map(u => `${D.names[u]} ${(D.sc || {})[u] || 0}`).join(" · ");
             const winner = D.data && D.data.win ? D.names[D.data.win] : "";

@@ -3605,7 +3605,7 @@ async function testGroup() {
     'the 👥 page: the online friends to choose from; the games wait until a friend is chosen');
   for (const k of [0, 1]) { await p1.evaluate(k => document.querySelectorAll('#group-friends .dl-go')[k].click(), k); await until(p1, k => document.querySelectorAll('#group-friends .dl-go.picked').length === k + 1, k); }
   const games = await p1.$$eval('#group-games .dl-game', bs => bs.map(b => b.dataset.game + (b.disabled ? '-' : '')).join());
-  check(games === 'listen,truefalse,picture,missing', `both chosen: the 4 question games can be played (${games})`);
+  check(games === 'listen,truefalse,picture,missing,memory', `both chosen: the 4 question games and memory can be played (${games})`);
   await p1.click('#group-games .dl-game[data-game="truefalse"]');
   check(await until(p1, () => document.querySelectorAll('#group-status li').length === 2), 'the invitation is sent: each friend\'s answer shows');
   // the friends get the invitation, with the names of the others
@@ -3647,6 +3647,34 @@ async function testGroup() {
   check(await until(p1, () => document.getElementById('duel-result')?.textContent.includes('יצאו'), null, 8000), 'the others left: the one still playing wins');
   const left = await Promise.all([p1, p2].map(p => p.evaluate(() => grandTotal)));
   check(left[0] === 100 && left[1] === 110, `leaving in the middle gives your 10 coins to the winner (${left})`);
+  // 🃏 memory in a group: in turns, in the order they joined (the host first); not a pair = the next one's turn
+  await p1.evaluate(() => { groupSel = null; duelMenu(); });
+  await until(p1, () => document.getElementById('duel-group'));
+  await p1.click('#duel-group');
+  await until(p1, () => document.querySelectorAll('#group-friends .dl-go').length === 2);
+  for (const k of [0, 1]) { await p1.evaluate(k => document.querySelectorAll('#group-friends .dl-go')[k].click(), k); await until(p1, k => document.querySelectorAll('#group-friends .dl-go.picked').length === k + 1, k); }
+  await p1.click('#group-games .dl-game[data-game="memory"]');
+  for (const p of [p2, p3]) { await until(p, () => document.querySelector('#group-ask')); await p.evaluate(() => [...document.querySelectorAll('#group-ask button')].find(b => b.textContent.includes('להצטרף')).click()); }
+  for (const p of pages) check(await until(p, () => document.querySelectorAll('#duel-mem .mem-card').length === 14, null, 10000), 'group memory: everyone sees the same board of 14 cards (7 pairs)');
+  const mid = Object.keys(store).find(k => store[k].game === 'memory' && store[k].mem), mem = () => store[mid].mem;
+  check(mem().turn === 'u1' && await p1.$eval('#group-board .dl-gp.me', e => e.classList.contains('turn')) && (await p2.$eval('#duel-panel .pk-text', e => e.textContent)).includes('התור של test'),
+    'the host plays first: their row lights up, and the others see whose turn it is');
+  check(await p2.$$eval('#duel-mem .mem-card', bs => bs.every(b => b.disabled)), 'not your turn: the cards can\'t be turned');
+  const flip = async (page, i) => { await until(page, i => { const b = document.querySelector(`#duel-mem .mem-card[data-i="${i}"]`); return b && !b.disabled; }, i); await page.evaluate(i => document.querySelector(`#duel-mem .mem-card[data-i="${i}"]`).click(), i); };
+  const cards = mem().cards, pairOf = i => cards.findIndex((c, j) => j !== i && c.k === cards[i].k), notPair = cards.findIndex((c, j) => j > 0 && c.k !== cards[0].k);
+  await flip(p1, 0); await flip(p1, notPair);
+  check(await until(p1, () => true) && await until(p2, () => window.duel && duel.data.mem && duel.data.mem.turn === 'u2', null, 6000), 'not a pair: the next one\'s turn (test2)');
+  // test2 finds 4 pairs: 4 > 0 + the 3 left - nobody can catch up, test2 wins
+  const done = new Set();
+  for (let n = 0; n < 4; n++) {
+    const i = cards.findIndex((c, j) => !done.has(j)), j = pairOf(i); done.add(i); done.add(j);
+    await flip(p2, i); await flip(p2, j);
+    if (n === 0) check(await until(p2, () => document.querySelector('#group-board .dl-gp.me .dl-gsc')?.textContent === '1', null, 6000) && mem().turn === 'u2', 'a pair: a point, and the same player turns again');
+  }
+  for (const p of pages) await until(p, () => document.getElementById('duel-result'), null, 10000);
+  const mend = await Promise.all(pages.map(p => p.evaluate(() => ({ coins: grandTotal, res: document.getElementById('duel-result')?.textContent || '' }))));
+  check(store[mid].win === 'u2' && mend[1].res.includes('ניצח') && mend[1].coins === 130, `4 pairs and nobody can catch up: test2 wins, +10 from each (${mend[1].coins}: ${mend[1].res})`);
+  check(mend[0].coins === 90 && mend[2].coins === 80, `each one who lost gives 10 coins (${mend[0].coins}, ${mend[2].coins})`);
   for (const p of pages) check(!p.pageErrors.length, `no page errors (${p.pageErrors.join(' | ')})`);
   for (const p of pages) await p.close();
 }
