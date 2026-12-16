@@ -325,10 +325,14 @@ async function testTranslationRetry() {
     bp.batchAnswer = w => 'אחת\nשתיים';   // a line that splits in two: the lines no longer match up
     const bad = await bp.evaluate(async () => { const n = await translateBatch(['red', 'blue']); return { n, red: trCache.red || '' }; });
     check(bad.n === 0 && !bad.red, `when the lines don't match up nothing is taken (one by one instead) (${JSON.stringify(bad)})`);
+    // a phrase may take a couple more words in Hebrew, and a comma in it just goes; one word's meanings get " / "
+    bp.batchAnswer = w => ({ 'Say it again please': 'תַּגִּיד אֶת זֶה שׁוּב, בְּבַקָּשָׁה.', run: 'רץ, לרוץ', big: 'גדול מאוד מאוד מאוד ענק' }[w] || 'מילה');
+    const ph = await bp.evaluate(async () => { await translateBatch(['Say it again please', 'run', 'big']); return [trCache['say it again please'], trCache.run, trCache.big || '']; });
+    check(ph[0] === 'תגיד את זה שוב בבקשה' && ph[1] === 'רץ / לרוץ' && !ph[2], `"Say it again please" = "${ph[0]}" (5 words are fine for a 4-word phrase); run = "${ph[1]}"; one word can't become 5 ("${ph[2]}")`);
     // a big list goes in parts: at most 100 words and 3000 letters a request
     bp.batchAnswer = w => 'מילה';
     const big = await bp.evaluate(async () => { const ws = Array.from({ length: 250 }, (_, i) => 'word' + i).concat(Array.from({ length: 30 }, (_, i) => 'x'.repeat(150) + i)); return translateBatch(ws); });
-    check(big === 280 && bp.tr.batch === 1 + 1 + 4, `a big list is split: 250 short words and 30 long ones (4500 letters more) in 4 requests (${big} words, ${bp.tr.batch - 2} requests)`);
+    check(big === 280 && bp.tr.batch === 1 + 1 + 1 + 4, `a big list is split: 250 short words and 30 long ones (4500 letters more) in 4 requests (${big} words, ${bp.tr.batch - 2} requests)`);
     const fb = await bp.evaluate(() => translateWithRetry('red'));
     check(fb === 'תרגום', `...and the word is then translated by itself (${fb})`);
     await bp.close();
