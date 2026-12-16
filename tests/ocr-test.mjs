@@ -350,6 +350,7 @@ async function testTranslationRetry() {
   page = await openPage((n, service) => (service === 'google' ? 'fail' : 'ok'));
   const t1 = await tr(page, 'blorpish');
   check(t1 === 'תרגום' && page.tr.google === 1 && page.tr.mm === 1, `falls back to MyMemory when Google is unreachable (got ${JSON.stringify(t1)}; google ${page.tr.google}, mymemory ${page.tr.mm})`);
+  check(await page.evaluate(() => !('blorpish' in trCache)), "MyMemory's answer is used but not remembered (Google is asked again next time)");
   // a word the offline dictionary knows: its best translation (a verb as "to ..."), not MyMemory, and not remembered
   const t1b = await page.evaluate(async () => [await translateWithRetry('give'), await translateWithRetry('giraffe'), 'give' in trCache]);
   check(t1b[0] === 'לתת' && /^ג'ירפה?$|^ג'ירף$/.test(t1b[1]) && !t1b[2] && page.tr.mm === 1, `Google unreachable: the offline dictionary's translation, not remembered (got ${JSON.stringify(t1b)}, mymemory ${page.tr.mm})`);

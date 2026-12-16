@@ -3916,15 +3916,17 @@
             return got;
         }
 
-        // Google first (the best translations); when it doesn't answer, the offline dictionary (not remembered, so Google is
-        // asked again next time); MyMemory last
+        // Google first (the best translations); when it doesn't answer, the offline dictionary, then MyMemory. Only Google's
+        // answers are remembered: the others (offlineTr) are used this time and Google is asked again next time.
         const offlineTr = new Set();
         async function translate(word) {
             try { return await translateGoogle(word); }
             catch (e) {
                 const d = await loadDictionary().catch(() => null), b = d && d.best && d.best.get(word.trim().toLowerCase());
                 if (b) { offlineTr.add(word.toLowerCase()); return b; }
-                return await translateMyMemory(word);
+                const m = await translateMyMemory(word);
+                offlineTr.add(word.toLowerCase());
+                return m;
             }
         }
 
