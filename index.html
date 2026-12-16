@@ -3106,9 +3106,13 @@
                 hr.appendChild(th);
             });
             const body = t.createTBody();
-            rows.forEach(r => buildWordRow(body, r));
+            // shown A to Z by the English word (rows without one last); the list itself keeps its order. A row being
+            // typed stays where it is until the table is drawn again.
+            const shown = rows.slice().sort((a, b) => (!a.en.trim()) - (!b.en.trim()) || a.en.trim().localeCompare(b.en.trim(), "en", { sensitivity: "base" }));
+            shown.forEach(r => buildWordRow(body, r));
             updateWordsCount();
-            if (focusIdx != null && body.rows[focusIdx]) body.rows[focusIdx].cells[0].firstChild.focus();
+            const fr = focusIdx != null && body.rows[shown.indexOf(rows[focusIdx])];
+            if (fr) fr.cells[0].firstChild.focus();
         }
 
         function buildWordRow(body, r) {

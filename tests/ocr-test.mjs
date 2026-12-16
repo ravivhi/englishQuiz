@@ -481,6 +481,8 @@ async function testPersist() {
     renderWords();
   });
   const cells = () => page.$$eval('#words-table tbody tr', trs => trs.map(tr => [...tr.querySelectorAll('input')].map(i => i.value)));
+  const order = (await cells()).map(r => r[0]).join();
+  check(order === 'apple,cat,dog' && (await page.$eval('#words-input', e => e.value.split('\n').map(l => l.split('\t')[0]).join())) === 'apple,dog,cat', `the table shows the words A to Z; the list keeps its order (${order})`);
 
   // 1) type a correction into a Hebrew cell, leave the cell
   const heInputs = await page.$$('#words-table tbody tr td:nth-child(2) input');
@@ -488,7 +490,7 @@ async function testPersist() {
   await heInputs[0].type('תפוח עץ');
   await page.keyboard.press('Tab');
   // 2) delete the 'dog' row, add a new word by hand
-  await page.click('#words-table tbody tr:nth-child(2) button[aria-label="מחיקת השורה"]');
+  await page.evaluate(() => [...document.querySelectorAll('#words-table tbody tr')].find(tr => tr.querySelector('input').value === 'dog').querySelector('button[aria-label="מחיקת השורה"]').click());
   await page.evaluate(() => addWordRow());
   const enInputs = await page.$$('#words-table tbody tr td:nth-child(1) input');
   await enInputs[enInputs.length - 1].type('sun');
@@ -584,7 +586,8 @@ async function testRandom() {
   await page.click('#random-btn');
   await page.waitForFunction(() => document.querySelectorAll('#words-table tbody tr').length === 20);
   const l1 = await table();
-  check(l1[0][0] === 'hello' && l1[0][1] === 'שלום רב', `a hand-picked meaning wins over the bank (${l1[0].join(' = ')})`);
+  const hi = l1.find(r => r[0] === 'hello') || [];
+  check(hi[1] === 'שלום רב', `a hand-picked meaning wins over the bank (${hi.join(' = ')})`);
   await page.click('#start-btn');
   await new Promise(r => setTimeout(r, 400));
   check(await page.$eval('#total-progress', e => e.innerText) === '20', 'the game starts with 20 questions');
@@ -769,7 +772,7 @@ async function testTabs() {
   await page.reload({ waitUntil: 'load' });
   check((await table()).length === 0, 'after an update the random tab starts empty');
   await page.click('#tab-picture');
-  check(JSON.stringify(await table()) === JSON.stringify([['old', 'ישן'], ['new', 'חדש']]), 'a list saved by an older version appears in the picture tab');
+  check(JSON.stringify(await table()) === JSON.stringify([['new', 'חדש'], ['old', 'ישן']]), 'a list saved by an older version appears in the picture tab (A to Z)');
   await page.close();
 }
 
@@ -4358,7 +4361,7 @@ async function testPhotoCheck() {
   await page.evaluate(() => [...document.querySelectorAll('#flag-dialog button')].find(b => b.textContent === 'cry').click());
   await page.waitForFunction(() => document.querySelector('#words-table tbody tr input').value === 'cry', { timeout: 3000 }).catch(() => {});
   check((await page.$eval('#words-input', e => e.value)).startsWith('cry\tלבכות') && JSON.stringify(await marked()) === '["outside"]', 'tapping a suggestion fixes the word (the meaning from the photo stays) and its ⚠️ goes');
-  await page.click('#words-table tbody tr:nth-child(2) .flag-btn');
+  await page.evaluate(() => [...document.querySelectorAll('#words-table tbody tr')].find(tr => tr.querySelector('input').value === 'outside').querySelector('.flag-btn').click());   // (the table is A to Z)
   await page.waitForSelector('#flag-dialog');
   await page.evaluate(() => [...document.querySelectorAll('#flag-dialog button')].find(b => b.textContent.includes('התרגום נכון')).click());
   await page.waitForFunction(() => !document.getElementById('flag-dialog'), { timeout: 3000 }).catch(() => {});
