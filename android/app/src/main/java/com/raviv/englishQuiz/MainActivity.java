@@ -2,13 +2,10 @@ package com.raviv.englishQuiz;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageInfo;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -19,9 +16,6 @@ import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
-import android.util.TypedValue;
-import android.view.Gravity;
-import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -30,16 +24,9 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Button;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
-import android.widget.ProgressBar;
-import android.widget.TextView;
 import android.window.OnBackInvokedDispatcher;
 
-import androidx.browser.customtabs.CustomTabColorSchemeParams;
-import androidx.browser.customtabs.CustomTabsClient;
-import androidx.browser.customtabs.CustomTabsIntent;
 import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -61,18 +48,12 @@ import com.google.android.play.core.install.model.AppUpdateType;
 import com.google.android.play.core.install.model.InstallStatus;
 import com.google.android.play.core.install.model.UpdateAvailability;
 
-import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.security.SecureRandom;
 import java.util.Collections;
 import java.util.Locale;
 import java.util.Set;
@@ -80,17 +61,10 @@ import java.util.Set;
 // English Quiz: the game's files ship inside the app (assets/web) and are shown in a WebView, under the site's own
 // address (https://ravivh.com/englishQuiz/), so nothing is loaded from the website and Chrome is not needed (no
 // parent has to approve the site in Chrome). Firebase (names, friends, duels) still goes over the network.
-//
-// The old app (up to 1.0.0.2) was Chrome showing the site, so a player's progress is in Chrome's storage. On the
-// first start after that update this app opens the site once in Chrome with a secret (?move=...); the page there
-// leaves the progress in Firebase under it, and this app takes it down, deletes it and gives it to the game.
 public class MainActivity extends Activity {
     private static final String HOST = "ravivh.com";
     private static final String ORIGIN = "https://" + HOST;
     private static final String START_URL = ORIGIN + "/englishQuiz/";
-    private static final String API_KEY = "AIzaSyCGMszu_Wg7ttVZNehGT5wTyVnKQFRQopo";
-    private static final String MOVES_URL =
-            "https://firestore.googleapis.com/v1/projects/ravivh-apps/databases/(default)/documents/moves/";
     private static final int PURPLE = 0xFF4A00E0;
 
     private SharedPreferences prefs;
@@ -121,43 +95,8 @@ public class MainActivity extends Activity {
         }
 
         prefs = getSharedPreferences("englishquiz", MODE_PRIVATE);
-        if (!prefs.contains("move")) {
-            // an update of the old Chrome app: its progress is to be brought over; a new install has none
-            // (not sure - e.g. the old app was removed first, or Play installed this one fresh: the player is asked)
-            prefs.edit().putString("move", wasUpdated() ? "pending" : "ask").putString("token", newToken()).apply();
-        }
-        // 2.0.0 (testers only) went straight to an empty game when it wasn't sure: ask those once more
-        if ("done".equals(prefs.getString("move", "")) && !prefs.contains("moveVia")) {
-            prefs.edit().putString("move", "ask").apply();
-        }
-        if ("ask".equals(prefs.getString("move", ""))) {
-            showMoveScreen();
-            askPlayedBefore();
-        } else if (!movePending()) {
-            startGame(savedInstanceState);
-        } else {
-            showMoveScreen();
-            if (prefs.getBoolean("launched", false)) checkMove();   // (the app was closed while Chrome was open)
-            else launchMove();
-        }
+        startGame(savedInstanceState);
         checkForUpdate();
-    }
-
-    private boolean wasUpdated() {
-        try {
-            PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
-            return pi.firstInstallTime != pi.lastUpdateTime;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    private static String newToken() {
-        byte[] b = new byte[16];
-        new SecureRandom().nextBytes(b);
-        StringBuilder s = new StringBuilder();
-        for (byte x : b) s.append(String.format(Locale.ROOT, "%02x", x));
-        return s.toString();
     }
 
     // ---------------------------------------------------------------------------------------------------------
@@ -302,27 +241,8 @@ public class MainActivity extends Activity {
         goBack();
     }
 
-    // The Java side of eq-start.js: the progress brought over from the old app, once.
+    // What the page can ask the app
     final class AppBridge {
-        private File file() { return new File(getFilesDir(), "move.json"); }
-
-        @JavascriptInterface
-        public String takeMove() {
-            File f = file();
-            if (!f.exists()) return "";
-            try (FileInputStream in = new FileInputStream(f)) {
-                return readAll(in);
-            } catch (IOException e) {
-                return "";
-            }
-        }
-
-        @JavascriptInterface
-        public void moveRestored() {
-            //noinspection ResultOfMethodCallIgnored
-            file().delete();
-        }
-
         // Google Play's test robots (the pre-launch report runs every new version on Firebase Test Lab phones and
         // types random names): the page then saves nothing to the cloud, so no made-up players appear
         @JavascriptInterface
@@ -483,210 +403,6 @@ public class MainActivity extends Activity {
     }
 
     // ---------------------------------------------------------------------------------------------------------
-    // The one-time move of the progress from the old Chrome app
-    // ---------------------------------------------------------------------------------------------------------
-
-    private TextView moveText;
-    private ProgressBar moveSpinner;
-    private LinearLayout moveButtons;
-    private boolean checking, wentAway;
-
-    private boolean movePending() {
-        return "pending".equals(prefs.getString("move", "done"));
-    }
-
-    private void showMoveScreen() {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER);
-        int pad = dp(24);
-        box.setPadding(pad, pad, pad, pad);
-
-        moveText = new TextView(this);
-        moveText.setTextColor(Color.WHITE);
-        moveText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
-        moveText.setGravity(Gravity.CENTER);
-        box.addView(moveText);
-
-        moveSpinner = new ProgressBar(this);
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(dp(56), dp(56));
-        sp.topMargin = dp(24);
-        box.addView(moveSpinner, sp);
-
-        moveButtons = new LinearLayout(this);
-        moveButtons.setOrientation(LinearLayout.VERTICAL);
-        moveButtons.setGravity(Gravity.CENTER);
-        resetMoveButtons();
-        moveButtons.setVisibility(View.GONE);
-        box.addView(moveButtons);
-
-        root.addView(box, new FrameLayout.LayoutParams(-1, -1));
-        moveText.setText("📦 מעבירים את ההתקדמות שלך לאפליקציה החדשה...");
-    }
-
-    private Button button(String text, View.OnClickListener onClick) {
-        Button b = new Button(this);
-        b.setText(text);
-        b.setAllCaps(false);
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
-        b.setOnClickListener(onClick);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-        lp.topMargin = dp(16);
-        b.setLayoutParams(lp);
-        return b;
-    }
-
-    private int dp(int v) {
-        return Math.round(v * getResources().getDisplayMetrics().density);
-    }
-
-    private void moveWaiting(String text) {
-        moveText.setText(text);
-        moveSpinner.setVisibility(View.VISIBLE);
-        moveButtons.setVisibility(View.GONE);
-    }
-
-    private void moveFailed(String text) {
-        moveText.setText(text);
-        moveSpinner.setVisibility(View.GONE);
-        moveButtons.setVisibility(View.VISIBLE);
-    }
-
-    // A first start that may or may not follow the old app: one question, so a new player never sees Chrome.
-    private void askPlayedBefore() {
-        moveText.setText("👋 שיחקת כבר ב-English Quiz בטלפון הזה?");
-        moveSpinner.setVisibility(View.GONE);
-        moveButtons.removeAllViews();
-        moveButtons.addView(button("✅ כן, להעביר את ההתקדמות שלי", v -> {
-            prefs.edit().putString("move", "pending").apply();
-            resetMoveButtons();
-            launchMove();
-        }));
-        moveButtons.addView(button("🆕 לא, להתחיל מההתחלה", v -> finishMove()));
-        moveButtons.setVisibility(View.VISIBLE);
-    }
-
-    private void resetMoveButtons() {
-        moveButtons.removeAllViews();
-        moveButtons.addView(button("🔄 לנסות שוב", v -> launchMove()));
-        moveButtons.addView(button("להתחיל בלי ההתקדמות", v -> finishMove()));
-    }
-
-    // Opens the old site in Chrome (where the old app kept its storage), with the secret.
-    private void launchMove() {
-        moveWaiting("📦 מעבירים את ההתקדמות שלך לאפליקציה החדשה...");
-        Uri url = Uri.parse(START_URL + "?move=" + prefs.getString("token", ""));
-        CustomTabsIntent tab = new CustomTabsIntent.Builder()
-                .setDefaultColorSchemeParams(new CustomTabColorSchemeParams.Builder().setToolbarColor(PURPLE).build())
-                .setShowTitle(false)
-                .build();
-        // Chrome first: the old app ran in it (it is the browser that has the progress)
-        String pkg = CustomTabsClient.getPackageName(this, Collections.singletonList("com.android.chrome"), true);
-        if (pkg == null) pkg = CustomTabsClient.getPackageName(this, null);
-        if (pkg != null) tab.intent.setPackage(pkg);
-        prefs.edit().putBoolean("launched", true).apply();
-        wentAway = false;
-        try {
-            tab.launchUrl(this, url);
-        } catch (ActivityNotFoundException e) {
-            finishMove();   // no browser at all: nothing to bring over
-        }
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
-        if (webView == null && movePending() && prefs.getBoolean("launched", false)) wentAway = true;
-    }
-
-    @Override
-    protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
-        setIntent(intent);
-        if (webView == null && movePending() && prefs.getBoolean("launched", false)) wentAway = true;   // back from the page
-    }
-
-    // Back from Chrome (by the page's button, or the back button): is the progress waiting in Firebase?
-    private void checkMove() {
-        if (checking) return;
-        checking = true;
-        moveWaiting("📦 מעבירים את ההתקדמות שלך לאפליקציה החדשה...");
-        final String token = prefs.getString("token", "");
-        new Thread(() -> {
-            String found = null;
-            for (int i = 0; i < 4 && found == null; i++) {
-                if (i > 0) try { Thread.sleep(1500); } catch (InterruptedException ignored) { }
-                found = fetchMove(token);
-            }
-            final String result = found;
-            if (result != null) {
-                saveMove(result);
-                deleteMove(token);
-            }
-            main.post(() -> {
-                checking = false;
-                if (result != null) finishMove();
-                else moveFailed("😕 לא הצלחנו להעביר את ההתקדמות.\nבדקו שיש אינטרנט ונסו שוב.");
-            });
-        }).start();
-    }
-
-    private void finishMove() {
-        prefs.edit().putString("move", "done").putString("moveVia", "2.0.1").remove("launched").apply();
-        startGame(null);
-    }
-
-    // The progress the page left under the secret, as {"data": ..., "auth": ...}; null when it isn't there (yet).
-    private static String fetchMove(String token) {
-        HttpURLConnection c = null;
-        try {
-            c = open(token, "GET");
-            if (c.getResponseCode() != 200) return null;
-            JSONObject fields = new JSONObject(readAll(c.getInputStream())).getJSONObject("fields");
-            JSONObject out = new JSONObject();
-            out.put("data", fields.has("data") ? fields.getJSONObject("data").optString("stringValue", "{}") : "{}");
-            out.put("auth", fields.has("auth") ? fields.getJSONObject("auth").optString("stringValue", "") : "");
-            return out.toString();
-        } catch (Exception e) {
-            return null;
-        } finally {
-            if (c != null) c.disconnect();
-        }
-    }
-
-    private static void deleteMove(String token) {
-        HttpURLConnection c = null;
-        try {
-            c = open(token, "DELETE");
-            c.getResponseCode();
-        } catch (Exception ignored) {
-        } finally {
-            if (c != null) c.disconnect();
-        }
-    }
-
-    private static HttpURLConnection open(String token, String method) throws IOException {
-        HttpURLConnection c = (HttpURLConnection) new URL(MOVES_URL + token + "?key=" + API_KEY).openConnection();
-        c.setRequestMethod(method);
-        c.setConnectTimeout(10000);
-        c.setReadTimeout(15000);
-        c.setRequestProperty("Referer", START_URL);   // (as the game's own requests: the key may be limited to the site)
-        return c;
-    }
-
-    private void saveMove(String json) {
-        File tmp = new File(getFilesDir(), "move.tmp");
-        try (FileOutputStream out = new FileOutputStream(tmp)) {
-            out.write(json.getBytes(StandardCharsets.UTF_8));
-            out.getFD().sync();
-        } catch (IOException e) {
-            return;
-        }
-        //noinspection ResultOfMethodCallIgnored
-        tmp.renameTo(new File(getFilesDir(), "move.json"));
-    }
-
-    // ---------------------------------------------------------------------------------------------------------
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
@@ -710,10 +426,6 @@ public class MainActivity extends Activity {
             if (info.installStatus() == InstallStatus.DOWNLOADED) askRestart();
         });
         if (webView != null) webView.onResume();
-        else if (wentAway && movePending()) {
-            wentAway = false;
-            checkMove();
-        }
     }
 
     @Override

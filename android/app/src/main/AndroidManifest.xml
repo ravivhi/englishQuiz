@@ -41,13 +41,6 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- the old site sends the player back here after the one-time move of their progress -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="englishquiz" android:host="moved" />
-            </intent-filter>
         </activity>
         <receiver
             android:name=".FireReminder"

@@ -40,28 +40,4 @@
       if (typeof synth.onvoiceschanged === 'function') { try { synth.onvoiceschanged(); } catch (e) {} }
     };
   }
-
-  // 3. The progress brought over from the old Chrome app (once, on the first start): written into this WebView's
-  //    storage before the game reads it, together with the player's sign-in, so the name, friends and duels stay
-  //    theirs (Firebase finds the sign-in under this key and keeps it).
-  var app = window.EnglishQuizApp;
-  var moved = app && app.takeMove();
-  if (moved) {
-    try {
-      var m = JSON.parse(moved), data = JSON.parse(m.data || '{}');
-      // it replaces what this app saved before the move (a game started empty), but only with real progress
-      if (Object.keys(data).length) {
-        Object.keys(localStorage).forEach(function (k) { if (/^englishquiz|^englishpractice/i.test(k)) localStorage.removeItem(k); });
-        Object.keys(data).forEach(function (k) { try { localStorage.setItem(k, data[k]); } catch (e) {} });
-      }
-      if (m.auth) {
-        // this app's own sign-in (made while it played empty) would win over the old one: it goes first
-        try { indexedDB.deleteDatabase('firebaseLocalStorageDb'); } catch (e) {}
-        localStorage.setItem('firebase:authUser:AIzaSyCGMszu_Wg7ttVZNehGT5wTyVnKQFRQopo:[DEFAULT]', m.auth);
-      }
-    } catch (e) {}
-    app.moveRestored();
-    // injected late (an old WebView): the game may have started already without it
-    if (window.__eqLate) location.reload();
-  }
 })();
