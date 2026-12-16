@@ -4319,6 +4319,9 @@ async function testPhotoCheck() {
   console.log('\n[photocheck] words read from a photo are checked: real English words, meanings that fit the word');
   const page = await openPage();
   await page.evaluate(() => setMode('picture'));
+  // a two-letter scrap read surely ("pe" from a speck on the page) is not a word; "go" is
+  const two = await page.evaluate(() => itemsFromSegs([['price', 0], ['pe', 1], ['go', 2], ['part', 3]].map(([t, i]) => ({ t, conf: 96, x0: 10, x1: 10 + 12 * t.length, y0: 40 * i, y1: 40 * i + 20 })), null).map(x => x.en).join());
+  check(two === 'price,go,part', `a two-letter scrap like "pe" is left out, real ones like "go" stay (${two})`);
   const res = await page.evaluate(async () => {
     // the service blocks a burst now and then: the first request for each word fails, the check tries again
     const failedOnce = new Set();

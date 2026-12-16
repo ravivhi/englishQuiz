@@ -3601,7 +3601,7 @@
         const EN_ONLY_MIN_CONF = /*EN_THR*/60;   // min OCR confidence for a word in an English-only list
 
         // Real two-letter English words. Any other two-letter "word" with no Hebrew next to it is OCR noise (a speck, a page edge).
-        const TWO_LETTER = new Set("am an as at be by do go he hi if in is it me my no of ok on or ox pe so to tv up us we".split(" "));
+        const TWO_LETTER = new Set("am an as at be by do go he hi if in is it me my no of ok on or ox so to tv up us we".split(" "));   // (not "pe": a speck read as letters)
         // "(n)", "(v)"... after a word are part-of-speech notes and are dropped; other brackets hold a real word: "look (for)" -> "look for".
         const POS_NOTE = /\((?:n|v|adj|adv|prep|pron|conj|pl|sing)\.?\)/gi;
 
