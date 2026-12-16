@@ -16,8 +16,8 @@ android {
         applicationId 'com.raviv.englishQuiz'
         minSdk 24
         targetSdk 36
-        versionCode 58
-        versionName '2.6.2'
+        versionCode 59
+        versionName '2.6.3'
     }
 
     signingConfigs {
@@ -59,6 +59,7 @@ dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'androidx.core:core:1.13.1'
     implementation 'com.google.android.play:app-update:2.1.0'   // "a new version is available" (Play's in-app updates)
+    implementation 'androidx.fragment:fragment:1.9.1'   // (app-update brings fragment 1.0.0, which Play flags as outdated: this one wins)
 }
 
 // Copies the game (the repo's top folder) into the app on every build, so the app always has the current files.
