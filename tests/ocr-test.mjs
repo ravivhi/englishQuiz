@@ -4211,6 +4211,7 @@ async function testReading() {
   // the first time: the name box asks about reading English too
   await page.evaluate(() => { leaveToMenu(); showHome(); askName(false, true); });
   check(!!(await page.$('#name-dialog [data-read="0"]')) && !!(await page.$('#name-dialog [data-read="1"]')), 'the first-time name box asks: can you read English words? (yes / not yet)');
+  check(await page.evaluate(() => document.querySelector('#name-dialog [data-read="1"]').getAttribute('aria-pressed') === 'true' && document.querySelector('#name-dialog [data-read="0"]').getAttribute('aria-pressed') === 'false' && readsEnglish()), 'a new player: "yes, I read English" is on to begin with');
   await page.click('#name-dialog [data-read="0"]');
   check(await page.evaluate(() => settings.reads === false && JSON.parse(localStorage.getItem(SETTINGS_KEY)).reads === false), '"not yet" is saved at once');
   await page.click('#name-dialog [data-cancel]');

@@ -2990,11 +2990,10 @@
             };
             bg.querySelector("[data-cancel]").onclick = () => bg.remove();
             bg.onclick = e => { if (e.target === bg) bg.remove(); };
-            // 📖 the first time: reading English yes / not yet (saved at once, a tap on the other one changes it)
-            bg.querySelectorAll("[data-read]").forEach(b => b.onclick = () => {
-                setReads(b.dataset.read === "1");
-                bg.querySelectorAll("[data-read]").forEach(x => { const on = x === b; x.style.borderColor = on ? "#805ad5" : "#cbd5e0"; x.style.background = on ? "#faf5ff" : "#fff"; x.setAttribute("aria-pressed", String(on)); });
-            });
+            // 📖 the first time: reading English yes / not yet (saved at once, a tap on the other one changes it); "yes" is on to begin with
+            const markRead = () => bg.querySelectorAll("[data-read]").forEach(x => { const on = (x.dataset.read === "1") === readsEnglish(); x.style.borderColor = on ? "#805ad5" : "#cbd5e0"; x.style.background = on ? "#faf5ff" : "#fff"; x.setAttribute("aria-pressed", String(on)); });
+            bg.querySelectorAll("[data-read]").forEach(b => b.onclick = () => { setReads(b.dataset.read === "1"); markRead(); });
+            markRead();
             document.body.appendChild(bg);
             input.focus();
         }
