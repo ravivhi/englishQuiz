@@ -424,14 +424,19 @@ async function testChooser() {
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
 
-  // offline / blocked dictionary request -> a friendly message, nothing breaks
+  // Google blocked -> the offline dictionary's meanings; a word it doesn't know either -> a friendly message, nothing breaks
   page = await openPage((n, service, u) => (u.includes('dt=bd') ? 'fail' : 'ok'));
-  await page.evaluate(() => { document.getElementById('words-input').value = 'outside\tבחוץ'; renderWords(); });
+  await page.evaluate(() => { document.getElementById('words-input').value = 'outside\tבחוץ\nzorblex\tמשהו'; renderWords(); });
   await page.click('#words-table tbody tr button[aria-label="פירושים נוספים"]');
+  await page.waitForSelector('[data-role=alternatives] button', { timeout: 10000 });
+  const offOpts = await page.$$eval('[data-role=alternatives] button', bs => bs.map(b => b.innerText));
+  check(offOpts.includes('בחוץ'), `when Google doesn't answer, the chooser offers the offline dictionary's meanings (${offOpts.join(', ')})`);
+  await page.evaluate(() => [...document.querySelectorAll('button')].find(b => b.innerText === 'ביטול').click());
+  await page.click('#words-table tbody tr:nth-child(2) button[aria-label="פירושים נוספים"]');
   await page.waitForFunction(() => /בדקו את החיבור/.test(document.querySelector('[data-role=alternatives]')?.innerText || ''), { timeout: 10000 });
   check(true, 'when the dictionary can not be reached the chooser says so (check the connection)');
   await page.evaluate(() => [...document.querySelectorAll('button')].find(b => b.innerText === 'ביטול').click());
-  check((await page.$eval('#words-input', e => e.value)) === 'outside\tבחוץ', 'the list is unchanged after a failed lookup');
+  check((await page.$eval('#words-input', e => e.value)) === 'outside\tבחוץ\nzorblex\tמשהו', 'the list is unchanged after a failed lookup');
   await page.close();
 }
 

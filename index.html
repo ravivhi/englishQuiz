@@ -3910,15 +3910,23 @@
             return !!he && trCache[k] === he && chosen[k] !== he;
         };
 
-        // Other meanings of an English word from Google's dictionary data, grouped by part of speech.
+        // Other meanings of an English word from Google's dictionary data, grouped by part of speech. When Google doesn't
+        // answer (it blocks a phone that asks too often), the offline dictionary's meanings instead (not remembered).
         const POS_HE = { noun: "שם עצם", verb: "פועל", adjective: "תואר", adverb: "תואר פועל", preposition: "מילת יחס", pronoun: "כינוי", conjunction: "מילת חיבור", interjection: "מילת קריאה", determiner: "מגדיר", article: "מגדיר" };
         const altCache = {};
         async function fetchAlternatives(word) {
             const key = word.toLowerCase();
             if (altCache[key]) return altCache[key];
-            const r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=iw&dt=t&dt=bd&q=" + encodeURIComponent(word));
-            if (!r.ok) throw new Error("תקלת רשת");
-            const j = await r.json();
+            let j;
+            try {
+                const r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=iw&dt=t&dt=bd&q=" + encodeURIComponent(word));
+                if (!r.ok) throw new Error("תקלת רשת");
+                j = await r.json();
+            } catch (e) {
+                const off = await offlineAlternatives(key);
+                if (off.length) return off;
+                throw e;
+            }
             const strip = s => String(s).replace(/[֑-ׇ]/g, "").trim();
             const groups = [];
             for (const e of (j && j[1]) || []) {
@@ -3930,6 +3938,12 @@
                 if (/^[֐-׿\s'"\-]+$/.test(main)) groups.push({ pos: "", terms: [main] });
             }
             return (altCache[key] = groups);
+        }
+        async function offlineAlternatives(key) {
+            const d = await loadDictionary().catch(() => null);
+            if (!d) return [];
+            const terms = [...new Set([d.best.get(key), ...(d.bankHe[key] || []), ...(d.enHe.get(key) || [])].filter(Boolean).map(heNorm))].slice(0, 8);
+            return terms.length ? [{ pos: "", terms }] : [];
         }
 
         // Chooser dialog. Resolves with the picked meaning, or null if cancelled.
