@@ -16,8 +16,8 @@ android {
         applicationId 'com.raviv.englishQuiz'
         minSdk 24
         targetSdk 36
-        versionCode 59
-        versionName '2.6.3'
+        versionCode 60
+        versionName '2.6.4'
     }
 
     signingConfigs {
@@ -33,7 +33,9 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true      // R8: smaller and faster (keep rules in proguard-rules.pro)
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (secretsFile.exists()) signingConfig signingConfigs.release
         }
     }
