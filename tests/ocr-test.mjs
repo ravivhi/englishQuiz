@@ -200,7 +200,11 @@ async function openPage(mode = () => 'ok', { fresh = false } = {}) {
     if (mode(n, service, u) === 'fail') { page.tr.failed++; return req.abort('failed'); }
     // Google answers with vowel marks (niqqud); the page must strip them -> 'תרגום'.
     // With dt=bd it also returns dictionary entries (other meanings, grouped by part of speech).
-    const body = service === 'google'
+    if (service === 'google') page.tr[req.method() === 'POST' ? 'batch' : 'single'] = (page.tr[req.method() === 'POST' ? 'batch' : 'single'] || 0) + 1;
+    // 📦 a batch (POST, one word per line): one translation per line, in order
+    const batchLines = service === 'google' && req.method() === 'POST' ? decodeURIComponent((req.postData() || '').replace(/^q=/, '').replace(/\+/g, ' ')).split('\n') : null;
+    const body = batchLines ? [batchLines.map((w, i) => [(page.batchAnswer ? page.batchAnswer(w) : 'תַּרְגּוּם') + (i < batchLines.length - 1 ? '\n' : ''), w + '\n']), null, 'en']
+      : service === 'google'
       ? (u.includes('dt=bd')
         ? [[['בחוץ', 'outside']], [['adverb', ['בָּחוּץ', 'הַחוּצָה'], [['בחוץ', ['outside'], 0.5], ['החוצה', ['outside'], 0.2]], 'outside'], ['noun', ['חוּץ'], [['חוץ', ['outside'], 0.1]], 'outside']]]
         : [[['תַּרְגּוּם', 'x', null, null, 2]], null, 'en'])
@@ -297,7 +301,8 @@ async function testList(fx) {
   check(extra.length === 0, `no wrong/garbled words (extra: ${extra.join(', ') || '-'})`);
   const notTranslated = rows.filter(r => r[1] !== 'תרגום');
   check(notTranslated.length === 0, `every word got its (stubbed) translation, none blank or paired with page text${notTranslated.length ? ' (got: ' + notTranslated.map(r => `${r[0]}=${JSON.stringify(r[1])}`).join(', ') + ')' : ''}`);
-  check(page.tr.google >= rows.length && page.tr.mm === 0, `translated through Google only, no MyMemory calls (google: ${page.tr.google}, mymemory: ${page.tr.mm})`);
+  const one = (page.tr.single || 0) - page.tr.check;
+  check(page.tr.batch === 1 && one === 0 && page.tr.mm === 0, `all the words translated in ONE Google request, none one by one, no MyMemory (batch: ${page.tr.batch}, one-word: ${one}, mymemory: ${page.tr.mm})`);
   const junk = rows.filter(r => fx.marginJunk.includes(r[1]));
   check(junk.length === 0, `Hebrew from the page margin is not used as a meaning${junk.length ? ' (' + junk.map(r => r[0]).join(', ') + ')' : ''}`);
   const ov = await overflowOf(page);
@@ -310,6 +315,24 @@ async function testList(fx) {
 async function testTranslationRetry() {
   console.log('\n[translation] Google first, MyMemory fallback, retries, cache');
   const tr = (page, w) => page.evaluate(x => translateWithRetry(x), w);
+
+  // 📦 a photo's words in one request: each line is its word's translation; lines that don't match up are left to one-by-one
+  {
+    const bp = await openPage();
+    bp.batchAnswer = w => ({ cat: 'חָתוּל', dog: 'כלב', sun: 'run' }[w] || 'מילה');
+    const got = await bp.evaluate(async () => { const n = await translateBatch(['cat', 'dog', 'Cat', 'sun']); return { n, cat: trCache.cat, dog: trCache.dog, sun: trCache.sun || '' }; });
+    check(got.n === 2 && got.cat === 'חתול' && got.dog === 'כלב' && !got.sun && bp.tr.batch === 1, `one request translates all the words (each once; a line that isn't Hebrew is left out) (${JSON.stringify(got)})`);
+    bp.batchAnswer = w => 'אחת\nשתיים';   // a line that splits in two: the lines no longer match up
+    const bad = await bp.evaluate(async () => { const n = await translateBatch(['red', 'blue']); return { n, red: trCache.red || '' }; });
+    check(bad.n === 0 && !bad.red, `when the lines don't match up nothing is taken (one by one instead) (${JSON.stringify(bad)})`);
+    // a big list goes in parts: at most 100 words and 3000 letters a request
+    bp.batchAnswer = w => 'מילה';
+    const big = await bp.evaluate(async () => { const ws = Array.from({ length: 250 }, (_, i) => 'word' + i).concat(Array.from({ length: 30 }, (_, i) => 'x'.repeat(150) + i)); return translateBatch(ws); });
+    check(big === 280 && bp.tr.batch === 1 + 1 + 4, `a big list is split: 250 short words and 30 long ones (4500 letters more) in 4 requests (${big} words, ${bp.tr.batch - 2} requests)`);
+    const fb = await bp.evaluate(() => translateWithRetry('red'));
+    check(fb === 'תרגום', `...and the word is then translated by itself (${fb})`);
+    await bp.close();
+  }
 
   let page = await openPage();
   const t0 = await tr(page, 'apple');
