@@ -1707,7 +1707,7 @@
         let boxWand = 0;
         function boxExtraFor(rate) {
             boxWand = 0;
-            if (!(rate > 50)) return 0;
+            if (!(rate > 50) || (histRetry && fullWords === histRetry)) return 0;   // the history "words I got wrong" quiz: no surprise (and it does not count)
             boxExtra.n++;
             const lucky = boxExtra.n === boxExtra.at;
             if (lucky && boxExtra.wand) boxWand = 1;

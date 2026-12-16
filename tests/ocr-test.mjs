@@ -2666,7 +2666,9 @@ async function testHistory() {
   await page.click('#history-quiz');
   const rq = await page.evaluate(() => ({ words: wordsData.map(w => w.word + '=' + w.correct + ':' + w.dynamics.length).join(), game: getComputedStyle(document.getElementById('game-screen')).display !== 'none', hist: getComputedStyle(document.getElementById('history-screen')).display !== 'none' }));
   check(rq.words === 'dog=כלב:3' && rq.game && !rq.hist, `it starts a quiz with just those words (${rq.words})`);
-  await page.evaluate(() => { missed = []; correctFirstTryCount = 1; showSummary(); });
+  await page.evaluate(() => { boxExtra = { n: 0, at: 1, wand: false }; missed = []; correctFirstTryCount = 1; showSummary(); });   // the next good quiz would be the lucky one
+  const nb = await page.evaluate(() => ({ pending: pendingCoins, score: totalScore, wands: summaryWands, n: boxExtra.n }));
+  check(nb.pending === nb.score && !nb.wands && nb.n === 0, `its box has just its points: no surprise, and it does not count (${nb.pending}/${nb.score}, ${nb.n})`);
   const last = await page.evaluate(() => histLog[histLog.length - 1]);
   check(last.k === 'quiz' && last.name.includes('המילים שטעיתי') && last.right === 1, `its history line says it was the wrong words quiz (${last.name})`);
   await page.evaluate(() => { showHome(); showHistory(); });
