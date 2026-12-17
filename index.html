@@ -1086,7 +1086,7 @@
         #home-screen #grand-total { display: none; }   /* (on the home screen the total is the big line above the bar) */
         #mode-title { font-weight: bold; font-size: 1.15rem; flex: 1; text-align: center; }
         /* ⚙️ settings: a row for every place that reads aloud by itself, with an on / off button */
-        #settings-screen { flex-direction: column; flex: 1 1 auto; min-height: 0; }
+        #settings-screen, #translate-screen { flex-direction: column; flex: 1 1 auto; min-height: 0; }
         #settings-title { font-weight: bold; font-size: 1.15rem; }
         #settings-body { overflow-y: auto; min-height: 0; text-align: start; }
         .set-sec { background: #f7fafc; border-radius: 14px; padding: 8px 10px; margin: 0 0 10px; }
@@ -1265,7 +1265,7 @@
         .words-box { border-color: #bee3f8 !important; border-radius: 14px !important; }
         #level-select, #cat-level-select { border: 2px solid #d6bcfa !important; border-radius: 12px !important; color: #553c9a !important; }
         /* every screen pops in */
-        #home-screen, #settings-screen, #start-screen, #game-screen, #summary-screen, #shop-screen, #top-screen, #friends-screen, #history-screen, #house-screen, #games-screen, #learn-screen, #learn-done-screen { animation: screenIn 0.35s ease-out; }
+        #home-screen, #settings-screen, #translate-screen, #start-screen, #game-screen, #summary-screen, #shop-screen, #top-screen, #friends-screen, #history-screen, #house-screen, #games-screen, #learn-screen, #learn-done-screen { animation: screenIn 0.35s ease-out; }
         @keyframes screenIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
         /* clouds, stars and balloons drift slowly behind the card (not on picture backgrounds, they have their own) */
         #kid-sky { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
@@ -1365,6 +1365,7 @@
                 <button type="button" id="settings-btn" class="home-sq" onclick="openSettings()" style="--c:#a0aec0, #4a5568"><span class="hs-pic">⚙️</span><span class="hs-name">הגדרות</span></button>
                 <button type="button" id="home-duel" class="home-sq" onclick="duelFriend = null; showHouse('duel')" style="--c:#4fd1c5, #3182ce"><span class="hs-pic">🆚</span><span class="hs-name">משחק נגד חבר</span></button>
                 <button type="button" id="home-history" class="home-sq" onclick="showHistory()" style="--c:#fbd38d, #c05621"><span class="hs-pic">📅</span><span class="hs-name">היסטוריה</span></button>
+                <button type="button" id="home-translate" class="home-sq" onclick="openTranslate()" style="--c:#90cdf4, #2b6cb0"><span class="hs-pic">🔤</span><span class="hs-name">תרגום</span></button>
             </div>
         </div>
 
@@ -1428,15 +1429,6 @@
                 <button type="button" class="btn-restart" id="learn-list-btn" onclick="learnFromInput()">📖 לימוד</button>
                 <button type="button" class="btn-restart" id="start-btn" onclick="startFromInput()">📝 בוחן</button>
             </div>
-            <details id="he-tr" style="margin:12px 0 4px;text-align:center;">
-                <summary style="cursor:pointer;color:#2b6cb0;font-size:0.95rem;">🔤 תרגום מעברית לאנגלית</summary>
-                <div style="display:flex;gap:6px;margin-top:8px;">
-                    <input id="he-tr-input" type="text" dir="rtl" maxlength="200" autocomplete="off" placeholder="כתבו מילה או משפט בעברית" aria-label="מילה או משפט בעברית" onkeydown="if(event.key==='Enter')translateHeBox()" style="flex:1;padding:8px;font-size:1rem;border:1px solid #cbd5e0;border-radius:8px;">
-                    <button type="button" id="he-tr-btn" class="action-btn" onclick="translateHeBox()">תרגום</button>
-                    <button type="button" id="he-tr-mic" class="action-btn" onclick="listenHeBox()" aria-label="הקלטה בעברית" title="הקלטה בעברית" style="display:none;">🎤</button>
-                </div>
-                <div id="he-tr-out" dir="ltr" aria-live="polite" style="margin-top:8px;font-size:1.15rem;color:#2d3748;min-height:1.4em;"></div>
-            </details>
         </div>
 
         <div id="settings-screen" style="display:none;">
@@ -1445,6 +1437,22 @@
                 <div id="settings-title">⚙️ הגדרות</div>
             </div>
             <div id="settings-body"></div>
+        </div>
+
+        <div id="translate-screen" style="display:none;">
+            <div class="learn-head c-head">
+                <button type="button" id="translate-back" class="action-btn" onclick="showHome()" aria-label="חזרה" style="padding:5px 10px;font-size:0.9rem;">→ חזרה</button>
+                <div id="translate-title">🔤 תרגום מעברית לאנגלית</div>
+            </div>
+            <div id="he-tr" style="padding:0 6px;text-align:center;">
+                <p style="margin:10px 0 0;color:#4a5568;font-size:0.95rem;">כתבו או אמרו 🎤 מילה או משפט בעברית</p>
+                <div style="display:flex;gap:6px;margin-top:12px;">
+                    <input id="he-tr-input" type="text" dir="rtl" maxlength="200" autocomplete="off" placeholder="כתבו מילה או משפט בעברית" aria-label="מילה או משפט בעברית" onkeydown="if(event.key==='Enter')translateHeBox()" style="flex:1;padding:8px;font-size:1rem;border:1px solid #cbd5e0;border-radius:8px;">
+                    <button type="button" id="he-tr-btn" class="action-btn" onclick="translateHeBox()">תרגום</button>
+                    <button type="button" id="he-tr-mic" class="action-btn" onclick="listenHeBox()" aria-label="הקלטה בעברית" title="הקלטה בעברית" style="display:none;">🎤</button>
+                </div>
+                <div id="he-tr-out" dir="ltr" aria-live="polite" style="margin-top:8px;font-size:1.15rem;color:#2d3748;min-height:1.4em;"></div>
+            </div>
         </div>
 
         <div id="box-toast" role="status"></div>
@@ -1650,7 +1658,7 @@
             if (!updateReady) return;
             const a = document.activeElement, on = id => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== "none"; };
             try {
-                const calm = on("start-screen") || on("home-screen") || on("settings-screen") || on("shop-screen") || on("top-screen") || on("friends-screen") || on("history-screen")
+                const calm = on("start-screen") || on("home-screen") || on("settings-screen") || on("translate-screen") || on("shop-screen") || on("top-screen") || on("friends-screen") || on("history-screen")
                     || (on("games-screen") && !curGame)   // the games' list (not a game being played)
                     || (on("house-screen") && !duel && !battleOn);   // the characters' pages (not a battle, nor a game with a friend or an invitation)
                 if (!calm) return;
@@ -3246,7 +3254,7 @@
             hideMenus();
             if (curGame) stopGame();   // 🎮 leaving a game stops its timers
         }
-        function hideMenus() { for (const id of ["home-screen", "start-screen", "settings-screen"]) document.getElementById(id).style.display = "none"; }
+        function hideMenus() { for (const id of ["home-screen", "start-screen", "settings-screen", "translate-screen"]) document.getElementById(id).style.display = "none"; }
         // the counters under the name (points, topics, 🔥, 🧊, 🪄) show on the home screen and in the inner page
         const placeStats = slot => document.getElementById(slot).append(document.getElementById("menu-stats"));
         const MODE_TITLES = { category: "📚 לימוד", random: "🎲 מילים אקראיות", picture: "📷 מילים מתמונה" };
@@ -3404,6 +3412,11 @@
         const isQuiet = k => !!settings.quiet[GAME_SOUNDS.has(k) ? "games" : k];
         // reads aloud unless that place was turned off in the settings
         const sayAuto = (k, texts) => isQuiet(k) ? Promise.resolve() : speakTexts(texts);
+        function openTranslate() {
+            leaveToMenu();
+            document.getElementById("translate-screen").style.display = "flex";
+            saveSession("translate");
+        }
         function openSettings() {
             leaveToMenu();
             document.getElementById("settings-screen").style.display = "flex";
@@ -9051,6 +9064,7 @@
             if (!s || !s.screen || s.screen === "start" || s.screen === "home") return;
             if (s.screen === "mode") return showStart();
             if (s.screen === "settings") return openSettings();
+            if (s.screen === "translate") return openTranslate();
             try {
                 if (s.screen === "shop") { openShop(); shopFrom = s.from === "mode" ? "mode" : "home"; saveSession("shop"); updateBackTrap(); return; }
                 if (s.screen === "top") return showTop();
@@ -9162,7 +9176,7 @@
         // any screen change or pop-up updates the trap
         const trapWatch = new MutationObserver(updateBackTrap);
         trapWatch.observe(document.body, { childList: true });
-        for (const id of ["home-screen", "settings-screen", "start-screen", "game-screen", "summary-screen", "learn-screen", "learn-done-screen", "shop-screen", "top-screen", "friends-screen", "history-screen", "house-screen", "games-screen"])
+        for (const id of ["home-screen", "settings-screen", "translate-screen", "start-screen", "game-screen", "summary-screen", "learn-screen", "learn-done-screen", "shop-screen", "top-screen", "friends-screen", "history-screen", "house-screen", "games-screen"])
             trapWatch.observe(document.getElementById(id), { attributes: true, attributeFilter: ["style"] });
         // 🐾 no wandering character during a quiz or a learning card (body.busy hides it)
         const markBusy = () => document.body.classList.toggle("busy", shownEl("game-screen") || shownEl("learn-screen") || shownEl("games-screen") || shownEl("house-screen"));

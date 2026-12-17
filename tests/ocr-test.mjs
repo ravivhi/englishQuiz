@@ -1890,7 +1890,7 @@ async function testFriends() {
   // 🏠 the home screen: the name, the counters under it, and 9 big squares, 3 in a row, all the same size
   await page.evaluate(() => { shop.owned.push('dog'); shop.avatar = 'dog'; applyShop(); setPlayerName('test'); showHome(); });
   await new Promise(r => setTimeout(r, 500));   // the screen comes in with a short animation (it scales the buttons)
-  const sqs = await page.$$eval('#home-grid .home-sq:not(#home-duel):not(#home-history)', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
+  const sqs = await page.$$eval('#home-grid .home-sq:not(#home-duel):not(#home-history):not(#home-translate)', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
   const sqRows = [...new Set(sqs.map(q => Math.round(q.top)))];
   check(sqs.map(q => q.id).join() === 'home-learn,home-random,home-picture,games-btn,home-chars,home-shop,friends-btn,top-btn,settings-btn' && sqRows.length === 3
     && sqs.every(q => Math.abs(q.width - sqs[0].width) < 1 && Math.abs(q.width - q.height) < 2 && q.width > 80 && q.right <= 360),
@@ -4448,13 +4448,15 @@ async function testBank2() {
 }
 
 async function testHeTr() {
-  console.log('\n[hetr] the free Hebrew -> English box on the main screen');
+  console.log('\n[hetr] the 🔤 square on the home screen: a free Hebrew -> English box');
   const page = await openPage();
   const urls = [];
   page.on('request', r => { if (r.url().includes('translate.googleapis.com')) urls.push(r.url()); });
   const before = await page.evaluate(() => document.getElementById('words-input').value);
-  await page.evaluate(() => { document.getElementById('he-tr').open = true; });
-  check(await page.$eval('#he-tr-input', e => e.offsetParent !== null), 'the box opens on the main screen');
+  await page.evaluate(() => showHome());
+  await page.click('#home-translate');
+  check(await page.$eval('#he-tr-input', e => e.offsetParent !== null) && await page.$eval('#home-screen', e => getComputedStyle(e).display === 'none'), 'the 🔤 square opens the translate screen');
+  check(JSON.parse(await page.evaluate(() => localStorage.getItem('englishquiz-session'))).screen === 'translate', 'the app reopens there');
   await page.type('#he-tr-input', 'כלב');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => !/מתרגם/.test(document.getElementById('he-tr-out').textContent) && document.getElementById('he-tr-out').textContent, { timeout: 10000 });
@@ -4470,7 +4472,7 @@ async function testHeTr() {
   const app = await openPage();
   await app.evaluate(() => {
     window.EnglishQuizApp = { canListen: () => true, listenHebrew: () => setTimeout(() => window.onHebrewSpeech('חתול'), 50) };
-    document.getElementById('he-tr').open = true;
+    openTranslate();
   });
   const asked = [];
   app.on('request', r => { if (r.url().includes('sl=iw&tl=en')) asked.push(r.url()); });
@@ -4480,6 +4482,8 @@ async function testHeTr() {
   check(asked.some(u => u.includes(encodeURIComponent('חתול'))) && await app.$eval('#he-tr-out', e => e.textContent) === 'תַּרְגּוּם', 'and sent to Google to translate');
   await app.evaluate(() => window.onHebrewSpeech(''));
   check(await app.$eval('#he-tr-out', e => e.textContent) === 'לא שמעתי, נסו שוב', 'nothing heard: asks to try again');
+  await app.click('#translate-back');
+  check(await app.$eval('#home-screen', e => getComputedStyle(e).display !== 'none'), 'back goes to the home screen');
   await app.close();
 }
 const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, mid: testMid, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, split: testSplit, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, group: testGroup, settings: testSettings, photocheck: testPhotoCheck, bank2: testBank2, hetr: testHeTr };
