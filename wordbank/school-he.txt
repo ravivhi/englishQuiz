@@ -1,0 +1,2612 @@
+# English|Hebrew for words read from a photo with no Hebrew: looked up here before the translation service.
+# Common school words, A to Z. Hebrew is machine translation, spot-checked.
+a bit|קצת
+a few|כמה
+a good|טוב
+a little bit|קצת
+a load of|עומס של
+a lot|הרבה
+a pity|חבל
+a quarter past|רבע אחרי
+a quarter to|רבע ל
+a sense of humor|חוש הומור
+a shame|חבל
+a while|זמן מה
+ability|יכולת
+about|על / בערך
+above|למעלה
+abroad|בחו"ל
+absent|נעדר
+absolutely|לחלוטין
+abstract|מופשט
+academic|אקדמי
+accent|מבטא
+accept|לקבל
+accident|תאונה
+accommodation|לינה
+accompany|ללוות
+according to|לפי
+account|חשבון
+accurate|מדויק
+ache|כאב
+achieve|להשיג
+across|לרוחב
+act|לפעול
+action|פעולה
+active|פעיל
+activity|פעילות
+actual|בפועל
+adapt|להתאים
+add|להוסיף
+address|כתובת
+adequate|מספק
+adjective|שם תואר
+adjust|להתאים
+admire|להעריץ
+admit|להודות
+adopt|לאמץ
+adult|מבוגר
+advantage|יתרון
+adventure|הרפתקה
+adverb|תואר
+advertise|לפרסם
+advice|עצה
+advise|לייעץ
+affect|להשפיע
+afraid|מפחד
+after|אחרי
+after dark|לאחר רדת החשיכה
+afternoon|אחר הצהריים
+afterward|לאחר מכן
+afterwards|לאחר מכן
+again|שוב
+again and again|שוב ושוב
+against|נגד
+age|גיל
+agency|סוכנות
+ago|לפני
+agree|מסכים
+ahead|קדימה
+aid|סיוע
+aim|לכוון
+air|אוויר
+aircraft|כלי טיס
+airplane|מטוס
+airport|שדה התעופה
+album|אלבום
+alcohol|אלכוהול
+alike|כאחד
+alive|בחיים
+all|הכל
+all day long|כל היום
+all right|בסדר
+all the best|כל טוב
+all the time|כל הזמן
+allow|לאפשר
+almost|כמעט
+alone|לבד
+along|לאורך
+aloud|בקול רם
+alphabet|אלפבית
+alphabetical|אלפביתי
+already|כבר
+also|גם
+alter|לשנות
+alternative|אלטרנטיבה
+although|למרות
+always|תמיד
+amazing|מדהים
+ambulance|אמבולנס
+among|בין
+amount|סכום
+ancient|עתיק
+and|ו
+and so on|וכן הלאה
+angel|מלאך
+angry|כועס
+animal|חיה
+ankle|קרסול
+anniversary|יום נישואין
+announce|להכריז
+annual|שנתי
+another|אחר
+answer|לענות
+anticipate|לצפות
+any|כל
+anybody|כל אחד
+anyhow|בכל מקרה
+anymore|יותר
+anyone|כל אחד
+anything|כל דבר
+anything else|כל דבר אחר
+anyway|בכל מקרה
+anywhere|בכל מקום
+anywhere else|בכל מקום אחר
+apart|בנפרד
+apart from|מלבד
+apartment|דירה
+apology|התנצלות
+appear|להופיע
+apple|תפוח
+application|יישום
+apply|להחיל
+appointment|פגישה
+appreciate|להעריך
+approach|גישה
+approve|לאשר
+approximately|בערך
+april|אפריל
+arab|ערבית
+arabic|ערבית
+architect|אדריכל
+are you ready|האם אתה מוכן
+area|אזור
+argue|להתווכח
+arm|זרוע
+army|צבא
+around|מסביב
+arrange|לארגן
+arrest|מעצר
+arrival|הגעה
+arrive|להגיע
+art|אמנות
+article|מאמר
+artist|אמן
+as|כמו
+as if|כאילו
+as soon as|ברגע
+as though|כאילו
+as usual|כרגיל
+as well|גם כן
+as well as|כמו גם
+as you know|כפי שאתה יודע
+ask|לשאול
+ask for|לבקש
+asleep|ישן
+aspect|היבט
+assess|להעריך
+assume|להניח
+at|ב
+at all|בכלל
+at first|בהתחלה
+at home|בבית
+at least|לפחות
+at once|בבת אחת
+at present|כרגע
+at the moment|כרגע
+at the same time|באותו זמן
+athlete|ספורטאי
+attach|לצרף
+attack|התקפה
+attempt|ניסיון
+attend|להשתתף
+attention|תשומת לב
+attitude|יחס
+attract|למשוך
+audience|קהל
+august|אוגוסט
+aunt|דודה
+auntie|דודה
+author|מחבר
+authority|סמכות
+autumn|סתיו
+available|זמין
+avatar|אווטאר
+average|ממוצע
+avoid|להימנע
+awake|ער
+award|פרס
+aware|מודע
+away|מפה
+awful|נורא
+baby|תינוק
+babysit|בייביסיטר
+back|בחזרה
+backward|לאחור
+backwards|לאחור
+bad|רע
+badly|בצורה גרועה
+bag|תיק
+bake|לאפות
+baker|אופה
+balance|איזון
+ball|כדור
+balloon|בלון
+banana|בננה
+band|להקה
+bandage|תחבושת
+bank|בנק
+bar|בר
+barbecue|ברביקיו
+barber|ספר
+base|בסיס
+baseball|בייסבול
+basic|בסיסי
+basin|אגן
+basis|בסיס
+basket|סל
+bath|אמבטיה
+bathroom|חדר אמבטיה
+battery|סוללה
+battle|קרב
+be|להיות
+be born|להיוולד
+be in doubt|להיות בספק
+be made of|להיות עשוי
+be off|להיות כבוי
+be worth|להיות שווה
+be worth it|להיות שווה את זה
+be wrong|לטעות
+beach|חוף
+bean|שעועית
+bear|דוב
+beard|זקן
+beat|לנצח
+beautiful|יפה
+beauty|יופי
+because|כי
+because of|בגלל
+bed|מיטה
+bedouin|בדואי
+bedroom|חדר שינה
+bedtime|שעת השינה
+bee|דבורה
+beef|בשר בקר
+beer|בירה
+before|לפני
+begin|להתחיל
+behave|להתנהג
+behavior|התנהגות
+behind|מאחור
+belief|אמונה
+believe|להאמין
+belong|שייך
+below|למטה
+belt|חגורה
+beneath|מתחת
+benefit|תועלת
+beside|ליד
+best|הטוב ביותר
+best wishes|איחולים
+better|טוב יותר
+between|בין
+beyond|מעבר
+bible|תנ"ך
+bicycle|אופניים
+big|גדול
+bill|שטר
+billion|מיליארד
+bin|פח
+binge-watch|שעון זלילה
+bird|ציפור
+birth|לידה
+birthday|יום הולדת
+biscuit|ביסקוויט
+bit|קצת
+bite|לנשוך
+black|שחור
+blame|להאשים
+blank|ריק
+blanket|שמיכה
+blind|עיוור
+block|לחסום
+blog|בלוג
+blond|בלונדיני
+blonde|בלונדינית
+blood|דם
+blouse|חולצה
+blow|מכה
+blow your nose|לקנח את האף
+blue|כחול
+board|לוח
+boat|סירה
+body|גוף
+boil|להרתיח
+bomb|פצצה
+bone|עצם
+book|ספר
+bookcase|כוננית ספרים
+boot|מגף
+border|גבול
+borrow|לשאול
+boss|בוס
+both|שניהם
+bother|לטרוח
+bottle|בקבוק
+bottom|תחתון
+bowl|קערה
+box|קופסה
+boy|ילד
+boyfriend|החבר
+brain|מוח
+branch|סניף
+brave|אמיץ
+bread|לחם
+break|לשבור
+break a record|לשבור שיא
+break down|להתקלקל
+breakfast|ארוחת בוקר
+breath|נשימה
+bridge|גשר
+brief|קצר
+bright|בהיר
+bring|להביא
+broad|רחב
+broadcast|שידור
+broken|שבורה
+brother|אח
+brown|חום
+brush|מברשת
+budget|תקציב
+build|לבנות
+builder|בונה
+burger|המבורגר
+burn|לשרוף
+bus|אוטובוס
+bus stop|תחנת אוטובוס
+business|עסקים
+busy|עסוק
+but|אבל
+butter|חמאה
+butterfly|פרפר
+button|כפתור
+buy|לקנות
+by|על ידי
+by accident|במקרה
+by hand|ביד
+by heart|בעל פה
+by mistake|בטעות
+by oneself|בעצמו
+by the way|אגב
+bye|ביי
+cabbage|כרוב
+cage|כלוב
+cake|עוגה
+calendar|לוח שנה
+call|להתקשר
+calm|רגוע
+camera|מצלמה
+camp|מחנה
+can|יכול
+can afford|יכול להרשות לעצמו
+can't wait|לא יכול לחכות
+canal|תעלה
+cancel|לבטל
+cancer|סרטן
+candidate|מועמד
+candle|נר
+candy|ממתקים
+cap|כובע
+capable|מסוגל
+capital|הון
+capital letter|אות גדולה
+captain|קפטן
+car|מכונית
+card|כרטיס
+care|טיפול
+career|קריירה
+careful|זהיר
+careless|רשלנית
+carpet|שטיח
+carrot|גזר
+carry|לשאת
+carry on|להמשיך הלאה
+carry out|לבצע
+cartoon|קריקטורה
+case|מקרה
+cash|מזומן
+cast|ליהוק
+castle|טירה
+cat|חתול
+catch|לתפוס
+catch fire|לעלות באש
+category|קטגוריה
+catholic|קתולי
+cause|לגרום
+ceiling|תקרה
+celebrate|לחגוג
+celebrity|סלבריטי
+cellphone|טלפון סלולרי
+cent|סנט
+center|מרכז
+centimeter|סנטימטר
+central|מרכזי
+century|המאה
+certain|ודאי
+certainty|ודאות
+chain|שרשרת
+chair|כיסא
+challenge|אתגר
+champion|אלוף
+chance|סיכוי
+change|לשנות
+change one's mind|לשנות את דעתו
+change your mind|לשנות את דעתך
+channel|ערוץ
+chapter|פרק
+character|אופי
+charge|תשלום
+charity|צדקה
+chart|תרשים
+chat|צ'אט
+cheap|זול
+check|לבדוק
+cheek|הלחי
+cheerful|עליז
+cheese|גבינה
+chef|שף
+chemistry|כימיה
+chest|חזה
+chewing gum|מסטיק
+chicken|עוף
+chief|ראשי
+child|ילד
+childhood|ילדות
+chin|סנטר
+chip|שבב
+chocolate|שוקולד
+choice|בחירה
+choose|לבחור
+christian|נוצרי
+church|כנסייה
+cinema|קולנוע
+circassian|צ'רקסי
+circle|עיגול
+circular|מעגלית
+circumstance|נסיבות
+circus|קרקס
+citizen|אזרח
+city|עיר
+clap|למחוא כפיים
+class|כיתה
+classmate|חבר לכיתה
+classroom|כיתה
+clean|נקי
+clear|ברור
+clever|חכם
+click|לחץ
+client|לקוח
+climate|אקלים
+climb|לטפס
+clock|שעון
+close|לסגור
+closed|סגור
+closing time|שעת סגירה
+clothes|בגדים
+cloud|ענן
+clown|ליצן
+club|מועדון
+coach|מאמן
+coast|חוף
+coat|מעיל
+code|קוד
+coffee|קפה
+coin|מטבע
+cold|קר
+colleague|עמית
+collect|לאסוף
+college|מכללה
+color|צבע
+column|עמודה
+comb|מסרק
+combine|לשלב
+combined|בשילוב
+come|בוא
+come along|תבוא
+come back|לחזור
+come down|לרדת
+come from|לבוא מ
+come home|לבוא הביתה
+come in|להיכנס
+come on|קדימה
+come out|לצאת החוצה
+come true|להתגשם
+comedy|קומדיה
+comfortable|נוח
+comma|פסיק
+comment|הערה
+commit|להתחייב
+commitment|מחויבות
+committee|ועדה
+common|נפוץ
+common sense|השכל הישר
+communicate|לתקשר
+communication|תקשורת
+community|קהילה
+company|חברה
+compare|להשוות
+compete|להתחרות
+competition|תחרות
+complain|להתלונן
+complete|להשלים
+complex|מורכב
+computer|מחשב
+concentrate|להתרכז
+concern|דאגה
+concert|קונצרט
+conclusion|מסקנה
+conference|כנס
+confidence|ביטחון עצמי
+confident|בטוחים בעצמם
+confirm|לאשר
+conflict|קונפליקט
+confusion|בלבול
+congratulations|ברכות
+connection|חיבור
+consciousness|תודעה
+consider|לשקול
+constant|קבוע
+construction|בנייה
+contact|ליצור קשר
+contain|להכיל
+content|תוכן
+contents|תוכן
+context|הקשר
+continue|להמשיך
+contract|חוזה
+contrast|ניגודיות
+contribute|לתרום
+control|שליטה
+convenient|נוח
+conversation|שיחה
+convert|להמיר
+convince|לשכנע
+cook|לבשל
+cookie|עוגיה
+cooking|בישול
+cool|מגניב
+copy|להעתיק
+corn|תירס
+corner|פינה
+correct|נכון
+cost|עלות
+cottage|קוטג'
+cotton|כותנה
+cough|שיעול
+could|יכול
+council|מועצה
+count|לספור
+country|מדינה
+countryside|כפרי
+county|מחוז
+couple|זוג
+course|כמובן
+court|בית משפט
+cousin|בן דוד
+cover|מכסה
+cow|פרה
+crazy|מטורף
+cream|שמנת
+create|ליצור
+creature|יצור
+credit|אשראי
+crew|צוות
+crime|פשע
+crisis|משבר
+crisp|פריך
+cross|צלב
+crossing|מעבר
+crowd|קהל
+crown|כתר
+crucial|מכריע
+cruel|אכזרי
+cry|לבכות
+cucumber|מלפפון
+culture|תרבות
+cup|כוס
+cupboard|ארון
+curious|סקרן
+curly|מתולתל
+currency|מטבע
+curriculum|תוכנית לימודים
+curtain|וילון
+custom|מותאם אישית
+customer|לקוח
+cut|לחתוך
+dad|אבא
+daddy|אבא
+daily|יומי
+daily life|חיי היומיום
+damage|נזק
+damn|לעזאזל
+dance|לרקוד
+danger|סכנה
+dark|כהה
+data|נתונים
+date|תאריך
+date of birth|תאריך לידה
+daughter|בת
+day|יום
+dead|מת
+deal|עסקה
+dear|יקר
+dear madam|גברתי היקרה
+dear sir|אדוני היקר
+death|מוות
+debate|ויכוח
+december|דצמבר
+decide|להחליט
+decision|החלטה
+deep|עמוק
+defend|להגן
+define|להגדיר
+definite|מובהק
+definitely|בהחלט
+degree|תואר
+delay|עיכוב
+delete|למחוק
+delicious|טעים
+demand|דרישה
+democracy|דמוקרטיה
+demonstrate|להדגים
+dentist|רופא שיניים
+deny|להכחיש
+department|מחלקה
+department store|חנות כלבו
+dependent|תלוי
+depression|דיכאון
+depth|עומק
+describe|לתאר
+description|תיאור
+desert|מדבר
+design|עיצוב
+desire|רצון
+desk|שולחן עבודה
+desktop|שולחן העבודה
+despite|למרות
+dessert|קינוח
+destroy|להרוס
+detail|פירוט
+detective|בלש
+develop|לפתח
+device|מכשיר
+dialog|דו-שיח
+dialogue|דיאלוג
+diary|יומן
+dictation|הכתבה
+dictionary|מילון
+die|למות
+diet|דיאטה
+difference|הבדל
+different|שונה
+differently|אחרת
+difficult|קשה
+difficulty|קושי
+dig|לחפור
+digital|דיגיטלי
+dining room|חדר אוכל
+dinner|ארוחת ערב
+diploma|דיפלומה
+direct|ישיר
+directions|כיוונים
+director|במאי
+dirt|לכלוך
+disadvantage|חיסרון
+disagree|לא להסכים
+disappear|להיעלם
+disappoint|לאכזב
+discount|הנחה
+discover|לגלות
+discuss|לדון
+disease|מחלה
+dish|מנה
+display|תצוגה
+distance|מרחק
+district|מחוז
+dive|לצלול
+divide|לחלק
+do|לעשות
+do badly|לעשות רע
+do one's best|לעשות כמיטב יכולתו
+do the cleaning|לעשות את הניקיון
+do your best|לעשות כמיטב יכולתך
+doctor|רופא
+document|מסמך
+documentary|סרט תיעודי
+dog|כלב
+doll|בובה
+dollar|דולר
+dolphin|דולפין
+domestic|ביתי
+door|דלת
+dot|נקודה
+double|כפול
+doubt|ספק
+down|למטה
+download|להוריד
+downstairs|למטה
+downtown|במרכז העיר
+drag and drop|גרור ושחרר
+drama|דרמה
+draw|לצייר
+drawer|מגירה
+drawing|ציור
+dream|חלום
+dress|שמלה
+dressed|לבושה
+drink|לשתות
+drive|לנהוג
+driver|נהג
+driving license|רישיון נהיגה
+drop|לרדת
+drug|סם
+drum|תוף
+druze|דרוזי
+dry|יבש
+duck|ברווז
+due|בשל
+due to|בשל
+during|במהלך
+dust|אבק
+duty|חובה
+duty-free|פטור ממכס
+each|כל אחד
+each other|אחד את השני
+ear|אוזן
+earlier|מוקדם יותר
+early|מוקדם
+earn|להרוויח
+earring|עגיל
+earth|כדור הארץ
+easily|בקלות
+east|מזרח
+eastern|מזרחי
+easy|קל
+eat|לאכול
+economy|כלכלה
+edge|קצה
+education|חינוך
+effect|השפעה
+effective|יעיל
+effort|מאמץ
+egg|ביצה
+eight|שמונה
+eighteen|שמונה עשרה
+eighth|השמיני
+eighty|שמונים
+either|או
+election|בחירות
+electric|חשמלי
+electric scooter|קורקינט חשמלי
+electricity|חשמל
+electronic|אלקטרוני
+elementary|יסודי
+elephant|פיל
+elevator|מעלית
+eleven|אחת עשרה
+else|אחר
+email|דוא"ל
+emergency|חירום
+emoji|אימוג'י
+employ|להעסיק
+employment|תעסוקה
+empty|ריק
+encourage|לעודד
+end|סוף
+end up|בסופו של דבר
+ending|סיום
+endless|אין סוף
+enemy|אויב
+energy|אנרגיה
+engine|מנוע
+engineer|מהנדס
+english|אנגלית
+enjoy|ליהנות
+enjoy yourself|ליהנות
+enormous|עצום
+enough|מספיק
+ensure|להבטיח
+enter|להיכנס
+entertain|לבדר
+entire|שלם
+entry|כניסה
+envelope|מעטפה
+environment|סביבה
+environmentally friendly|ידידותית לסביבה
+equal|שווה
+equipment|ציוד
+error|שגיאה
+escape|לברוח
+especially|במיוחד
+essential|חיוני
+establish|להקים
+estimate|הערכה
+euro|יורו
+even|אפילו
+evening|ערב
+event|אירוע
+eventually|בסופו של דבר
+ever|אי פעם
+ever since|מאז ומעולם
+every|כל
+every single|כל יחיד
+everybody|כולם
+everyday|כל יום
+everyone|כולם
+everything|הכל
+everywhere|בכל מקום
+evidence|ראיות
+exact|מדויק
+exactly|בדיוק
+exam|בחינה
+examine|לבחון
+example|דוגמה
+excellent|מצוין
+except|למעט
+except for|למעט
+exchange|החלפה
+excited|מתרגש
+excitement|התרגשות
+excuse|תירוץ
+excuse me|תסלח לי
+excuse me please|תסלח לי בבקשה
+exercise|פעילות גופנית
+exhibition|תערוכה
+exit|יציאה
+expect|לצפות
+expectation|ציפייה
+expensive|יקר
+experience|ניסיון
+experiment|ניסוי
+expert|מומחה
+explain|להסביר
+explanation|הסבר
+explore|לחקור
+express|להביע
+expression|ביטוי
+extent|היקף
+external|חיצוני
+extra|תוספת
+extremely|בצורה קיצונית
+eye|עין
+face|פנים
+face-to-face|פנים אל פנים
+facilities|מתקנים
+facility|מתקן
+fact|עובדה
+factor|גורם
+factory|מפעל
+fail|נכשל
+fair|הוגן
+fairly|די
+faith|אמונה
+fall|ליפול
+fall asleep|להירדם
+fall down|ליפול למטה
+false|שקר
+familiar|מוכר
+family|משפחה
+famous|מפורסם
+fan|מאוורר
+fantastic|פנטסטי
+far|רחוק
+farm|חווה
+farmer|חקלאי
+fashion|אופנה
+fast|מהר
+fast food|מזון מהיר
+fat|שומן
+father|אבא
+fault|תקלה
+favor|טובה
+favorite|מועדף
+fear|פחד
+feather|נוצה
+february|פברואר
+fee|עמלה
+feed|להאכיל
+feel|להרגיש
+feel at home|להרגיש בבית
+feel like|מרגיש כמו
+feel sorry for|לרחם על
+feeling|תחושה
+female|נקבה
+festival|פסטיבל
+fever|חום
+few|מעטים
+fiction|בדיוני
+field|שדה
+fifteen|חמש עשרה
+fifth|חמישית
+fifty|חמישים
+fight|להילחם
+figure|דמות
+file|קובץ
+fill|למלא
+film|סרט
+film star|כוכב קולנוע
+final|סופי
+finally|לבסוף
+find|למצוא
+fine|בסדר
+finger|אצבע
+finish|לסיים
+fire|אש
+fire station|תחנת כיבוי אש
+firefighter|כבאי
+first|ראשון
+first name|שם פרטי
+first of all|קודם כל
+fish|דגים
+fishing|דיג
+fit|להתאים
+five|חמישה
+fix|לתקן
+flag|דגל
+flat|שטוח
+flavor|טעם
+flight|טיסה
+floor|קומה
+flour|קמח
+flow|לזרום
+flower|פרח
+fly|לעוף
+fog|ערפל
+folder|תיקייה
+follow|לעקוב
+follower|עוקב
+following|הבאים
+food|אוכל
+foot|רגל
+football|כדורגל
+for|עבור
+for days|במשך ימים
+for example|למשל
+for instance|למשל
+for sale|למכירה
+for sure|בטוח
+for years|במשך שנים
+force|כוח
+foreign|זר
+forest|יער
+forever|לנצח
+forget|לשכוח
+forgive|לסלוח
+fork|מזלג
+form|טופס
+fortunately|למרבה המזל
+forty|ארבעים
+forward|קדימה
+four|ארבע
+fourteen|ארבע עשרה
+fourth|רביעית
+frame|מסגרת
+free|חינם
+freedom|חופש
+freeze|להקפיא
+frequently|לעתים קרובות
+fresh|טרי
+fresh air|אוויר צח
+friday|יום שישי
+friend|חבר
+friendly|ידידותי
+friendship|ידידות
+from|מ
+front|חזית
+fruit|פרי
+fry|מטגנים
+fuel|דלק
+full|מלא
+full stop|נקודה
+full-time|במשרה מלאה
+fully|באופן מלא
+fun|כיף
+funny|מצחיק
+fur|פרווה
+furniture|רהיטים
+future|עתיד
+gain|להרוויח
+gallery|גלריה
+game|משחק
+gap|פער
+garage|מוסך
+garbage|זבל
+garden|גן
+garlic|שום
+gas|גז
+gasoline|בנזין
+gate|שער
+gather|לאסוף
+gay|הומו
+general|כללי
+gentle|עדין
+geography|גיאוגרפיה
+get|לקבל
+get better|להשתפר
+get down|לרדת
+get in|להיכנס
+get married|להתחתן
+get together|להיפגש
+get up|לקום
+gift|מתנה
+girl|ילדה
+girlfriend|חברה
+give|לתת
+give birth|ללדת
+glad|שמח
+glass|זכוכית
+glasses|משקפיים
+global|גלובלי
+glove|כפפה
+go|ללכת
+go abroad|לנסוע לחו"ל
+go away|ללכת משם
+go back|לחזור אחורה
+go down|לרדת
+go in|להיכנס
+go on|להמשיך
+go out|לצאת
+go shopping|ללכת לקניות
+go to sleep|ללכת לישון
+go up|לעלות למעלה
+go wrong|להשתבש
+goal|מטרה
+god|אלוהים
+gold|זהב
+golden|זהוב
+good|טוב
+good afternoon|צהריים טובים
+good evening|ערב טוב
+good for you|טוב בשבילך
+good luck|בהצלחה
+good morning|בוקר טוב
+good night|לילה טוב
+good-looking|נאה למראה
+goods|סחורה
+government|הממשלה
+grade|כיתה
+gram|גרם
+grammar|דקדוק
+grandchild|נכד
+grandfather|סבא
+grandmother|סבתא
+grandparent|סבא וסבתא
+grant|מענק
+grass|דשא
+gray|אפור
+great|נהדר
+great deal|עסקה מצוינת
+green|ירוק
+greet|לברך
+grill|גריל
+ground|קרקע
+grounds|עילה
+group|קבוצה
+grow|לגדול
+grow up|לגדול
+guard|שומר
+guess|לנחש
+guess what|נחשו מה
+guest|אורח
+guide|מדריך
+guilty|אשם
+guitar|גיטרה
+gun|אקדח
+guy|בחור
+gym|חדר כושר
+habit|הרגל
+hair|שיער
+haircut|תספורת
+half|חצי
+half-price|חצי מחיר
+hall|אולם
+hand|יד
+handbag|תיק יד
+handle|ידית
+handsome|נאה
+hang|לתלות
+hang on|להחזיק מעמד
+hang up|לנתק
+happen|לקרות
+happiness|אושר
+happy|שמח
+happy birthday|יום הולדת שמח
+hard|קשה
+hardly|בקושי
+hardly ever|כמעט אף פעם
+hat|כובע
+hate|לשנוא
+have|יש
+have a good day|שיהיה לך יום טוב
+have a question|יש שאלה
+have a talk|לנהל שיחה
+have got|יש
+have no doubt|אין ספק
+have no idea|אין לך מושג
+he|הוא
+he's a boy|הוא בן
+head|ראש
+headache|כאב ראש
+headline|כותרת
+health|בריאות
+healthy|בריא
+hear|לשמוע
+hearing|שמיעה
+heart|לב
+heat|חום
+heavily|בכבדות
+heavy|כבד
+hebrew|עברית
+helicopter|מסוק
+hello|שלום
+help|לעזור
+helpful|מועיל
+her|אותה
+here|כאן
+hero|גיבור
+hers|שלה
+herself|את עצמה
+hey|היי
+hi|היי
+hi-tech|היי-טק
+hide|להסתיר
+high|גבוה
+high-tech|הייטק
+highway|כביש מהיר
+hill|גבעה
+him|אותו
+himself|את עצמו
+hire|לשכור
+his|שלו
+historical|היסטורי
+history|היסטוריה
+hit|להכות
+hobby|תחביב
+hold|להחזיק
+hold on|להחזיק מעמד
+hold your breath|לעצור את הנשימה
+hole|חור
+holiday|חג
+home|הביתה
+homemaker|עקרת בית
+homework|שיעורי בית
+honest|כנה
+honey|דבש
+honor|כבוד
+hope|תקווה
+horrible|נורא
+horse|סוס
+hospital|בית חולים
+hot|חם
+hotel|מלון
+hour|שעה
+house|בית
+household|משק בית
+housewife|עקרת בית
+housework|עבודות בית
+how|איך
+how are you|מה שלומך
+how do you do|איך אתה מסתדר
+how many|כמה
+how much|כמה
+how old are you|בן כמה אתה
+however|עם זאת
+hug|חיבוק
+huge|ענק
+human|אנושי
+humor|הומור
+hundred|מאה
+hundreds|מאות
+hunger|רעב
+hungry|רעבים
+hunting|ציד
+hurry|למהר
+hurt|לפגוע
+husband|בעל
+i|אני
+i don't mind|לא אכפת לי
+i feel well|אני מרגיש טוב
+i guess|אני מניח
+i mean|כלומר
+i suppose|אני מניח
+i'm a boy|אני בן
+i'm a girl|אני ילדה
+i'm ready|אני מוכן
+i'm sorry|אני מצטער
+ice|קרח
+ice cream|גלידה
+idea|רעיון
+identify|לזהות
+identity|זהות
+if|אם
+if i were you|אם הייתי במקומך
+if only|אם רק
+if so|אם כן
+if you like|אם תרצה
+ignore|להתעלם
+ill|חולה
+illegal|לא חוקי
+image|תמונה
+imagination|דמיון
+imagine|לדמיין
+immediate|מיידי
+immediately|מיד
+importance|חשיבות
+important|חשוב
+impossible|בלתי אפשרי
+improve|לשפר
+in|ב
+in a minute|תוך דקה
+in a way or in some|באופן או בכמה
+in actual fact|למעשה
+in advance|מראש
+in contrast|לעומת זאת
+in detail|בפירוט
+in fact|למעשה
+in front|מלפנים
+in general|באופן כללי
+in love|מאוהב
+in other words|במילים אחרות
+in particular|במיוחד
+in the end|בסופו של דבר
+in time|בזמן
+in two|בשניים
+include|לכלול
+included|כלול
+income|הכנסה
+incorrect|שגוי
+increase|להגדיל
+indeed|אכן
+independence|עצמאות
+individual|אינדיבידואלי
+industry|תעשייה
+influence|השפעה
+inform|להודיע
+information|מידע
+information technology|טכנולוגיית מידע
+ingredient|מרכיב
+injure|לפצוע
+inner|פנימי
+insect|חרק
+inside|בפנים
+insist|להתעקש
+instead|במקום זאת
+institution|מוסד
+instructions|הוראות
+instrument|מכשיר
+insult|עלבון
+intend|מתכוון
+interest|עניין
+interested|מתעניינים
+interesting|מעניין
+internal|פנימי
+international|בינלאומי
+internet|אינטרנט
+interval|מרווח
+interview|ראיון
+into|לתוך
+introduce|להציג
+introduction|הקדמה
+invent|להמציא
+invite|להזמין
+involve|לערב
+iron|ברזל
+islam|איסלאם
+island|אי
+israel|ישראל
+it|זה
+it doesn't matter|זה לא משנה
+it looks like|זה נראה כמו
+it's hot|זה חם
+item|פריט
+its|שלה
+itself|עצמו
+jacket|ז'קט
+jail|כלא
+jam|ריבה
+january|ינואר
+jar|צנצנת
+jazz|ג'אז
+jeans|ג'ינס
+jet|סילון
+jew|יהודי
+jewelry|תכשיטים
+job|עבודה
+join|להצטרף
+joke|בדיחה
+journey|מסע
+joy|שמחה
+judaism|יהדות
+judge|שופט
+juice|מיץ
+july|יולי
+jump|לקפוץ
+june|יוני
+jungle|ג'ונגל
+just|סתם
+just a moment|רק רגע
+just now|רק עכשיו
+keep|לשמור
+keep in touch|לשמור על קשר
+key|מפתח
+keyboard|מקלדת
+kick|בעיטה
+kid|ילד
+kill|להרוג
+killed|נהרג
+kilogram|קילוגרם
+kilometer|קילומטר
+kind|אדיב
+king|מלך
+kiss|נשיקה
+kitchen|מטבח
+kite|עפיפון
+knee|ברך
+knife|סכין
+knock|לדפוק
+know|יודע
+knowledge|ידע
+koran|קוראן
+lab|מעבדה
+label|תווית
+labor|עבודה
+ladder|סולם
+lady|גברת
+lake|אגם
+lamp|מנורה
+land|אדמה
+language|שפה
+laptop|מחשב נייד
+large|גדול
+largely|במידה רבה
+last|אחרון
+last night|אתמול בלילה
+late|מאוחר
+lately|לאחרונה
+later|מאוחר יותר
+later on|בהמשך
+latest|האחרון
+laugh|לצחוק
+law|חוק
+lawyer|עורך דין
+lay the table|להניח את השולחן
+lazy|עצלן
+lead|להוביל
+leaf|עלה
+league|ליגה
+learn|ללמוד
+least|לפחות
+leather|עור
+leave|לעזוב
+left|שמאל
+left-hand|יד שמאל
+leg|רגל
+legal|חוקי
+leisure|פנאי
+lemon|לימון
+lemonade|לימונדה
+lend|להשאיל
+length|אורך
+less|פחות
+lesson|שיעור
+let|לתת
+let me|תן לי
+let's|בואו
+let's go|בוא נלך
+letter|מכתב
+level|רמה
+library|ספריה
+licence|רישיון
+license|רישיון
+lick|ללקק
+lie|לשקר
+lie down|לשכב
+life|החיים
+lift|להרים
+light|אור
+like|כמו
+likes and dislikes|אוהב ולא אוהב
+limit|הגבלה
+line|קו
+link|קישור
+lion|אריה
+lioness|לביאה
+lip|שפתיים
+list|רשימה
+listen|להקשיב
+liter|ליטר
+literature|ספרות
+little|מעט
+live|לחיות
+living room|סלון
+loads of|המון
+local|מקומי
+locate|לאתר
+lock|מנעול
+long|ארוך
+look|תראה
+look around|להסתכל מסביב
+look like|נראה כמו
+look out|להסתכל החוצה
+lose|להפסיד
+loss|הפסד
+lost|אבוד
+lot|הרבה
+loud|חזק
+love|אהבה
+lovely|מקסים
+low|נמוך
+luck|מזל
+lucky|בר מזל
+luggage|מזוודות
+lunch|ארוחת צהריים
+lunchtime|שעת צהריים
+machine|מכונה
+mad|מטורף
+magazine|מגזין
+magic|קסם
+mail|דואר
+main|עיקרי
+mainly|בעיקר
+major|ראשי
+majority|רוב
+make|לעשות
+make a face|לעשות פרצוף
+make-up|איפור
+male|זכר
+mall|קניון
+man|גבר
+manage|לנהל
+many|רבים
+many ways|דרכים רבות
+map|מפה
+marathon|מרתון
+march|לצעוד
+mark|ציון
+market|שוק
+married|נשוי
+marry|להתחתן
+master|מאסטר
+match|התאמה
+material|חומר
+mathematics|מתמטיקה
+matter|עניין
+maximum|מקסימום
+may|עשוי
+maybe|אולי
+me|אותי
+meal|ארוחה
+mean|מתכוון
+meanwhile|בינתיים
+measure|למדוד
+meat|בשר
+medal|מדליה
+medical|רפואי
+medicine|רפואה
+medium|בינוני
+meet|להיפגש
+meeting|פגישה
+member|חבר
+memory|זיכרון
+message|הודעה
+metal|מתכת
+meter|מטר
+method|שיטה
+midday|בצהריים
+middle|באמצע
+midnight|חצות
+might|עשוי
+mile|מייל
+military|צבאי
+milk|חלב
+million|מיליון
+mind|מוח
+mine|שלי
+minimum|מינימום
+minister|שר
+minor|קטין
+minute|דקה
+mirror|מראה
+miss|מתגעגע
+miss a chance|להחמיץ הזדמנות
+missing|חסר
+mistake|טעות
+mix|לערבב
+mobile|נייד
+model|דגם
+modern|מודרני
+mom|אמא
+moment|רגע
+monday|יום שני
+money|כסף
+monkey|קוף
+month|חודש
+more|יותר
+morning|בוקר
+moslem|מוסלמי
+mosque|מסגד
+most|רוב
+mostly|בעיקר
+mother|אמא
+motor|מנוע
+mountain|הר
+mouse|עכבר
+mouth|הפה
+move|לזוז
+move in|לעבור לגור
+move out|לצאת החוצה
+movie|סרט
+mr|מר
+mrs|גברת
+much|הרבה
+mug|ספל
+mum|אמא
+murder|רצח
+muscle|שריר
+museum|מוזיאון
+music|מוזיקה
+musical|מוזיקלי
+musician|מוזיקאי
+muslim|מוסלמי
+must|חייב
+my|שלי
+myself|את עצמי
+myth|מיתוס
+name|שם
+narrow|צר
+nation|אומה
+nationality|לאום
+natural|טבעי
+nature|טבע
+near|ליד
+nearby|בקרבת מקום
+nearly|כמעט
+necessary|הכרחי
+neck|צוואר
+necklace|שרשרת
+need|צריך
+negative|שלילי
+neighbor|שכן
+neighborhood|שכונה
+neither|גם לא
+net|נטו
+network|רשת
+never|לעולם לא
+never mind|לא משנה
+new|חדש
+news|חדשות
+newspaper|עיתון
+next|הבא
+next to|ליד
+nice|נחמד
+night|לילה
+nine|תשע
+nineteen|תשע עשרה
+ninety|תשעים
+no|לא
+no longer|כבר לא
+no one|אף אחד
+no problem|אין בעיה
+no way|אין מצב
+nobody|אף אחד
+noise|רעש
+noisy|רועש
+none|אף אחד
+noon|בצהריים
+nor|גם לא
+normal|רגיל
+normally|בדרך כלל
+north|צפון
+northern|צפוני
+nose|האף
+not|לא
+not bad|לא רע
+not even|אפילו לא
+not really|לא באמת
+not too|גם לא
+note|הערה
+notebook|מחברת
+nothing|כלום
+notice|הודעה
+noticeboard|לוח מודעות
+noun|שם עצם
+novel|רומן
+november|נובמבר
+now|עכשיו
+nowadays|בימינו
+nowhere|בשום מקום
+nuclear|גרעיני
+number|מספר
+nurse|אחות
+obey|לציית
+object|חפץ
+obvious|ברור מאליו
+occasion|אירוע
+occur|להתרחש
+ocean|אוקיינוס
+october|אוקטובר
+odd|מוזר
+of|של
+of course|כמובן
+of course not|כמובן שלא
+off|כבוי
+offer|להציע
+office|משרד
+officer|קצין
+often|לעתים קרובות
+oh|הו
+oil|שמן
+ok|בסדר
+old|ישן
+olympic games|משחקים אולימפיים
+omelet|חביתה
+omelette|חביתה
+on|על
+on business|על עסקים
+on fire|על האש
+on foot|ברגל
+on offer|בהיצע
+on purpose|בכוונה
+on the|על
+on the way to|בדרך ל
+on time|בזמן
+on to|על אל
+once|פעם אחת
+once again|פעם נוספת
+once more|פעם נוספת
+once upon a time|פעם
+one|אחד
+one another|אחד את השני
+one day|יום אחד
+one of these days|באחד הימים הללו
+onion|בצל
+online|באינטרנט
+only|בלבד
+open|פתוח
+opera|אופרה
+operate|לפעול
+opinion|דעה
+opportunity|הזדמנות
+oppose|להתנגד
+opposite|ממול
+option|אפשרות
+or|או
+or not|או לא
+orange|כתום
+order|להזמין
+ordinary|רגילים
+organization|ארגון
+organize|לארגן
+original|מקורי
+originally|במקור
+other|אחר
+ought to|צריך
+our|שלנו
+ours|שלנו
+ourselves|את עצמנו
+out|החוצה
+out loud|בקול רם
+out of|מתוך
+out of date|לא מעודכן
+out of order|לא בסדר
+out of work|ללא עבודה
+outdoors|בחוץ
+outside|בחוץ
+oven|תנור
+over|מעל
+over here|כאן
+over there|שם
+owe|חייב
+own|משלו
+pack|לארוז
+package|חבילה
+page|עמוד
+pain|כאב
+paint|לצבוע
+pair|זוג
+pajamas|פיג'מה
+palace|ארמון
+pan|מחבת
+pants|מכנסיים
+paper|נייר
+paragraph|פסקה
+parcel|חבילה
+parent|הורה
+park|פארק
+parliament|הפרלמנט
+part|חלק
+partner|שותף
+party|מסיבה
+pass|לעבור
+passenger|נוסע
+passport|דרכון
+password|סיסמה
+past|עבר
+path|נתיב
+patient|סבלני
+pattern|דפוס
+pay|לשלם
+peace|שלום
+pear|אגס
+pen|עט
+pencil|עיפרון
+pension|פנסיה
+people|אנשים
+pepper|פלפל
+per|לכל
+per cent|אחוזים
+perfect|מושלם
+perfectly|בצורה מושלמת
+perform|לבצע
+performance|ביצועים
+perhaps|אולי
+period|תקופה
+permanent|קבוע
+permit|היתר
+person|אדם
+personal|אישי
+persuade|לשכנע
+pet|חיית מחמד
+petrol|בנזין
+phone|טלפון
+photo|תמונה
+photocopy|צילום
+photographer|צלם
+phrase|ביטוי
+physical|פיזית
+physics|פיזיקה
+piano|פסנתר
+pick|לקטוף
+picnic|פיקניק
+picture|תמונה
+pie|עוגה
+piece|חתיכה
+pig|חזיר
+pile|ערימה
+pillow|כרית
+pilot|טייס
+pink|ורוד
+pipe|צינור
+pizza|פיצה
+place|מקום
+plain|רגיל
+plan|תוכנית
+plane|מטוס
+plant|צמח
+plastic|פלסטיק
+plate|צלחת
+platform|פלטפורמה
+play|לשחק
+player|שחקן
+playground|מגרש משחקים
+pleasant|נעים
+please|בבקשה
+pleased|מרוצה
+pleased to meet you|שמח לפגוש אותך
+pleasure|תענוג
+plenty|הרבה
+plural|רבים
+plus|פלוס
+pocket|כיס
+poem|שיר
+poet|משורר
+point|נקודה
+police|משטרה
+police station|תחנת משטרה
+polite|מנומס
+politics|פוליטיקה
+poor|עני
+pop|פופ
+popcorn|פופקורן
+popular|פופולרי
+port|נמל
+position|עמדה
+positive|חיובי
+possibility|אפשרות
+possible|אפשרי
+possibly|אולי
+post|פוסט
+postpone|לדחות
+pot|סיר
+potato|תפוח אדמה
+potential|פוטנציאל
+pour|לשפוך
+power|כוח
+powerful|רב עוצמה
+practical|מעשי
+practice|תרגול
+prefer|מעדיפים
+preparation|הכנה
+prepare|להכין
+presence|נוכחות
+present|נוכח
+president|נשיא
+press|לחץ
+pretty|יפה
+previous|הקודם
+price|מחיר
+prince|נסיך
+print|להדפיס
+prison|כלא
+private|פרטי
+prize|פרס
+probably|כנראה
+problem|בעיה
+process|תהליך
+produce|לייצר
+professional|מקצועי
+profit|רווח
+program|תוכנית
+progress|התקדמות
+project|פרויקט
+promise|מבטיחה
+pronounce|לבטא
+proper|תקין
+property|רכוש
+proposal|הצעה
+protect|להגן
+proud|גאה
+prove|להוכיח
+provide|לספק
+public|ציבורי
+publish|לפרסם
+pull|למשוך
+pupil|תלמיד
+puppy|גור
+pure|טהור
+purple|סגול
+purpose|מטרה
+purse|ארנק
+push|לדחוף
+puzzle|פאזל
+pyjamas|פיג'מה
+quality|איכות
+quantity|כמות
+quarter|רבע
+queen|מלכה
+question|שאלה
+question mark|סימן שאלה
+quick|מהיר
+quiet|שקט
+quietly|בשקט
+quite|די
+quite a bit|לא מעט
+quite a few|לא מעט
+quite a while|די הרבה זמן
+quiz|חידון
+rabbit|ארנב
+race|מרוץ
+radio|רדיו
+railway|רכבת
+rain|גשם
+raincoat|מעיל גשם
+rainy|גשום
+raise|להרים
+range|טווח
+rare|נדיר
+rat|חולדה
+rate|שיעור
+rather|אלא
+rather than|במקום
+reach|להגיע
+reaction|תגובה
+read|לקרוא
+reader|קורא
+ready|מוכן
+real|אמיתי
+reality|המציאות
+realize|להבין
+really|באמת
+reason|סיבה
+reasonable|סביר
+receipt|קבלה
+receive|לקבל
+recent|לאחרונה
+reception|קבלת פנים
+recipe|מתכון
+recognize|לזהות
+record|להקליט
+recover|להתאושש
+red|אדום
+reduce|להפחית
+refrigerator|מקרר
+refuse|לסרב
+regular|קבוע
+relations|יחסים
+relationship|מערכת יחסים
+relative|קרוב משפחה
+release|לשחרר
+religion|דת
+remain|להישאר
+remember|לזכור
+remind|להזכיר
+remove|להסיר
+rent|שכר דירה
+repair|תיקון
+repeat|לחזור
+reply|להשיב
+report|לדווח
+report card|כרטיס דיווח
+represent|לייצג
+require|דורשים
+resource|משאב
+respond|להגיב
+responsible|אחראי
+rest|מנוחה
+restaurant|מסעדה
+result|תוצאה
+return|לחזור
+reward|פרס
+rice|אורז
+rich|עשיר
+ride|רכיבה
+right|נכון
+right away|מיד
+right-hand|יד ימין
+ring|טבעת
+rise|לעלות
+river|נהר
+road|כביש
+roast|צלי
+rock|סלע
+role|תפקיד
+roll|לגלגל
+roof|גג
+room|חדר
+root|שורש
+rose|עלה
+rough|מחוספס
+round|עגול
+route|מסלול
+row|שורה
+royal|מלכותי
+rubber|גומי
+ruler|סרגל
+run|לרוץ
+runner|רץ
+sad|עצוב
+safe|בטוח
+safety|בטיחות
+sail|להפליג
+salad|סלט
+sale|מכירה
+salt|מלח
+salty|מלוח
+same|אותו דבר
+sand|חול
+sandwich|כריך
+sauce|רוטב
+sausage|נקניק
+save|לחסוך
+savings|חיסכון
+say|לומר
+say it again please|תגיד את זה שוב בבקשה
+scarf|צעיף
+scene|סצנה
+school|בית ספר
+science|מדע
+scientific|מדעית
+scissors|מספריים
+score|ציון
+scream|לצרוח
+screen|מסך
+sea|ים
+search|לחפש
+season|העונה
+seat|מושב
+second|השני
+secret|סוד
+secretary|מזכירה
+section|סעיף
+security|אבטחה
+see|לראות
+see you later|להתראות מאוחר יותר
+seed|זרע
+seek|לחפש
+seems like|נראה כמו
+select|בחר
+self-service|שירות עצמי
+selfie|סלפי
+sell|למכור
+send|לשלוח
+sense|חוש
+sentence|משפט
+separate|נפרדים
+september|ספטמבר
+series|סדרה
+serious|רציני
+serve|לשרת
+session|הפגישה
+set|סט
+set off|לצאת לדרך
+set out|לצאת לדרך
+set the table|לערוך את השולחן
+seven|שבעה
+seventeen|שבע עשרה
+seventy|שבעים
+several|כמה
+sew|לתפור
+sex|מין
+shadow|צל
+shake|לנער
+shake hands|ללחוץ ידיים
+shall|יהיה
+shape|צורה
+share|לשתף
+sharp|חד
+she|היא
+she's a girl|היא ילדה
+sheep|כבשים
+sheet|גיליון
+shelf|מדף
+shine|לזרוח
+ship|ספינה
+shirt|חולצה
+shock|הלם
+shoe|נעל
+shoot|לירות
+shop|חנות
+shop assistant|עוזר בחנות
+shopping|קניות
+short|קצר
+should|צריך
+shoulder|כתף
+shout|לצעוק
+show|להראות
+shower|מקלחת
+shut|לסגור
+shy|ביישן
+sick|חולה
+side|צד
+sight|מראה
+sign|לחתום
+silence|שתיקה
+silly|טיפשי
+silver|כסף
+similar|דומה
+simple|פשוט
+simply|פשוט
+since|מאז
+sing|לשיר
+singer|זמר
+single|רווק
+single parent|הורה יחיד
+singular|יחיד
+sink|לשקוע
+sir|אדוני
+sister|אחות
+sit|לשבת
+sit down|לשבת
+site|אתר
+sitting room|חדר ישיבה
+situation|מצב
+six|שש
+sixteen|שש עשרה
+sixty|שישים
+size|גודל
+skate|להחליק
+ski|סקי
+skill|מיומנות
+skin|עור
+skirt|חצאית
+sky|שמיים
+sleep|לישון
+slice|פרוסה
+slim|רזה
+slow|איטי
+slowly|לאט לאט
+small|קטן
+smart|חכם
+smell|ריח
+smile|לחייך
+smoke|עשן
+snack|חטיף
+snake|נחש
+snow|שלג
+so|כך
+so far|עד כה
+so far as i know|עד כמה שאני יודע
+so long as|כל עוד
+so much|כל כך הרבה
+soap|סבון
+soccer|כדורגל
+social media|מדיה חברתית
+social networking|רשת חברתית
+society|החברה
+sock|גרב
+soft|רך
+soft drink|משקה קל
+software|תוכנה
+soldier|חייל
+solid|מוצק
+solve|לפתור
+some|כמה
+some day|יום אחד
+somebody|מישהו
+somehow|איכשהו
+someone|מישהו
+something|משהו
+sometimes|לפעמים
+somewhat|במידת מה
+somewhere|איפשהו
+son|בן
+song|שיר
+soon|בקרוב
+sorry|סליחה
+sort|מיון
+soul|נשמה
+sound|צליל
+sound like|נשמע כמו
+soup|מרק
+source|מקור
+south|דרום
+southern|דרומי
+space|שטח
+spare|חילוף
+spare time|זמן פנוי
+sparkling water|מים מוגזים
+speak|לדבר
+speaker|רמקול
+special|מיוחד
+speech|דיבור
+spell|לחש
+spend|להוציא
+spice|תבלין
+spoon|כפית
+sport|ספורט
+spot|נקודה
+spring|אביב
+square|מרובע
+stadium|אצטדיון
+staff|הצוות
+stage|שלב
+stairs|מדרגות
+stamp|בול
+stand|לעמוד
+standard|סטנדרטי
+star|כוכב
+start|להתחיל
+state|מדינה
+station|תחנה
+statue|פסל
+stay|להישאר
+steak|סטייק
+steal|לגנוב
+steam|קיטור
+step|צעד
+stick|מקל
+still|עדיין
+stir|לבחוש
+stomach|בטן
+stomach ache|כאבי בטן
+stone|אבן
+stop|להפסיק
+store|חנות
+storm|סערה
+story|סיפור
+stove|תנור
+straight|ישר
+strange|מוזר
+stranger|זר
+strategy|אסטרטגיה
+strawberry|תות
+street|רחוב
+strength|כוח
+stress|מתח
+strike|שביתה
+strong|חזק
+strongly|בעוצמה
+student|תלמיד
+studio|סטודיו
+study|ללמוד
+stuff|דברים
+stupid|טיפש
+style|סגנון
+subject|נושא
+succeed|להצליח
+success|הצלחה
+such|כאלה
+such as|כגון
+sudden|פתאומי
+suffer|לסבול
+sugar|סוכר
+suggest|להציע
+suit|חליפה
+suitable|מתאים
+suitcase|מזוודה
+sum|סכום
+summer|קיץ
+sun|שמש
+sunday|יום ראשון
+sunglasses|משקפי שמש
+sunny|שטוף שמש
+sunrise|זריחה
+sunset|שקיעה
+sunshine|שמש
+supermarket|סופרמרקט
+supper|ארוחת ערב
+supply|אספקה
+support|תמיכה
+suppose|נניח
+sure|בטוח
+surely|בוודאי
+surname|שם משפחה
+surprise|הפתעה
+surround|להקיף
+swallow|לבלוע
+sweet|מתוק
+swim|לשחות
+swimming pool|בריכת שחייה
+switch|להחליף
+sympathy|אהדה
+synagogue|בית הכנסת
+system|מערכת
+table|שולחן
+tablespoon|כף
+tag|תג
+take|לקחת
+take a deep breath|לקחת נשימה עמוקה
+take a picture|לצלם תמונה
+take an exam|לגשת לבחינה
+take care|לטפל
+take it|לקחת את זה
+take off|להמריא
+talent|כישרון
+talk|לדבר
+tall|גבוה
+target|מטרה
+task|משימה
+taste|טעם
+tax|מס
+taxi|מונית
+tea|תה
+teach|ללמד
+teacher|מורה
+teaching|הוראה
+team|צוות
+tear|לקרוע
+teaspoon|כפית
+technical|טכני
+technique|טכניקה
+technology|טכנולוגיה
+teenager|נער
+telecommunications|תקשורת
+telephone|טלפון
+television|טלוויזיה
+tell|לספר
+tell a story|לספר סיפור
+temperature|טמפרטורה
+temporary|זמני
+ten|עשר
+tennis|טניס
+tense|מתוח
+tent|אוהל
+tenth|עשירית
+term|מונח
+terrible|נורא
+terrific|נהדר
+test|מבחן
+text|טקסט
+than|מאשר
+thank|תודה
+thank you|תודה לך
+thanks|תודה
+that|את זה
+that depends|זה תלוי
+that's all right|זה בסדר
+that's not fair|זה לא הוגן
+the air|את האוויר
+the army|הצבא
+the best|הטוב ביותר
+the cold|הקור
+the day after tomorrow|מחרתיים
+the day before yesterday|שלשום
+the dishes|המנות
+the first|הראשון
+the future|העתיד
+the ground floor|קומת הקרקע
+the holocaust|את השואה
+the law|החוק
+the matter|העניין
+the middle|האמצע
+the moon|הירח
+the news|החדשות
+the past|העבר
+the present|ההווה
+the press|העיתונות
+the public|הציבור
+the rest|השאר
+the same|אותו דבר
+the same thing|אותו דבר
+the sights|את המראות
+the truth|האמת
+the west|המערב
+the young|הצעירים
+theater|תיאטרון
+their|שלהם
+theirs|שלהם
+them|אותם
+themselves|עצמם
+then|לאחר מכן
+there|שם
+there's no doubt|אין ספק
+therefore|לכן
+these|אלה
+these days|בימים אלה
+they|הם
+thick|עבה
+thin|רזה
+thing|דבר
+things|דברים
+things easy|דברים קלים
+things like that|דברים כאלה
+think|לחשוב
+third|שלישית
+thirst|צמא
+thirsty|צמא
+thirteen|שלוש עשרה
+thirty|שלושים
+this|זה
+those|אלה
+though|אמנם
+thought|מחשבה
+thousand|אלף
+thread|חוט
+threat|איום
+three|שלוש
+throat|גרון
+through|דרך
+throw|לזרוק
+thumb|אגודל
+thunder|רעם
+thursday|יום חמישי
+ticket|כרטיס
+tidy|מסודר
+tie|עניבה
+tights|טייץ
+till|עד
+time|זמן
+timetable|לוח זמנים
+tin|פח
+tiny|זעיר
+tip|טיפ
+tire|צמיג
+tired|עייף
+tissue|רקמה
+title|כותרת
+to|ל
+to be honest|למען האמת
+to begin with|מלכתחילה
+toast|טוסט
+today|היום
+toe|בוהן
+together|ביחד
+toilet|שירותים
+tomato|עגבנייה
+tomorrow|מחר
+tone|טון
+tongue|לשון
+tonight|הערב
+too|מדי
+too bad|חבל
+too much|יותר מדי
+tool|כלי
+tooth|שן
+toothache|כאב שיניים
+toothbrush|מברשת שיניים
+toothpaste|משחת שיניים
+top|למעלה
+topic|נושא
+total|סך הכל
+touch|מגע
+tour|סיור
+toward|לכיוון
+towel|מגבת
+tower|מגדל
+town|עיר
+toy|צעצוע
+track|מסלול
+trade|מסחר
+tradition|מסורת
+traffic|תנועה
+train|רכבת
+tram|חשמלית
+translate|לתרגם
+travel|לנסוע
+traveler|מטייל
+treat|לטפל
+tree|עץ
+trend|מגמה
+trial|משפט
+trip|טיול
+trouble|צרות
+trousers|מכנסיים
+truck|משאית
+true|נכון
+trust|אמון
+truth|האמת
+try|לנסות
+tuesday|יום שלישי
+tune|מנגינה
+tunnel|מנהרה
+turkey|הודו
+turn|להפוך
+turning|מפנה
+tweet|לצייץ
+twelve|שתים עשרה
+twenty|עשרים
+twice|פעמיים
+twin|תאום
+two|שניים
+type|סוג
+typical|טיפוסי
+tyre|צמיג
+ugly|מכוער
+umbrella|מטריה
+uncle|דוד
+under|מתחת
+underground|מתחת לאדמה
+underline|קו תחתון
+understand|להבין
+understanding|הבנה
+unfriendly|לא ידידותי
+unhappy|לא מאושר
+uniform|מדים
+unimportant|חסר חשיבות
+unit|יחידה
+university|אוניברסיטה
+unkind|לא אדיב
+unless|אלא אם כן
+unnecessary|מיותר
+unpleasant|לא נעים
+until|עד
+unusual|יוצא דופן
+up|למעלה
+up to date|מעודכן
+update|עדכון
+upper|העליון
+upset|נסער
+upside down|הפוך
+upstairs|למעלה
+us|אותנו
+use|להשתמש
+useful|שימושי
+useless|חסר תועלת
+user-friendly|ידידותי למשתמש
+usual|רגיל
+usually|בדרך כלל
+vacation|חופשה
+valley|עמק
+value|ערך
+various|שונים
+vegetable|ירק
+vegetarian|צמחוני
+vehicle|רכב
+verb|פועל
+very|מאוד
+very much|מאוד
+victory|ניצחון
+video|וידאו
+village|כפר
+violence|אלימות
+viral|ויראלי
+virtual|וירטואלי
+virus|וירוס
+vision|חזון
+visit|לבקר
+visitor|מבקר
+vocabulary|אוצר מילים
+voice|קול
+volume|נפח
+volunteer|מתנדב
+vote|להצביע
+wait|חכה
+wait a minute|חכה רגע
+wait for|לחכות ל
+waiter|מלצר
+waitress|מלצרית
+walk|ללכת
+wall|קיר
+wallet|ארנק
+want|רוצה
+war|מלחמה
+warm|חם
+warn|להזהיר
+wash|לשטוף
+waste|בזבוז
+watch|לצפות
+watch out|היזהרו
+water|מים
+wave|גל
+way|דרך
+we|אנחנו
+weak|חלש
+wear|ללבוש
+weather|מזג האוויר
+website|אתר אינטרנט
+wedding|חתונה
+wednesday|יום רביעי
+week|שבוע
+weekend|סוף שבוע
+weekly|מדי שבוע
+weight|משקל
+welcome|ברוך הבא
+well|ובכן
+well done|כל הכבוד
+well-known|ידוע
+well-made|עשוי היטב
+west|מערבה
+western|מערבי
+wet|רטוב
+what|מה
+what about|מה לגבי
+what is it|מה זה
+what's the matter|מה העניין
+what's up|מה קורה
+wheel|גלגל
+when|מתי
+whenever|בכל פעם
+where|איפה
+where do you live|איפה אתה גר
+whether|אם
+which|אשר
+while|בזמן
+white|לבן
+who|מי
+whoever|מי שלא יהיה
+whole|שלם
+whose|של מי
+why|למה
+why not|למה לא
+wide|רחב
+widely|באופן נרחב
+wife|אישה
+wild|פראי
+will|רצון
+win|לנצח
+wind|רוח
+window|חלון
+windy|סוער
+wine|יין
+wing|כנף
+winner|מנצח
+winter|חורף
+wipe|לנגב
+wish|משאלה
+with|עם
+without|בלי
+without delay|ללא דיחוי
+woman|אישה
+wonder|תוהה
+wonderful|נפלא
+wood|עץ
+wool|צמר
+word|מילה
+work|עבודה
+worker|עובד
+world|העולם
+worried|מודאג
+worry|לדאוג
+worse|גרוע יותר
+worst|הגרוע ביותר
+would|היה
+would prefer|יעדיף
+would rather|מעדיף
+wow|וואו
+wrap|לעטוף
+write|לכתוב
+writing|כתיבה
+written|כתוב
+wrong|שגוי
+year|שנה
+yellow|צהוב
+yes|כן
+yesterday|אתמול
+yet|עדיין
+yogurt|יוגורט
+you|אתה
+you know|אתה יודע
+you're kidding|אתה צוחק
+you're welcome|אתה מוזמן
+young|צעיר
+your|שלך
+your big brother|האח הגדול שלך
+your left|השמאלי שלך
+your right|זכותך
+yours|שלך
+yourself|את עצמך
+yourselves|את עצמכם
+youth|נוער
+zero|אפס
+zone|אזור
+zoo|גן חיות
