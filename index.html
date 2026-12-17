@@ -3152,6 +3152,7 @@
                 heInp.style.borderColor = f && f.k === "meaning" ? "#ed8936" : auto ? "#ecc94b" : "#cbd5e0";
                 altBtn.style.visibility = r.en.trim() ? "visible" : "hidden";
             };
+            tr.refreshLook = refresh;
             [["en", "ltr", "אנגלית"], ["he", "rtl", "עברית"]].forEach(([key, dir, label]) => {
                 const td = tr.insertCell();
                 td.style.cssText = "padding:4px;position:relative;";
@@ -3978,9 +3979,12 @@
         let chosen = {};
         try { chosen = JSON.parse(localStorage.getItem(CH_KEY) || "{}"); } catch (e) {}
         // true = the cell holds an automatic translation that nobody confirmed (shown in light yellow)
+        // (a meaning the game knows, from the school list or the levels, isn't yellow, even when Google said the same)
         const isAutoMeaning = r => {
             const k = r.en.trim().toLowerCase(), he = r.he.trim();
-            return !!he && trCache[k] === he && chosen[k] !== he;
+            if (!he || trCache[k] !== he || chosen[k] === he) return false;
+            if (!knownHe) { loadKnownHe().then(refreshYellow).catch(() => {}); return true; }
+            return knownOf(knownHe, k) !== he;
         };
 
         // Other meanings of an English word from Google's dictionary data, grouped by part of speech. When Google doesn't
@@ -4086,9 +4090,35 @@
                 return m;
             }).catch(() => (schoolPromise = null, new Map())));
         }
+        // the known words arrived: the rows' colors again (not the whole table: a box being typed in stays)
+        function refreshYellow() {
+            for (const tr of document.querySelectorAll("#words-table tbody tr")) if (tr.refreshLook) tr.refreshLook();
+            updateWordsCount();
+        }
+        // the words the game already knows: the school list, then the game's levels (their Hebrew is checked by hand)
+        let knownHe = null, knownPromise = null;
+        function loadKnownHe() {
+            return knownPromise || (knownPromise = (async () => {
+                const m = new Map(await loadSchoolHe());
+                for (let lv = 1; lv <= 10; lv++) {
+                    try {
+                        for (const w of await loadLevel(lv)) for (const f of w.en.split("/")) { const k = schoolKey(f); if (k && !m.has(k)) m.set(k, w.he); }
+                    } catch (e) { /* a level that didn't load: the others still count */ }
+                }
+                return (knownHe = m);
+            })());
+        }
+        // a word's known Hebrew: as written (without "…" or "(n)"), or its singular ("grandparents" -> "grandparent")
+        function knownOf(m, en) {
+            const k = schoolKey(String(en).replace(/\([^)]*\)/g, " ").replace(/\.\.\.|…/g, " ").replace(/[!?.]+\s*$/, ""));
+            if (!k) return "";
+            if (m.has(k)) return m.get(k);
+            const one = /ies$/.test(k) ? k.slice(0, -3) + "y" : /[^s]s$/.test(k) ? k.slice(0, -1) : "";
+            return (one && m.get(one)) || "";
+        }
         async function fillFromSchoolList(items) {
-            const m = await loadSchoolHe();
-            for (const it of items) if (!it.he && !chosen[it.en.toLowerCase()]) it.list = m.get(schoolKey(it.en)) || "";
+            const m = await loadKnownHe();
+            for (const it of items) if (!it.he && !chosen[it.en.toLowerCase()]) it.list = knownOf(m, it.en);
         }
 
         async function translateWithRetry(word) {

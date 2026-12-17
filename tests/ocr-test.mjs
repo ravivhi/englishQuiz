@@ -299,11 +299,12 @@ async function testList(fx) {
   check(/מוכן/.test(status), `OCR finished (${status})`);
   check(missing.length <= fx.maxMissing, `found ${fx.words.length - missing.length}/${fx.words.length} words (missing: ${missing.join(', ') || '-'})`);
   check(extra.length === 0, `no wrong/garbled words (extra: ${extra.join(', ') || '-'})`);
-  // a word in the school words list gets its Hebrew from there; the rest from the (stubbed) translation
-  const school = await page.evaluate(async () => Object.fromEntries(await loadSchoolHe()));
+  // a word the game knows (the school list, then the levels, also as its singular) gets that Hebrew; the rest from the (stubbed) translation
+  const known = await page.evaluate(async rs => { const m = await loadKnownHe(); return Object.fromEntries(rs.map(r => [r[0], knownOf(m, r[0])])); }, rows);
+  const school = Object.fromEntries(Object.entries(known).filter(([, h]) => h).map(([w, h]) => [w.toLowerCase(), h]));
   const fromList = rows.filter(r => school[r[0].toLowerCase()] && r[1] === school[r[0].toLowerCase()]);
   const notTranslated = rows.filter(r => r[1] !== 'תרגום' && !fromList.includes(r));
-  check(notTranslated.length === 0, `every word got its Hebrew (the school list's, or the stubbed translation), none blank or paired with page text${notTranslated.length ? ' (got: ' + notTranslated.map(r => `${r[0]}=${JSON.stringify(r[1])}`).join(', ') + ')' : ''}`);
+  check(notTranslated.length === 0, `every word got its Hebrew (the school list's or a level's, or the stubbed translation), none blank or paired with page text${notTranslated.length ? ' (got: ' + notTranslated.map(r => `${r[0]}=${JSON.stringify(r[1])}`).join(', ') + ')' : ''}`);
   check(rows.filter(r => school[r[0].toLowerCase()] && !fromList.includes(r)).length === 0, `school-list words use the list (${fromList.length} of ${rows.length} words)`);
   const one = (page.tr.single || 0) - page.tr.check, rest = rows.length - fromList.length;
   check(page.tr.batch === (rest > 1 ? 1 : 0) && one === (rest === 1 ? 1 : 0) && page.tr.mm === 0, `the words not in the list translated in ONE Google request, none one by one, no MyMemory (batch: ${page.tr.batch}, one-word: ${one}, mymemory: ${page.tr.mm}, not in list: ${rest})`);
@@ -325,6 +326,12 @@ async function testTranslationRetry() {
     const sp = await openPage();
     const sl = await sp.evaluate(async () => { chosen['rain'] = 'גשם שלי'; const it = [{ en: 'Umbrella' }, { en: 'Good luck!' }, { en: 'blorpish' }, { en: 'cat', he: 'חתולה' }, { en: 'rain' }]; await fillFromSchoolList(it); return it.map(x => x.list || ''); });
     check(sl[0] === 'מטריה' && sl[1] === 'בהצלחה' && !sl[2] && !sl[3] && !sl[4], `school list first: umbrella = "${sl[0]}", Good luck! = "${sl[1]}"; an unknown word, one with Hebrew in the photo, and a picked meaning are left alone (${JSON.stringify(sl)})`);
+    // then the game's levels, a plural as its singular, and without "…" / "(n)"
+    const lv = await sp.evaluate(async () => { const it = [{ en: 'dancer' }, { en: 'grandparents' }, { en: 'watch (n)' }, { en: 'Do you know … ?' }]; await fillFromSchoolList(it); return it.map(x => x.list || ''); });
+    check(lv[0] === 'רקדן' && lv[1] === 'סבא וסבתא' && !!lv[2] && lv[3] === 'אתה יודע', `then the levels, singulars, no "…"/"(n)": dancer = "${lv[0]}", grandparents = "${lv[1]}", watch (n) = "${lv[2]}", Do you know … ? = "${lv[3]}"`);
+    // 🟨 a known meaning isn't yellow even when Google's saved translation is the same; Google's own still is
+    const ye = await sp.evaluate(async () => { const he = knownOf(await loadKnownHe(), 'begin'); trCache['begin'] = he; trCache['blorpish'] = 'משהו'; return [isAutoMeaning({ en: 'begin', he }), isAutoMeaning({ en: 'blorpish', he: 'משהו' })]; });
+    check(!ye[0] && ye[1], `a meaning the game knows isn't yellow, Google's own is (${JSON.stringify(ye)})`);
     await sp.close();
   }
 
