@@ -1,485 +1,599 @@
-# ממשל וחוק
-jury|חבר מושבעים
-legal|חוקי
-liberty|חירות
-license|רישיון
-permit|להתיר
-negotiate|לנהל משא ומתן
-legislation|חקיקה
-constitution|חוקה
-parliament|פרלמנט
-verdict|פסק דין
-testimony|עדות
-prosecutor|תובע
-defendant|נאשם
-lawsuit|תביעה משפטית
-legitimate|לגיטימי
-amendment|תיקון לחוק
-sanction|סנקציה
-regime|משטר
-dictator|רודן
-bureaucracy|בירוקרטיה
-violation|הפרה
-violate|להפר
-comply|לעמוד בדרישות
-convict|להרשיע
-petition|עצומה
-corruption|שחיתות
-bribe|שוחד
-fraud|הונאה
-inquiry|חקירה
-eligible|זכאי
-negligence|רשלנות
-warrant|צו
-reform|רפורמה
-acquittal|זיכוי
-custody|משמורת
-# פוליטיקה ובחירות
-coalition|קואליציה
-opposition|אופוזיציה
-ballot|פתק הצבעה|🗳️
-referendum|משאל עם
-citizenship|אזרחות
-delegate|נציג
-diplomat|דיפלומט
-embassy|שגרירות
-ambassador|שגריר
-treaty|אמנה
-alliance|ברית
-ally|בעל ברית
-census|מפקד אוכלוסין
-oppression|דיכוי
-resign|להתפטר
-cabinet|קבינט
-compromise|פשרה
-proposal|הצעה
-allegiance|נאמנות
-# חברה ותרבות
-norm|נורמה
-prejudice|דעה קדומה
-minor|קטין
-inequality|אי-שוויון
-discrimination|אפליה
-racism|גזענות
-tolerance|סובלנות
-welfare|רווחה
-elderly|קשיש|🧓
-prestige|יוקרה
-stereotype|סטריאוטיפ
-etiquette|כללי נימוס
-globalization|גלובליזציה
-civilization|ציוויליזציה
-descendant|צאצא
-illiterate|אנאלפבית
-hypocrisy|צביעות
-persecution|רדיפה
-mainstream|זרם מרכזי
-urbanization|עיור
-suburb|פרבר
-rural|כפרי
-senior|בכיר
-status|מעמד
-worship|פולחן
-soul|נשמה
-sacred|קדוש
-humanitarian|הומניטרי
-metropolis|מטרופולין|🏙️
-# כלכלה וכסף
-pension|פנסיה
-margin|שוליים
-taxation|מיסוי
-subsidy|סובסידיה
-monopoly|מונופול
-shareholder|בעל מניות
-bankrupt|פושט רגל
-recession|מיתון
-asset|נכס
-mortgage|משכנתא
-entrepreneur|יזם
-investor|משקיע
-commerce|מסחר
-auction|מכירה פומבית
-inventory|מלאי
-lucrative|רווחי
-affluent|אמיד
-prosperity|שגשוג
-deficit|גירעון
-surplus|עודף
-commodity|מצרך
-quota|מכסה
-tariff|מכס
-dividend|דיבידנד
-# עבודה וקריירה
-recruit|לגייס
-qualification|הכשרה
-expertise|מומחיות
-internship|התמחות
-supervisor|מפקח
-employer|מעסיק
-vacancy|משרה פנויה
-freelance|עצמאי
-workload|עומס עבודה
-commute|נסיעה לעבודה
-pioneer|חלוץ
-lecturer|מרצה
-# מדע ומחקר
-nuclear|גרעיני
-phenomenon|תופעה
-hypothesis|השערה
-molecule|מולקולה
-particle|חלקיק
-compound|תרכובת
-organism|אורגניזם
-species|מין ביולוגי
-radiation|קרינה|☢️
-velocity|מהירות
-variable|משתנה
-observation|תצפית
-genetic|גנטי
-enzyme|אנזים
-empirical|אמפירי
-hereditary|תורשתי
-mutation|מוטציה
-psychology|פסיכולוגיה
-accuracy|דיוק
-sequence|רצף
-sphere|כדור
-hormone|הורמון
-catalyst|זרז
-inertia|אינרציה
-# סביבה וטבע
-marine|ימי
-moisture|לחות
-ecology|אקולוגיה
-pollutant|מזהם
-contaminate|לזהם
-emission|פליטה
-deforestation|בירוא יערות
-renewable|מתחדש
-conservation|שמירת טבע
-biodiversity|מגוון ביולוגי
-terrain|פני שטח
-fertile|פורה
-vegetation|צמחייה
-ecosystem|מערכת אקולוגית
-reservoir|מאגר מים
-irrigation|השקיה
-pesticide|חומר הדברה
-slope|מדרון
-sediment|משקע
-monsoon|מונסון
-# בריאות ורפואה
-nutrition|תזונה
-diagnosis|אבחנה
-therapy|טיפול
-chronic|כרוני
-disorder|הפרעה
-immune|חסין
-prescription|מרשם
-dose|מינון
-fatigue|עייפות
-obesity|השמנה
-addiction|התמכרות
-epidemic|מגפה
-contagious|מדבק
-rehabilitation|שיקום
-depression|דיכאון
-metabolism|חילוף חומרים
-disability|מוגבלות
-psychiatrist|פסיכיאטר
-sanitation|תברואה
-antibiotic|אנטיביוטיקה
-carbohydrate|פחמימה
-# רגשות
-mercy|רחמים
-misery|אומללות
-compassion|חמלה
-empathy|אמפתיה
-resentment|טינה
-gratitude|הכרת תודה
-remorse|חרטה
-nostalgia|נוסטלגיה
-despair|ייאוש
-sorrow|צער
-dread|אימה
-obsession|אובססיה
-temper|מזג
-frustration|תסכול
-sympathy|אהדה
-admiration|הערצה
-optimism|אופטימיות
-euphoria|אופוריה
-melancholy|מלנכוליה
-# אישיות ואופי
-passive|פסיבי
-arrogant|יהיר
-modest|צנוע
-diligent|חרוץ
-naive|תמים
-reckless|פזיז
-cynical|ציני
-impulsive|אימפולסיבי
-integrity|יושרה
-hostile|עוין
-considerate|מתחשב
-resilient|בעל חוסן
-sarcastic|סרקסטי
-indifferent|אדיש
-punctual|דייקן
-ambitious|שאפתני
-altruism|אלטרואיזם
+# בית ספר ולמידה
+academic|אקדמי
+diploma|תעודה|📜
+discipline|משמעת
+educate|לחנך
+absence|היעדרות
+intelligent|נבון
+autobiography|אוטוביוגרפיה
+proverb|פתגם
+dormitory|מעונות
+mentor|חונך
+questionnaire|שאלון
+intermediate|בינוני
+summary|סיכום
+decimal|עשרוני
+calculate|לחשב
+
 # חשיבה ורעיונות
-notion|תפיסה
-perspective|פרספקטיבה
-philosophy|פילוסופיה
-principle|עיקרון
-objective|אובייקטיבי
-motive|מניע
-potential|פוטנציאל
-priority|עדיפות
-logic|היגיון
-ideology|אידיאולוגיה
-paradox|פרדוקס
-contradiction|סתירה
-analogy|אנלוגיה
-insight|תובנה
-intuition|אינטואיציה
-bias|הטיה
-ethics|אתיקה
-skeptical|ספקן
-ignorance|בורות
-awareness|מודעות
-theoretical|תאורטי
-clarity|בהירות
-cognitive|קוגניטיבי
-assumption|הנחה
-objection|התנגדות
-denial|הכחשה
-connotation|משמעות נלווית
-premise|הנחת יסוד
-fallacy|כשל לוגי
-# פעלים: חשיבה ושיפוט
-overlook|להחמיץ
-evaluate|להעריך
-perceive|לקלוט
-comprehend|להבין
-contemplate|להרהר
-distinguish|להבדיל
-deduce|להסיק
-justify|להצדיק
-verify|לאמת
-acknowledge|להכיר ב
-anticipate|לצפות מראש
-assert|לקבוע בתוקף
-cite|לציין מקור
-specify|לפרט
-formulate|לנסח
-derive|לנבוע
-regard|להתייחס
-emphasize|להדגיש
-# ספרות ואמנות
-journal|יומן
-literature|ספרות
-narrative|נרטיב
-phrase|ביטוי
-metaphor|מטאפורה
-protagonist|דמות ראשית
-genre|ז'אנר
-masterpiece|יצירת מופת
-playwright|מחזאי
-aesthetic|אסתטי
-irony|אירוניה
-theme|נושא מרכזי
-climax|שיא
-narrator|מספר הסיפור
-manuscript|כתב יד
-satire|סאטירה
-allegory|אלגוריה
-sonnet|סונט
-anthology|אנתולוגיה
-antagonist|דמות יריבה
-symbolism|סמליות
-# מדיה ותקשורת
-editorial|מאמר מערכת
-propaganda|תעמולה
-censorship|צנזורה
-coverage|סיקור
-publicity|פרסום
-correspondent|כתב
-anonymous|אנונימי
-controversy|מחלוקת
-persuade|לשכנע
-eloquent|רהוט
-edition|מהדורה
-rhetoric|רטוריקה
-publish|לפרסם
-review|ביקורת
-# היסטוריה ועבר
-medieval|של ימי הביניים
-revolt|מרד
-monarchy|מלוכה
-archaeology|ארכאולוגיה
-artifact|ממצא ארכאולוגי
-veteran|ותיק
-commemorate|להנציח
-dynasty|שושלת
-excavation|חפירה ארכאולוגית
-settlement|התיישבות
-invasion|פלישה
-surrender|להיכנע
-triumph|ניצחון
-chaos|תוהו ובוהו
-# טכנולוגיה
-mechanical|מכני
-manual|ידני
-launch|לשגר
-innovation|חדשנות
-database|מסד נתונים
-algorithm|אלגוריתם
-automation|אוטומציה
-interface|ממשק
-prototype|אב טיפוס
-circuit|מעגל חשמלי
-transmit|לשדר
-obsolete|מיושן
-compatible|תואם
-malfunction|תקלה
-# זמן ושינוי
-period|תקופה
-phase|שלב
-pace|קצב
-peak|פסגה
-ongoing|מתמשך
-previous|קודם
-lifetime|משך החיים
-persist|להתמיד
-initially|בתחילה
-ultimately|בסופו של דבר
-simultaneously|בו זמנית
-transition|מעבר
-duration|משך זמן
-fluctuate|לתנוד
-expansion|התרחבות
+abstract|מופשט
+concept|מושג
+assume|להניח
+analyze|לנתח
+aspect|היבט
+context|הקשר
+contrast|ניגוד
+define|להגדיר
+determine|לקבוע
+dilemma|דילמה
+conclude|לסכם
+conscious|בהכרה
+consequence|השלכה
+logical|הגיוני
+estimate|לאמוד
+process|תהליך
+factor|גורם
+point of view|נקודת מבט
+concern|דאגה
+illusion|אשליה
+vision|חזון
+unlikely|לא סביר
+unknown|לא ידוע
+motivation|מוטיבציה
+trend|מגמה
+version|גרסה
+forgetful|שכחן
+misunderstanding|אי הבנה
+uncertain|לא בטוח
+coincidence|צירוף מקרים
+trait|תכונה
+category|קטגוריה
+ignore|להתעלם
+focus|מיקוד
+imagination|דמיון
+
+# תקשורת
+comment|הערה
+communicate|לתקשר
+dialogue|דיאלוג
+clarify|להבהיר
+admit|להודות
+deny|להכחיש
+confirm|לאשר
+clue|רמז
+argument|ויכוח
+accent|מבטא
+signature|חתימה
+tone|טון
+gesture|מחווה
+discussion|דיון
+aloud|בקול רם
+scold|לנזוף
+motto|מוטו
+notify|להודיע
+idiom|ביטוי
+slang|סלנג
+declare|להכריז
+mock|ללעוג
+courtesy|נימוס
+gossip|רכילות
+rumor|שמועה
+humor|הומור
+insult|עלבון
+nonsense|שטויות
+statement|הצהרה
+signal|אות
+
+# רגשות ואופי
+anxiety|חרדה
+ambition|שאיפה
+cheerful|עליז|😄
+desire|תשוקה
+desperate|נואש
+delight|תענוג
+dignity|כבוד
+cautious|זהיר
+admire|להעריץ
+appreciate|להעריך
+depressed|מדוכא|😞
+personality|אישיות
+tense|מתוח
+anxious|מודאג|😟
+bold|נועז
+pleasure|הנאה
+thrill|ריגוש
+suspicious|חשדן
+faithful|נאמן
+devoted|מסור
+trustworthy|אמין
+rage|זעם
+mischievous|שובב
+foolish|אווילי
+sly|ערמומי
+attractive|מושך
+decent|הגון
+frank|גלוי לב
+graceful|חינני
+strict|קפדני
+grateful|אסיר תודה
+furious|זועם|😡
+disappointment|אכזבה
+evil|רשע|😈
+charming|מקסים
+dishonest|לא ישר
+quarrel|ריב
+patient|סבלני
+courageous|אמיץ
+pressure|לחץ
+regret|חרטה
+relief|הקלה|😌
+guilt|אשמה
+embarrassment|מבוכה|😳
+curiosity|סקרנות
+
+# אנשים ויחסים
+adult|בוגר
+colleague|עמית
+critic|מבקר
+owner|בעלים
+individual|יחיד
+assistant|עוזר
+engagement|אירוסין|💍
+mankind|האנושות
+acquaintance|מכר
+amateur|חובב
+spectator|צופה מהצד
+nomad|נווד
+servant|משרת
+monk|נזיר
+rabbi|רב
+offspring|צאצאים
+mob|אספסוף
+refugee|פליט
+childhood|ילדות
+divorce|גירושים
+resident|תושב
+rival|מתחרה
+
+# חברה וממשל
+authority|סמכות
+civil|אזרחי
+council|מועצה
+democracy|דמוקרטיה
+district|מחוז
+appoint|למנות
+campaign|קמפיין
+candidate|מועמד
+duty|חובה
+legacy|מורשת
+scandal|שערורייה
+slum|שכונת עוני
+outskirts|פאתי העיר
+empire|אימפריה
+missile|טיל
+warrior|לוחם
+national|לאומי
+international|בינלאומי
+anthem|המנון
+poverty|עוני
+
+# חוק וביטחון
+defend|להגן
+appeal|ערעור
+contract|חוזה
+document|מסמך|📄
+deposit|פיקדון
+barrier|מחסום|🚧
+endanger|לסכן
+illegal|לא חוקי
+innocent|חף מפשע
+robbery|שוד
+theft|גניבה
+
+# כסף ועסקים
+budget|תקציב
+credit|אשראי
+currency|מטבע
+debt|חוב
+agency|סוכנות
+consume|לצרוך
+produce|לייצר
+trade|סחר
+saving|חיסכון
+acquire|לרכוש
+fare|מחיר נסיעה
+precious|יקר ערך
+cargo|מטען
+affordable|במחיר סביר
+tip|טיפ
+bonus|בונוס
+shipment|משלוח|📦
+bank account|חשבון בנק
+
+# עבודה ומקצועות
+career|קריירה
+architect|אדריכל
+dismiss|לפטר
+deadline|מועד אחרון
+apply|להגיש מועמדות
+accountant|רואה חשבון
+crew|צוות
+construction|בנייה|🏗️
+assemble|להרכיב
+award|פרס|🏆
+apprentice|שוליה
+technician|טכנאי
+guideline|הנחיה
+partner|שותף
+
+# מדיה וטכנולוגיה
+broadcast|שידור
+digital|דיגיטלי
+data|נתונים
+display|תצוגה
+artificial|מלאכותי
+application|בקשה
+chart|תרשים|📊
+edit|לערוך
+code|קוד
+content|תוכן
+browse|לגלוש
+scan|לסרוק
+profile|פרופיל
+mobile|נייד|📱
+volume|עוצמת קול|🔊
+antenna|אנטנה|📡
+subtitle|כתובית
+radar|מכ"ם
+capsule|כמוסה|💊
+insert|להכניס
+viral|ויראלי
+headline|כותרת
+hacker|האקר
+browser|דפדפן
+install|להתקין
+recharge|להטעין
+graph|גרף|📈
+
+# מדע וטבע
+absorb|לספוג
+atmosphere|אטמוספרה
+cycle|מחזור
+curve|עיקול
+discovery|תגלית
+substance|חומר
+cell|תא
+scientific|מדעי
+lens|עדשה
+vibrate|לרטוט
+laser|לייזר
+bloom|לפרוח|🌸
+beam|קרן
+bacteria|חיידקים|🦠
+gravity|כוח משיכה
+habitat|בית גידול
+surface|משטח
+solid|מוצק
+
+# כדור הארץ וסביבה
+coast|קו חוף
+countryside|אזור כפרי
+dawn|שחר|🌅
+steam|אדים
+wheat|חיטה|🌾
+orchard|מטע
+meadow|אחו
+canal|תעלה
+forecast|תחזית
+surroundings|סביבה
+zone|אזור
+erupt|להתפרץ|🌋
+drought|בצורת
+glacier|קרחון
+endangered|בסכנת הכחדה
+harvest|קציר
+shallow|רדוד
+
+# בריאות וגוף
+disabled|נכה
+dairy|מוצרי חלב|🥛
+liver|כבד
+joint|מפרק
+sore|כואב
+unconscious|מחוסר הכרה
+diagnose|לאבחן
+rash|פריחה
+swollen|נפוח
+paralyzed|משותק
+infection|זיהום
+symptom|תסמין
+overweight|עודף משקל
+heart attack|התקף לב
+calorie|קלוריה
+injury|פציעה|🤕
+faint|להתעלף|😵
+vaccine|חיסון|💉
+surgeon|מנתח
+stress|מתח
+recover|להחלים
+
+# אירועים ומצבים
+accident|תאונה
+crisis|משבר
+disaster|אסון
+ceremony|טקס
+competition|תחרות
+conflict|סכסוך
+circumstance|נסיבות
+opportunity|הזדמנות
+situation|מצב
+funeral|הלוויה
+anniversary|יום שנה
+expedition|משלחת
+reunion|מפגש מחזור
+clash|התנגשות
+feast|סעודה
+outbreak|התפרצות
+wreck|הריסות
+hardship|קושי
+
+# אמנות ותרבות
+classic|קלאסי
+cultural|תרבותי
+dramatic|דרמטי
+conductor|מנצח
+comedian|קומיקאי
+opera|אופרה
+fable|משל
+craft|מלאכת יד
+pottery|קדרות|🏺
+temple|מקדש|🛕
+prayer|תפילה|🙏
+romantic|רומנטי
+verse|בית בשיר
+jewel|תכשיט|💎
+perfume|בושם
+silk|משי
+canvas|קנבס
+carve|לגלף
+chorus|פזמון
+spotlight|זרקור
+folk|עממי
+tale|מעשייה
+stage|במה
+plot|עלילה
+portrait|דיוקן
+myth|מיתוס
+sculpture|פסל
+rhyme|חרוז
+fiction|סיפורת
+lyrics|מילות שיר
+gallery|גלריה
+rehearsal|חזרה
+composer|מלחין
+
+# טיולים ותחבורה
+departure|יציאה|🛫
+arrival|הגעה|🛬
+navigate|לנווט
+crash|להתרסק
+underground|תת קרקעי
+cottage|בקתה
+via|דרך
+resort|אתר נופש
+jet lag|יעפת
+runway|מסלול המראה
+speed limit|הגבלת מהירות
+wagon|עגלה
+dock|רציף
+pedal|דוושה
+scenery|נוף
+arena|זירה|🏟️
+lobby|לובי
+paradise|גן עדן
+
+# זמן ומקום
+background|רקע
+beyond|מעבר
+current|נוכחי
+daily|יומי
+nearby|בסביבה
+throughout|לאורך
+overnight|במשך הלילה
+dusk|בין ערביים|🌆
+prehistoric|פרהיסטורי
+millennium|אלף שנים
+worldwide|עולמי
+routine|שגרה
+decade|עשור
+temporary|זמני
+
 # מילות קישור
-likewise|כמו כן
-merely|בסך הכול
-furthermore|יתר על כן
-nevertheless|למרות זאת
-whereas|בעוד ש
-hence|לפיכך
-moreover|נוסף על כך
-thus|לכן
-accordingly|בהתאם
-presumably|כנראה
-seldom|לעיתים רחוקות
-virtually|כמעט לגמרי
-# פעלים: פעולות ותהליכים
-locate|לאתר
-maintain|לתחזק
-monitor|לנטר
-neglect|להזניח
-occur|לקרות
-overcome|להתגבר
-overwhelm|להציף
-pose|להצטלם
-possess|להחזיק
-preserve|לשמר
-allocate|להקצות
-accumulate|לצבור
-confront|להתעמת
-convey|להעביר
-cultivate|לטפח
-deteriorate|להידרדר
-diminish|לפחות
-disrupt|לשבש
-endure|לסבול
-exploit|לנצל
-hinder|לעכב
-integrate|לשלב
-isolate|לבודד
-mimic|לחקות
-omit|להשמיט
-postpone|לדחות
-reinforce|לחזק
-terminate|לסיים
-transform|לשנות צורה
-trigger|לעורר
-utilize|להשתמש ב
-modify|לשנות
-undermine|לערער
-withdraw|לסגת
-yield|להניב
-facilitate|להקל על
-manipulate|לתמרן
-enhance|לשפר
-thrive|לשגשג
-conceal|להסתיר
-mediate|לתווך
-register|להירשם
-refer|להפנות
-require|לדרוש
-represent|לייצג
-relate|לקשר
-promote|לקדם
-resemble|להידמות
+whether|האם
+according to|לפי
+except|מלבד
+actually|בעצם
+certainly|בהחלט
+nearly|כמעט
+anyway|בכל מקרה
+unfortunately|לצערי
+unlike|בניגוד ל
+as well as|וגם
+even though|אף על פי
+in order to|כדי ל
+due to|עקב
+rather than|במקום
+similarly|באופן דומה
+mostly|בעיקר
+barely|בקושי
+whatever|מה שלא יהיה
+wherever|בכל מקום ש
+whenever|בכל פעם ש
+
+# פעלים: פעולות ושינויים
+abandon|לנטוש
+accompany|ללוות
+adapt|להסתגל
+adjust|להתאים
+adopt|לאמץ
+attach|לצרף
+attract|למשוך אליו
+bury|לקבור
+cancel|לבטל
+combine|לשלב
+distribute|להפיץ
+remind|להזכיר
+vary|להשתנות
+weigh|לשקול
+perform|להופיע
+imitate|לחקות
+spoil|לקלקל
+tempt|לפתות
+amuse|לשעשע
+annoy|להרגיז
+disguise|להתחפש|🥸
+pause|להשהות
+suffer|לסבול
+supervise|לפקח
+surround|להקיף
+broaden|להרחיב
+distract|להסיח את הדעת
+enrich|להעשיר
+expire|לפוג
+replace|להחליף
+shorten|לקצר
+reduce|להפחית
+reject|לדחות
+respond|להגיב
+recommend|להמליץ
+collapse|קריסה
+vanish|להיעלם
+shrink|להתכווץ
+
+# פעלים: אנשים וחברה
+accept|לקבל
+affect|להשפיע על
+assist|לסייע
+bless|לברך
+commit|להתחייב
+concentrate|להתרכז
+confuse|לבלבל
+contribute|לתרום
+cooperate|לשתף פעולה
+dare|להעז
+dedicate|להקדיש
+defeat|להביס
+demonstrate|להדגים
+disagree|לא להסכים
+discourage|להרתיע
+dominate|לשלוט
+organize|לארגן
+recognize|להכיר
+remain|להישאר
+suggest|להציע
+refuse|לסרב
+obey|לציית
+
+# פעלים: תנועה וגוף
+drift|להיסחף
+lean|להישען
+tremble|לרעוד
+capture|ללכוד
+drag|לגרור
+drown|לטבוע
+weave|לארוג
+soak|להשרות
+starve|לרעוב
+fasten|להדק
+frown|להזעיף פנים|🙁
+gather|להתאסף
+glow|לזהור
+shatter|לנפץ
+sparkle|לנצנץ|✨
+wrestle|להיאבק|🤼
+polish|ללטש
+
+# שמות עצם שימושיים
+addition|תוספת
+advance|התקדמות
+advantage|יתרון
+aim|מטרה
+alternative|חלופה
+capacity|קיבולת
+connection|קשר
+contact|מגע
+detail|פרט
+flaw|פגם
+quality|איכות
+support|תמיכה
+risk|סיכון
+option|אפשרות
+object|חפץ
+maximum|מקסימום
+minimum|מינימום
+label|תווית|🏷️
+excuse|תירוץ
+frame|מסגרת|🖼️
+mixture|תערובת
+
 # מילות תיאור
-mighty|אדיר
-moderate|מתון
-mutual|הדדי
-numerous|רבים
-offensive|פוגעני
-outstanding|בולט
-parallel|מקביל
-particular|מסוים
-plain|פשוט
-primary|ראשי
-abundant|שופע
-adjacent|סמוך
-ambiguous|דו-משמעי
-arbitrary|שרירותי
-authentic|אותנטי
-comprehensive|מקיף
-considerable|ניכר
-deliberate|מכוון
-explicit|מפורש
-feasible|בר ביצוע
-immense|עצום
-implicit|מרומז
-inferior|נחות
-intense|עז
-notable|ראוי לציון
-plausible|סביר
-profound|עמוק
-rigid|נוקשה
-robust|חסון
-subtle|מעודן
-superficial|שטחי
-tangible|מוחשי
-trivial|זניח
-vague|מעורפל
-vast|נרחב
-vital|חיוני
-vulnerable|פגיע
-absurd|אבסורדי
-adequate|הולם
-distinct|מובחן
-significant|משמעותי
-specific|ספציפי
-precise|מדויק
-remote|מרוחק
-# שמות עצם כלליים
-junction|צומת
-merit|הצטיינות
-obligation|חובה
-outline|מתווה
-overseas|מעבר לים
-motion|תנועה
-dimension|ממד
-consensus|הסכמה כללית
-dispute|סכסוך
-initiative|יוזמה
-outcome|תוצאה
-scenario|תרחיש
-venture|מיזם
-constraint|אילוץ
-intervention|התערבות
+absolute|מוחלט
+alert|דרוך
+apparent|ברור לעין
+available|זמין
+basic|בסיסי
+common|נפוץ
+complex|מורכב
+constant|קבוע
+crucial|קריטי
+definite|החלטי
+direct|ישיר
+diverse|מגוון
+domestic|ביתי
+convenient|נוח
+fortunate|בר מזל
+sudden|פתאומי
+urgent|דחוף
+willing|מוכן
+actual|ממשי
+casual|יומיומי
+thorough|יסודי
+unfair|לא הוגן
+beneficial|מועיל
+dynamic|דינמי
+positive|חיובי
+negative|שלילי
+ridiculous|מגוחך
+severe|חמור
+sensitive|רגיש
+
+# תיאור חפצים ומצבים
+bare|חשוף
+delicate|עדין
+elegant|אלגנטי
+endless|אינסופי
+fascinating|מרתק
+lively|תוסס
+portable|מטלטל
+steady|יציב
+tremendous|אדיר
+visual|חזותי
+waterproof|עמיד במים
+well-known|ידוע
+cozy|נעים
+dim|עמום
+exotic|אקזוטי
+extraordinary|יוצא מן הכלל
+impressive|מרשים
+mysterious|מסתורי
+neat|מסודר
+primitive|פרימיטיבי
+spacious|מרווח
+stiff|נוקשה
+vacant|פנוי
+compact|קומפקטי
+sturdy|חסון
+hidden|נסתר
+enormous|עצום
+visible|נראה לעין
+distant|רחוק

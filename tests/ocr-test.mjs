@@ -4417,7 +4417,35 @@ async function testPhotoCheck() {
 }
 
 
-const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, mid: testMid, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, split: testSplit, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, group: testGroup, settings: testSettings, photocheck: testPhotoCheck };
+// the word bank follows the school lists: levels 1-3 got words and phrases (their green/purple marks move: a new part is green
+// if all the old parts it has words of were), level 3's harder topics went to a new level 4, levels 4-10 start fresh.
+async function testBank2() {
+  console.log('\n[bank2] school word lists: levels 1-3 marks move, levels 4-10 start fresh');
+  const page = await openPage();
+  const n = await page.evaluate(async () => ({ s1: learnSteps(await loadLevel(1)).length, s3: learnSteps(await loadLevel(3)).length }));
+  await page.evaluate(() => {
+    localStorage.removeItem('englishquiz-bank2');
+    localStorage.setItem('englishquiz-learn-progress', JSON.stringify({ 1: Array.from({ length: 36 }, (_, i) => i), 3: [0], 5: [0, 1, 2], 9: [4] }));
+    localStorage.setItem('englishquiz-learn-purple', JSON.stringify({ 1: [0, 1], 6: [3] }));
+    localStorage.setItem('englishquiz-level-bonus', JSON.stringify([5]));
+    localStorage.setItem('englishquiz-session', JSON.stringify({ screen: 'learn', learn: { level: 2, index: 3, i: 1 } }));
+  });
+  await page.reload({ waitUntil: 'load' });
+  await new Promise(r => setTimeout(r, 800));
+  const a = await page.evaluate(() => ({ p: learnProgress, pu: JSON.parse(localStorage.getItem('englishquiz-learn-purple')), flag: localStorage.getItem('englishquiz-bank2'), bonus: localStorage.getItem('englishquiz-level-bonus'), session: localStorage.getItem('englishquiz-session') }));
+  const g1 = a.p[1] || [];
+  check(g1.length > 30 && g1.length < n.s1 && g1.every(i => i < n.s1), `level 1 all green before: its old topics stay green, the new phrase topics are not (${g1.length} of ${n.s1} parts)`);
+  check(JSON.stringify(a.p[3]) === '[0]' && !a.p[5] && !a.p[9], `level 3's first topic stays green; levels 4-10 start fresh (${JSON.stringify(a.p)})`);
+  check(JSON.stringify(a.pu[1]) === '[0,1]' && !a.pu[6], `purple moves the same way (${JSON.stringify(a.pu)})`);
+  check(a.flag === '1' && a.bonus === '[5]' && !a.session, 'once; a prize taken stays taken; a topic left open starts again from the main screen');
+  await page.evaluate(() => localStorage.setItem('englishquiz-learn-progress', JSON.stringify({ 5: [0] })));
+  await page.reload({ waitUntil: 'load' });
+  await new Promise(r => setTimeout(r, 500));
+  check(await page.evaluate(() => JSON.stringify(learnProgress) === '{"5":[0]}'), 'it happens only once');
+  await page.close();
+}
+
+const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, mid: testMid, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, split: testSplit, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, group: testGroup, settings: testSettings, photocheck: testPhotoCheck, bank2: testBank2 };
 try {
   let ran = 0;
   for (const [name, run] of Object.entries(TESTS)) {

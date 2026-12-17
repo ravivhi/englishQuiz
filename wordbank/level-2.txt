@@ -4,6 +4,7 @@ welcome|ברוכים הבאים
 good morning|בוקר טוב|🌅
 good night|לילה טוב|🌙
 name|שם
+
 # מספרים
 eleven|אחת עשרה
 twelve|שתים עשרה
@@ -15,12 +16,14 @@ seventeen|שבע עשרה
 eighteen|שמונה עשרה
 nineteen|תשע עשרה
 twenty|עשרים
+
 # צבעים
 brown|חום|🟫
 gray|אפור
 gold|זהב
 silver|כסף
 light blue|תכלת
+
 # משפחה ואנשים
 aunt|דודה
 uncle|דוד
@@ -36,6 +39,7 @@ surname|שם משפחה
 married|נשוי
 age|גיל
 group|קבוצה
+
 # הגוף
 teeth|שיניים
 tongue|לשון|👅
@@ -49,6 +53,7 @@ body|גוף
 lip|שפה
 nail|ציפורן|💅
 belly button|פופיק
+
 # חיות מחמד וחיות משק
 animal|חיה|🐾
 puppy|כלבלב|🐶
@@ -63,6 +68,7 @@ bunny|ארנבון|🐰
 goldfish|דג זהב|🐠
 chick|אפרוח|🐤
 lamb|טלה
+
 # חיות בר
 crocodile|תנין|🐊
 hippo|היפופוטם|🦛
@@ -84,6 +90,7 @@ starfish|כוכב ים
 dinosaur|דינוזאור|🦕
 ladybug|חיפושית|🐞
 crab|סרטן|🦀
+
 # אוכל
 salad|סלט|🥗
 butter|חמאה|🧈
@@ -104,6 +111,7 @@ cupcake|קאפקייק|🧁
 pancake|פנקייק|🥞
 yogurt|יוגורט
 ketchup|קטשופ
+
 # פירות
 fruit|פרי
 pear|אגס|🍐
@@ -113,6 +121,7 @@ mango|מנגו|🥭
 melon|מלון|🍈
 plum|שזיף
 fig|תאנה
+
 # ירקות
 vegetable|ירק
 pea|אפונה
@@ -121,6 +130,7 @@ pumpkin|דלעת|🎃
 broccoli|ברוקולי|🥦
 mushroom|פטרייה|🍄
 sweet potato|בטטה|🍠
+
 # בגדים
 clothes|בגדים
 cap|כובע מצחייה|🧢
@@ -134,6 +144,7 @@ glasses|משקפיים|👓
 umbrella|מטרייה|☂️
 belt|חגורה
 sneakers|נעלי ספורט|👟
+
 # הבית
 bedroom|חדר שינה
 bathroom|אמבטיה|🛁
@@ -144,6 +155,7 @@ stairs|מדרגות
 toilet|שירותים|🚽
 downstairs|בקומה למטה
 upstairs|בקומה למעלה
+
 # חפצים בבית
 mirror|מראה|🪞
 picture|תמונה|🖼️
@@ -161,6 +173,7 @@ diaper|חיתול
 lunchbox|קופסת אוכל
 cellphone|טלפון נייד
 telephone|טלפון
+
 # בית הספר
 ruler|סרגל|📏
 desk|שולחן כתיבה
@@ -173,6 +186,7 @@ pencil case|קלמר
 sticker|מדבקה
 instructions|הוראות
 reader|קורא
+
 # צעצועים ומשחקים
 block|קובייה
 swing|נדנדה
@@ -187,6 +201,7 @@ sandcastle|ארמון חול
 play dough|פלסטלינה
 puppet|בובת יד
 club|מועדון
+
 # כלי תחבורה
 ship|אונייה|🚢
 helicopter|מסוק|🚁
@@ -196,6 +211,7 @@ tractor|טרקטור|🚜
 fire truck|כבאית|🚒
 police car|ניידת|🚓
 submarine|צוללת
+
 # טבע ומזג אוויר
 wind|רוח|💨
 river|נהר
@@ -209,6 +225,7 @@ ice|קרח|🧊
 snowflake|פתית שלג|❄️
 sunflower|חמנייה|🌻
 rose|ורד|🌹
+
 # מקומות
 street|רחוב
 city|עיר|🏙️
@@ -218,6 +235,7 @@ kindergarten|גן ילדים
 hall|אולם
 gate|שער
 police|משטרה
+
 # דברים שאנחנו עושים
 stand|לעמוד|🧍
 listen|להקשיב|👂
@@ -249,6 +267,7 @@ move|לזוז
 raise|להרים
 offer|להציע
 cover|לכסות
+
 # מילות תיאור
 thirsty|צמא
 clean|נקי
@@ -281,6 +300,7 @@ true|נכון
 sure|בטוח
 worst|הכי גרוע
 straight|ישר
+
 # אגדות
 fairy|פיה|🧚
 witch|מכשפה|🧙‍♀️

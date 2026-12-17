@@ -4614,6 +4614,31 @@
                 localStorage.setItem("englishquiz-kid-parts10", "1");
             }
         } catch (e) {}
+        // once: the word bank follows the school word lists (Ministry Band I/II). Levels 1-3 got more words and phrases, and
+        // level 3's harder topics moved to a new level 4; levels 4-10 were rebuilt. Levels 1-3: for each new part, the old
+        // parts it has words of; it is green (purple) if all of them were. Levels 4-10 start fresh (prizes taken stay taken).
+        // A topic left open starts again from the main screen.
+        try {
+            if (!localStorage.getItem("englishquiz-bank2")) {
+                const MAP = {"1":[[0],[1],[2],[3],[4],[5],[5],[6],[7],[8,9],[9],[10],[11],[12,13],[13],[14],[15],[16],[17],[18],[19],[20],[21],[22],[22],[23,24],[24],[25],[26],[27],[28],[29,30],[30,31],[31],[32],[32,33],[33],[34],[35],[],[],[],[],[],[],[],[]],"2":[[0],[1],[2],[3],[3],[4],[5],[6],[7],[8],[9],[10],[11],[12],[13],[14],[15],[16],[17,18],[18],[19],[19],[20,21],[21],[22],[23],[24],[25],[26],[27],[],[28],[28,29],[29],[],[30],[],[],[]],"3":[[0],[1],[2,3],[3],[4],[4],[7,8],[8],[9,10],[10],[11],[12],[13],[14],[19,20],[20,21],[21,22],[22,23],[23],[24],[25],[26],[27],[28],[29],[30,31],[31,32],[32],[],[33],[34],[40],[41,42],[42],[43],[44],[45]]};
+                const remap = map => {
+                    if (!map) return map;
+                    const out = {};
+                    for (const lv of [1, 2, 3]) {
+                        if (map[lv] === undefined) continue;
+                        const v = map[lv], had = new Set(Array.isArray(v) ? v : Array.from({ length: Math.max(0, +v || 0) }, (_, i) => i));
+                        out[lv] = MAP[lv].map((old, j) => old.length && old.every(i => had.has(i)) ? j : -1).filter(j => j >= 0);
+                    }
+                    return out;
+                };
+                if (localStorage.getItem(LEARN_KEY)) { learnProgress = remap(learnProgress); localStorage.setItem(LEARN_KEY, JSON.stringify(learnProgress)); }
+                const purple0 = JSON.parse(localStorage.getItem("englishquiz-learn-purple"));
+                if (purple0) localStorage.setItem("englishquiz-learn-purple", JSON.stringify(remap(purple0)));
+                const s = JSON.parse(localStorage.getItem("englishquiz-session") || "null"), at = s && (s.step || s.learn);
+                if (at && at.level) localStorage.removeItem("englishquiz-session");
+                localStorage.setItem("englishquiz-bank2", "1");
+            }
+        } catch (e) {}
         // older versions saved how many parts were passed in order (a number): those are the first N parts
         function passedSet(level) {
             const v = learnProgress[level];

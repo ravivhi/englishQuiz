@@ -8,6 +8,7 @@ please|בבקשה
 thank you|תודה|🙏
 sorry|סליחה
 okay|בסדר|👌
+
 # מספרים
 one|אחת|1️⃣
 two|שתיים|2️⃣
@@ -20,6 +21,7 @@ eight|שמונה|8️⃣
 nine|תשע|9️⃣
 ten|עשר|🔟
 zero|אפס|0️⃣
+
 # ימות השבוע
 Sunday|יום ראשון
 Monday|יום שני
@@ -28,6 +30,7 @@ Wednesday|יום רביעי
 Thursday|יום חמישי
 Friday|יום שישי
 Saturday|שבת
+
 # צבעים
 red|אדום|🟥
 blue|כחול|🟦
@@ -38,6 +41,7 @@ purple|סגול|🟪
 pink|ורוד
 black|שחור|⬛
 white|לבן|⬜
+
 # משפחה ואנשים
 mom|אמא|👩
 dad|אבא|👨
@@ -53,6 +57,7 @@ grandparent|סבא / סבתא
 grandchild|נכד / נכדה
 daddy|אבא
 person|אדם
+
 # הגוף
 head|ראש
 hair|שיער
@@ -68,6 +73,7 @@ finger|אצבע|👆
 leg|רגל|🦵
 foot|כף רגל|🦶
 tummy|בטן
+
 # חיות מחמד וחיות משק
 dog|כלב|🐕
 cat|חתול|🐈
@@ -82,6 +88,7 @@ pig|חזיר|🐷
 chicken|תרנגולת|🐔
 duck|ברווז|🦆
 pet|חיית מחמד
+
 # חיות בר
 lion|אריה|🦁
 tiger|נמר|🐯
@@ -102,6 +109,7 @@ butterfly|פרפר|🦋
 bee|דבורה|🐝
 ant|נמלה|🐜
 fly|זבוב|🪰
+
 # אוכל
 food|אוכל|🍽️
 bread|לחם|🍞
@@ -122,6 +130,7 @@ fries|צ'יפס|🍟
 popcorn|פופקורן|🍿
 biscuit|ביסקוויט
 supper|ארוחת ערב
+
 # פירות
 apple|תפוח|🍎
 banana|בננה|🍌
@@ -130,6 +139,7 @@ strawberry|תות|🍓
 watermelon|אבטיח|🍉
 lemon|לימון|🍋
 cherry|דובדבן|🍒
+
 # ירקות
 carrot|גזר|🥕
 potato|תפוח אדמה|🥔
@@ -138,6 +148,7 @@ cucumber|מלפפון|🥒
 onion|בצל|🧅
 pepper|פלפל|🫑
 corn|תירס|🌽
+
 # משקאות
 water|מים|💧
 juice|מיץ|🧃
@@ -148,6 +159,7 @@ soda|סודה|🥤
 cocoa|קקאו
 milk|חלב|🥛
 milkshake|מילקשייק
+
 # בגדים
 shirt|חולצה|👔
 t-shirt|טישרט|👕
@@ -161,6 +173,7 @@ hat|כובע|👒
 coat|מעיל|🧥
 bag|תיק|👜
 blouse|חולצה
+
 # הבית
 house|בית|🏠
 room|חדר
@@ -171,6 +184,7 @@ wall|קיר
 floor|רצפה
 bath|אמבטיה
 refrigerator|מקרר
+
 # חפצים בבית
 bed|מיטה|🛏️
 table|שולחן
@@ -187,6 +201,7 @@ spoon|כפית|🥄
 fork|מזלג
 knife|סכין|🔪
 box|קופסה|📦
+
 # בית הספר
 school|בית ספר|🏫
 teacher|מורה|🧑‍🏫
@@ -200,6 +215,7 @@ notebook|מחברת|📓
 paper|נייר|📄
 classroom|כיתה
 test|מבחן
+
 # צעצועים ומשחקים
 ball|כדור|⚽
 doll|בובה
@@ -215,6 +231,7 @@ party|מסיבה|🎉
 birthday|יום הולדת|🎂
 fun|כיף
 gift|מתנה
+
 # כלי תחבורה
 car|מכונית|🚗
 bus|אוטובוס|🚌
@@ -225,6 +242,7 @@ boat|סירה|⛵
 truck|משאית|🚚
 taxi|מונית|🚕
 bicycle|אופניים
+
 # טבע ומזג אוויר
 sun|שמש|☀️
 moon|ירח|🌙
@@ -238,6 +256,7 @@ grass|דשא
 sea|ים|🌊
 rainbow|קשת|🌈
 fire|אש|🔥
+
 # מקומות
 park|פארק
 zoo|גן חיות
@@ -247,6 +266,7 @@ playground|גן שעשועים
 pool|בריכה
 store|חנות
 home|בית
+
 # דברים שאנחנו עושים
 go|ללכת
 come|לבוא
@@ -275,6 +295,7 @@ begin|להתחיל
 feel|להרגיש
 watch|לצפות
 study|ללמוד
+
 # מילות תיאור
 big|גדול
 small|קטן
@@ -298,6 +319,7 @@ best|הכי טוב
 better|יותר טוב
 lost|אבוד
 little|קטן
+
 # מילות מקום
 up|למעלה|⬆️
 down|למטה|⬇️
@@ -309,6 +331,7 @@ out|החוצה
 over|מעל
 below|מתחת
 into|לתוך
+
 # אגדות
 king|מלך
 queen|מלכה

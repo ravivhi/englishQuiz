@@ -16,6 +16,7 @@ summer|קיץ|🏖️
 winter|חורף|⛄
 spring|אביב|🌸
 autumn|סתיו|🍂
+
 # זמן
 today|היום
 tomorrow|מחר
@@ -45,6 +46,7 @@ tonight|הלילה / הערב
 noon|צהריים
 lunchtime|שעת ארוחת צהריים
 earlier|מוקדם יותר
+
 # מספרים גדולים
 thirty|שלושים
 forty|ארבעים
@@ -64,30 +66,7 @@ fourth|רביעי
 fifth|חמישי
 eighth|שמיני
 tenth|עשירי
-# מקצועות
-job|עבודה
-worker|עובד
-doctor|רופא|🧑‍⚕️
-nurse|אחות
-dentist|רופא שיניים|🦷
-vet|וטרינר
-farmer|חקלאי|🧑‍🌾
-driver|נהג
-pilot|טייס|🧑‍✈️
-police officer|שוטר|👮
-firefighter|כבאי|🧑‍🚒
-baker|אופה
-singer|זמר|🧑‍🎤
-dancer|רקדן|💃
-artist|אמן|🧑‍🎨
-actor|שחקן|🎭
-builder|בנאי|👷
-waiter|מלצר
-scientist|מדען|🧑‍🔬
-soldier|חייל
-postman|דוור
-waitress|מלצרית
-homemaker|עקרת בית
+
 # ספורט ותחביבים
 sport|ספורט
 football|כדורגל|⚽
@@ -113,6 +92,7 @@ card|כרטיס / קלף|🃏
 camera|מצלמה|📷
 film|סרט
 runner|רץ
+
 # העיר
 town|עיירה
 bank|בנק|🏦
@@ -136,6 +116,7 @@ library|ספרייה
 railway|מסילת רכבת
 company|חברה
 department|מחלקה
+
 # בעלי חיים
 insect|חרק
 worm|תולעת|🪱
@@ -153,6 +134,7 @@ ostrich|יען
 peacock|טווס|🦚
 goose|אווז
 calf|עגל
+
 # אוכל ושתייה
 breakfast|ארוחת בוקר
 lunch|ארוחת צהריים
@@ -183,48 +165,7 @@ pita|פיתה|🥙
 schnitzel|שניצל
 muffin|מאפין
 waffle|ופל|🧇
-# בריאות וגוף
-sick|חולה|🤒
-healthy|בריא
-hurt|כואב|🤕
-fever|חום|🌡️
-medicine|תרופה|💊
-bone|עצם|🦴
-blood|דם|🩸
-thumb|אגודל|👍
-beard|זקן|🧔
-eyebrow|גבה
-stomach|קיבה
-chest|חזה
-voice|קול
-breath|נשימה
-chin|סנטר
-elbow|מרפק
-cheek|לחי
-skin|עור
-medical|רפואי
-# רגשות
-excited|נרגש|🤩
-scared|מפוחד|😨
-surprised|מופתע|😮
-bored|משועמם
-proud|גאה
-worried|מודאג|😟
-shy|ביישן|😳
-sleepy|ישנוני|😴
-calm|רגוע|😌
-careful|זהיר
-brave|אמיץ
-# סיפורים וקסמים
-giant|ענק
-clown|ליצן|🤡
-wizard|קוסם|🧙
-hero|גיבור|🦸
-magic|קסם|🪄
-treasure|אוצר
-castle|טירה|🏰
-secret|סוד|🤫
-surprise|הפתעה|🎁
+
 # פעולות
 bring|להביא
 carry|לשאת
@@ -298,6 +239,7 @@ act|לשחק בהצגה
 action|פעולה
 care|לדאוג
 point|להצביע
+
 # מילות תיאור
 young|צעיר
 easy|קל
@@ -347,6 +289,7 @@ furry|פרוותי
 weak|חלש
 nice|נחמד
 cool|מגניב|😎
+
 # איפה דברים נמצאים
 behind|מאחורי
 between|בין
@@ -372,6 +315,7 @@ bottom|תחתית
 side|צד
 away|הרחק
 front|קדימה / חזית
+
 # מילים קטנות
 what|מה
 where|איפה
@@ -427,6 +371,7 @@ yours|שלך
 ours|שלנו
 theirs|שלהם
 hers|שלה
+
 # טיולים וחופשות
 holiday|חופשה|🏖️
 trip|טיול
@@ -456,71 +401,7 @@ space|חלל
 rocket|טיל|🚀
 world|עולם
 vacation|חופשה
-# טכנולוגיה ומדיה
-screen|מסך|🖥️
-internet|אינטרנט
-video|סרטון|📹
-photo|תצלום|📸
-message|הודעה|💬
-email|אימייל|📧
-radio|רדיו|📻
-movie|סרט|🎬
-cartoon|סרט מצויר
-news|חדשות
-newspaper|עיתון|📰
-magazine|מגזין
-letter|מכתב|✉️
-stamp|בול
-# בבית ומסביב
-balcony|מרפסת
-elevator|מעלית|🛗
-fridge|מקרר
-oven|תנור
-shower|מקלחת|🚿
-towel|מגבת
-blanket|שמיכה
-pillow|כרית
-curtain|וילון
-toothbrush|מברשת שיניים
-toothpaste|משחת שיניים
-comb|מסרק
-bucket|דלי|🪣
-broom|מטאטא|🧹
-garbage|זבל|🗑️
-ladder|סולם|🪜
-fence|גדר
-yard|חצר
-lock|מנעול|🔒
-candle|נר|🕯️
-tap|ברז
-hammer|פטיש|🔨
-tool|כלי עבודה|🔧
-rope|חבל
-button|כפתור
-pocket|כיס
-carpet|שטיח
-shelf|מדף
-basket|סל|🧺
-tray|מגש
-glass|זכוכית
-hole|חור
-ground|אדמה / רצפה
-noise|רעש
-piece|חתיכה
-step|צעד
-# בגדים ואביזרים
-uniform|מדים
-ring|טבעת|💍
-necklace|שרשרת
-wallet|ארנק
-jeans|ג'ינס|👖
-tie|עניבה|👔
-sandals|סנדלים|👡
-slippers|נעלי בית
-raincoat|מעיל גשם
-costume|תחפושת
-mask|מסכה|🎭
-suit|חליפה
+
 # טבע
 seed|זרע|🌱
 branch|ענף
@@ -536,6 +417,7 @@ air|אוויר
 wood|עץ|🪵
 weather|מזג אוויר|🌦️
 life|חיים
+
 # מקצועות לימוד ובית ספר
 homework|שיעורי בית
 exam|מבחן|📝
@@ -562,6 +444,7 @@ text|טקסט
 number|מספר
 sound|צליל
 model|דגם
+
 # כסף וקניות
 coin|מטבע|🪙
 money|כסף|💰
@@ -573,6 +456,7 @@ pay|לשלם|💳
 rich|עשיר|🤑
 poor|עני
 dollar|דולר
+
 # משפחה ואנשים
 mother|אמא|👩
 father|אבא|👨
@@ -584,6 +468,7 @@ cousin|בן דוד
 twin|תאום
 neighbor|שכן
 guest|אורח
+
 # צורות
 circle|עיגול|⭕
 square|ריבוע|🔲
@@ -591,65 +476,3 @@ triangle|משולש|🔺
 star|כוכב|⭐
 heart|לב|❤️
 line|קו
-
-# ביטויים
-Guess what|נחש מה
-Good evening|ערב טוב
-I don't mind|לא אכפת לי
-Do you mind?|אכפת לך?
-I mean|כלומר / אני מתכוון
-Not bad|לא רע
-Very much|מאוד
-Too much|יותר מדי
-A bit|קצת
-A while|זמן מה
-Just now|ממש עכשיו
-As usual|כרגיל
-Because of|בגלל
-Except for|חוץ מ
-For example|למשל
-Anywhere else|בשום מקום אחר / בכל מקום אחר
-Have fun|תהנה
-Have a nice time|שיהיה לך נעים
-Enjoy yourself|תהנה
-Spare time|זמן פנוי
-Swimming pool|בריכת שחייה
-The ground floor|קומת הקרקע
-The middle|האמצע
-The future|העתיד
-The past|העבר
-The present|ההווה
-The truth|האמת
-The news|החדשות
-The cold|הקור
-Break your leg|לשבור את הרגל
-Be born|להיוולד
-
-# פעלים עם מילה נוספת
-come along|לבוא איתנו
-come home|לחזור הביתה
-come in|להיכנס
-get better|להבריא / להשתפר
-get down|לרדת
-get in|להיכנס לרכב
-get off|לרדת מאוטובוס
-get on|לעלות לאוטובוס
-hang on|רגע, חכה
-hold on|חכה רגע
-find out|לגלות
-give out|לחלק
-give in|להגיש / להיכנע
-look after|לשמור על / לטפל ב
-pick up|להרים
-put away|לסדר במקום
-put down|להניח
-put out|לכבות אש
-take away|לקחת משם
-take off|להוריד בגד / להמריא
-wash up|לשטוף כלים
-write down|לרשום
-do the cooking|לבשל
-do the cleaning|לנקות
-need to|צריך ל
-plan to|לתכנן ל
-remember to|לזכור ל
