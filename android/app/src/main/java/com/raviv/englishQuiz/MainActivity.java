@@ -13,6 +13,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
@@ -270,6 +271,24 @@ public class MainActivity extends Activity {
             }
         }
 
+        // 🎤 the Hebrew translate box: the phone's own speech window (Google), so the app needs no microphone permission.
+        // The words heard come back to the page in window.onHebrewSpeech(text), or "" when nothing was heard.
+        @JavascriptInterface
+        public boolean canListen() {
+            return new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).resolveActivity(getPackageManager()) != null;
+        }
+
+        @JavascriptInterface
+        public void listenHebrew() {
+            runOnUiThread(() -> {
+                Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "he-IL");
+                i.putExtra(RecognizerIntent.EXTRA_PROMPT, "דברו בעברית");
+                try { startActivityForResult(i, REQ_SPEECH); } catch (Exception e) { sendSpeech(""); }
+            });
+        }
+
         @JavascriptInterface
         public String appVersion() {
             try {
@@ -287,6 +306,7 @@ public class MainActivity extends Activity {
     private static final int REQ_CHOOSER = 4101;
     private static final int REQ_UPDATE = 4102;
     private static final int REQ_NOTIFY = 4103;
+    private static final int REQ_SPEECH = 4104;
 
     // ---- A new version on Google Play: Play's own "update available" window (at most once a day), the download
     // in the background while the game goes on, then "restart now?" (Play's in-app updates)
@@ -381,6 +401,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_SPEECH) {
+            java.util.ArrayList<String> heard = resultCode == RESULT_OK && data != null ? data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS) : null;
+            sendSpeech(heard != null && !heard.isEmpty() ? heard.get(0) : "");
+            return;
+        }
         if (requestCode != REQ_CHOOSER) return;
         ValueCallback<Uri[]> cb = chooserCallback;
         chooserCallback = null;
@@ -400,6 +425,12 @@ public class MainActivity extends Activity {
         cb.onReceiveValue(result);
         cameraUri = null;
         cameraFile = null;
+    }
+
+    private void sendSpeech(String text) {
+        if (webView == null) return;
+        String js = "window.onHebrewSpeech&&window.onHebrewSpeech(" + org.json.JSONObject.quote(text == null ? "" : text) + ")";
+        webView.post(() -> webView.evaluateJavascript(js, null));
     }
 
     // ---------------------------------------------------------------------------------------------------------

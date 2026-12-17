@@ -292,6 +292,7 @@
         /* ---- 📚 learning path: each level's categories in order; finish one to open the next ---- */
         #start-screen > #panel-category { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
         #start-screen.cat-mode .list-only { display: none !important; }
+        #he-tr-mic.listening { background: #fed7d7; animation: he-tr-pulse 1s infinite; } @keyframes he-tr-pulse { 50% { opacity: 0.5; } }
         .path-head { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 2px 0 8px; }
         #path-progress { font-weight: bold; color: #2f855a; font-size: 0.95rem; white-space: nowrap; }
         #cat-list { flex: 1 1 auto; min-height: 96px; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 8px 12px; }
@@ -1432,6 +1433,7 @@
                 <div style="display:flex;gap:6px;margin-top:8px;">
                     <input id="he-tr-input" type="text" dir="rtl" maxlength="200" autocomplete="off" placeholder="כתבו מילה או משפט בעברית" aria-label="מילה או משפט בעברית" onkeydown="if(event.key==='Enter')translateHeBox()" style="flex:1;padding:8px;font-size:1rem;border:1px solid #cbd5e0;border-radius:8px;">
                     <button type="button" id="he-tr-btn" class="action-btn" onclick="translateHeBox()">תרגום</button>
+                    <button type="button" id="he-tr-mic" class="action-btn" onclick="listenHeBox()" aria-label="הקלטה בעברית" title="הקלטה בעברית" style="display:none;">🎤</button>
                 </div>
                 <div id="he-tr-out" dir="ltr" aria-live="polite" style="margin-top:8px;font-size:1.15rem;color:#2d3748;min-height:1.4em;"></div>
             </details>
@@ -4196,6 +4198,35 @@
                 if (document.getElementById("he-tr-input").value.trim() !== he) return;   // typed something else meanwhile
                 out.style.color = "#2d3748"; out.textContent = en || "לא נמצא תרגום";
             } catch (e) { out.style.color = "#c53030"; out.textContent = "אין חיבור לתרגום כרגע, נסו שוב עוד מעט"; }
+        }
+        // 🎤 speak Hebrew instead of typing it: the words heard are written in the box, then translated.
+        // In the Android app the phone's own speech window listens (the app's browser can't); on the site, the browser's.
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const appListens = () => { try { return !!(window.EnglishQuizApp && EnglishQuizApp.canListen && EnglishQuizApp.canListen()); } catch (e) { return false; } };
+        if (appListens() || SpeechRec) document.getElementById("he-tr-mic").style.display = "";
+        window.onHebrewSpeech = text => {
+            const out = document.getElementById("he-tr-out");
+            document.getElementById("he-tr-mic").classList.remove("listening");
+            text = String(text || "").trim();
+            if (!text) { out.style.color = "#718096"; out.textContent = "לא שמעתי, נסו שוב"; return; }
+            document.getElementById("he-tr-input").value = text;
+            translateHeBox();
+        };
+        function listenHeBox() {
+            const out = document.getElementById("he-tr-out"), mic = document.getElementById("he-tr-mic");
+            if (appListens()) { EnglishQuizApp.listenHebrew(); return; }
+            if (!SpeechRec || mic.classList.contains("listening")) return;
+            const rec = new SpeechRec();
+            rec.lang = "he-IL"; rec.interimResults = false; rec.maxAlternatives = 1;
+            let heard = "";
+            rec.onresult = e => { heard = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || ""; };
+            rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") heard = null; };
+            rec.onend = () => {
+                if (heard === null) { mic.classList.remove("listening"); out.style.color = "#c53030"; out.textContent = "צריך לאשר גישה למיקרופון"; return; }
+                window.onHebrewSpeech(heard);
+            };
+            mic.classList.add("listening"); out.style.color = "#718096"; out.textContent = "🎤 מקשיב... דברו בעברית";
+            try { rec.start(); } catch (e) { window.onHebrewSpeech(""); }
         }
         // the free translation service blocks bursts of requests (they fail like a lost network): try again, slower.
         // Tried twice; when it still doesn't answer, it is left alone for a minute (asking more only makes the block longer).

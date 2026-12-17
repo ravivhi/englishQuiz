@@ -704,7 +704,7 @@ async function testLayout() {
   // the four grey action buttons look the same, and the photo one is a real button that opens the file chooser
   await page.setViewport({ width: 360, height: 740 });
   await page.evaluate(() => showStart());
-  const looks = await page.$$eval('#start-screen .action-btn:not(#start-back):not(#he-tr-btn)', bs => bs.map(b => { const s = getComputedStyle(b); return { id: b.id || b.textContent.trim().slice(0, 12), tag: b.tagName, look: [s.backgroundColor, s.borderTopWidth, s.borderTopColor, s.borderRadius, s.fontSize, s.color, s.boxShadow].join('|') }; }));
+  const looks = await page.$$eval('#start-screen .action-btn:not(#start-back):not(#he-tr-btn):not(#he-tr-mic)', bs => bs.map(b => { const s = getComputedStyle(b); return { id: b.id || b.textContent.trim().slice(0, 12), tag: b.tagName, look: [s.backgroundColor, s.borderTopWidth, s.borderTopColor, s.borderRadius, s.fontSize, s.color, s.boxShadow].join('|') }; }));
   check(looks.length === 4 && looks.every(l => l.tag === 'BUTTON'), `there are 4 action buttons and all are real buttons (${looks.map(l => l.id).join(', ')})`);
   check(new Set(looks.map(l => l.look)).size === 1, 'the add, clear, random-words and photo buttons share the same look');
   const [chooser] = await Promise.all([page.waitForFileChooser({ timeout: 5000 }).catch(() => null), page.click('#photo-btn')]);
@@ -4466,6 +4466,21 @@ async function testHeTr() {
   await page.click('#he-tr-btn');
   check(await page.$eval('#he-tr-out', e => e.textContent) === '', 'an empty box clears the answer');
   await page.close();
+  // 🎤 in the Android app: the phone's speech window hears Hebrew, it is written in the box and translated
+  const app = await openPage();
+  await app.evaluate(() => {
+    window.EnglishQuizApp = { canListen: () => true, listenHebrew: () => setTimeout(() => window.onHebrewSpeech('חתול'), 50) };
+    document.getElementById('he-tr').open = true;
+  });
+  const asked = [];
+  app.on('request', r => { if (r.url().includes('sl=iw&tl=en')) asked.push(r.url()); });
+  await app.click('#he-tr-mic');
+  await app.waitForFunction(() => document.getElementById('he-tr-out').textContent === 'תַּרְגּוּם', { timeout: 10000 }).catch(() => {});
+  check(await app.$eval('#he-tr-input', e => e.value) === 'חתול', 'the Hebrew heard is written in the box');
+  check(asked.some(u => u.includes(encodeURIComponent('חתול'))) && await app.$eval('#he-tr-out', e => e.textContent) === 'תַּרְגּוּם', 'and sent to Google to translate');
+  await app.evaluate(() => window.onHebrewSpeech(''));
+  check(await app.$eval('#he-tr-out', e => e.textContent) === 'לא שמעתי, נסו שוב', 'nothing heard: asks to try again');
+  await app.close();
 }
 const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, mid: testMid, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, split: testSplit, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, group: testGroup, settings: testSettings, photocheck: testPhotoCheck, bank2: testBank2, hetr: testHeTr };
 try {
