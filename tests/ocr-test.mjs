@@ -1890,11 +1890,11 @@ async function testFriends() {
   // 🏠 the home screen: the name, the counters under it, and 9 big squares, 3 in a row, all the same size
   await page.evaluate(() => { shop.owned.push('dog'); shop.avatar = 'dog'; applyShop(); setPlayerName('test'); showHome(); });
   await new Promise(r => setTimeout(r, 500));   // the screen comes in with a short animation (it scales the buttons)
-  const sqs = await page.$$eval('#home-grid .home-sq:not(#home-duel):not(#home-history):not(#home-translate)', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
+  const sqs = await page.$$eval('#home-grid .home-sq', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
   const sqRows = [...new Set(sqs.map(q => Math.round(q.top)))];
-  check(sqs.map(q => q.id).join() === 'home-learn,home-random,home-picture,games-btn,home-chars,home-shop,friends-btn,top-btn,settings-btn' && sqRows.length === 3
+  check(sqs.map(q => q.id).join() === 'home-learn,home-random,home-picture,games-btn,home-chars,home-shop,friends-btn,top-btn,settings-btn,home-duel,home-history,home-translate' && sqRows.length === 4
     && sqs.every(q => Math.abs(q.width - sqs[0].width) < 1 && Math.abs(q.width - q.height) < 2 && q.width > 80 && q.right <= 360),
-    `the home screen: 9 squares (learning, random words, from a picture, games, characters, shop, friends, top 10, settings), 3 in a row, the same size (${sqs.map(q => q.id).join()})`);
+    `the home screen: 12 squares (… settings, duel, history, translate), 3 in a row, all the same size (${sqs.map(q => q.id).join()})`);
   const [nm, st, tot] = await Promise.all(['player-name', 'menu-stats', 'home-total'].map(rect));
   check(nm.bottom <= tot.top + 2 && tot.bottom <= st.top + 2 && (await page.$eval('#home-total', e => e.textContent)).includes('🪙')
     && !(await page.$eval('#grand-total', e => e.getBoundingClientRect().width > 0)), 'the home screen: the total points, big, between the name and the counters (not twice)');
@@ -2679,7 +2679,7 @@ async function testHistory() {
   const shown = id => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
   await page.evaluate(() => showHome());
   const [du, hi] = await Promise.all(['home-duel', 'home-history'].map(id => page.$eval('#' + id, b => b.getBoundingClientRect().toJSON())));
-  check(Math.abs(du.top - hi.top) < 2 && hi.width > 60 && du.width > hi.width && hi.right <= 360, 'the home screen: a 📅 square next to the 🆚 one');
+  check(Math.abs(du.top - hi.top) < 2 && hi.width > 60 && Math.abs(du.width - hi.width) < 1 && hi.right <= 360, 'the home screen: a 📅 square next to the 🆚 one, the same size');
   const gr = await page.$eval('#home-grid', g => { const r = g.getBoundingClientRect(), p = g.parentElement.getBoundingClientRect(); return { over: g.scrollWidth - g.clientWidth, l: r.left - p.left, r: p.right - r.right }; });
   check(gr.over <= 0 && Math.abs(gr.l - gr.r) < 2, `the squares are in the middle, not wider than the screen (${JSON.stringify(gr)})`);
   await page.click('#home-history');
