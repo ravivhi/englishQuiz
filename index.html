@@ -4246,10 +4246,20 @@
             const i = document.getElementById("he-tr-input"); i.value = "";
             document.getElementById("he-tr-out").textContent = ""; document.getElementById("he-tr-say").hidden = true; i.focus();
         }
+        // words not for children: a sentence with one isn't translated (checked in the Hebrew typed and in the English answer)
+        const BAD_HE = ["זין","זונה","זונות","כוסית","כוסאמק","כוסעמק","שרמוטה","שרמוטות","מזדיין","לזיין","זיון","מזיין","תזדיין","חרא","חארה","בן זונה","יבן זונה","מניאק","מניאקים","סקס","פורנו","בולבול","ציצים","טוסיק","לסבית","הומו","קוקסינל","זבל אדם","דפוק","מפגר","מפגרת","אידיוט","אידיוטית","טמבל","טמבלית","סתום","סתמי","תמות","למות","להתאבד","רצח","לרצוח","סמים","אלכוהול","שיכור","נאצי","היטלר"];
+        const BAD_EN = ["fuck","fucking","fucker","shit","bitch","whore","slut","cunt","dick","cock","pussy","asshole","ass","bastard","damn","sex","sexy","porn","penis","vagina","boobs","tits","nude","naked","idiot","stupid","retard","retarded","moron","dumb","kill","murder","suicide","die","drugs","cocaine","weed","alcohol","beer","vodka","drunk","nazi","hitler","rape","gay","lesbian"];
+        function badWords(t) {
+            const w = String(t).toLowerCase().replace(/[^a-z\u05d0-\u05ea'\s]/g, " ").split(/\s+/).filter(Boolean), joined = " " + w.join(" ") + " ";
+            const he = x => w.some(y => y === x || (y.length > x.length && /^[בהולמשכ]{1,3}$/.test(y.slice(0, y.length - x.length)) && y.endsWith(x)));
+            return BAD_HE.some(x => x.includes(" ") ? joined.includes(" " + x + " ") : he(x)) || BAD_EN.some(x => w.includes(x));
+        }
+        const NOT_FOR_KIDS = "🙈 המשפט הזה לא מתאים לילדים – נסו משפט אחר";
         async function translateHeBox() {
             const he = document.getElementById("he-tr-input").value.trim(), out = document.getElementById("he-tr-out");
             if (!he) { out.textContent = ""; document.getElementById("he-tr-say").hidden = true; return; }
             document.getElementById("he-tr-say").hidden = true;
+            if (badWords(he)) { out.style.color = "#c53030"; out.textContent = NOT_FOR_KIDS; return; }
             if (grandTotal < 1) { out.style.color = "#c53030"; out.textContent = "כל תרגום עולה 1 🪙 – אין מספיק מטבעות"; return; }
             out.style.color = "#718096"; out.textContent = "מתרגם...";
             try {
@@ -4274,6 +4284,7 @@
                 }
                 if (!en) throw new Error("no answer");
                 if (document.getElementById("he-tr-input").value.trim() !== he) return;   // typed something else meanwhile
+                if (badWords(en)) { out.style.color = "#c53030"; out.textContent = NOT_FOR_KIDS; return; }   // (no coin taken)
                 grandTotal -= 1;   // each translation costs a coin (only when it worked)
                 try { localStorage.setItem(TOTAL_KEY, String(grandTotal)); } catch (e) {} window.cloud && cloud.sync(); showGrandTotal();
                 out.style.color = "#2d3748"; out.textContent = en || "לא נמצא תרגום"; document.getElementById("he-tr-say").hidden = false;

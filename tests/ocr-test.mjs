@@ -4479,6 +4479,12 @@ async function testHeTr() {
   const broke = await page.evaluate(async () => { const t = grandTotal, o = document.getElementById('he-tr-out').textContent; grandTotal = 0; document.getElementById('he-tr-input').value = 'ים';
     await translateHeBox(); const r = [document.getElementById('he-tr-out').textContent, grandTotal]; grandTotal = t; document.getElementById('he-tr-out').textContent = o; document.getElementById('he-tr-input').value = 'כלב'; document.getElementById('he-tr-say').hidden = false; return r; });
   check(/אין מספיק מטבעות/.test(broke[0]) && broke[1] === 0, `with no coins it doesn't translate (${broke[0]})`);
+  const kids = await page.evaluate(async () => { const t = grandTotal, o = document.getElementById('he-tr-out').textContent, r = [];
+    for (const w of ['אתה מפגר', 'בן זונה', 'לך לחרא']) { document.getElementById('he-tr-input').value = w; await translateHeBox(); r.push(document.getElementById('he-tr-out').textContent); }
+    const ok = [badWords('the dog is stupid'), badWords('כוסות מים'), badWords('אני אוהב את אמא'), badWords('תחתונים'), badWords('stupidly'), badWords('class')];
+    const spent = t - grandTotal; document.getElementById('he-tr-out').textContent = o; document.getElementById('he-tr-input').value = 'כלב'; document.getElementById('he-tr-say').hidden = false; return { r, ok, spent }; });
+  check(kids.r.every(x => /לא מתאים לילדים/.test(x)) && kids.spent === 0, `words not for children aren't translated, and cost nothing (${kids.r.join(' | ')})`);
+  check(JSON.stringify(kids.ok) === JSON.stringify([true, false, false, false, false, false]), `the check is by whole word: a bad English word is caught; כוסות, תחתונים, class are fine (${kids.ok})`);
   check(await page.$eval('#he-tr-say', e => e.offsetParent !== null), 'a 🔊 button appears next to the English');
   const said = await page.evaluate(() => { const got = []; const o = window.speakText; window.speakText = w => got.push(w); document.getElementById('he-tr-say').click(); window.speakText = o; return got; });
   check(said.length === 1 && said[0] === 'תַּרְגּוּם', `🔊 reads the English aloud (${said.join()})`);
