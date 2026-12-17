@@ -2089,11 +2089,13 @@
                 dayCoin = 1;   // 🎁 the first quiz of the day
                 g.className = "bonus-badge"; g.id = "day-gift"; g.innerText = gift;
                 bonusContainer.appendChild(g);
-                const b = document.createElement("div");
-                b.className = "bonus-badge fire-badge";
                 const n = dailyDays();
-                b.innerText = n === 1 ? "🔥 יום ראשון ברצף! שחקו גם מחר" : n === DAILY_DOUBLE ? `🔥 ${n} ימים ברצף! מעכשיו הנקודות בסוף כל בוחן כפולות!` : `🔥 ${n} ימים ברצף!`;
-                bonusContainer.appendChild(b);
+                if (n === DAILY_DOUBLE) {   // (only the day the points start doubling has a streak message)
+                    const b = document.createElement("div");
+                    b.className = "bonus-badge fire-badge";
+                    b.innerText = `🔥 ${n} ימים ברצף! מעכשיו הנקודות בסוף כל בוחן כפולות!`;
+                    bonusContainer.appendChild(b);
+                }
             }
             // 🔁 a quiz already finished - a purple topic, or the level's prize quiz after its prize was won: half the points
             // (quietly: nothing on the screen says so)

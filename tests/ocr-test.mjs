@@ -2503,7 +2503,7 @@ async function testFire() {
   let r = await finishQuiz();
   check(!(await grey()), "after today's quiz it is bright (orange) again");
   let g1 = await gift();
-  check(r.points === 6 && r.badges.length === 1 && r.badges[0].includes('יום ראשון') && (await fire()) === '🔥 1', `the first quiz of the day: 🔥 1 (${r.badges.join(' | ')})`);
+  check(r.points === 6 && r.badges.length === 0 && (await fire()) === '🔥 1', `the first quiz of the day: 🔥 1, with no streak message (${r.badges.join(' | ')})`);
   check(g1.gift.includes('💎 +1') && g1.gift.includes('🪙 +1') && g1.gems === g0.gems + 1 && g1.coins >= g0.coins + 1, `🎁 the first quiz of the day: 💎 +1 to the character in use and 🪙 +1 (${g1.gift}; 💎 ${g0.gems} → ${g1.gems})`);
   r = await finishQuiz();
   const g2 = await gift();
@@ -2513,9 +2513,9 @@ async function testFire() {
   const shopRow = () => page.evaluate(() => { openShop(); const o = { n: document.getElementById('shop-fire').textContent, info: document.getElementById('fire-info').textContent }; showStart(); return o; });
   let sr = await shopRow();
   check(sr.n === '🔥 × 9' && sr.info.includes('עוד 1 '), `the shop has a 🔥 row like the wands: 🔥 × 9, one more day to double points (${sr.info})`);
-  check((await fire()) === '🔥 9' && r.points === 6, `9 days in a row: 🔥 9, points not doubled yet (${r.points})`);
+  check((await fire()) === '🔥 9' && r.points === 6 && r.badges.length === 0, `9 days in a row: 🔥 9, points not doubled yet, no streak message (${r.points}; ${r.badges.join(' | ')})`);
   await setDay(9); r = await finishQuiz();
-  check((await fire()) === '🔥 10 ×2' && r.points === 12 && r.badges.some(b => b.includes('כפולות')), `the 10th day: 🔥 10 ×2 and the quiz's points are doubled (6 → ${r.points}; ${r.badges.join(' | ')})`);
+  check((await fire()) === '🔥 10 ×2' && r.points === 12 && r.badges.some(b => b.includes('10 ימים ברצף! מעכשיו הנקודות')), `the 10th day: 🔥 10 ×2 and the quiz's points are doubled (6 → ${r.points}; ${r.badges.join(' | ')})`);
   await page.evaluate(() => openCoinBox()); await new Promise(res => setTimeout(res, 300));
   sr = await shopRow();
   check(sr.n === '🔥 × 10' && sr.info.includes('כפולות') && sr.info.includes('כפול!'), `from 10 days the shop row says the points are doubled and so is the shop box (${sr.info})`);
