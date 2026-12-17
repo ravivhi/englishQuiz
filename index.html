@@ -4639,6 +4639,16 @@
                 localStorage.setItem("englishquiz-bank2", "1");
             }
         } catch (e) {}
+        // once: levels 4-10 start fresh, so their 🎁 prizes (the big quizzes and the mid-level ones) can be won again
+        try {
+            if (!localStorage.getItem("englishquiz-bank2-prizes")) {
+                for (const key of ["englishquiz-level-bonus", "englishquiz-level-bonus2", "englishquiz-level-bonus-mid"]) {
+                    const v = JSON.parse(localStorage.getItem(key) || "null");
+                    if (Array.isArray(v)) localStorage.setItem(key, JSON.stringify(v.filter(x => parseInt(x, 10) <= 3)));
+                }
+                localStorage.setItem("englishquiz-bank2-prizes", "1");
+            }
+        } catch (e) {}
         // older versions saved how many parts were passed in order (a number): those are the first N parts
         function passedSet(level) {
             const v = learnProgress[level];
