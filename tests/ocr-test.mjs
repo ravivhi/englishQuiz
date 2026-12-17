@@ -3391,12 +3391,12 @@ async function testMid() {
   check(info.ch.length >= 2 && info.sizes.every(n => n >= 100) && info.ch.every(c => c.to < info.steps - 1) && info.ch.every((c, k) => !k || c.from === info.ch[k - 1].to + 1),
     `each covers the topics since the last one, at least 100 words, never after the last topic (${info.sizes.join(', ')})`);
   const path = async () => { await page.evaluate(() => { showStart(); setMode('category'); document.getElementById('cat-level-select').value = '1'; }); await page.evaluate(() => renderPath());
-    return page.$$eval('#cat-list > *', es => es.map(e => e.classList.contains('cat-row') ? 'r' : e.classList.contains('mid') ? 'M' + (e.classList.contains('open') ? 'o' : e.classList.contains('taken') ? 't' : 'l') : e.classList.contains('tier2') ? 'P' : 'G')); };
+    return page.$$eval('#cat-list > *', es => es.map(e => e.classList.contains('cat-row') ? 'r' : e.classList.contains('mid') ? (e.classList.contains('mid2') ? 'N' : 'M') + (e.classList.contains('open') ? 'o' : e.classList.contains('taken') ? 't' : 'l') : e.classList.contains('tier2') ? 'P' : 'G')); };
   let p = await path();
   const firstMid = p.indexOf('Ml');
-  check(firstMid === info.ch[0].to + 1 && p.filter(x => x[0] === 'M').length === info.ch.length && p.at(-2) === 'G' && p.at(-1) === 'P', `the path: each mid box right after its last topic, locked; the two end boxes stay last (${p.join('')})`);
+  check(firstMid === info.ch[0].to + 1 && p.filter(x => x[0] === 'M').length === info.ch.length && p.filter(x => x[0] === 'N').length === info.ch.length && p[firstMid + 1] === 'Nl' && p.at(-2) === 'G' && p.at(-1) === 'P', `the path: each mid box right after its last topic, locked; the two end boxes stay last (${p.join('')})`);
   const meta = await page.evaluate(() => { const b = document.querySelector('#cat-list .cat-prize.mid'); return b.querySelector('.cat-name').textContent + ' | ' + b.querySelector('.cat-meta').textContent; });
-  check(meta.startsWith('250 מטבעות') && meta.includes(`1–${info.ch[0].to + 1}`), `a locked mid box: half the level's prize, and which topics open it ("${meta}")`);
+  check(meta.startsWith('125 מטבעות') && meta.includes(`1–${info.ch[0].to + 1}`), `a locked mid box: a quarter of the level's prize (its two rounds together: half), and which topics open it ("${meta}")`);
   const ends = await page.evaluate(() => [prizeCard(1, true, 1), prizeCard(1, true, 2), prizeCard(5, true, 1), prizeCard(5, true, 2)].map(b => b.querySelector('.cat-name').textContent).join(' / '));
   check(ends === '250 מטבעות / 500 מטבעות / 750 מטבעות / 1500 מטבעות', `the end boxes: all green (70) half, all purple (90) the whole prize (${ends})`);
   // the first chunk's topics green: its box opens; the quiz has only those topics' words
@@ -3407,19 +3407,40 @@ async function testMid() {
   await page.waitForFunction(() => stepQuiz && stepQuiz.exam === 11 && wordsData.length > 0, { timeout: 5000 });
   const ex = await page.evaluate(c => { const words = new Set(stepQuiz.steps.slice(c.from, c.to + 1).flatMap(s => s.words.map(w => w.en)));
     return { n: wordsData.length, inChunk: wordsData.every(w => words.has(w.word)), need: document.getElementById('exam-need-text').textContent }; }, info.ch[0]);
-  check(ex.n === 100 && ex.inChunk && ex.need.includes('0/70') && ex.need.includes('250'), `its quiz: 100 words, all from those topics, 70 needed for 250 ("${ex.need}")`);
+  check(ex.n === 50 && ex.inChunk && ex.need.includes('0/40') && ex.need.includes('125'), `its quiz: 50 words, all from those topics, 40 needed for 125 ("${ex.need}")`);
   const before = await page.evaluate(() => grandTotal);
   await page.evaluate(() => { for (let k = 0; currentIndex < wordsData.length; k++) { const c = wordsData[currentIndex].correct, bs = [...document.querySelectorAll('#answers-container .btn-answer')];
-    if (k >= 70) bs.find(x => x.innerText !== c).click(); bs.find(x => x.innerText === c).click(); clearTimeout(nextQuestionTimer); nextQuestionTimer = null; currentIndex++; loadQuestion(); } });
+    if (k >= 40) bs.find(x => x.innerText !== c).click(); bs.find(x => x.innerText === c).click(); clearTimeout(nextQuestionTimer); nextQuestionTimer = null; currentIndex++; loadQuestion(); } });
   await page.waitForSelector('#level-bonus', { timeout: 4000 });
   const won = await page.evaluate(b => ({ got: grandTotal - b, saved: JSON.parse(localStorage.getItem('englishquiz-level-bonus-mid') || '[]'), green: JSON.parse(localStorage.getItem('englishquiz-level-bonus') || '[]'), title: document.querySelector('#level-bonus .lb-title').textContent }), before);
-  check(won.got >= 250 && won.got < 300 && won.saved.join() === '1:1' && !won.green.length && won.title.includes('הבוחן הגדול'), `70 right: 250 coins (and the quiz's own points), saved for that box only (${JSON.stringify(won)})`);
+  check(won.got >= 125 && won.got < 175 && won.saved.join() === '1:1' && !won.green.length && won.title.includes('הבוחן הגדול'), `40 of 50 right: 125 coins (and the quiz's own points), saved for that box only (${JSON.stringify(won)})`);
   await page.evaluate(() => document.getElementById('level-bonus')?.remove());
   p = await path();
   check(p[firstMid] === 'Mt', `the box shows the prize was taken (${p.join('')})`);
   await page.reload({ waitUntil: 'load' });
   p = await path();
   check(p[firstMid] === 'Mt', 'and stays taken after a reload');
+  check(p[firstMid + 1] === 'Nl', `its second round stays locked while the topics aren't purple (${p.join('')})`);
+  // 💜 the topics passed a second time: the second round opens; 45 of 50 gives the other 125
+  await page.evaluate(to => { const all = Array.from({ length: to + 1 }, (_, i) => i); learnPurple[1] = all; localStorage.setItem('englishquiz-learn-purple', JSON.stringify(learnPurple)); }, info.ch[0].to);
+  p = await path();
+  check(p[firstMid + 1] === 'No', `all its topics purple: the second round opens (${p.join('')})`);
+  await page.click('#cat-list .cat-prize.mid2.open');
+  await page.waitForFunction(() => stepQuiz && stepQuiz.exam === 31 && wordsData.length > 0, { timeout: 5000 });
+  check(await page.evaluate(() => wordsData.length === 50 && document.getElementById('exam-need-text').textContent.includes('0/45')), 'its quiz: 50 words, 45 needed');
+  const play2 = n => page.evaluate(n => { for (let k = 0; currentIndex < wordsData.length; k++) { const c = wordsData[currentIndex].correct, bs = [...document.querySelectorAll('#answers-container .btn-answer')];
+    if (k >= n) bs.find(x => x.innerText !== c).click(); bs.find(x => x.innerText === c).click(); clearTimeout(nextQuestionTimer); nextQuestionTimer = null; currentIndex++; loadQuestion(); } }, n);
+  const b2 = await page.evaluate(() => grandTotal);
+  await play2(44);
+  check(await page.evaluate(b => grandTotal - b < 125 && !JSON.parse(localStorage.getItem('englishquiz-level-bonus-mid')).includes('1:2:1'), b2), '44 right: no prize');
+  await page.evaluate(() => startLevelExam(1, 31)); await page.waitForFunction(() => stepQuiz && stepQuiz.exam === 31 && currentIndex === 0, { timeout: 5000 });
+  const b3 = await page.evaluate(() => grandTotal);
+  await play2(45);
+  await page.waitForSelector('#level-bonus', { timeout: 4000 });
+  check(await page.evaluate(b => grandTotal - b >= 125 && grandTotal - b < 175 && JSON.parse(localStorage.getItem('englishquiz-level-bonus-mid')).join() === '1:1,1:2:1', b3), '45 right: the other 125 coins, saved for the second round');
+  await page.evaluate(() => document.getElementById('level-bonus')?.remove());
+  p = await path();
+  check(p[firstMid] === 'Mt' && p[firstMid + 1] === 'Nt', `both rounds show taken (${p.join('')})`);
   check(!page.pageErrors.length, `no page errors (${page.pageErrors.join(' | ')})`);
   await page.close();
 }

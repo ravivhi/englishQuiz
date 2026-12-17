@@ -335,6 +335,8 @@
         @keyframes prize-glow { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(236,201,75,0); } 50% { transform: scale(1.03); box-shadow: 0 0 18px rgba(236,201,75,0.9); } }
         @media (prefers-reduced-motion: reduce) { .cat-prize.open { animation: none; } }
         /* 💜 the second box (all topics purple) */
+        .cat-prize.mid2.open { border-color: #553c9a; background: linear-gradient(135deg, #b794f4, #6b46c1); color: #fff; }
+        .cat-prize.mid2.taken { border-color: #9f7aea; background: linear-gradient(135deg, #faf5ff, #d6bcfa); color: #553c9a; }
         .cat-prize.tier2.open { border-color: #553c9a; background: linear-gradient(135deg, #b794f4, #6b46c1); color: #fff; }
         .cat-prize.tier2.taken { border-color: #9f7aea; background: linear-gradient(135deg, #faf5ff, #d6bcfa); color: #553c9a; }
         /* 👋 the child's name under the row of buttons (dashed until it is typed) */
@@ -4881,7 +4883,9 @@
                     rowButton("cat-quiz", "📝", "בוחן", `בוחן: ${s.name}`, () => quizStep(level, i)));
                 list.appendChild(row);
                 const mid = mids.find(c => c.to === i);   // 🎁 every 100 words: a box for the topics since the last one
-                if (mid) { let all = true; for (let j = mid.from; j <= mid.to; j++) if (!passed.has(j)) all = false; list.appendChild(prizeCard(level, all, MID_TIER + mid.k, mid)); }
+                if (mid) { let all = true, allP = true; for (let j = mid.from; j <= mid.to; j++) { if (!passed.has(j)) all = false; if (!passed.has(j) || !purple.has(j)) allP = false; }
+                    list.appendChild(prizeCard(level, all, MID_TIER + mid.k, mid));
+                    list.appendChild(prizeCard(level, allP && prizeTaken(level, MID_TIER + mid.k), MID2_TIER + mid.k, mid)); }
             });
             const count = steps.filter((s, i) => passed.has(i)).length, pcount = steps.filter((s, i) => passed.has(i) && purple.has(i)).length;
             list.appendChild(prizeCard(level, count === steps.length, 1));
@@ -4902,18 +4906,18 @@
             const taken = prizeTaken(level, tier), need = examPass(level, tier), topics = mid ? `${mid.from + 1}–${mid.to + 1}` : "";
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.className = "cat-prize " + (taken ? "taken" : open ? "open" : "locked") + (tier === 2 ? " tier2" : mid ? " mid" : "");
+            btn.className = "cat-prize " + (taken ? "taken" : open ? "open" : "locked") + (tier === 2 ? " tier2" : mid ? " mid" + (midRound(tier) === 2 ? " mid2" : "") : "");
             btn.innerHTML = '<span class="cat-emoji"></span><span class="cat-text"><span class="cat-name"></span><span class="cat-meta"></span></span><span class="cat-state"></span>';
             btn.querySelector(".cat-emoji").textContent = taken ? "💰" : open ? "🎁" : "🔒";
             const x2 = !taken && pointsDoubled();
             btn.querySelector(".cat-name").textContent = `${tierBonusOf(level, tier) * (x2 ? 2 : 1)} מטבעות` + (x2 ? " 🔥" : "");
-            btn.querySelector(".cat-meta").textContent = taken ? `קיבלתם את הפרס! 🔁 אפשר לעשות שוב את הבוחן (${examSize(level)} שאלות) – בלי הפרס` : (open ? `בוחן של ${examSize(level)} שאלות${mid ? ` על המילים של נושאים ${topics}` : ""} – צדקו ב-${need} לפחות וקבלו את הפרס!` : mid ? `נפתח כשנושאים ${topics} ירוקים` : tier === 2 ? "נפתח אחרי הפרס הראשון, כשכל הנושאים ברמה סגולים 💜 (עוברים כל נושא בפעם השנייה)" : "נפתח כשכל הנושאים ברמה ירוקים") + (x2 ? " · כפול בזכות הימים ברצף!" : "");
+            btn.querySelector(".cat-meta").textContent = taken ? `קיבלתם את הפרס! 🔁 אפשר לעשות שוב את הבוחן (${examSize(level, tier)} שאלות) – בלי הפרס` : (open ? `בוחן של ${examSize(level, tier)} שאלות${mid ? ` על המילים של נושאים ${topics}` : ""}${mid && midRound(tier) === 2 ? " (פעם שנייה)" : ""} – צדקו ב-${need} לפחות וקבלו את הפרס!` : mid && midRound(tier) === 2 ? `פעם שנייה: נפתח אחרי הפרס הקודם, כשנושאים ${topics} סגולים 💜` : mid ? `נפתח כשנושאים ${topics} ירוקים` : tier === 2 ? "נפתח אחרי הפרס הראשון, כשכל הנושאים ברמה סגולים 💜 (עוברים כל נושא בפעם השנייה)" : "נפתח כשכל הנושאים ברמה ירוקים") + (x2 ? " · כפול בזכות הימים ברצף!" : "");
             btn.querySelector(".cat-state").textContent = taken ? "🔁" : open ? "👆" : "🔒";
             btn.setAttribute("aria-label", btn.querySelector(".cat-name").textContent + " – " + btn.querySelector(".cat-meta").textContent);
             btn.onclick = () => {
                 if (!open) {   // locked: a little shake and a hint
                     btn.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 300 });
-                    document.getElementById("cat-status").textContent = mid ? `🔒 השלימו את נושאים ${topics} (כולם ירוקים) כדי לפתוח את ${tierBonusOf(level, tier)} המטבעות` : tier === 2 ? (levelBonusGiven.includes(level) ? "🔒 עברו כל נושא ברמה בפעם השנייה (כולם סגולים 💜) כדי לפתוח את הבוחן השני" : "🔒 קודם זוכים בפרס הראשון, ואז עוברים כל נושא בפעם השנייה (כולם סגולים 💜)") : `🔒 השלימו את כל הנושאים ברמה (כולם ירוקים) כדי לפתוח את ${tierBonusOf(level, 1)} המטבעות`;
+                    document.getElementById("cat-status").textContent = mid && midRound(tier) === 2 ? `🔒 קודם זוכים בפרס של נושאים ${topics}, ואז עוברים אותם בפעם השנייה (כולם סגולים 💜)` : mid ? `🔒 השלימו את נושאים ${topics} (כולם ירוקים) כדי לפתוח את ${tierBonusOf(level, tier)} המטבעות` : tier === 2 ? (levelBonusGiven.includes(level) ? "🔒 עברו כל נושא ברמה בפעם השנייה (כולם סגולים 💜) כדי לפתוח את הבוחן השני" : "🔒 קודם זוכים בפרס הראשון, ואז עוברים כל נושא בפעם השנייה (כולם סגולים 💜)") : `🔒 השלימו את כל הנושאים ברמה (כולם ירוקים) כדי לפתוח את ${tierBonusOf(level, 1)} המטבעות`;
                     return;
                 }
                 startLevelExam(level, tier);
@@ -4923,10 +4927,14 @@
         // 📝 the level's big quiz: EXAM_SIZE random words of the level (each once), wrong answers from the same topic first
         const EXAM_SIZE = 100, EXAM_PASS = { 1: 70, 2: 90 };   // how many right answers each box's quiz needs (the mid boxes: as the first)
         // every level: the same quiz (the coins grow every 2 levels: see levelBonusOf)
-        const examSize = level => EXAM_SIZE;
-        const examPass = (level, tier) => EXAM_PASS[tier === 2 ? 2 : 1];
+        const examSize = (level, tier) => isMid(tier) ? MID_SIZE : EXAM_SIZE;
+        const examPass = (level, tier) => isMid(tier) ? MID_PASS[midRound(tier)] : EXAM_PASS[tier === 2 ? 2 : 1];
         // 🎁 the mid boxes: the path in chunks of at least MID_WORDS words (not after the last topic: the end box is there)
-        const MID_WORDS = 100, MID_TIER = 10, isMid = tier => tier > MID_TIER;
+        // each mid box has two rounds: the first (tier MID_TIER + k) once its topics are green, 40 of 50; the second
+        // (tier MID2_TIER + k) once the first was won and its topics are purple, 45 of 50. The coins are split between them.
+        const MID_WORDS = 100, MID_TIER = 10, MID2_TIER = 30, isMid = tier => tier > MID_TIER;
+        const midRound = tier => tier > MID2_TIER ? 2 : 1, midK = tier => tier - (tier > MID2_TIER ? MID2_TIER : MID_TIER);
+        const MID_SIZE = 50, MID_PASS = { 1: 40, 2: 45 };
         function midChunks(steps) {
             const out = []; let from = 0, n = 0;
             steps.forEach((s, i) => { n += s.words.length; if (n >= MID_WORDS && i < steps.length - 1) { out.push({ k: out.length + 1, from, to: i }); from = i + 1; n = 0; } });
@@ -4935,10 +4943,10 @@
         async function startLevelExam(level, tier = 1) {
             let words;
             try { words = await loadLevel(level); } catch (e) { return; }
-            const steps = learnSteps(words), seen = new Set(), mid = isMid(tier) && midChunks(steps)[tier - MID_TIER - 1];
+            const steps = learnSteps(words), seen = new Set(), mid = isMid(tier) && midChunks(steps)[midK(tier) - 1];
             if (isMid(tier) && !mid) return;
             const from = mid ? steps.slice(mid.from, mid.to + 1).flatMap(s => s.words) : words;   // a mid box: only its topics' words
-            const pool = shuffle(from.filter(w => { const k = w.en.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })).slice(0, examSize(level));
+            const pool = shuffle(from.filter(w => { const k = w.en.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })).slice(0, examSize(level, tier));
             const game = pool.map(w => {
                 const wrong = [];
                 for (const src of [words.filter(x => x.cat === w.cat), words]) {
@@ -5420,7 +5428,7 @@
                 res.style.display = "";
                 if (won && !prizeTaken(level, tier)) {
                     res.style.color = "#2f855a";
-                    res.textContent = `🏆 צדקתם ב-${n} מתוך ${stepQuiz.stoppedAt || wordsData.length} שאלות! קיבלתם ${tierPrize(level, tier)} מטבעות!` + (tier === 1 ? " 💜 עכשיו עברו כל נושא בפעם השנייה – וייפתח בוחן נוסף!" : "");
+                    res.textContent = `🏆 צדקתם ב-${n} מתוך ${stepQuiz.stoppedAt || wordsData.length} שאלות! קיבלתם ${tierPrize(level, tier)} מטבעות!` + (tier === 1 || (isMid(tier) && midRound(tier) === 1) ? " 💜 עכשיו עברו כל נושא בפעם השנייה – וייפתח בוחן נוסף!" : "");
                     levelBonus(level, 1200, tier);
                 } else if (prizeTaken(level, tier)) {   // 🔁 played again after the prize: regular points only
                     res.style.color = "#2f855a";
@@ -5482,12 +5490,18 @@
         const LEVEL_BONUS_MID_KEY = "englishquiz-level-bonus-mid";
         let levelBonusMidGiven = [];
         try { const v = JSON.parse(localStorage.getItem(LEVEL_BONUS_MID_KEY)); if (Array.isArray(v)) levelBonusMidGiven = v; } catch (e) {}
-        const prizeTaken = (level, tier) => isMid(tier) ? levelBonusMidGiven.includes(`${level}:${tier - MID_TIER}`) : bonusGiven(tier).includes(level);
-        const tierBonusOf = (level, tier) => tier === 2 ? levelBonusOf(level) : levelBonusOf(level) / 2;
+        const midTag = (level, tier) => midRound(tier) === 2 ? `${level}:2:${midK(tier)}` : `${level}:${midK(tier)}`;
+        // (once: a mid box won before it had two rounds already gave both rounds' coins: its second round counts as won)
+        if (!localStorage.getItem("englishquiz-mid2-split")) {
+            for (const t of [...levelBonusMidGiven]) if (/^\d+:\d+$/.test(t)) { const [l, k] = t.split(":"); if (!levelBonusMidGiven.includes(`${l}:2:${k}`)) levelBonusMidGiven.push(`${l}:2:${k}`); }
+            try { localStorage.setItem(LEVEL_BONUS_MID_KEY, JSON.stringify(levelBonusMidGiven)); localStorage.setItem("englishquiz-mid2-split", "1"); } catch (e) {}
+        }
+        const prizeTaken = (level, tier) => isMid(tier) ? levelBonusMidGiven.includes(midTag(level, tier)) : bonusGiven(tier).includes(level);
+        const tierBonusOf = (level, tier) => tier === 2 ? levelBonusOf(level) : isMid(tier) ? levelBonusOf(level) / 4 : levelBonusOf(level) / 2;
         const tierPrize = (level, tier) => tierBonusOf(level, tier) * (pointsDoubled() ? 2 : 1);
         function levelBonus(level, delay = 1200, tier = 1) {
             if (prizeTaken(level, tier)) return;
-            if (isMid(tier)) { levelBonusMidGiven.push(`${level}:${tier - MID_TIER}`); try { localStorage.setItem(LEVEL_BONUS_MID_KEY, JSON.stringify(levelBonusMidGiven)); } catch (e) {} }
+            if (isMid(tier)) { levelBonusMidGiven.push(midTag(level, tier)); try { localStorage.setItem(LEVEL_BONUS_MID_KEY, JSON.stringify(levelBonusMidGiven)); } catch (e) {} }
             else {
                 const given = bonusGiven(tier);
                 given.push(level);
