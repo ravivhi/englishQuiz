@@ -1444,7 +1444,8 @@
             <div id="he-tr" style="padding:0 6px;text-align:center;">
                 <p style="margin:10px 0 0;color:#4a5568;font-size:0.95rem;">כתבו או אמרו 🎤 מילה או משפט בעברית</p>
                 <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;">
-                    <button type="button" id="he-tr-btn" class="action-btn" onclick="translateHeBox()">תרגום</button>
+                    <button type="button" id="he-tr-clear" class="action-btn" onclick="clearHeBox()">🧹 ניקוי</button>
+                    <button type="button" id="he-tr-btn" class="action-btn" onclick="translateHeBox()">תרגום · 1 🪙</button>
                     <button type="button" id="he-tr-mic" class="action-btn" onclick="listenHeBox()" aria-label="הקלטה בעברית" title="הקלטה בעברית" style="display:none;">🎤</button>
                 </div>
                 <input id="he-tr-input" type="text" dir="rtl" maxlength="200" autocomplete="off" placeholder="כתבו מילה או משפט בעברית" aria-label="מילה או משפט בעברית" onkeydown="if(event.key==='Enter')translateHeBox()" style="display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:8px;font-size:1rem;border:1px solid #cbd5e0;border-radius:8px;">
@@ -4241,10 +4242,15 @@
             b.setAttribute("aria-pressed", on ? "true" : "false");
         }
         function toggleTrAuto() { try { localStorage.setItem(TR_AUTO_KEY, trAutoRead() ? "0" : "1"); } catch (e) {} showTrAuto(); }
+        function clearHeBox() {
+            const i = document.getElementById("he-tr-input"); i.value = "";
+            document.getElementById("he-tr-out").textContent = ""; document.getElementById("he-tr-say").hidden = true; i.focus();
+        }
         async function translateHeBox() {
             const he = document.getElementById("he-tr-input").value.trim(), out = document.getElementById("he-tr-out");
             if (!he) { out.textContent = ""; document.getElementById("he-tr-say").hidden = true; return; }
             document.getElementById("he-tr-say").hidden = true;
+            if (grandTotal < 1) { out.style.color = "#c53030"; out.textContent = "כל תרגום עולה 1 🪙 – אין מספיק מטבעות"; return; }
             out.style.color = "#718096"; out.textContent = "מתרגם...";
             try {
                 // Google first (2 tries), then MyMemory; its own tries, so a pause from the photo words doesn't stop it
@@ -4268,6 +4274,8 @@
                 }
                 if (!en) throw new Error("no answer");
                 if (document.getElementById("he-tr-input").value.trim() !== he) return;   // typed something else meanwhile
+                grandTotal -= 1;   // each translation costs a coin (only when it worked)
+                try { localStorage.setItem(TOTAL_KEY, String(grandTotal)); } catch (e) {} window.cloud && cloud.sync(); showGrandTotal();
                 out.style.color = "#2d3748"; out.textContent = en || "לא נמצא תרגום"; document.getElementById("he-tr-say").hidden = false;
                 if (trAutoRead()) speakText(en);
             } catch (e) { out.style.color = "#c53030"; out.textContent = "אין חיבור לתרגום כרגע, נסו שוב עוד מעט"; }

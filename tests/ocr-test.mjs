@@ -4460,7 +4460,7 @@ async function testHeTr() {
   const urls = [];
   page.on('request', r => { if (r.url().includes('translate.googleapis.com')) urls.push(r.url()); });
   const before = await page.evaluate(() => document.getElementById('words-input').value);
-  await page.evaluate(() => showHome());
+  await page.evaluate(() => { grandTotal = 100; localStorage.setItem(TOTAL_KEY, '100'); showHome(); });
   await page.click('#home-translate');
   check(await page.$eval('#he-tr-input', e => e.offsetParent !== null) && await page.$eval('#home-screen', e => getComputedStyle(e).display === 'none'), 'the 🔤 square opens the translate screen');
   check(JSON.parse(await page.evaluate(() => localStorage.getItem('englishquiz-session'))).screen === 'translate', 'the app reopens there');
@@ -4471,6 +4471,14 @@ async function testHeTr() {
   check(urls.some(u => /sl=iw&tl=en/.test(u) && u.includes(encodeURIComponent('כלב'))), 'it asks Google from Hebrew to English');
   check(out === 'תַּרְגּוּם', `it shows Google's answer (got "${out}")`);
   check(await page.evaluate(() => document.getElementById('words-input').value) === before, 'nothing is added to the word list');
+  check(await page.evaluate(() => grandTotal === 99 && localStorage.getItem(TOTAL_KEY) === '99'), 'a translation costs 1 🪙 (saved)');
+  const cleared = await page.evaluate(() => { const v = document.getElementById('he-tr-input').value, o = document.getElementById('he-tr-out').textContent;
+    document.getElementById('he-tr-clear').click(); const r = [v, o, document.getElementById('he-tr-input').value, document.getElementById('he-tr-out').textContent, document.getElementById('he-tr-say').hidden];
+    document.getElementById('he-tr-input').value = v; document.getElementById('he-tr-out').textContent = o; document.getElementById('he-tr-say').hidden = false; return r; });
+  check(cleared[0] && cleared[1] && cleared[2] === '' && cleared[3] === '' && cleared[4], '🧹 clears the typed text and the answer');
+  const broke = await page.evaluate(async () => { const t = grandTotal, o = document.getElementById('he-tr-out').textContent; grandTotal = 0; document.getElementById('he-tr-input').value = 'ים';
+    await translateHeBox(); const r = [document.getElementById('he-tr-out').textContent, grandTotal]; grandTotal = t; document.getElementById('he-tr-out').textContent = o; document.getElementById('he-tr-input').value = 'כלב'; document.getElementById('he-tr-say').hidden = false; return r; });
+  check(/אין מספיק מטבעות/.test(broke[0]) && broke[1] === 0, `with no coins it doesn't translate (${broke[0]})`);
   check(await page.$eval('#he-tr-say', e => e.offsetParent !== null), 'a 🔊 button appears next to the English');
   const said = await page.evaluate(() => { const got = []; const o = window.speakText; window.speakText = w => got.push(w); document.getElementById('he-tr-say').click(); window.speakText = o; return got; });
   check(said.length === 1 && said[0] === 'תַּרְגּוּם', `🔊 reads the English aloud (${said.join()})`);
@@ -4490,7 +4498,7 @@ async function testHeTr() {
   // 🎤 in the Android app: the phone's speech window hears Hebrew, it is written in the box and translated
   const app = await openPage();
   await app.evaluate(() => {
-    window.EnglishQuizApp = { canListen: () => true, listenHebrew: () => setTimeout(() => window.onHebrewSpeech('חתול'), 50) };
+    grandTotal = 100; window.EnglishQuizApp = { canListen: () => true, listenHebrew: () => setTimeout(() => window.onHebrewSpeech('חתול'), 50) };
     openTranslate();
   });
   const asked = [];
@@ -4503,12 +4511,12 @@ async function testHeTr() {
   check(await app.$eval('#he-tr-out', e => e.textContent) === 'לא שמעתי, נסו שוב', 'nothing heard: asks to try again');
   // Google doesn't answer (and a pause from the photo words is on): MyMemory translates instead; both fail: the message
   const mm = await openPage((n, service) => service === 'google' ? 'fail' : 'ok');
-  await mm.evaluate(() => { trBlockedUntil = Date.now() + 60000; openTranslate(); document.getElementById('he-tr-input').value = 'שלום'; translateHeBox(); });
+  await mm.evaluate(() => { grandTotal = 100; trBlockedUntil = Date.now() + 60000; openTranslate(); document.getElementById('he-tr-input').value = 'שלום'; translateHeBox(); });
   await mm.waitForFunction(() => !/מתרגם/.test(document.getElementById('he-tr-out').textContent), { timeout: 15000 }).catch(() => {});
   check(await mm.$eval('#he-tr-out', e => e.textContent) === 'תרגום' && mm.tr.google === 2 && mm.tr.mm === 1, `Google fails twice: MyMemory translates (${await mm.$eval('#he-tr-out', e => e.textContent)}; google ${mm.tr.google}, mm ${mm.tr.mm})`);
   await mm.close();
   const none = await openPage(() => 'fail');
-  await none.evaluate(() => { openTranslate(); document.getElementById('he-tr-input').value = 'שלום'; translateHeBox(); });
+  await none.evaluate(() => { grandTotal = 100; openTranslate(); document.getElementById('he-tr-input').value = 'שלום'; translateHeBox(); });
   await none.waitForFunction(() => !/מתרגם/.test(document.getElementById('he-tr-out').textContent), { timeout: 15000 }).catch(() => {});
   check(await none.$eval('#he-tr-out', e => e.textContent) === 'אין חיבור לתרגום כרגע, נסו שוב עוד מעט', 'no service answers: says so');
   await none.close();
