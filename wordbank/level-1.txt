@@ -319,19 +319,19 @@ monster|מפלצת
 dragon|דרקון|🐉
 
 # משפטים שימושיים
-How are you|מה שלומך
-How old are you|בן כמה אתה
-What's your name|איך קוראים לך
+How are you?|מה שלומך?
+How old are you?|בן כמה אתה?
+What's your name?|איך קוראים לך?
 My name is|קוראים לי
 I'm ten years old|אני בן עשר
-Where do you live|איפה אתה גר
+Where do you live?|איפה אתה גר?
 I live in|אני גר ב
-What is this|מה זה
-Who is this|מי זה
-How many|כמה
-How much|כמה
-What's the matter|מה קרה
-Are you ready|אתה מוכן
+What is this?|מה זה?
+Who is this?|מי זה?
+How many?|כמה?
+How much?|כמה?
+What's the matter?|מה קרה?
+Are you ready?|אתה מוכן?
 I'm ready|אני מוכן
 Do you like|אתה אוהב
 I like|אני אוהב

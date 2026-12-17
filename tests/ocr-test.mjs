@@ -571,14 +571,14 @@ async function testWordbank() {
     const [en, he, pic] = p;
     if (p.length < 2 || p.length > 3 || !en.trim() || !he.trim()) { badFormat.push(`L${lv} ${p.join('|')}`); continue; }
     if (p.length === 3 && !/^[0-9]\uFE0F\u20E3$/.test(pic) && !/^\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?|\p{Emoji_Modifier})*$/u.test(pic)) badPic.push(`L${lv} ${en}=${pic}`);
-    if (!/^[A-Za-z][A-Za-z' -]*$/.test(en)) badEn.push(`L${lv} ${en}`);
-    if (!/^[֐-׿][֐-׿ '"\-\/,]*$/.test(he) || /[֑-ׇ]/.test(he)) badHe.push(`L${lv} ${en}=${he}`);
+    if (!/^[A-Za-z][A-Za-z' -]*\??$/.test(en)) badEn.push(`L${lv} ${en}`);
+    if (!/^[֐-׿][֐-׿ '"\-\/,]*\??$/.test(he) || /[֑-ׇ]/.test(he)) badHe.push(`L${lv} ${en}=${he}`);
     if (Math.max(...he.split('/').map(x => x.trim().split(/\s+/).length)) > Math.max(3, en.split(/\s+/).length + 2)) longHe.push(`L${lv} ${en}=${he}`);   // a phrase may take 2 more
     const k = en.toLowerCase(); if (allEn.has(k)) dupEn.push(`${en} (L${allEn.get(k)} and L${lv})`); else allEn.set(k, lv);
   }
   check(!badFormat.length, `every line is "english|hebrew" or "english|hebrew|emoji" (${badFormat.slice(0, 3).join('; ') || 'ok'})`);
   check(!badPic.length, `a picture is a single emoji (${badPic.slice(0, 5).join(', ') || 'ok'})`);
-  check(!badEn.length, `English words use plain letters only (${badEn.slice(0, 5).join(', ') || 'ok'})`);
+  check(!badEn.length, `English words use plain letters only (a question may end with ?) (${badEn.slice(0, 5).join(', ') || 'ok'})`);
   check(!badHe.length, `Hebrew uses Hebrew letters only, no vowel marks (${badHe.slice(0, 5).join(', ') || 'ok'})`);
   check(!longHe.length, `no Hebrew meaning is longer than 3 words, each " / " meaning on its own (a phrase: its English words + 2) (${longHe.slice(0, 5).join(', ') || 'ok'})`);
   check(!dupEn.length, `no English word appears twice in the bank (${dupEn.slice(0, 5).join(', ') || 'ok'})`);

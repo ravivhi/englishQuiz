@@ -298,7 +298,7 @@ Don't forget|אל תשכח
 Would you like|האם תרצה
 I would like|הייתי רוצה
 How about|מה דעתך על
-Anything else|עוד משהו
+Anything else?|עוד משהו?
 A lot|הרבה
 As well|גם
 The rest|השאר

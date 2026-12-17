@@ -596,7 +596,7 @@ line|קו
 Guess what|נחש מה
 Good evening|ערב טוב
 I don't mind|לא אכפת לי
-Do you mind|אכפת לך
+Do you mind?|אכפת לך?
 I mean|כלומר / אני מתכוון
 Not bad|לא רע
 Very much|מאוד
