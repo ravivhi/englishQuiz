@@ -40,6 +40,11 @@ sometimes|לפעמים
 often|הרבה פעמים
 early|מוקדם
 late|מאוחר
+date|תאריך
+tonight|הלילה / הערב
+noon|צהריים
+lunchtime|שעת ארוחת צהריים
+earlier|מוקדם יותר
 # מספרים גדולים
 thirty|שלושים
 forty|ארבעים
@@ -55,6 +60,10 @@ third|שלישי
 last|אחרון
 next|הבא
 half|חצי
+fourth|רביעי
+fifth|חמישי
+eighth|שמיני
+tenth|עשירי
 # מקצועות
 job|עבודה
 worker|עובד
@@ -77,6 +86,8 @@ waiter|מלצר
 scientist|מדען|🧑‍🔬
 soldier|חייל
 postman|דוור
+waitress|מלצרית
+homemaker|עקרת בית
 # ספורט ותחביבים
 sport|ספורט
 football|כדורגל|⚽
@@ -100,6 +111,8 @@ violin|כינור|🎻
 chess|שחמט|♟️
 card|כרטיס / קלף|🃏
 camera|מצלמה|📷
+film|סרט
+runner|רץ
 # העיר
 town|עיירה
 bank|בנק|🏦
@@ -120,6 +133,9 @@ corner|פינה
 road|כביש|🛣️
 village|כפר
 library|ספרייה
+railway|מסילת רכבת
+company|חברה
+department|מחלקה
 # בעלי חיים
 insect|חרק
 worm|תולעת|🪱
@@ -186,6 +202,7 @@ chin|סנטר
 elbow|מרפק
 cheek|לחי
 skin|עור
+medical|רפואי
 # רגשות
 excited|נרגש|🤩
 scared|מפוחד|😨
@@ -277,6 +294,10 @@ yawn|לפהק|🥱
 sneeze|להתעטש|🤧
 crawl|לזחול
 tickle|לדגדג
+act|לשחק בהצגה
+action|פעולה
+care|לדאוג
+point|להצביע
 # מילות תיאור
 young|צעיר
 easy|קל
@@ -350,6 +371,7 @@ top|חלק עליון
 bottom|תחתית
 side|צד
 away|הרחק
+front|קדימה / חזית
 # מילים קטנות
 what|מה
 where|איפה
@@ -389,6 +411,22 @@ many|הרבה
 more|יותר
 less|פחות
 another|נוסף
+about|על / בערך
+along|לאורך
+anybody|מישהו / כל אחד
+anything|משהו / כל דבר
+anywhere|בכל מקום
+somebody|מישהו
+easily|בקלות
+badly|רע / בצורה גרועה
+yet|עדיין
+while|בזמן ש
+till|עד
+mine|שלי
+yours|שלך
+ours|שלנו
+theirs|שלהם
+hers|שלה
 # טיולים וחופשות
 holiday|חופשה|🏖️
 trip|טיול
@@ -417,6 +455,7 @@ earth|כדור הארץ|🌍
 space|חלל
 rocket|טיל|🚀
 world|עולם
+vacation|חופשה
 # טכנולוגיה ומדיה
 screen|מסך|🖥️
 internet|אינטרנט
@@ -464,6 +503,11 @@ shelf|מדף
 basket|סל|🧺
 tray|מגש
 glass|זכוכית
+hole|חור
+ground|אדמה / רצפה
+noise|רעש
+piece|חתיכה
+step|צעד
 # בגדים ואביזרים
 uniform|מדים
 ring|טבעת|💍
@@ -476,6 +520,7 @@ slippers|נעלי בית
 raincoat|מעיל גשם
 costume|תחפושת
 mask|מסכה|🎭
+suit|חליפה
 # טבע
 seed|זרע|🌱
 branch|ענף
@@ -490,6 +535,7 @@ smoke|עשן
 air|אוויר
 wood|עץ|🪵
 weather|מזג אוויר|🌦️
+life|חיים
 # מקצועות לימוד ובית ספר
 homework|שיעורי בית
 exam|מבחן|📝
@@ -510,6 +556,12 @@ Hebrew|עברית
 Arabic|ערבית
 chalk|גיר
 lesson|שיעור
+form|טופס
+note|פתק
+text|טקסט
+number|מספר
+sound|צליל
+model|דגם
 # כסף וקניות
 coin|מטבע|🪙
 money|כסף|💰
@@ -520,6 +572,7 @@ sell|למכור
 pay|לשלם|💳
 rich|עשיר|🤑
 poor|עני
+dollar|דולר
 # משפחה ואנשים
 mother|אמא|👩
 father|אבא|👨
@@ -538,3 +591,65 @@ triangle|משולש|🔺
 star|כוכב|⭐
 heart|לב|❤️
 line|קו
+
+# ביטויים
+Guess what|נחש מה
+Good evening|ערב טוב
+I don't mind|לא אכפת לי
+Do you mind|אכפת לך
+I mean|כלומר / אני מתכוון
+Not bad|לא רע
+Very much|מאוד
+Too much|יותר מדי
+A bit|קצת
+A while|זמן מה
+Just now|ממש עכשיו
+As usual|כרגיל
+Because of|בגלל
+Except for|חוץ מ
+For example|למשל
+Anywhere else|בשום מקום אחר / בכל מקום אחר
+Have fun|תהנה
+Have a nice time|שיהיה לך נעים
+Enjoy yourself|תהנה
+Spare time|זמן פנוי
+Swimming pool|בריכת שחייה
+The ground floor|קומת הקרקע
+The middle|האמצע
+The future|העתיד
+The past|העבר
+The present|ההווה
+The truth|האמת
+The news|החדשות
+The cold|הקור
+Break your leg|לשבור את הרגל
+Be born|להיוולד
+
+# פעלים עם מילה נוספת
+come along|לבוא איתנו
+come home|לחזור הביתה
+come in|להיכנס
+get better|להבריא / להשתפר
+get down|לרדת
+get in|להיכנס לרכב
+get off|לרדת מאוטובוס
+get on|לעלות לאוטובוס
+hang on|רגע, חכה
+hold on|חכה רגע
+find out|לגלות
+give out|לחלק
+give in|להגיש / להיכנע
+look after|לשמור על / לטפל ב
+pick up|להרים
+put away|לסדר במקום
+put down|להניח
+put out|לכבות אש
+take away|לקחת משם
+take off|להוריד בגד / להמריא
+wash up|לשטוף כלים
+write down|לרשום
+do the cooking|לבשל
+do the cleaning|לנקות
+need to|צריך ל
+plan to|לתכנן ל
+remember to|לזכור ל

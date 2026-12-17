@@ -573,14 +573,14 @@ async function testWordbank() {
     if (p.length === 3 && !/^[0-9]\uFE0F\u20E3$/.test(pic) && !/^\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?|\p{Emoji_Modifier})*$/u.test(pic)) badPic.push(`L${lv} ${en}=${pic}`);
     if (!/^[A-Za-z][A-Za-z' -]*$/.test(en)) badEn.push(`L${lv} ${en}`);
     if (!/^[֐-׿][֐-׿ '"\-\/,]*$/.test(he) || /[֑-ׇ]/.test(he)) badHe.push(`L${lv} ${en}=${he}`);
-    if (he.split(/\s+/).length > 3) longHe.push(`L${lv} ${en}=${he}`);
+    if (Math.max(...he.split('/').map(x => x.trim().split(/\s+/).length)) > Math.max(3, en.split(/\s+/).length + 2)) longHe.push(`L${lv} ${en}=${he}`);   // a phrase may take 2 more
     const k = en.toLowerCase(); if (allEn.has(k)) dupEn.push(`${en} (L${allEn.get(k)} and L${lv})`); else allEn.set(k, lv);
   }
   check(!badFormat.length, `every line is "english|hebrew" or "english|hebrew|emoji" (${badFormat.slice(0, 3).join('; ') || 'ok'})`);
   check(!badPic.length, `a picture is a single emoji (${badPic.slice(0, 5).join(', ') || 'ok'})`);
   check(!badEn.length, `English words use plain letters only (${badEn.slice(0, 5).join(', ') || 'ok'})`);
   check(!badHe.length, `Hebrew uses Hebrew letters only, no vowel marks (${badHe.slice(0, 5).join(', ') || 'ok'})`);
-  check(!longHe.length, `no Hebrew meaning is longer than 3 words (${longHe.slice(0, 5).join(', ') || 'ok'})`);
+  check(!longHe.length, `no Hebrew meaning is longer than 3 words, each " / " meaning on its own (a phrase: its English words + 2) (${longHe.slice(0, 5).join(', ') || 'ok'})`);
   check(!dupEn.length, `no English word appears twice in the bank (${dupEn.slice(0, 5).join(', ') || 'ok'})`);
 }
 
@@ -3105,12 +3105,12 @@ async function testShapes() {
   const page = await openPage();
   const info = await page.evaluate(async () => {
     const s1 = learnSteps(await loadLevel(1)), s2 = learnSteps(await loadLevel(3));
-    return { l1: s1.map(s => s.name), colors: s1[4], days: s1[3], l2: s2.flatMap(s => s.words.map(w => w.en)), last2: s2[s2.length - 1] };
+    return { l1: s1.map(s => s.name), colors: s1[4], days: s1[3], l2: s2.flatMap(s => s.words.map(w => w.en)), last2: s2.filter(s => !/ביטויים|משפטים|פעלים עם/.test(s.name)).pop() };
   });
   check(info.colors.name === 'צבעים' && info.colors.parts === 1 && info.colors.words.length === 9 && info.colors.words.every(w => !['circle', 'square', 'triangle', 'star', 'heart', 'line'].includes(w.en)), `level 1 step 5 is only the (easy) colors (${info.colors.words.length} words)`);
   check(info.days.name === 'ימות השבוע' && info.days.words.map(w => w.en).join() === 'Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday' && !info.l2.includes('Sunday'), 'the days of the week are level 1 step 4 (after the 2 parts of numbers), not in level 3');
   check(!info.l1.some(n => n.includes('צורות')), 'level 1 has no shapes topic');
-  check(info.last2.name === 'צורות' && info.last2.words.map(w => w.en).join() === 'circle,square,triangle,star,heart,line', 'the shapes are the last topic of level 3');
+  check(info.last2.name === 'צורות' && info.last2.words.map(w => w.en).join() === 'circle,square,triangle,star,heart,line', 'the shapes are the last topic of level 3 (before the phrases topics)');
   // an old save: level 1 parts 0,1,2 green, colors+shapes part 2 (index 4) green, 5 and 7 green; a level-1 quiz open at index 5
   await page.evaluate(() => {
     localStorage.removeItem('englishquiz-shapes-moved');
@@ -3157,7 +3157,7 @@ async function testSplit() {
   check(c1.every(c => c.words.length >= 5) && c2.every(c => c.words.length >= 5), `every topic of levels 1 and 2 has at least 5 words (${Math.min(...c1.concat(c2).map(c => c.words.length))} the fewest)`);
   check(c2.every(c => c1.some(x => x.name === c.name)) && c2.map(c => c.name).join() === c1.filter(c => c2.some(x => x.name === c.name)).map(c => c.name).join(), `level 2 has the same topics as level 1, in the same order (${c2.length} of ${c1.length})`);
   check(['hello', 'one', 'red', 'mom', 'dog', 'apple', 'car'].every(w => n1.includes(w)) && ['eleven', 'gray', 'aunt', 'kangaroo', 'broccoli', 'submarine'].every(w => n2.includes(w)), 'easy words are in level 1, harder ones in level 2');
-  check(n1.length + n2.length === 500 && !n1.some(w => n2.includes(w)), `the old level 1's 501 words are all there (eyes became eye, already in level 1), each once (${n1.length} + ${n2.length})`);
+  check(n1.length + n2.length >= 500 && !n1.some(w => n2.includes(w)), `the old level 1's 501 words are all there (eyes became eye, already in level 1; school words and phrases added), each once (${n1.length} + ${n2.length})`);
   check((await page.$$eval('#level-select option', os => os.map(o => o.value).join())) === '1,2,3,4,5,6,7,8,9,10', 'the level picker has levels 1-10');
   // the prize box: every 2 levels 500 more (1-2 500, 3-4 1000 ... 9-10 2500)
   const prizes = await page.evaluate(() => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(levelBonusOf).join());

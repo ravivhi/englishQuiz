@@ -49,6 +49,10 @@ grandpa|סבא|👴
 friend|חבר
 boy|ילד|👦
 girl|ילדה|👧
+grandparent|סבא / סבתא
+grandchild|נכד / נכדה
+daddy|אבא
+person|אדם
 # הגוף
 head|ראש
 hair|שיער
@@ -77,6 +81,7 @@ sheep|כבשה|🐑
 pig|חזיר|🐷
 chicken|תרנגולת|🐔
 duck|ברווז|🦆
+pet|חיית מחמד
 # חיות בר
 lion|אריה|🦁
 tiger|נמר|🐯
@@ -115,6 +120,8 @@ sandwich|כריך|🥪
 hamburger|המבורגר|🍔
 fries|צ'יפס|🍟
 popcorn|פופקורן|🍿
+biscuit|ביסקוויט
+supper|ארוחת ערב
 # פירות
 apple|תפוח|🍎
 banana|בננה|🍌
@@ -153,6 +160,7 @@ sock|גרב|🧦
 hat|כובע|👒
 coat|מעיל|🧥
 bag|תיק|👜
+blouse|חולצה
 # הבית
 house|בית|🏠
 room|חדר
@@ -161,6 +169,8 @@ door|דלת|🚪
 window|חלון|🪟
 wall|קיר
 floor|רצפה
+bath|אמבטיה
+refrigerator|מקרר
 # חפצים בבית
 bed|מיטה|🛏️
 table|שולחן
@@ -188,6 +198,8 @@ pencil|עיפרון|✏️
 eraser|מחק
 notebook|מחברת|📓
 paper|נייר|📄
+classroom|כיתה
+test|מבחן
 # צעצועים ומשחקים
 ball|כדור|⚽
 doll|בובה
@@ -201,6 +213,8 @@ toy|צעצוע
 present|מתנה|🎁
 party|מסיבה|🎉
 birthday|יום הולדת|🎂
+fun|כיף
+gift|מתנה
 # כלי תחבורה
 car|מכונית|🚗
 bus|אוטובוס|🚌
@@ -210,6 +224,7 @@ plane|מטוס|✈️
 boat|סירה|⛵
 truck|משאית|🚚
 taxi|מונית|🚕
+bicycle|אופניים
 # טבע ומזג אוויר
 sun|שמש|☀️
 moon|ירח|🌙
@@ -230,6 +245,8 @@ shop|חנות|🏪
 farm|חווה
 playground|גן שעשועים
 pool|בריכה
+store|חנות
+home|בית
 # דברים שאנחנו עושים
 go|ללכת
 come|לבוא
@@ -253,6 +270,11 @@ stop|לעצור|🛑
 look|להסתכל|👀
 see|לראות
 love|לאהוב|❤️
+talk|לדבר
+begin|להתחיל
+feel|להרגיש
+watch|לצפות
+study|ללמוד
 # מילות תיאור
 big|גדול
 small|קטן
@@ -272,6 +294,10 @@ good|טוב|👍
 bad|רע|👎
 fast|מהיר
 slow|איטי
+best|הכי טוב
+better|יותר טוב
+lost|אבוד
+little|קטן
 # מילות מקום
 up|למעלה|⬆️
 down|למטה|⬇️
@@ -281,6 +307,8 @@ under|מתחת
 here|כאן
 out|החוצה
 over|מעל
+below|מתחת
+into|לתוך
 # אגדות
 king|מלך
 queen|מלכה
@@ -289,3 +317,74 @@ princess|נסיכה|👸
 pirate|פיראט|🏴‍☠️
 monster|מפלצת
 dragon|דרקון|🐉
+
+# משפטים שימושיים
+How are you|מה שלומך
+How old are you|בן כמה אתה
+What's your name|איך קוראים לך
+My name is|קוראים לי
+I'm ten years old|אני בן עשר
+Where do you live|איפה אתה גר
+I live in|אני גר ב
+What is this|מה זה
+Who is this|מי זה
+How many|כמה
+How much|כמה
+What's the matter|מה קרה
+Are you ready|אתה מוכן
+I'm ready|אני מוכן
+Do you like|אתה אוהב
+I like|אני אוהב
+I don't like|אני לא אוהב
+I'm hungry|אני רעב
+I'm tired|אני עייף
+I feel well|אני מרגיש טוב
+Let's go|בוא נלך
+Let's play|בוא נשחק
+Say it again please|תגיד את זה שוב בבקשה
+How do you say|איך אומרים
+Tell a story|ספר סיפור
+It's not fair|זה לא הוגן
+Do you have|יש לך
+Do you know|אתה יודע
+I have|יש לי
+Show me|תראה לי
+This is my|זה שלי
+We like to|אנחנו אוהבים ל
+Who has|למי יש
+My address is|הכתובת שלי היא
+What color is|באיזה צבע
+This is a|זה
+
+# ברכות וביטויים
+Good luck|בהצלחה
+Happy birthday|יום הולדת שמח
+Have a good day|שיהיה לך יום טוב
+See you later|נתראה אחר כך
+Take care|שמור על עצמך
+Well done|כל הכבוד
+No problem|אין בעיה
+I'm sorry|אני מצטער / סליחה
+Excuse me please|סליחה בבקשה
+Yes please|כן, בבקשה
+You're welcome|בבקשה
+It doesn't matter|זה לא משנה
+Of course|כמובן
+Once upon a time|היה היה פעם
+All the time|כל הזמן
+In a minute|עוד דקה
+At home|בבית
+A few|כמה, מעט
+No one|אף אחד
+The same|אותו דבר
+Bus stop|תחנת אוטובוס
+Film star|כוכב קולנוע
+Take a picture|לצלם
+
+# פעלים עם מילה נוספת
+sit down|לשבת
+come back|לחזור
+go away|ללכת מכאן
+go on|להמשיך
+ask for|לבקש
+wait for|לחכות ל

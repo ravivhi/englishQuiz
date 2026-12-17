@@ -31,6 +31,11 @@ kid|ילד
 people|אנשים
 son|בן
 daughter|בת
+visitor|אורח
+surname|שם משפחה
+married|נשוי
+age|גיל
+group|קבוצה
 # הגוף
 teeth|שיניים
 tongue|לשון|👅
@@ -137,6 +142,8 @@ garden|גינה|🏡
 roof|גג
 stairs|מדרגות
 toilet|שירותים|🚽
+downstairs|בקומה למטה
+upstairs|בקומה למעלה
 # חפצים בבית
 mirror|מראה|🪞
 picture|תמונה|🖼️
@@ -152,6 +159,8 @@ hairbrush|מברשת שיער
 pacifier|מוצץ
 diaper|חיתול
 lunchbox|קופסת אוכל
+cellphone|טלפון נייד
+telephone|טלפון
 # בית הספר
 ruler|סרגל|📏
 desk|שולחן כתיבה
@@ -162,6 +171,8 @@ color|צבע|🎨
 board|לוח
 pencil case|קלמר
 sticker|מדבקה
+instructions|הוראות
+reader|קורא
 # צעצועים ומשחקים
 block|קובייה
 swing|נדנדה
@@ -175,6 +186,7 @@ snowman|איש שלג|⛄
 sandcastle|ארמון חול
 play dough|פלסטלינה
 puppet|בובת יד
+club|מועדון
 # כלי תחבורה
 ship|אונייה|🚢
 helicopter|מסוק|🚁
@@ -203,6 +215,9 @@ city|עיר|🏙️
 hospital|בית חולים|🏥
 supermarket|סופרמרקט|🛒
 kindergarten|גן ילדים
+hall|אולם
+gate|שער
+police|משטרה
 # דברים שאנחנו עושים
 stand|לעמוד|🧍
 listen|להקשיב|👂
@@ -224,6 +239,16 @@ blow|לנשוף
 spin|להסתובב
 hug|לחבק|🤗
 kiss|לנשק|😘
+happen|לקרות
+hate|לשנוא
+keep|לשמור
+use|להשתמש
+need|צריך
+pass|לעבור
+move|לזוז
+raise|להרים
+offer|להציע
+cover|לכסות
 # מילות תיאור
 thirsty|צמא
 clean|נקי
@@ -244,6 +269,18 @@ loud|רועש|📢
 quiet|שקט|🤫
 cute|חמוד|🥰
 yummy|טעים|😋
+asleep|ישן
+closed|סגור
+great|נהדר
+large|גדול
+lovely|מקסים
+pretty|יפה
+quick|מהיר
+real|אמיתי
+true|נכון
+sure|בטוח
+worst|הכי גרוע
+straight|ישר
 # אגדות
 fairy|פיה|🧚
 witch|מכשפה|🧙‍♀️
@@ -252,3 +289,33 @@ crown|כתר|👑
 mermaid|בת ים|🧜‍♀️
 superhero|גיבור על|🦸
 unicorn|חד קרן|🦄
+
+# ברכות וביטויים
+Excuse me|סליחה
+All right|בסדר
+Don't worry|אל תדאג
+Don't forget|אל תשכח
+Would you like|האם תרצה
+I would like|הייתי רוצה
+How about|מה דעתך על
+Anything else|עוד משהו
+A lot|הרבה
+As well|גם
+The rest|השאר
+Last night|אתמול בלילה
+A quarter past|ורבע
+A quarter to|רבע ל
+On the left|משמאל
+On the right|מימין
+First name|שם פרטי
+Fast food|מזון מהיר
+Olympic Games|המשחקים האולימפיים
+
+# פעלים עם מילה נוספת
+come from|לבוא מ
+go down|לרדת
+go in|להיכנס
+go shopping|ללכת לקניות
+lie down|לשכב
+live in|לגור ב
+be called|להיקרא
