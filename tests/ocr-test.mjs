@@ -704,7 +704,7 @@ async function testLayout() {
   // the four grey action buttons look the same, and the photo one is a real button that opens the file chooser
   await page.setViewport({ width: 360, height: 740 });
   await page.evaluate(() => showStart());
-  const looks = await page.$$eval('#start-screen .action-btn:not(#start-back)', bs => bs.map(b => { const s = getComputedStyle(b); return { id: b.id || b.textContent.trim().slice(0, 12), tag: b.tagName, look: [s.backgroundColor, s.borderTopWidth, s.borderTopColor, s.borderRadius, s.fontSize, s.color, s.boxShadow].join('|') }; }));
+  const looks = await page.$$eval('#start-screen .action-btn:not(#start-back):not(#he-tr-btn)', bs => bs.map(b => { const s = getComputedStyle(b); return { id: b.id || b.textContent.trim().slice(0, 12), tag: b.tagName, look: [s.backgroundColor, s.borderTopWidth, s.borderTopColor, s.borderRadius, s.fontSize, s.color, s.boxShadow].join('|') }; }));
   check(looks.length === 4 && looks.every(l => l.tag === 'BUTTON'), `there are 4 action buttons and all are real buttons (${looks.map(l => l.id).join(', ')})`);
   check(new Set(looks.map(l => l.look)).size === 1, 'the add, clear, random-words and photo buttons share the same look');
   const [chooser] = await Promise.all([page.waitForFileChooser({ timeout: 5000 }).catch(() => null), page.click('#photo-btn')]);
@@ -4447,7 +4447,27 @@ async function testBank2() {
   await page.close();
 }
 
-const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, mid: testMid, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, split: testSplit, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, group: testGroup, settings: testSettings, photocheck: testPhotoCheck, bank2: testBank2 };
+async function testHeTr() {
+  console.log('\n[hetr] the free Hebrew -> English box on the main screen');
+  const page = await openPage();
+  const urls = [];
+  page.on('request', r => { if (r.url().includes('translate.googleapis.com')) urls.push(r.url()); });
+  const before = await page.evaluate(() => document.getElementById('words-input').value);
+  await page.evaluate(() => { document.getElementById('he-tr').open = true; });
+  check(await page.$eval('#he-tr-input', e => e.offsetParent !== null), 'the box opens on the main screen');
+  await page.type('#he-tr-input', 'כלב');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => !/מתרגם/.test(document.getElementById('he-tr-out').textContent) && document.getElementById('he-tr-out').textContent, { timeout: 10000 });
+  const out = await page.$eval('#he-tr-out', e => e.textContent);
+  check(urls.some(u => /sl=iw&tl=en/.test(u) && u.includes(encodeURIComponent('כלב'))), 'it asks Google from Hebrew to English');
+  check(out === 'תַּרְגּוּם', `it shows Google's answer (got "${out}")`);
+  check(await page.evaluate(() => document.getElementById('words-input').value) === before, 'nothing is added to the word list');
+  await page.$eval('#he-tr-input', e => { e.value = ''; });
+  await page.click('#he-tr-btn');
+  check(await page.$eval('#he-tr-out', e => e.textContent) === '', 'an empty box clears the answer');
+  await page.close();
+}
+const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, mid: testMid, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, split: testSplit, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, group: testGroup, settings: testSettings, photocheck: testPhotoCheck, bank2: testBank2, hetr: testHeTr };
 try {
   let ran = 0;
   for (const [name, run] of Object.entries(TESTS)) {
