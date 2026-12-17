@@ -4464,9 +4464,21 @@ async function testHeTr() {
   check(urls.some(u => /sl=iw&tl=en/.test(u) && u.includes(encodeURIComponent('כלב'))), 'it asks Google from Hebrew to English');
   check(out === 'תַּרְגּוּם', `it shows Google's answer (got "${out}")`);
   check(await page.evaluate(() => document.getElementById('words-input').value) === before, 'nothing is added to the word list');
+  check(await page.$eval('#he-tr-say', e => e.offsetParent !== null), 'a 🔊 button appears next to the English');
+  const said = await page.evaluate(() => { const got = []; const o = window.speakText; window.speakText = w => got.push(w); document.getElementById('he-tr-say').click(); window.speakText = o; return got; });
+  check(said.length === 1 && said[0] === 'תַּרְגּוּם', `🔊 reads the English aloud (${said.join()})`);
+  // 🔇 auto-read: off at first (the translation above was not read); turned on, a new translation is read by itself
+  check(await page.$eval('#he-tr-auto', e => e.getAttribute('aria-pressed') === 'false' && e.textContent.includes('כבוי')), 'auto-read starts off');
+  await page.click('#he-tr-auto');
+  check(await page.$eval('#he-tr-auto', e => e.getAttribute('aria-pressed') === 'true' && e.textContent.includes('פועל')) && await page.evaluate(() => localStorage.getItem('englishquiz-tr-autoread')) === '1', 'tapping turns it on (saved)');
+  const auto = await page.evaluate(async () => { const got = []; const o = window.speakText; window.speakText = w => got.push(w);
+    document.getElementById('he-tr-input').value = 'בית'; await translateHeBox(); window.speakText = o; return got; });
+  check(auto.length === 1 && auto[0] === 'תַּרְגּוּם', `with auto-read on the translation is read by itself (${auto.join()})`);
+  await page.click('#he-tr-auto');
+  check(await page.evaluate(() => localStorage.getItem('englishquiz-tr-autoread')) === '0', 'tapping again turns it off');
   await page.$eval('#he-tr-input', e => { e.value = ''; });
   await page.click('#he-tr-btn');
-  check(await page.$eval('#he-tr-out', e => e.textContent) === '', 'an empty box clears the answer');
+  check(await page.$eval('#he-tr-out', e => e.textContent) === '' && await page.$eval('#he-tr-say', e => e.offsetParent === null), 'an empty box clears the answer and hides 🔊');
   await page.close();
   // 🎤 in the Android app: the phone's speech window hears Hebrew, it is written in the box and translated
   const app = await openPage();

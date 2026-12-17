@@ -292,7 +292,7 @@
         /* ---- 📚 learning path: each level's categories in order; finish one to open the next ---- */
         #start-screen > #panel-category { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
         #start-screen.cat-mode .list-only { display: none !important; }
-        #he-tr-mic.listening { background: #fed7d7; animation: he-tr-pulse 1s infinite; } @keyframes he-tr-pulse { 50% { opacity: 0.5; } }
+        #he-tr-mic.listening { background: #fed7d7; animation: he-tr-pulse 1s infinite; } @keyframes he-tr-pulse { 50% { opacity: 0.5; } } #he-tr-say[hidden] { display: none; }
         .path-head { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 2px 0 8px; }
         #path-progress { font-weight: bold; color: #2f855a; font-size: 0.95rem; white-space: nowrap; }
         #cat-list { flex: 1 1 auto; min-height: 96px; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 8px 12px; }
@@ -1448,7 +1448,11 @@
                     <button type="button" id="he-tr-mic" class="action-btn" onclick="listenHeBox()" aria-label="הקלטה בעברית" title="הקלטה בעברית" style="display:none;">🎤</button>
                 </div>
                 <input id="he-tr-input" type="text" dir="rtl" maxlength="200" autocomplete="off" placeholder="כתבו מילה או משפט בעברית" aria-label="מילה או משפט בעברית" onkeydown="if(event.key==='Enter')translateHeBox()" style="display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:8px;font-size:1rem;border:1px solid #cbd5e0;border-radius:8px;">
-                <div id="he-tr-out" dir="ltr" aria-live="polite" style="margin-top:8px;font-size:1.15rem;color:#2d3748;min-height:1.4em;"></div>
+                <div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px;" dir="ltr">
+                    <div id="he-tr-out" dir="ltr" aria-live="polite" style="font-size:1.15rem;color:#2d3748;min-height:1.4em;"></div>
+                    <button type="button" id="he-tr-say" class="action-btn" onclick="speakText(document.getElementById('he-tr-out').textContent)" aria-label="הקראה באנגלית" title="הקראה באנגלית" hidden>🔊</button>
+                </div>
+                <button type="button" id="he-tr-auto" class="set-tog" onclick="toggleTrAuto()" aria-pressed="false" style="margin-top:12px;"></button>
             </div>
         </div>
 
@@ -3414,6 +3418,7 @@
         function openTranslate() {
             leaveToMenu();
             document.getElementById("translate-screen").style.display = "flex";
+            showTrAuto();
             saveSession("translate");
         }
         function openSettings() {
@@ -4197,9 +4202,19 @@
             return { main: clean(((j && j[0]) || []).map(s => s[0]).join("")), dict: dict.filter(Boolean) };
         }
         // 🔤 the free box on the main screen: Hebrew -> English (only shown, nothing is added to the list)
+        // 🔊 read every translation aloud by itself (off unless turned on; saved on the device)
+        const TR_AUTO_KEY = "englishquiz-tr-autoread";
+        const trAutoRead = () => { try { return localStorage.getItem(TR_AUTO_KEY) === "1"; } catch (e) { return false; } };
+        function showTrAuto() {
+            const b = document.getElementById("he-tr-auto"), on = trAutoRead();
+            b.textContent = on ? "🔊 הקראה אוטומטית: פועל" : "🔇 הקראה אוטומטית: כבוי";
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+        }
+        function toggleTrAuto() { try { localStorage.setItem(TR_AUTO_KEY, trAutoRead() ? "0" : "1"); } catch (e) {} showTrAuto(); }
         async function translateHeBox() {
             const he = document.getElementById("he-tr-input").value.trim(), out = document.getElementById("he-tr-out");
-            if (!he) { out.textContent = ""; return; }
+            if (!he) { out.textContent = ""; document.getElementById("he-tr-say").hidden = true; return; }
+            document.getElementById("he-tr-say").hidden = true;
             out.style.color = "#718096"; out.textContent = "מתרגם...";
             try {
                 // Google first (2 tries), then MyMemory; its own tries, so a pause from the photo words doesn't stop it
@@ -4223,7 +4238,8 @@
                 }
                 if (!en) throw new Error("no answer");
                 if (document.getElementById("he-tr-input").value.trim() !== he) return;   // typed something else meanwhile
-                out.style.color = "#2d3748"; out.textContent = en || "לא נמצא תרגום";
+                out.style.color = "#2d3748"; out.textContent = en || "לא נמצא תרגום"; document.getElementById("he-tr-say").hidden = false;
+                if (trAutoRead()) speakText(en);
             } catch (e) { out.style.color = "#c53030"; out.textContent = "אין חיבור לתרגום כרגע, נסו שוב עוד מעט"; }
         }
         // 🎤 speak Hebrew instead of typing it: the words heard are written in the box, then translated.
@@ -4235,7 +4251,7 @@
             const out = document.getElementById("he-tr-out");
             document.getElementById("he-tr-mic").classList.remove("listening");
             text = String(text || "").trim();
-            if (!text) { out.style.color = "#718096"; out.textContent = "לא שמעתי, נסו שוב"; return; }
+            if (!text) { document.getElementById("he-tr-say").hidden = true; out.style.color = "#718096"; out.textContent = "לא שמעתי, נסו שוב"; return; }
             document.getElementById("he-tr-input").value = text;
             translateHeBox();
         };
