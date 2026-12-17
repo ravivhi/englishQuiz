@@ -293,6 +293,8 @@
         #start-screen > #panel-category { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
         #start-screen.cat-mode .list-only { display: none !important; }
         #he-tr-mic.listening { background: #fed7d7; animation: he-tr-pulse 1s infinite; } @keyframes he-tr-pulse { 50% { opacity: 0.5; } } #he-tr-say[hidden] { display: none; }
+        /* the English answer as a card: big, clear letters on a soft blue box (only when it's a translation, not a message) */
+        #he-tr-out:has(+ #he-tr-say:not([hidden])) { font-family: "Comic Sans MS", "Trebuchet MS", Arial, sans-serif; font-size: 1.6rem; font-weight: 600; line-height: 1.35; color: #2b6cb0 !important; background: #ebf8ff; border: 2px solid #90cdf4; border-radius: 14px; padding: 10px 16px; box-shadow: 0 2px 6px rgba(43,108,176,.15); text-align: left; word-break: break-word; max-width: 85%; }
         .path-head { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 2px 0 8px; }
         #path-progress { font-weight: bold; color: #2f855a; font-size: 0.95rem; white-space: nowrap; }
         #cat-list { flex: 1 1 auto; min-height: 96px; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 8px 12px; }
@@ -4287,6 +4289,7 @@
                 if (badWords(en)) { out.style.color = "#c53030"; out.textContent = NOT_FOR_KIDS; return; }   // (no coin taken)
                 grandTotal -= 1;   // each translation costs a coin (only when it worked)
                 try { localStorage.setItem(TOTAL_KEY, String(grandTotal)); } catch (e) {} window.cloud && cloud.sync(); showGrandTotal();
+                en = en.charAt(0).toUpperCase() + en.slice(1);   // a sentence starts with a capital letter
                 out.style.color = "#2d3748"; out.textContent = en || "לא נמצא תרגום"; document.getElementById("he-tr-say").hidden = false;
                 if (trAutoRead()) speakText(en);
             } catch (e) { out.style.color = "#c53030"; out.textContent = "אין חיבור לתרגום כרגע, נסו שוב עוד מעט"; }
