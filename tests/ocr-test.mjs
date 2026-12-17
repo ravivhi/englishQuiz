@@ -4482,6 +4482,17 @@ async function testHeTr() {
   check(asked.some(u => u.includes(encodeURIComponent('חתול'))) && await app.$eval('#he-tr-out', e => e.textContent) === 'תַּרְגּוּם', 'and sent to Google to translate');
   await app.evaluate(() => window.onHebrewSpeech(''));
   check(await app.$eval('#he-tr-out', e => e.textContent) === 'לא שמעתי, נסו שוב', 'nothing heard: asks to try again');
+  // Google doesn't answer (and a pause from the photo words is on): MyMemory translates instead; both fail: the message
+  const mm = await openPage((n, service) => service === 'google' ? 'fail' : 'ok');
+  await mm.evaluate(() => { trBlockedUntil = Date.now() + 60000; openTranslate(); document.getElementById('he-tr-input').value = 'שלום'; translateHeBox(); });
+  await mm.waitForFunction(() => !/מתרגם/.test(document.getElementById('he-tr-out').textContent), { timeout: 15000 }).catch(() => {});
+  check(await mm.$eval('#he-tr-out', e => e.textContent) === 'תרגום' && mm.tr.google === 2 && mm.tr.mm === 1, `Google fails twice: MyMemory translates (${await mm.$eval('#he-tr-out', e => e.textContent)}; google ${mm.tr.google}, mm ${mm.tr.mm})`);
+  await mm.close();
+  const none = await openPage(() => 'fail');
+  await none.evaluate(() => { openTranslate(); document.getElementById('he-tr-input').value = 'שלום'; translateHeBox(); });
+  await none.waitForFunction(() => !/מתרגם/.test(document.getElementById('he-tr-out').textContent), { timeout: 15000 }).catch(() => {});
+  check(await none.$eval('#he-tr-out', e => e.textContent) === 'אין חיבור לתרגום כרגע, נסו שוב עוד מעט', 'no service answers: says so');
+  await none.close();
   await app.click('#translate-back');
   check(await app.$eval('#home-screen', e => getComputedStyle(e).display !== 'none'), 'back goes to the home screen');
   await app.close();
