@@ -148,8 +148,8 @@ pants|מכנסיים|👖
 shorts|מכנסיים קצרים|🩳
 dress|שמלה|👗
 skirt|חצאית
-shoes|נעליים|👞
-socks|גרביים|🧦
+shoe|נעל|👞
+sock|גרב|🧦
 hat|כובע|👒
 coat|מעיל|🧥
 bag|תיק|👜

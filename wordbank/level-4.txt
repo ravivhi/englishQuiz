@@ -118,7 +118,7 @@ brain|מוח|🧠
 ankle|קרסול
 forehead|מצח
 headache|כאב ראש
-stomachache|כאב בטן
+stomach ache|כאב בטן
 toothache|כאב שיניים
 earache|כאב אוזניים
 cough|שיעול
@@ -384,7 +384,7 @@ purse|ארנק|👛
 wristwatch|שעון יד|⌚
 jewelry|תכשיטים
 bracelet|צמיד
-earrings|עגילים
+earring|עגיל
 # טכנולוגיה ומדיה
 tablet|טאבלט
 headphones|אוזניות|🎧

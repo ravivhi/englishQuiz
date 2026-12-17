@@ -383,7 +383,6 @@ current|נוכחי
 daily|יומי
 nearby|בסביבה
 throughout|לאורך
-towards|לכיוון
 overnight|במשך הלילה
 dusk|בין ערביים|🌆
 prehistoric|פרהיסטורי

@@ -27,12 +27,11 @@ uncle|דוד
 family|משפחה|👪
 man|גבר
 woman|אישה
-kids|ילדים
+kid|ילד
 people|אנשים
 son|בן
 daughter|בת
 # הגוף
-eyes|עיניים|👀
 teeth|שיניים
 tongue|לשון|👅
 neck|צוואר
@@ -123,8 +122,8 @@ cap|כובע מצחייה|🧢
 jacket|ז'קט
 sweater|סוודר
 scarf|צעיף|🧣
-gloves|כפפות|🧤
-boots|מגפיים|👢
+glove|כפפה|🧤
+boot|מגף|👢
 pajamas|פיג'מה
 glasses|משקפיים|👓
 umbrella|מטרייה|☂️
@@ -164,7 +163,7 @@ board|לוח
 pencil case|קלמר
 sticker|מדבקה
 # צעצועים ומשחקים
-blocks|קוביות
+block|קובייה
 swing|נדנדה
 slide|מגלשה
 music|מוזיקה|🎵

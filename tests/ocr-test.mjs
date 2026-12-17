@@ -3157,7 +3157,7 @@ async function testSplit() {
   check(c1.every(c => c.words.length >= 5) && c2.every(c => c.words.length >= 5), `every topic of levels 1 and 2 has at least 5 words (${Math.min(...c1.concat(c2).map(c => c.words.length))} the fewest)`);
   check(c2.every(c => c1.some(x => x.name === c.name)) && c2.map(c => c.name).join() === c1.filter(c => c2.some(x => x.name === c.name)).map(c => c.name).join(), `level 2 has the same topics as level 1, in the same order (${c2.length} of ${c1.length})`);
   check(['hello', 'one', 'red', 'mom', 'dog', 'apple', 'car'].every(w => n1.includes(w)) && ['eleven', 'gray', 'aunt', 'kangaroo', 'broccoli', 'submarine'].every(w => n2.includes(w)), 'easy words are in level 1, harder ones in level 2');
-  check(n1.length + n2.length === 501 && !n1.some(w => n2.includes(w)), `the old level 1's 501 words are all there, each once (${n1.length} + ${n2.length})`);
+  check(n1.length + n2.length === 500 && !n1.some(w => n2.includes(w)), `the old level 1's 501 words are all there (eyes became eye, already in level 1), each once (${n1.length} + ${n2.length})`);
   check((await page.$$eval('#level-select option', os => os.map(o => o.value).join())) === '1,2,3,4,5,6,7,8,9,10', 'the level picker has levels 1-10');
   // the prize box: every 2 levels 500 more (1-2 500, 3-4 1000 ... 9-10 2500)
   const prizes = await page.evaluate(() => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(levelBonusOf).join());

@@ -98,7 +98,7 @@ piano|פסנתר|🎹
 drum|תוף|🥁
 violin|כינור|🎻
 chess|שחמט|♟️
-cards|קלפים|🃏
+card|כרטיס / קלף|🃏
 camera|מצלמה|📷
 # העיר
 town|עיירה
@@ -525,7 +525,7 @@ mother|אמא|👩
 father|אבא|👨
 grandmother|סבתא|👵
 grandfather|סבא|👴
-parents|הורים
+parent|הורה
 child|ילד/ה|🧒
 cousin|בן דוד
 twin|תאום
