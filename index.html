@@ -293,8 +293,8 @@
         #start-screen > #panel-category { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
         #start-screen.cat-mode .list-only { display: none !important; }
         #he-tr-mic.listening { background: #fed7d7; animation: he-tr-pulse 1s infinite; } @keyframes he-tr-pulse { 50% { opacity: 0.5; } } #he-tr-say[hidden] { display: none; }
-        /* the English answer as a card: big, clear letters on a soft blue box (only when it's a translation, not a message) */
-        #he-tr-out:has(+ #he-tr-say:not([hidden])) { font-family: "Comic Sans MS", "Trebuchet MS", Arial, sans-serif; font-size: 1.6rem; font-weight: 600; line-height: 1.35; color: #2b6cb0 !important; background: #ebf8ff; border: 2px solid #90cdf4; border-radius: 14px; padding: 10px 16px; box-shadow: 0 2px 6px rgba(43,108,176,.15); text-align: left; word-break: break-word; max-width: 85%; }
+        /* the English answer in a frame like the Hebrew box above it (only when it's a translation, not a message) */
+        #he-tr-out:has(+ #he-tr-say:not([hidden])) { flex: 1; font-size: 1rem; color: #2d3748 !important; background: #fff; border: 1px solid #cbd5e0; border-radius: 8px; padding: 8px; text-align: left; word-break: break-word; box-sizing: border-box; }
         .path-head { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 2px 0 8px; }
         #path-progress { font-weight: bold; color: #2f855a; font-size: 0.95rem; white-space: nowrap; }
         #cat-list { flex: 1 1 auto; min-height: 96px; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 8px 12px; }
@@ -5680,7 +5680,7 @@
             { id: "gold", name: "זהב", price: 900, bg: "linear-gradient(135deg, #8a6e2f, #d4af37, #f9e79f, #b8860b)" },
             { id: "galaxy", name: "גלקסיה", price: 1200, bg: "radial-gradient(circle at 70% 30%, #ff6ec4 0%, #7873f5 25%, #1e1b4b 60%, #000 100%)" },
             // 📷 my own picture as the background (picked from the phone's pictures; kept on this device only, in englishquiz-bg-photo)
-            { id: "photo", name: "התמונה שלי", price: 3000, icon: "📷", bg: "linear-gradient(135deg, #334155, #94a3b8)", photo: true },
+            { id: "photo", name: "התמונה שלי", price: 4000, icon: "📷", bg: "linear-gradient(135deg, #334155, #94a3b8)", photo: true },
             // 🖼️ picture backgrounds: a scene drawn on the device (see drawScene). big: [emoji, x, y, size, turn]
             // (x, y = where its middle is, as parts of the screen; size = part of the screen's short side; "capy" = the capybara drawing)
             { id: "winter", name: "חורף", price: 600, icon: "⛄", bg: "linear-gradient(180deg, #bfdbfe, #eff6ff)", scene: {
