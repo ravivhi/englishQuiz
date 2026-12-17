@@ -5941,13 +5941,28 @@
             if (key === sceneKey) return;
             sceneKey = key;
             try {
-                const cv = await drawScene(t, W, H);
-                const blob = await new Promise(res => cv.toBlob(res, "image/png"));
-                if (sceneKey !== key || !blob) return;   // another background was chosen meanwhile
-                if (sceneUrl) URL.revokeObjectURL(sceneUrl);
-                sceneUrl = URL.createObjectURL(blob);
+                const url = await sceneImage(t, W, H, key);
+                if (sceneKey !== key || !url) return;   // another background was chosen meanwhile
+                sceneUrl = url;
                 document.body.style.setProperty("--bg", `url(${sceneUrl}) center / cover no-repeat, ${t.bg}`);
             } catch (e) {}   // the colors stay
+        }
+        // a drawn picture is kept (by background and size), so trying it again in the shop shows it at once
+        const sceneMade = {};
+        function sceneImage(t, W, H, key) {
+            if (!sceneMade[key]) sceneMade[key] = drawScene(t, W, H).then(cv => new Promise(res => cv.toBlob(res, "image/png")))
+                .then(b => b ? URL.createObjectURL(b) : null).catch(() => { delete sceneMade[key]; return null; });
+            return sceneMade[key];
+        }
+        // in the shop, the picture backgrounds are drawn ahead, one after the other, so the first tap shows the picture
+        async function drawScenesAhead() {
+            for (const t of SHOP_THEMES.filter(x => x.scene)) {
+                const dpr = Math.min(2, window.devicePixelRatio || 1);
+                let W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
+                const k = Math.min(1, 1800 / Math.max(W, H)); W = Math.round(W * k); H = Math.round(H * k);
+                if (getComputedStyle(document.getElementById("shop-screen")).display === "none") return;
+                await sceneImage(t, W, H, `${t.id}:${W}x${H}`);
+            }
         }
         let sceneResize = null;
         window.addEventListener("resize", () => {
@@ -8959,6 +8974,7 @@
             document.getElementById("shop-screen").style.display = "flex";
             renderShop();
             saveSession("shop");
+            setTimeout(drawScenesAhead, 300);
         }
 
         function renderShop() {

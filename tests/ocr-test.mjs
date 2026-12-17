@@ -2124,6 +2124,11 @@ async function testPictures() {
     if (!ok) bad.push(id);
   }
   check(!bad.length, `every picture background is drawn as a picture${bad.length ? ' (not: ' + bad.join(', ') + ')' : ''}`);
+  // in the shop they're drawn ahead: trying one shows its picture right away, not only its colors
+  const quick = await page.evaluate(async () => { const was = shop.theme; shop.theme = 'purple'; applyShop(); openShop(); await new Promise(r => setTimeout(r, 400)); await drawScenesAhead();
+    const t = SHOP_THEMES.filter(x => x.scene).pop(); themePreview = t.id; applyShop(); await new Promise(r => setTimeout(r, 30));
+    const r = getComputedStyle(document.body).getPropertyValue('--bg').includes('blob:'); themePreview = null; shop.theme = was; showHome(); applyShop(); return r; });
+  check(quick, 'in the shop a picture background shows its picture on the first tap (drawn ahead)');
   check(await page.evaluate(() => document.body.classList.contains('pic-theme') && getComputedStyle(document.querySelector('.game-container')).backgroundColor.startsWith('rgba')), 'with a picture background the card is see-through');
   // the picture follows the screen size: a new picture after a big resize
   const before = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--bg'));
