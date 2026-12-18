@@ -4519,6 +4519,20 @@ async function testPenalty() {
   check(r.duel.join() === '1,2', `1 vs 1: a wrong answer -> −1 to it and the point to the other (2:1 -> ${r.duel})`);
   check(r.duel0.join() === '0,1', `1 vs 1: not below 0 (${r.duel0})`);
   check(r.right.join() === '1,2', `1 vs 1: a right answer still gives +1 (${r.right})`);
+  // 1 vs 1: wrong in the last question -> the next one can't be answered in its first second
+  const lk = await page.evaluate(async () => {
+    const D = { id: '', me: 'a', game: 'truefalse', noTime: true, round2: 0, timers: [], q: document.createElement('div'), text: document.createElement('div'), wrongLast: true };
+    duel = D;
+    duelAskWord(D, { n: 1, en: 'dog', he: 'כלב', ans: TF_YES, opts: [TF_YES, TF_NO] });
+    const at0 = [...D.ans.children].every(b => b.disabled), t0 = D.text.textContent;
+    await new Promise(f => setTimeout(f, 1150));
+    const at1 = [...D.ans.children].every(b => !b.disabled);
+    D.wrongLast = false; duelAskWord(D, { n: 2, en: 'cat', he: 'חתול', ans: TF_YES, opts: [TF_YES, TF_NO] });
+    const free = [...D.ans.children].every(b => !b.disabled);
+    D.timers.forEach(clearTimeout); duel = null;
+    return { at0, at1, free, t0 };
+  });
+  check(lk.at0 && lk.t0.includes('מחכים') && lk.at1 && lk.free, `1 vs 1: after a wrong answer the next question is locked for a second, then open; otherwise open at once (${JSON.stringify(lk)})`);
   check(JSON.stringify(r.group) === JSON.stringify({ u1: 2, u2: 1, u3: 0, u4: 3 }) && r.bad.join() === 'u2,u3', `a group: right +1, each wrong −1 (not below 0), no answer nothing (${JSON.stringify(r.group)})`);
   await page.close();
 }
