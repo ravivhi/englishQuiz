@@ -630,7 +630,6 @@
         .worn.g-head { top: -32%; }
         .worn.g-face { top: 24%; font-size: 0.42em; }
         .worn.g-neck { top: auto; bottom: -6%; font-size: 0.38em; }
-        .worn.g-hand { left: auto; right: -28%; top: 42%; transform: none; font-size: 0.45em; }
         .w-pic, .bt-pick .pic, .gr-pic, .gr-char .pic { position: relative; }
         .w-char.me.has-head .w-walk::before { display: none; }   /* (a hat instead of the 👑 of the one in use) */
         /* 🛍️ the upgrades store */
@@ -655,7 +654,7 @@
         .gr-msg { color: #c53030; font-weight: bold; min-height: 1.3em; font-size: 0.9rem; }
         .gr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 38dvh; overflow-y: auto; padding: 4px; }
         .gr-item { position: relative; overflow: hidden; border: 3px solid #e2e8f0; background: #fff; border-radius: 14px; padding: 6px 2px; font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-        .gi-pic { font-size: 2rem; line-height: 1.1; }
+        .gi-pic { display: block; line-height: 0; } .gi-svg { width: 3rem; height: 3rem; overflow: visible; }
         .gi-name { font-size: 0.8rem; font-weight: bold; color: #4a5568; }
         .gi-sub { font-size: 0.8rem; font-weight: bold; color: #c53030; }
         .gr-item.have { border-color: #9ae6b4; } .gr-item.have .gi-sub { color: #2f855a; }
@@ -6630,8 +6629,7 @@
                 (pet ? putPetPic : putPic)(pic, a); face.append(pic); walk.append(face);
                 if (pet) b.classList.add("pet");
                 if (have) {
-                    wearGear(pic, a.id);
-                    if ((battleSave.wear[a.id] || {}).head) b.classList.add("has-head");
+                    if (wearGear(pic, a.id)) b.classList.add("has-head");
                     const fx = AVATAR_FX[a.id] || {};
                     walk.append(gEl("span", "w-name", a.name));
                     b.setAttribute("aria-label", a.name);
@@ -7471,7 +7469,7 @@
         }
         const saveBattle = () => { try { localStorage.setItem(BATTLE_KEY, JSON.stringify(battleSave)); } catch (e) {} };
         // 🛍️ The upgrades store: things a character wears, bought with ITS 💎 (and 🧪 potions for battles). One upgrade per place
-        // (head, face, neck, hand); a tap on a bought one puts it on or takes it off. Seen in the worlds and the battles.
+        // (head, face, neck - drawn, and only on the babies drawn without clothes); a tap on a bought one puts it on or takes it off. Seen in the worlds and the battles.
         const GEAR = [
             { id: "cap", pic: "🧢", name: "כובע מצחייה", price: 20, slot: "head" }, { id: "bow", pic: "🎀", name: "סרט", price: 30, slot: "head" },
             { id: "tophat", pic: "🎩", name: "מגבעת", price: 40, slot: "head" }, { id: "grad", pic: "🎓", name: "כובע סיום", price: 60, slot: "head" },
@@ -7479,42 +7477,158 @@
             { id: "glasses", pic: "👓", name: "משקפיים", price: 20, slot: "face" }, { id: "sunglasses", pic: "🕶️", name: "משקפי שמש", price: 40, slot: "face" },
             { id: "goggles", pic: "🥽", name: "משקפי צלילה", price: 50, slot: "face" },
             { id: "scarf", pic: "🧣", name: "צעיף", price: 30, slot: "neck" }, { id: "medal", pic: "🏅", name: "מדליה", price: 70, slot: "neck" },
-            { id: "balloon", pic: "🎈", name: "בלון", price: 20, slot: "hand" }, { id: "flower", pic: "🌹", name: "פרח", price: 20, slot: "hand" },
-            { id: "shield", pic: "🛡️", name: "מגן", price: 90, slot: "hand" }, { id: "sword", pic: "🗡️", name: "חרב", price: 120, slot: "hand" },
+            { id: "flowers", pic: "💐", name: "זר פרחים", price: 40, slot: "head" }, { id: "heartglasses", pic: "😍", name: "משקפי לב", price: 50, slot: "face" },
+            { id: "bowtie", pic: "🎀", name: "עניבת פרפר", price: 30, slot: "neck" }, { id: "lei", pic: "🌸", name: "שרשרת פרחים", price: 40, slot: "neck" },
         ];
-        const GEAR_SLOTS = ["head", "face", "neck", "hand"];
-        function wearGear(el, id) {   // puts a character's worn upgrades over its picture (el: the picture's element)
-            el.querySelectorAll(".worn").forEach(x => x.remove());
-            const w = battleSave.wear[id] || {};
-            for (const s of GEAR_SLOTS) { const g = GEAR.find(x => x.id === w[s]); if (g) el.append(gEl("span", "worn g-" + s, g.pic)); }
+        const GEAR_SLOTS = ["head", "face", "neck"];
+        // 🎩 drawn upgrades for the babies: each draws at (x, y) sized by s (head width / eye span / neck width)
+        const GEAR_INK = "#3b2f4a";
+        const GEARSVG = (() => {
+          const I = GEAR_INK, sw = s => (s * 0.022).toFixed(2), f = n => n.toFixed(1);
+          const star = (cx, cy, r) => Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; return `${i ? "L" : "M"}${f(cx + Math.cos(a) * q)},${f(cy + Math.sin(a) * q)}`; }).join("") + "Z";
+          const heart = (cx, cy, r) => `M${f(cx)},${f(cy + r * 0.9)} C${f(cx - r * 1.6)},${f(cy - r * 0.1)} ${f(cx - r * 0.7)},${f(cy - r * 1.3)} ${f(cx)},${f(cy - r * 0.45)} C${f(cx + r * 0.7)},${f(cy - r * 1.3)} ${f(cx + r * 1.6)},${f(cy - r * 0.1)} ${f(cx)},${f(cy + r * 0.9)}Z`;
+          const flower = (x, y, r, c) => [0, 72, 144, 216, 288].map(a => `<circle cx="${f(x + Math.cos(a * Math.PI / 180) * r * 0.62)}" cy="${f(y + Math.sin(a * Math.PI / 180) * r * 0.62)}" r="${f(r * 0.5)}" fill="${c}"/>`).join("") + `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.36)}" fill="#ffd54f"/>`;
+          const shine = (d, s) => `<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${f(s * 0.035)}" stroke-linecap="round"/>`;
+          return {
+            tophat(x, y, s) { const w = s * 0.5, h = w * 0.82;
+              return `<g transform="translate(${f(x)},${f(y)}) rotate(-7)" stroke="${I}" stroke-width="${sw(s)}" stroke-linejoin="round">
+        <ellipse rx="${f(w * 0.88)}" ry="${f(w * 0.18)}" fill="#2b2b40"/><path d="M${f(-w / 2)},0 L${f(-w * 0.45)},${f(-h)} Q0,${f(-h - w * 0.13)} ${f(w * 0.45)},${f(-h)} L${f(w / 2)},0 Q0,${f(w * 0.12)} ${f(-w / 2)},0Z" fill="#3a3a5c"/>
+        <path d="M${f(-w * 0.5)},${f(-h * 0.16)} Q0,${f(-h * 0.06)} ${f(w * 0.5)},${f(-h * 0.16)} L${f(w * 0.49)},${f(-h * 0.38)} Q0,${f(-h * 0.28)} ${f(-w * 0.49)},${f(-h * 0.38)}Z" fill="#e8475f"/>
+        <path d="M${f(w * 0.12)},${f(-h * 0.98)} L${f(w * 0.45)},${f(-h)} L${f(w / 2)},0 L${f(w * 0.18)},${f(w * 0.06)}Z" fill="#000" fill-opacity=".18" stroke="none"/>${shine(`M${f(-w * 0.3)},${f(-h * 0.88)} L${f(-w * 0.33)},${f(-h * 0.48)}`, s)}</g>`; },
+            cap(x, y, s) { const w = s * 0.44;
+              return `<g transform="translate(${f(x)},${f(y + w * 0.05)})" stroke="${I}" stroke-width="${sw(s)}" stroke-linejoin="round">
+        <path d="M${f(w * 0.5)},${f(-w * 0.02)} Q${f(w * 1.55)},${f(-w * 0.08)} ${f(w * 1.6)},${f(w * 0.16)} Q${f(w * 1.1)},${f(w * 0.32)} ${f(w * 0.45)},${f(w * 0.2)}Z" fill="#1e5fd8"/>
+        <path d="M${f(-w)},${f(w * 0.1)} Q${f(-w * 1.02)},${f(-w * 0.98)} 0,${f(-w * 0.98)} Q${f(w * 1.02)},${f(-w * 0.98)} ${f(w)},${f(w * 0.1)} Q0,${f(-w * 0.06)} ${f(-w)},${f(w * 0.1)}Z" fill="#3b82f6"/>
+        <path d="M0,${f(-w * 0.98)} Q${f(w * 0.25)},${f(-w * 0.5)} ${f(w * 0.2)},${f(0)}" fill="none" stroke="#1e5fd8" stroke-width="${sw(s)}"/><path d="M${f(w * 0.35)},${f(-w * 0.9)} Q${f(w * 1.02)},${f(-w * 0.9)} ${f(w)},${f(w * 0.1)} Q${f(w * 0.6)},${f(0)} ${f(w * 0.3)},${f(0)}Z" fill="#000" fill-opacity=".15" stroke="none"/>
+        <circle cy="${f(-w * 0.97)}" r="${f(w * 0.1)}" fill="#1e5fd8"/>${shine(`M${f(-w * 0.62)},${f(-w * 0.5)} Q${f(-w * 0.4)},${f(-w * 0.8)} ${f(-w * 0.05)},${f(-w * 0.84)}`, s)}</g>`; },
+            bow(x, y, s) { const w = s * 0.17;
+              return `<g transform="translate(${f(x + s * 0.24)},${f(y + s * 0.08)}) rotate(16)" stroke="${I}" stroke-width="${sw(s)}" stroke-linejoin="round">
+        <path d="M0,0 Q${f(-w * 1.7)},${f(-w * 1.4)} ${f(-w * 1.9)},0 Q${f(-w * 1.7)},${f(w * 1.4)} 0,0Z" fill="#ff6fa8"/><path d="M0,0 Q${f(w * 1.7)},${f(-w * 1.4)} ${f(w * 1.9)},0 Q${f(w * 1.7)},${f(w * 1.4)} 0,0Z" fill="#ff6fa8"/>
+        <path d="M0,0 Q${f(-w * 1.2)},${f(w * 0.5)} ${f(-w * 1.7)},${f(w * 0.3)} M0,0 Q${f(w * 1.2)},${f(w * 0.5)} ${f(w * 1.7)},${f(w * 0.3)}" fill="none" stroke="#d6336c" stroke-width="${sw(s)}"/>
+        <circle r="${f(w * 0.45)}" fill="#e83e8c"/>${shine(`M${f(-w * 1.3)},${f(-w * 0.55)} Q${f(-w * 0.9)},${f(-w * 0.85)} ${f(-w * 0.5)},${f(-w * 0.6)}`, s)}</g>`; },
+            grad(x, y, s) { const w = s * 0.5;
+              return `<g transform="translate(${f(x)},${f(y + w * 0.08)})" stroke="${I}" stroke-width="${sw(s)}" stroke-linejoin="round">
+        <path d="M${f(-w * 0.56)},${f(-w * 0.04)} L${f(-w * 0.5)},${f(-w * 0.44)} L${f(w * 0.5)},${f(-w * 0.44)} L${f(w * 0.56)},${f(-w * 0.04)} Q0,${f(w * 0.14)} ${f(-w * 0.56)},${f(-w * 0.04)}Z" fill="#26263c"/>
+        <path d="M0,${f(-w * 0.82)} L${f(w * 1.08)},${f(-w * 0.5)} L0,${f(-w * 0.18)} L${f(-w * 1.08)},${f(-w * 0.5)}Z" fill="#3a3a5c"/><path d="M0,${f(-w * 0.82)} L${f(w * 1.08)},${f(-w * 0.5)} L0,${f(-w * 0.5)}Z" fill="#fff" fill-opacity=".12" stroke="none"/>
+        <path d="M0,${f(-w * 0.5)} Q${f(w * 0.62)},${f(-w * 0.42)} ${f(w * 0.78)},${f(-w * 0.02)}" fill="none" stroke="#f6b81a" stroke-width="${f(s * 0.035)}"/><path d="M${f(w * 0.7)},${f(-w * 0.04)} l${f(w * 0.16)},0 l${f(w * 0.05)},${f(w * 0.3)} l${f(-w * 0.26)},0Z" fill="#ffd34d"/><circle cy="${f(-w * 0.5)}" r="${f(w * 0.07)}" fill="#ffd34d"/></g>`; },
+            helmet(x, y, s) { const w = s * 0.47;
+              return `<g transform="translate(${f(x)},${f(y + w * 0.05)})" stroke="${I}" stroke-width="${sw(s)}" stroke-linejoin="round">
+        <path d="M${f(-w)},${f(w * 0.12)} Q${f(-w * 1.02)},${f(-w * 0.98)} 0,${f(-w)} Q${f(w * 1.02)},${f(-w * 0.98)} ${f(w)},${f(w * 0.12)}Z" fill="#fff"/><path d="M${f(w * 0.3)},${f(-w * 0.93)} Q${f(w * 1.02)},${f(-w * 0.9)} ${f(w)},${f(w * 0.12)} L${f(w * 0.45)},${f(w * 0.12)}Z" fill="#cbd5e0" fill-opacity=".6" stroke="none"/>
+        <rect x="${f(-w * 1.14)}" y="${f(w * 0.02)}" width="${f(w * 2.28)}" height="${f(w * 0.2)}" rx="${f(w * 0.1)}" fill="#e2e8f0"/>
+        <path d="M${f(-w * 0.1)},${f(-w * 0.72)} h${f(w * 0.2)} v${f(w * 0.2)} h${f(w * 0.2)} v${f(w * 0.2)} h${f(-w * 0.2)} v${f(w * 0.2)} h${f(-w * 0.2)} v${f(-w * 0.2)} h${f(-w * 0.2)} v${f(-w * 0.2)} h${f(w * 0.2)}Z" fill="#e53e3e" stroke-width="${f(s * 0.012)}"/>${shine(`M${f(-w * 0.7)},${f(-w * 0.35)} Q${f(-w * 0.55)},${f(-w * 0.72)} ${f(-w * 0.25)},${f(-w * 0.85)}`, s)}</g>`; },
+            crown(x, y, s) { const w = s * 0.4;
+              return `<g transform="translate(${f(x)},${f(y + w * 0.05)})" stroke="#9c6a12" stroke-width="${sw(s)}" stroke-linejoin="round">
+        <path d="M${f(-w)},0 L${f(-w * 1.02)},${f(-w * 0.72)} L${f(-w * 0.5)},${f(-w * 0.32)} L0,${f(-w * 0.98)} L${f(w * 0.5)},${f(-w * 0.32)} L${f(w * 1.02)},${f(-w * 0.72)} L${f(w)},0 Q0,${f(w * 0.14)} ${f(-w)},0Z" fill="#ffd34d"/>
+        <path d="M0,${f(-w * 0.98)} L${f(w * 0.5)},${f(-w * 0.32)} L${f(w * 1.02)},${f(-w * 0.72)} L${f(w)},0 Q${f(w * 0.5)},${f(w * 0.08)} 0,${f(w * 0.08)}Z" fill="#e0a412" fill-opacity=".45" stroke="none"/>
+        <path d="M${f(-w)},${f(-w * 0.2)} Q0,${f(-w * 0.06)} ${f(w)},${f(-w * 0.2)}" fill="none" stroke="#9c6a12" stroke-width="${sw(s)}"/>
+        <circle cy="${f(-w * 0.42)}" r="${f(w * 0.14)}" fill="#e53e3e"/><circle cx="${f(-w * 0.58)}" cy="${f(-w * 0.1)}" r="${f(w * 0.09)}" fill="#3b82f6"/><circle cx="${f(w * 0.58)}" cy="${f(-w * 0.1)}" r="${f(w * 0.09)}" fill="#38a169"/>
+        <circle cx="${f(-w * 1.02)}" cy="${f(-w * 0.75)}" r="${f(w * 0.08)}" fill="#fff3bf"/><circle cy="${f(-w * 1.01)}" r="${f(w * 0.08)}" fill="#fff3bf"/><circle cx="${f(w * 1.02)}" cy="${f(-w * 0.75)}" r="${f(w * 0.08)}" fill="#fff3bf"/>${shine(`M${f(-w * 0.75)},${f(-w * 0.42)} L${f(-w * 0.78)},${f(-w * 0.12)}`, s)}</g>`; },
+            flowers(x, y, s) { const w = s * 0.46, n = 7; let g = "";
+              for (let i = 0; i < n; i++) { const a = Math.PI * (1.08 + 0.84 * i / (n - 1)), cx = Math.cos(a) * w, cy = Math.sin(a) * w * 0.42 + w * 0.08; g += `<path d="M${f(cx)},${f(cy)} q${f(w * 0.12)},${f(-w * 0.12)} ${f(w * 0.24)},0" fill="none" stroke="#38a169" stroke-width="${f(s * 0.05)}"/>` + flower(cx, cy - w * 0.05, w * 0.22, ["#ff6fa8", "#b794f4", "#fff", "#f6ad55"][i % 4]); }
+              return `<g transform="translate(${f(x)},${f(y + s * 0.04)})" stroke="${I}" stroke-width="${f(s * 0.012)}">${g}</g>`; },
+            glasses(x, y, s, d = s * 0.5, r = s * 0.3) {
+              return `<g transform="translate(${f(x)},${f(y)})" stroke="#7c3aed" stroke-width="${f(s * 0.075)}"><path d="M${f(-d - r)},${f(-r * 0.1)} L${f(-d - r * 1.6)},${f(-r * 0.5)} M${f(d + r)},${f(-r * 0.1)} L${f(d + r * 1.6)},${f(-r * 0.5)}" fill="none"/>
+        <circle cx="${f(-d)}" r="${f(r)}" fill="#e0f2fe" fill-opacity=".3"/><circle cx="${f(d)}" r="${f(r)}" fill="#e0f2fe" fill-opacity=".3"/><path d="M${f(-d + r)},${f(-r * 0.2)} Q0,${f(-r * 0.75)} ${f(d - r)},${f(-r * 0.2)}" fill="none"/>
+        <path d="M${f(-d - r * 0.5)},${f(-r * 0.3)} Q${f(-d - r * 0.3)},${f(-r * 0.6)} ${f(-d)},${f(-r * 0.65)} M${f(d - r * 0.5)},${f(-r * 0.3)} Q${f(d - r * 0.3)},${f(-r * 0.6)} ${f(d)},${f(-r * 0.65)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="${f(s * 0.05)}" stroke-linecap="round"/></g>`; },
+            sunglasses(x, y, s, d = s * 0.5, r = s * 0.33) { const w = r * 1.15;
+              const lens = cx => `<path d="M${f(cx - w)},${f(-w * 0.45)} h${f(w * 2)} q0,${f(w * 1.15)} ${f(-w)},${f(w * 1.15)} q${f(-w)},0 ${f(-w)},${f(-w * 1.15)}Z" fill="#1f2937"/><path d="M${f(cx - w * 0.6)},${f(-w * 0.2)} l${f(w * 0.45)},${f(w * 0.45)}" stroke="#fff" stroke-opacity=".55" stroke-width="${f(s * 0.05)}" stroke-linecap="round"/>`;
+              return `<g transform="translate(${f(x)},${f(y)})" stroke="${I}" stroke-width="${f(s * 0.045)}" stroke-linejoin="round">${lens(-d)}${lens(d)}<path d="M${f(-d + w)},${f(-w * 0.3)} Q0,${f(-w * 0.55)} ${f(d - w)},${f(-w * 0.3)}" fill="none"/></g>`; },
+            goggles(x, y, s, d = s * 0.48, r = s * 0.34) {
+              return `<g transform="translate(${f(x)},${f(y)})" stroke="${I}" stroke-width="${f(s * 0.045)}"><rect x="${f(-d - r * 1.9)}" y="${f(-r * 0.28)}" width="${f(d * 2 + r * 3.8)}" height="${f(r * 0.56)}" rx="${f(r * 0.2)}" fill="#f97316"/>
+        <rect x="${f(-d - r)}" y="${f(-r)}" width="${f(r * 2)}" height="${f(r * 2)}" rx="${f(r * 0.75)}" fill="#38bdf8" fill-opacity=".8"/><rect x="${f(d - r)}" y="${f(-r)}" width="${f(r * 2)}" height="${f(r * 2)}" rx="${f(r * 0.75)}" fill="#38bdf8" fill-opacity=".8"/>
+        <path d="M${f(-d - r * 0.5)},${f(-r * 0.4)} q${f(r * 0.25)},${f(-r * 0.3)} ${f(r * 0.6)},${f(-r * 0.3)} M${f(d - r * 0.5)},${f(-r * 0.4)} q${f(r * 0.25)},${f(-r * 0.3)} ${f(r * 0.6)},${f(-r * 0.3)}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="${f(s * 0.05)}" stroke-linecap="round"/></g>`; },
+            heartglasses(x, y, s, d = s * 0.5, r = s * 0.34) {
+              return `<g transform="translate(${f(x)},${f(y)})" stroke="${I}" stroke-width="${f(s * 0.045)}" stroke-linejoin="round"><path d="${heart(-d, -r * 0.05, r)}" fill="#ff4d8d" fill-opacity=".85"/><path d="${heart(d, -r * 0.05, r)}" fill="#ff4d8d" fill-opacity=".85"/>
+        <path d="M${f(-d + r * 0.9)},${f(-r * 0.4)} Q0,${f(-r * 0.75)} ${f(d - r * 0.9)},${f(-r * 0.4)}" fill="none"/><circle cx="${f(-d - r * 0.45)}" cy="${f(-r * 0.4)}" r="${f(r * 0.16)}" fill="#fff" fill-opacity=".8" stroke="none"/><circle cx="${f(d - r * 0.45)}" cy="${f(-r * 0.4)}" r="${f(r * 0.16)}" fill="#fff" fill-opacity=".8" stroke="none"/></g>`; },
+            scarf(x, y, s) { const w = s * 0.62, h = s * 0.2;
+              return `<g transform="translate(${f(x)},${f(y)})" stroke="${I}" stroke-width="${sw(s)}" stroke-linejoin="round">
+        <path d="M${f(w * 0.15)},${f(h * 0.2)} L${f(w * 0.5)},${f(h * 2.5)} L${f(w * 0.08)},${f(h * 2.7)}Z" fill="#c53030"/><path d="M${f(w * 0.2)},${f(h * 2.45)} l${f(w * 0.06)},${f(h * 0.5)} M${f(w * 0.33)},${f(h * 2.4)} l${f(w * 0.06)},${f(h * 0.5)}" stroke="#c53030" stroke-width="${f(s * 0.03)}"/>
+        <path d="M${f(-w)},${f(-h * 0.4)} Q0,${f(h * 0.5)} ${f(w)},${f(-h * 0.4)} L${f(w)},${f(h * 0.5)} Q0,${f(h * 1.5)} ${f(-w)},${f(h * 0.5)}Z" fill="#ef4444"/>
+        <path d="M${f(-w * 0.55)},${f(-h * 0.05)} l0,${f(h * 0.9)} M0,${f(h * 0.08)} l0,${f(h * 0.95)} M${f(w * 0.55)},${f(-h * 0.05)} l0,${f(h * 0.9)}" stroke="#fff" stroke-opacity=".75" stroke-width="${f(s * 0.06)}"/></g>`; },
+            medal(x, y, s) { const r = s * 0.2;
+              return `<g transform="translate(${f(x)},${f(y)})" stroke="${I}" stroke-width="${sw(s)}" stroke-linejoin="round"><path d="M${f(-r * 1.6)},${f(-r * 0.7)} L${f(-r * 0.15)},${f(r * 1.2)} L${f(r * 0.15)},${f(r * 1.2)} L${f(r * 1.6)},${f(-r * 0.7)} L${f(r * 1.1)},${f(-r * 0.7)} L0,${f(r * 0.6)} L${f(-r * 1.1)},${f(-r * 0.7)}Z" fill="#3b82f6"/>
+        <circle cy="${f(r * 1.95)}" r="${f(r)}" fill="#f6b81a"/><circle cy="${f(r * 1.95)}" r="${f(r * 0.75)}" fill="#ffd34d" stroke="none"/><path d="${star(0, r * 1.98, r * 0.55)}" fill="#fff3bf" stroke="#d69e2e" stroke-width="${f(s * 0.012)}"/></g>`; },
+            bowtie(x, y, s) { const w = Math.max(s * 0.32, 4);
+              return `<g transform="translate(${f(x)},${f(y + w * 0.1)})" stroke="${I}" stroke-width="${sw(s)}" stroke-linejoin="round"><path d="M0,0 L${f(-w)},${f(-w * 0.6)} Q${f(-w * 1.12)},0 ${f(-w)},${f(w * 0.6)}Z" fill="#7c3aed"/><path d="M0,0 L${f(w)},${f(-w * 0.6)} Q${f(w * 1.12)},0 ${f(w)},${f(w * 0.6)}Z" fill="#7c3aed"/>
+        <path d="M${f(-w * 0.75)},${f(-w * 0.3)} l0,${f(w * 0.6)} M${f(w * 0.75)},${f(-w * 0.3)} l0,${f(w * 0.6)}" stroke="#b794f4" stroke-width="${f(s * 0.04)}"/><rect x="${f(-w * 0.22)}" y="${f(-w * 0.28)}" width="${f(w * 0.44)}" height="${f(w * 0.56)}" rx="${f(w * 0.12)}" fill="#5b21b6"/></g>`; },
+            lei(x, y, s) { const w = s * 0.62, n = 7; let g = "";
+              for (let i = 0; i < n; i++) { const a = Math.PI * (0.12 + 0.76 * i / (n - 1)), cx = Math.cos(a) * w, cy = Math.sin(a) * w * 0.45 - w * 0.12; g += flower(cx, cy, w * 0.2, ["#ff6fa8", "#f6ad55", "#b794f4", "#fff"][i % 4]); }
+              return `<g transform="translate(${f(x)},${f(y)})" stroke="${I}" stroke-width="${f(s * 0.012)}">${g}</g>`; },
+          };
+        })();
+        const GEAR_ICON = { head: [0, 36, 104], face: [0, 0, 64], neck: [0, -22, 100] };   // how each place's things fit in a store square (x, y, size)
+        function gearIcon(g) { const [x, y, s] = GEAR_ICON[g.slot], dx = g.id === "bow" ? -s * 0.24 : 0; return `<svg class="gi-svg" viewBox="-60 -60 120 120" aria-hidden="true">${GEARSVG[g.id](x + dx, y, s)}</svg>`; }
+        // a clean baby's fit: [w, h, hat x, hat y, head width, -, -, -, neck x, neck y, neck width, left eye x, y, right eye x, y, eye radius] (fractions of its picture; no eyes: no glasses)
+        function babyGearSvg(f, wear, id) {
+            const [W, H, hx, hy, hw, , , , nx, ny, nw, x1, y1, x2, y2, er] = f, X = v => v * W, Y = v => v * H;
+            const at = { head: [X(hx), Y(hy), X(hw)], neck: [X(nx), Y(ny), X(Math.max(nw, hw * 0.6))] };
+            let tilt = 0;
+            if (x1 !== undefined) {   // with eyes: the hat sits above them, as wide as the head they show, tilted with them (HAT_K: how high, how wide)
+                const ax = X(x1), ay = Y(y1), bx = X(x2), by = Y(y2), sp = Math.hypot(bx - ax, by - ay), k = HAT_K[id] || [1, 2];
+                tilt = Math.atan2(by - ay, bx - ax);
+                at.head = [(ax + bx) / 2 + Math.sin(tilt) * sp * k[0], (ay + by) / 2 - Math.cos(tilt) * sp * k[0], sp * k[1]];
+                at.neck[2] = Math.min(at.neck[2], sp * 1.7);
+            }
+            let s = "";
+            const B = BUTZ_FIT[id];   // a baby from butz: its clothes go where butz puts them (its hand-set points)
+            for (const slot of ["neck", "face", "head"]) {
+                const g = wear[slot]; if (!g || !GEARSVG[g] || (slot === "neck" && NO_NECK.includes(id))) continue;
+                let d;
+                if (B) {
+                    const [hx2, hy2, hw2, ht, ex, ey, es, et, nx2, ny2] = B, r = (deg, x, y, svg) => `<g transform="rotate(${deg.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})">${svg}</g>`;
+                    if (slot === "head") { const x = X(hx2), y = Y(hy2 + (ey - hy2) * (HAT_SINK[g] ?? 0.3)); d = r(ht * 0.6, x, y, GEARSVG[g](x, y, X(hw2) * 0.95)); }
+                    else if (slot === "face") { const x = X(ex), y = Y(ey), w = X(es); d = r(et, x, y, GEARSVG[g](x, y, w, w * 0.27, w * 0.2)); }
+                    else d = GEARSVG[g](X(nx2), Y(ny2), X(hw2) * 0.6);
+                } else if (slot === "face") {   // on the eyes: as far apart as they are, each lens round its eye, tilted with them
+                    if (x1 === undefined) continue;
+                    const ax = X(x1), ay = Y(y1), bx = X(x2), by = Y(y2), half = Math.hypot(bx - ax, by - ay) / 2;
+                    d = `<g transform="translate(${((ax + bx) / 2).toFixed(1)},${((ay + by) / 2).toFixed(1)}) rotate(${(Math.atan2(by - ay, bx - ax) * 180 / Math.PI).toFixed(1)})">${GEARSVG[g](0, 0, half * 2, half, X(er) * 1.45)}</g>`;
+                } else if (slot === "head" && tilt) d = `<g transform="rotate(${(tilt * 180 / Math.PI).toFixed(1)} ${at.head[0].toFixed(1)} ${at.head[1].toFixed(1)})">${GEARSVG[g](...at.head)}</g>`;
+                else d = GEARSVG[g](...at[slot]);
+                s += d.replace("<g ", `<g data-g="${g}" `);
+            }
+            return s;
         }
-        function wearFrom(el, w = {}) {   // the same, from a list of worn upgrades (👫 a friend's character in a duel)
-            el.querySelectorAll(".worn").forEach(x => x.remove());
-            for (const s of GEAR_SLOTS) { const g = GEAR.find(x => x.id === w[s]); if (g) el.append(gEl("span", "worn g-" + s, g.pic)); }
+        const NO_NECK = [];   // (none now: butz sets a neck even for the star and the whale)
+        const HAT_SINK = { tophat: 0.12, cap: 0.38, bow: 0.2, grad: 0.25, helmet: 0.5, crown: 0.1, flowers: 0.15 };   // how far down a hat sits: 0 = the top of the head, 1 = the eyes (as in butz)
+        const BUTZ_FIT = {dragon:[0.63,0.12,0.585,-15.651,0.737,0.387,0.337,-15.651,0.674,0.607],axolotl:[0.562,0.093,0.708,0.0,0.605,0.367,0.429,0.0,0.587,0.634],fox:[0.607,0.184,0.794,-11.589,0.591,0.39,0.47,-11.589,0.587,0.697],llama:[0.58,0.123,0.699,0.307,0.626,0.345,0.432,0.307,0.581,0.624],goldbear:[0.511,0.064,0.901,-2.249,0.578,0.345,0.464,-2.249,0.574,0.716],unicorn:[0.603,0.176,0.652,-8.868,0.721,0.433,0.406,-8.868,0.644,0.678],rabbit:[0.555,0.356,0.838,1.346,0.621,0.497,0.417,1.346,0.601,0.767],owl:[0.513,0.069,0.797,-0.181,0.561,0.403,0.386,-0.181,0.525,0.665],golddragon:[0.63,0.12,0.585,-15.651,0.737,0.387,0.337,-15.651,0.674,0.607],penguin:[0.516,0.069,0.762,-7.516,0.57,0.348,0.404,-7.516,0.553,0.644],whale:[0.615,0.235,0.659,0.0,0.712,0.531,0.442,0.0,0.739,0.742],phoenix:[0.594,0.216,0.573,-0.408,0.606,0.361,0.297,-0.408,0.618,0.649],turtle:[0.609,0.044,0.73,0.239,0.624,0.293,0.45,0.239,0.609,0.658],star:[0.417,0.105,0.694,-2.934,0.581,0.458,0.426,-2.934,0.614,0.789],goldunicorn:[0.603,0.176,0.652,-8.868,0.721,0.433,0.406,-8.868,0.644,0.678]};   // butz's own points for its babies: hat x, y, head width, tilt, eyes x, y, span, tilt, neck x, y
+        const HAT_K = { octopus: [1.7, 2.2],  axolotl: [1.1, 1.8], frog: [0.3, 1.5], owl: [0.85, 1.7], goldbear: [1.3, 2.2], phoenix: [1.1, 2.4], parrot: [1, 2.2], star: [1, 1.9], turtle: [1, 2.1], whale: [0.7, 1.5], llama: [1, 2.3] };   // per baby: [hat height, hat width] in eye spans, where the default [1, 2] misses
+        const BABY_FIT = {alien:[153,256,0.488,0.057,0.993,0,0,0,0.497,0.629,0.471,0.291,0.419,0.704,0.419,0.112],axolotl:[141,135,0.52,0.12,0.55,0,0,0,0.52,0.6,0.45,0.37,0.56,0.73,0.55,0.06],bee:[152,256,0.554,0.0,0.886,0,0,0,0.497,0.658,0.743,0.33,0.42,0.65,0.42,0.07],butterfly:[242,256,0.551,0.157,0.575,0,0,0,0.498,0.679,0.335,0.385,0.435,0.611,0.435,0.044],cat:[181,256,0.465,0.0,0.923,0,0,0,0.475,0.548,0.575,0.292,0.315,0.657,0.315,0.069],chick:[193,256,0.492,0.008,0.746,0,0,0,0.497,0.555,0.497,0.349,0.356,0.646,0.356,0.077],cow:[229,256,0.493,0.0,0.734,0,0,0,0.498,0.577,0.367,0.352,0.332,0.643,0.332,0.067],crab:[191,256,0.59,0.15,0.72,0,0,0,0.497,0.567,0.408,0.308,0.358,0.687,0.358,0.079],dino:[216,256,0.447,0.14,0.567,0,0,0,0.377,0.598,0.366,0.232,0.369,0.522,0.369,0.069],dog:[222,256,0.491,0.0,0.772,0,0,0,0.498,0.558,0.392,0.342,0.291,0.653,0.291,0.063],dolphin:[174,256,0.43,0.057,0.845,0,0,0,0.434,0.629,0.42,0.268,0.412,0.603,0.412,0.08],dragon:[162,178,0.6,0.13,0.5,0,0,0,0.664,0.728,0.3],eagle:[196,256,0.491,0.0,0.781,0,0,0,0.497,0.498,0.515,0.334,0.284,0.66,0.284,0.077],elephant:[256,224,0.494,0.0,0.633,0,0,0,0.498,0.603,0.309,0.374,0.283,0.622,0.283,0.055],flamingo:[192,256,0.492,0.0,0.828,0,0,0,0.497,0.567,0.516,0.334,0.361,0.661,0.361,0.077],fox:[136,181,0.5,0.22,0.55,0,0,0,0.5,0.62,0.4],frog:[208,256,0.613,0.0,0.738,0,0,0,0.498,0.539,0.428,0.22,0.13,0.72,0.12,0.07],ghost:[179,256,0.491,0.0,0.826,0,0,0,0.497,0.481,0.702,0.306,0.31,0.688,0.31,0.09],giraffe:[189,256,0.493,0.034,0.72,0,0,0,0.497,0.574,0.169,0.354,0.361,0.64,0.361,0.068],goldbear:[125,162,0.52,0.019,0.864,0,0,0,0.504,0.651,0.512,0.45,0.5,0.69,0.5,0.055],golddragon:[162,178,0.62,0.13,0.5,0,0,0,0.664,0.728,0.3],goldunicorn:[133,184,0.6,0.1,0.42,0,0,0,0.52,0.62,0.35],hamster:[208,256,0.492,0.0,0.814,0,0,0,0.498,0.551,0.534,0.323,0.308,0.672,0.308,0.077],hedgehog:[222,256,0.493,0.0,0.799,0,0,0,0.498,0.578,0.383,0.356,0.354,0.639,0.354,0.067],hippo:[198,256,0.491,0.0,0.844,0,0,0,0.497,0.544,0.439,0.308,0.294,0.687,0.294,0.081],horse:[198,256,0.769,0.0,0.96,0,0,0,0.444,0.657,0.525,0.273,0.312,0.614,0.312,0.082],kangaroo:[182,256,0.419,0.041,0.824,0,0,0,0.423,0.62,0.407,0.261,0.402,0.587,0.402,0.078],koala:[208,256,0.491,0.0,0.824,0,0,0,0.498,0.558,0.418,0.334,0.313,0.662,0.313,0.078],ladybug:[148,256,0.5,0.14,0.7,0,0,0,0.497,0.584,0.687,0.305,0.428,0.688,0.428,0.092],lion:[173,256,0.465,0.0,0.925,0,0,0,0.474,0.598,0.462,0.292,0.349,0.657,0.349,0.072],llama:[119,170,0.5,0.14,0.6,0,0,0,0.5,0.6,0.35,0.5,0.39,0.72,0.38,0.05],monkey:[211,256,0.492,0.0,0.857,0,0,0,0.498,0.589,0.379,0.345,0.354,0.65,0.354,0.072],monster:[161,256,0.488,0.132,0.761,0,0,0,0.497,0.598,0.484],octopus:[235,256,0.556,0.189,0.529,0,0,0,0.498,0.607,0.45,0.378,0.434,0.618,0.434,0.057],otter:[198,256,0.447,0.0,0.865,0,0,0,0.452,0.558,0.439,0.278,0.307,0.626,0.307,0.084],owl:[139,151,0.5,0.1,0.7,0,0,0,0.5,0.55,0.4,0.31,0.34,0.67,0.34,0.062],panda:[178,256,0.503,0.0,0.961,0,0,0,0.497,0.558,0.478,0.315,0.325,0.693,0.322,0.102],parrot:[147,256,0.491,0.064,0.816,0,0,0,0.497,0.508,0.503,0.334,0.353,0.66,0.353,0.077],peacock:[256,229,0.494,0.067,0.492,0,0,0,0.498,0.538,0.418,0.399,0.405,0.598,0.405,0.06],penguin:[140,161,0.48,0.1,0.65,0,0,0,0.48,0.6,0.45],phoenix:[143,165,0.52,0.18,0.42,0,0,0,0.5,0.55,0.3,0.42,0.38,0.6,0.38,0.06],pig:[186,256,0.49,0.0,0.921,0,0,0,0.497,0.558,0.468,0.312,0.306,0.683,0.306,0.088],rabbit:[128,198,0.5,0.36,0.5,0,0,0,0.5,0.72,0.35,0.45,0.53,0.66,0.52,0.05],raccoon:[176,256,0.482,0.0,0.949,0,0,0,0.486,0.577,0.472,0.3,0.335,0.675,0.335,0.092],sauropod:[244,256,0.288,0.073,0.397,0,0,0,0.348,0.473,0.221,0.233,0.254,0.463,0.254,0.055],shark:[206,256,0.448,0.156,0.622,0,0,0,0.379,0.626,0.359,0.237,0.412,0.521,0.412,0.068],sloth:[168,256,0.492,0.0,0.97,0,0,0,0.497,0.589,0.482,0.306,0.355,0.688,0.355,0.092],star:[116,111,0.55,0.1,0.42,0,0,0,0.55,0.62,0.35,.37,.53,.7,.53,.06],swan:[188,256,0.492,0.0,0.739,0,0,0,0.5,0.521,0.255,0.351,0.303,0.644,0.303,0.069],tiger:[188,256,0.464,0.0,0.865,0,0,0,0.473,0.529,0.585,0.291,0.291,0.656,0.291,0.071],turtle:[122,133,0.5,0.1,0.5,0,0,0,0.5,0.62,0.5,0.41,0.39,0.69,0.39,0.055],unicorn:[133,184,0.5,0.17,0.6,0,0,0,0.52,0.62,0.35],whale:[193,175,0.55,0.3,0.45,0,0,0,0.55,0.8,0.45,0.46,0.53,0.86,0.52,0.06],wolf:[176,256,0.477,0.0,0.949,0,0,0,0.486,0.577,0.472,0.3,0.314,0.675,0.314,0.071],zebra:[168,256,0.469,0.009,0.923,0,0,0,0.473,0.608,0.458,0.292,0.382,0.657,0.382,0.086]};   // the babies drawn without clothes (the others have clothes in their picture, so nothing goes on them)
+
+        function wearGear(el, id) { return wearFrom(el, battleSave.wear[id] || {}, id); }   // puts a character's worn upgrades on its picture (el: the picture's element)
+        function wearFrom(el, w = {}, id) {   // the same, from a list of worn upgrades (👫 a friend's character in a duel). Drawn, and only on a clean baby; true if it wears a hat
+            const img = el.querySelector("img.pet-pic.st0, svg.pet-pic.st0"), m = img && /baby-([a-z]+)\.png/.exec(img.getAttribute("src") || img.dataset.src || "");
+            const f = m && BABY_FIT[id || m[1]];
+            if (!f) return false;
+            const svg = img.tagName === "svg" ? img : document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            if (svg !== img) { svg.setAttribute("class", img.getAttribute("class")); svg.setAttribute("viewBox", `0 0 ${f[0]} ${f[1]}`); svg.setAttribute("aria-hidden", "true"); svg.dataset.src = img.getAttribute("src"); svg.style.overflow = "visible"; img.replaceWith(svg); }
+            svg.innerHTML = `<image href="${svg.dataset.src}" width="${f[0]}" height="${f[1]}"/>` + babyGearSvg(f, w, id || m[1]);
+            return !!w.head && GEAR.some(g => g.id === w.head);
         }
         let gearChar = null, gearConfirm = null, gearMsg = "", gearTimer;
         function gearShop() {
-            const panel = document.getElementById("gear-panel"), mine = SHOP_AVATARS.filter(a => shop.owned.includes(a.id));
-            if (!mine.length) { panel.replaceChildren(gEl("p", "bt-note", "🛍️ כדי לקנות שדרוגים צריך דמות. קנו דמות בעולמות או בחנות!")); return; }
+            const panel = document.getElementById("gear-panel"), mine = SHOP_AVATARS.filter(a => shop.owned.includes(a.id) && BABY_FIT[a.id]);
+            if (!mine.length) { panel.replaceChildren(gEl("p", "bt-note", "🛍️ כדי לקנות בגדים צריך דמות שאפשר להלביש. קנו דמות בעולמות או בחנות!")); return; }
             if (!mine.some(a => a.id === gearChar)) gearChar = mine.some(a => a.id === shop.avatar) ? shop.avatar : mine[0].id;
             const a = SHOP_AVATARS.find(x => x.id === gearChar), hp = battleGems(a.id);
             const chars = gEl("div", "gr-chars");
             for (const c of mine) {   // whose upgrades: tap a character
                 const b = gEl("button", "gr-char" + (c.id === a.id ? " on" : "")), p = gEl("span", "pic");
                 b.type = "button"; b.dataset.id = c.id; b.setAttribute("aria-label", c.name);
-                putPetPic(p, c); wearGear(p, c.id); b.append(p);
+                putPetPic(p, c, 0); wearGear(p, c.id); b.append(p);
                 b.onclick = () => { gearChar = c.id; gearConfirm = null; gearMsg = ""; gearShop(); };
                 chars.append(b);
             }
             const big = gEl("div", "gr-big"), pic = gEl("span", "gr-pic");
-            putPetPic(pic, a); wearGear(pic, a.id);
-            big.append(pic, gEl("div", "gr-name", a.name), gEl("div", "gr-hp", `💎 ${hp} · 🧪 ${battleWands(a.id)}`), gEl("div", "gr-msg", gearMsg));
+            putPetPic(pic, a, 0); wearGear(pic, a.id);
+            big.append(pic, gEl("div", "gr-name", a.name), gEl("div", "gr-hp", `💎 ${hp} · 🧪 ${battleWands(a.id)}`), gEl("div", "gr-msg", gearMsg || (petStageOf(a.id) !== 0 ? "👕 רואים את הבגדים כשהדמות נראית כמו תינוק 🍼" : "")));
             const grid = gEl("div", "gr-grid"), owned = battleSave.gear[a.id] || [], wear = battleSave.wear[a.id] || {};
-            for (const g of GEAR) {
+            for (const g of GEAR.filter(g => (g.slot !== "face" || BABY_FIT[a.id].length > 11 || BUTZ_FIT[a.id]) && (g.slot !== "neck" || !NO_NECK.includes(a.id)))) {   // (no glasses for one with no two eyes to put them on)
                 const have = owned.includes(g.id), on = wear[g.slot] === g.id, ask = gearConfirm === g.id;
                 const b = gEl("button", "gr-item" + (on ? " on" : have ? " have" : ask ? " ask" : hp < g.price ? " poor" : ""));
                 b.type = "button"; b.dataset.id = g.id;
-                b.append(gEl("span", "gi-pic", g.pic), gEl("span", "gi-name", g.name), gEl("span", "gi-sub", on ? "✅ לבוש" : have ? "👕 ללבוש" : ask ? "✋ החזיקו לקנייה" : `💎 ${g.price}`));
+                const gp = gEl("span", "gi-pic"); gp.innerHTML = gearIcon(g);
+                b.append(gp, gEl("span", "gi-name", g.name), gEl("span", "gi-sub", on ? "✅ לבוש" : have ? "👕 ללבוש" : ask ? "✋ החזיקו לקנייה" : `💎 ${g.price}`));
                 b.onclick = () => gearTap(a, g);
                 if (ask) { b.prepend(gEl("div", "hold-fill")); holdButton(b, () => { heldAt = Date.now(); heldId = g.id; gearBuy(a, g); }); }
                 grid.append(b);
@@ -7547,7 +7661,7 @@
             owned.push(g.id); wear[g.slot] = g.id;
             saveBattle();
             gearShop();
-            try { playUnlockSound(); avatarBurst(["✨", "⭐", g.pic], 12, document.querySelector("#gear-panel .gr-pic"), true); } catch (e) {}
+            try { playUnlockSound(); avatarBurst(["✨", "⭐", "💖"], 12, document.querySelector("#gear-panel .gr-pic"), true); } catch (e) {}
         }
         if (battleSave.wv !== 3) {   // 🧪 potions aren't given anymore: the ones a character had by default (price ÷ 400, never saved) are kept
             if (battleSave.wv !== 2) for (const id in battleSave.wands) battleSave.wands[id] = Math.floor(avPrice(id) / 400) + Math.max(0, Math.floor((battleSave.hp[id] ?? avPrice(id)) / 100) - Math.floor(avPrice(id) / 100));

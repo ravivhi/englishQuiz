@@ -1875,7 +1875,7 @@ check(!(await page.$('.w-bubble button')), 'no "👑 choose me" in the world (th
     shop.owned = ['dog']; saveShop(); pets.cat = { stage: 1, fed: 0, played: 0 }; pets.dog = { stage: 2, fed: 0, played: 0 }; renderHouse();
     const cat = document.querySelector('#house-body .w-char.pet[data-id="cat"]:not(.locked) img.pet-pic.st1'), dog = document.querySelector('#house-body .w-char.pet[data-id="dog"] img.pet-pic.st2');
     houseMode('gear'); await new Promise(r => setTimeout(r, 200));
-    const big = document.querySelector('#gear-panel .gr-pic img.pet-pic.st2'), r = [cat && cat.src.endsWith('images/pets/pet-cat.png'), dog && dog.src.endsWith('images/pets/adult-dog.png'), big && big.src.endsWith('images/pets/adult-dog.png')];
+    const big = document.querySelector('#gear-panel .gr-pic .pet-pic.st0'), r = [cat && cat.src.endsWith('images/pets/pet-cat.png'), dog && dog.src.endsWith('images/pets/adult-dog.png'), !!big && (big.getAttribute('src') || big.dataset.src) === 'images/pets/baby-dog.png'];   // (the store dresses the baby)
     houseMode('battle');   // ⚔️ the battle: the same characters as the worlds (the hatched cat too), drawn the same way
     const bc = document.querySelector('#battle-panel .bt-pick[data-id="cat"] img.pet-pic.st1'), bd = document.querySelector('#battle-panel .bt-pick[data-id="dog"] img.pet-pic.st2');
     r.push(!!bc && !!bd, battleFig(SHOP_AVATARS.find(a => a.id === 'dog'), 1).querySelector('.pk-pic img.pet-pic.st2')?.src.endsWith('images/pets/adult-dog.png'));
@@ -4122,7 +4122,7 @@ async function testPets() {
   // the baby look again, and a tap makes it move
   await page.click('.pt-look[data-look="0"]');
   check(await page.evaluate(() => document.querySelector('.pt-img').dataset.stage === '0'), 'the strip shows its younger look');
-  const lk = await page.evaluate(() => { shop.avatar = 'dragon'; applyShop(); const s = JSON.parse(localStorage.getItem('englishquiz-pets')).dragon; const f = document.createElement('div'); document.body.append(f); const fig = battleFig(SHOP_AVATARS.find(a => a.id === 'dragon'), 1); const r = { look: s.look, stage: s.stage, home: document.querySelector('#home-me img')?.getAttribute('src'), fight: fig.querySelector('img')?.getAttribute('src'), punch: punchOf(SHOP_AVATARS.find(a => a.id === 'dragon'), 1).power }; f.remove(); return r; });
+  const lk = await page.evaluate(() => { shop.avatar = 'dragon'; applyShop(); const s = JSON.parse(localStorage.getItem('englishquiz-pets')).dragon; const f = document.createElement('div'); document.body.append(f); const fig = battleFig(SHOP_AVATARS.find(a => a.id === 'dragon'), 1); const r = { look: s.look, stage: s.stage, home: document.querySelector('#home-me img')?.getAttribute('src'), fight: (e => e && (e.getAttribute('src') || e.dataset.src))(fig.querySelector('.pet-pic')), punch: punchOf(SHOP_AVATARS.find(a => a.id === 'dragon'), 1).power }; f.remove(); return r; });
   check(lk.look === 0 && lk.stage === 1 && lk.home === 'images/pets/baby-dragon.png' && lk.fight === 'images/pets/baby-dragon.png' && lk.punch === 2, `the look chosen is saved and shown everywhere (home, battles), still as strong as it grew (${JSON.stringify(lk)})`);
   await page.click('.pt-stage');
   check(await page.evaluate(() => document.querySelector('.pt-move').getAnimations().length > 0), 'tapping it: it does a trick');
@@ -4158,10 +4158,10 @@ async function testGear() {
   await page.click('#house-go-gear');
   check(await vis('gear-panel') && !(await vis('house-body')) && !(await vis('battle-panel')) && (await page.$eval('#house-title', e => e.textContent)).includes('שדרוגים'), 'it opens the store (the world and the battles hidden)');
   const st = () => page.evaluate(() => ({ char: document.querySelector('.gr-char.on')?.dataset.id, hp: document.querySelector('.gr-hp').textContent, msg: document.querySelector('.gr-msg').textContent,
-    head: document.querySelector('.gr-pic .worn.g-head')?.textContent || '', hand: document.querySelector('.gr-pic .worn.g-hand')?.textContent || '',
+    head: [...document.querySelectorAll('.gr-pic svg.pet-pic [data-g]')].map(e => e.dataset.g).join(','),
     items: Object.fromEntries([...document.querySelectorAll('.gr-item')].map(b => [b.dataset.id, b.className.replace('gr-item', '').trim() + '|' + b.querySelector('.gi-sub').textContent])) }));
   let g = await st();
-  check(g.char === 'dragon' && g.hp === '💎 359 · 🧪 0' && Object.keys(g.items).length >= 12 && g.items.tophat === '|💎 40' && !('potion' in g.items), `the character in use is chosen, with its 💎 (359), the upgrades ×10 (🎩 40), no 🧪 for sale, and the upgrades with prices (${g.char} ${g.hp} ${g.items.tophat})`);
+  check(g.char === 'dragon' && g.hp === '💎 359 · 🧪 0' && Object.keys(g.items).length >= 11 && g.items.tophat === '|💎 40' && !('potion' in g.items) && !('sword' in g.items) && 'glasses' in g.items, `the character in use is chosen, with its 💎 (359), the upgrades ×10 (🎩 40), no 🧪 for sale, and the upgrades with prices (${g.char} ${g.hp} ${g.items.tophat})`);
 check(!(await page.$('#gear-panel .bt-note')), 'no explanations in the upgrades store (they are on the battle page)');
   const tap = id => page.click(`.gr-item[data-id="${id}"]`);
   const hold = async (id, ms = 1150) => {   // ✋ press and hold
@@ -4176,17 +4176,18 @@ check(!(await page.$('#gear-panel .bt-note')), 'no explanations in the upgrades 
   await hold('tophat', 400); g = await st();
   check(g.hp === '💎 359 · 🧪 0' && !g.head, 'letting go before a second buys nothing');
   await hold('tophat'); g = await st();
-  check(g.hp === '💎 319 · 🧪 0' && g.items.tophat === 'on|✅ לבוש' && g.head === '🎩', `holding it a second buys it: 💎 −40, and the character wears it (letting go does not take it off: ${g.hp}, ${g.head})`);
+  check(g.hp === '💎 319 · 🧪 0' && g.items.tophat === 'on|✅ לבוש' && g.head === 'tophat', `holding it a second buys it: 💎 −40, and the character wears it (letting go does not take it off: ${g.hp}, ${g.head})`);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('englishquiz-battle')));
   check(saved.gems.dragon === 319 && saved.gear.dragon.includes('tophat') && saved.wear.dragon.head === 'tophat', 'saved: the HP, the upgrade, and that it is worn');
   await buy('crown'); g = await st();
-  check(g.hp === '💎 169 · 🧪 0' && g.head === '👑' && g.items.crown === 'on|✅ לבוש' && g.items.tophat === 'have|👕 ללבוש', `one thing per place: the 👑 replaces the 🎩 on the head (${g.hp})`);
+  check(g.hp === '💎 169 · 🧪 0' && g.head === 'crown' && g.items.crown === 'on|✅ לבוש' && g.items.tophat === 'have|👕 ללבוש', `one thing per place: the 👑 replaces the 🎩 on the head (${g.hp})`);
   await tap('tophat'); g = await st();
-  check(g.hp === '💎 169 · 🧪 0' && g.head === '🎩', 'a bought one is put on again for free');
+  check(g.hp === '💎 169 · 🧪 0' && g.head === 'tophat', 'a bought one is put on again for free');
   await tap('tophat'); g = await st();
   check(!g.head && g.items.tophat === 'have|👕 ללבוש', 'tapping the worn one takes it off');
-  await tap('tophat'); await buy('sword'); g = await st();
-  check(g.hp === '💎 49 · 🧪 0' && g.head === '🎩' && g.hand === '🗡️', `places together: a hat on the head and a sword in the hand (${g.hp})`);
+  await tap('tophat'); await buy('lei'); g = await st();
+  check(g.hp === '💎 129 · 🧪 0' && g.head === 'lei,tophat', `places together, all drawn on the baby: a hat and a flower necklace (${g.hp} ${g.head})`);
+  check(await page.$$eval('.gr-item .gi-pic', e => e.every(x => x.querySelector('svg.gi-svg') && !x.textContent.trim())) && !(await page.$('.worn')), 'no emoji: the store squares are drawn too');
   // the dog: its own 💎 (1) - not enough for a cap (20)
   await page.click('.gr-char[data-id="dog"]'); g = await st();
   check(g.char === 'dog' && g.hp === '💎 1 · 🧪 0' && !g.head && g.items.cap.startsWith('poor'), `another character: its own 💎 and upgrades (${g.hp})`);
@@ -4196,19 +4197,22 @@ check(!(await page.$('#gear-panel .bt-note')), 'no explanations in the upgrades 
   await page.click('#house-back');
   check(await vis('house-menu') && !(await vis('gear-panel')), 'back from the store: the squares');
   await page.click('#house-go-battle');
-  check((await page.$eval('.bt-pick[data-id="dragon"] .pic', e => [...e.querySelectorAll('.worn')].map(x => x.textContent).join(''))) === '🎩🗡️', 'the battle squares show its upgrades');
+  const drawn = sel => page.$eval(sel, e => [...e.querySelectorAll('svg.pet-pic [data-g]')].map(x => x.dataset.g).join(',')).catch(() => '');
+  check(await drawn('.bt-pick[data-id="dragon"] .pic') === '', 'a character not seen as a baby wears nothing (no emoji over the picture)');
+  await page.evaluate(() => { pets.dragon = { stage: 0, fed: 0, played: 0 }; houseMode('battle'); });
+  check(await drawn('.bt-pick[data-id="dragon"] .pic') === 'lei,tophat', 'the baby dragon wears them drawn in the battle squares');
   await page.click('.bt-pick[data-id="dragon"]'); await page.click('#battle-go');
-  await page.waitForSelector('.pk-spot.me .pk-pic .worn', { timeout: 5000 });
-  check((await page.$eval('.pk-spot.me .pk-pic', e => [...e.querySelectorAll('.worn')].map(x => x.textContent).join(''))) === '🎩🗡️', 'in the arena it fights with its upgrades on');
+  await page.waitForSelector('.pk-spot.me .pk-pic svg.pet-pic', { timeout: 5000 });
+  check(await drawn('.pk-spot.me .pk-pic') === 'lei,tophat', 'in the arena it fights with its upgrades on');
   await page.evaluate(() => houseMode('world'));
   await page.waitForSelector('#house-body .w-char[data-id="dragon"]', { timeout: 5000 });
-  const w = await page.$eval('#house-body .w-char[data-id="dragon"]', b => ({ gear: [...b.querySelectorAll('.worn')].map(x => x.textContent).join(''), head: b.classList.contains('has-head') }));
-  check(w.gear === '🎩🗡️' && w.head, `in the worlds it wears them too (${w.gear})`);
+  const w = await page.$eval('#house-body .w-char[data-id="dragon"]', b => ({ gear: [...b.querySelectorAll('svg.pet-pic [data-g]')].map(x => x.dataset.g).join(','), head: b.classList.contains('has-head') }));
+  check(w.gear === 'lei,tophat' && w.head, `in the worlds it wears them too (${w.gear})`);
   // a reload comes back to the store
   await page.evaluate(() => houseMode('gear'));
   await page.reload({ waitUntil: 'load' }); await new Promise(r => setTimeout(r, 800));
   const ghp = await page.$eval('.gr-hp', e => e.textContent).catch(() => 'none');
-  check(await vis('gear-panel') && ghp.startsWith('💎 49 · 🧪 '), `after a reload: back in the store, the 💎 kept (${ghp})`);
+  check(await vis('gear-panel') && ghp.startsWith('💎 129 · 🧪 '), `after a reload: back in the store, the 💎 kept (${ghp})`);
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
 }
