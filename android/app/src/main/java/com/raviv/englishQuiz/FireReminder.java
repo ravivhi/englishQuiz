@@ -17,11 +17,11 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 
-// 🔥 A daily reminder on the phone (7:30 in the morning and 17:00, also when the app is closed): when the player has more than 5 🔥 days in a
+// 🔥 A daily reminder on the phone (7:30 in the morning and 17:00, also when the app is closed): when the player has at least 1 🔥 day in a
 // row, hasn't done a quiz yet today, and the days are not lost yet (the days missed since are covered by 🧊).
 // The game tells the app its 🔥 days (MainActivity.AppBridge.setStreak); the phone's alarm checks them once a day.
 public class FireReminder extends BroadcastReceiver {
-    static final int MIN_DAYS = 6;   // "more than 5"
+    static final int MIN_DAYS = 1;   // at least 1 (played yesterday)
     // the times of the day's reminders: {hour, minute}; each has its own alarm (its index is the alarm's request code)
     static final int[][] TIMES = {{17, 0}, {7, 30}};
     static final int NOTIFICATION_ID = 5101;
@@ -85,14 +85,14 @@ public class FireReminder extends BroadcastReceiver {
         if (!nm.areNotificationsEnabled()) return;
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel ch = new NotificationChannel(CHANNEL, "תזכורת לרצף 🔥", NotificationManager.IMPORTANCE_DEFAULT);
-            ch.setDescription("תזכורת יומית לעשות בוחן, כשיש יותר מ-5 ימים ברצף");
+            ch.setDescription("תזכורת יומית לעשות בוחן, כשיש לפחות יום אחד ברצף");
             c.getSystemService(NotificationManager.class).createNotificationChannel(ch);
         }
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent tap = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_fire)
-                .setContentTitle("🔥 " + days + " ימים ברצף!")
+                .setContentTitle(days == 1 ? "🔥 יום אחד ברצף!" : "🔥 " + days + " ימים ברצף!")
                 .setContentText("עשו היום בוחן כדי לא לאבד את הרצף")
                 .setContentIntent(tap)
                 .setAutoCancel(true)

@@ -1784,7 +1784,7 @@
             tellAppStreak();
             return true;
         }
-        // 📱 in the Android app: it gets the 🔥 days, for its daily reminder on the phone (more than 5 days, no quiz yet today)
+        // 📱 in the Android app: it gets the 🔥 days, for its daily reminder on the phone (at least 1 day, no quiz yet today)
         function tellAppStreak() {
             let ice = 0; try { ice = shop.ice || 0; } catch (e) {}   // (the shop is not loaded yet)
             try { if (window.EnglishQuizApp && EnglishQuizApp.setStreak) EnglishQuizApp.setStreak(daily.last || "", daily.days || 0, ice); } catch (e) {}
@@ -1825,11 +1825,11 @@
             if (el) el.textContent = `🔥 ${n}${n >= DAILY_DOUBLE ? " ×2" : ""}`;
             // grey until today's quiz is done, then bright orange: so you can see if today's 🔥 is already in
             if (el) el.classList.toggle("not-today", daily.last !== dayStr());
-            // more than 5 days in a row and no quiz yet today: a message on the home screen (its tap opens a quiz)
+            // at least 1 day in a row and no quiz yet today: a message on the home screen (its tap opens a quiz)
             const msg = document.getElementById("home-fire-msg");
             if (msg) {
-                msg.hidden = !(dailyDays() > 5 && daily.last !== dayStr());
-                msg.textContent = `❗ עוד לא עשיתם היום בוחן – עשו בוחן כדי לשמור על 🔥 ${dailyDays()} ימים ברצף`;
+                msg.hidden = !(dailyDays() >= 1 && daily.last !== dayStr());
+                msg.textContent = `❗ עוד לא עשיתם היום בוחן – עשו בוחן כדי לשמור על 🔥 ${dailyDays() === 1 ? "יום אחד" : `${dailyDays()} ימים`} ברצף`;
             }
             // the shop's row: how many days, and what they give
             const sh = document.getElementById("shop-fire"), info = document.getElementById("fire-info");
