@@ -8941,6 +8941,17 @@
             }
             D.ans = ans; D.tfill = fill; D.q.dataset.word = r.en;
             D.q.replaceChildren(head, timer, ans);
+            if (D.wrongLast) {   // ❌ wrong in the last question: locked for its first second
+                D.wrongLast = false;
+                const said = D.text.textContent;
+                [...ans.children].forEach(b => b.disabled = true); ans.classList.add("dl-wait1");
+                D.text.textContent = "⏳ טעיתם בשאלה הקודמת – מחכים שנייה…";
+                D.timers.push(setTimeout(() => {
+                    if (duel !== D || D.round2 !== r.n || ans.dataset.done) return;
+                    [...ans.children].forEach(b => b.disabled = false); ans.classList.remove("dl-wait1");
+                    D.text.textContent = said;
+                }, DUEL_WRONG_WAIT));
+            }
             if (D.noTime) timer.hidden = true;
             else {
                 fill.animate([{ width: "100%" }, { width: "0%" }], { duration: DUEL_TURN_MS, fill: "forwards" });
@@ -8953,6 +8964,7 @@
         async function groupHit(D, d) {
             const res = d.res, r = d.r || {};
             D.res = res.n;
+            D.wrongLast = (res.bad || []).includes(D.me);   // ❌ wrong: the next question can't be answered in its first second
             if (D.ans && D.round2 === res.n) {
                 D.ans.dataset.done = "1"; D.tfill.getAnimations().forEach(a => a.pause());
                 [...D.ans.children].forEach(b => { b.disabled = true; if (b.textContent === r.ans) b.classList.add("correct"); else if (b.classList.contains("picked")) b.classList.add("wrong"); });
