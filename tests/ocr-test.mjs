@@ -4232,7 +4232,7 @@ async function testSettings() {
   await page.click('#settings-btn');
   check(await vis('settings-screen') && !(await vis('home-screen')), 'the ⚙️ square opens the settings page');
   const rows = await page.$$eval('#settings-body .set-row', rs => rs.map(r => r.dataset.k));
-  check(['reads', 'prizeSfx', 'learn', 'games', 'chars', 'battleWord', 'battleWin'].every(k => rows.includes(k)) && rows.length === 7 && await page.$$eval('#settings-body .set-sec', x => x.length) === 6,
+  check(['reads', 'prizeSfx', 'ding', 'learn', 'games', 'chars', 'battleWord', 'battleWin'].every(k => rows.includes(k)) && rows.length === 8 && await page.$$eval('#settings-body .set-sec', x => x.length) === 6,
     `reading English and prize sounds first, then 4 sections (learning, games, characters, battles), one switch per place, and one for all the games (${rows.join()})`);
   check(await page.$$eval('#settings-body .set-tog:not(.set-sfx .set-tog)', ts => ts.every(t => t.getAttribute('aria-pressed') === 'true')), 'everything is on at first');
   // 🎉 prize sounds: off / normal (the default) / cool
@@ -4246,6 +4246,12 @@ async function testSettings() {
   const ctx0 = await page.evaluate(() => { window.cool = 0; const a = audioCtx; coinSound(); playUnlockSound(); return a === audioCtx && window.cool === 0; });
   check(ctx0 && await page.evaluate(() => settings.prizeSfx === 'off'), 'quiet: no prize sounds at all');
   await page.click('.set-sfx [data-v="normal"]');
+  check(await page.$eval('#set-ding', b => b.getAttribute('aria-pressed')) === 'true', '🔔 the right-answer sound is on at first');
+  await page.click('#set-ding');
+  check(await page.evaluate(() => settings.answerSfx === 'off' && JSON.parse(localStorage.getItem(SETTINGS_KEY)).answerSfx === 'off') && await page.$eval('#set-ding', b => b.getAttribute('aria-pressed')) === 'false', '🔔 a tap turns it off, and it is saved');
+  check(await page.evaluate(() => { const d = window.dings || 0; rightDing(); return (window.dings || 0) === d; }), '🔔 off: no ding');
+  await page.click('#set-ding');
+  check(await page.evaluate(() => { const d = window.dings || 0; rightDing(); return settings.answerSfx === 'on' && window.dings === d + 1; }), '🔔 on again: it dings');
   check(await page.evaluate(() => settings.prizeSfx === 'normal' && window.cool === 0), 'back to normal');
   // turning off the learning cards' reading: a card is silent; the 🔊 button still reads
   await page.click('.set-row[data-k="learn"] .set-tog');
@@ -4273,7 +4279,7 @@ async function testSettings() {
   // turn off all / turn on all
   await page.evaluate(() => openSettings());
   await page.click('#set-all');
-  check(await page.$$eval('#settings-body .set-tog:not(#set-reads):not(.set-sfx .set-tog)', ts => ts.every(t => t.getAttribute('aria-pressed') === 'false')) && (await page.$eval('#set-all', b => b.textContent)).includes('הפעלת'), '"mute all" turns every place off (not the reading choice or the prize sounds)');
+  check(await page.$$eval('#settings-body .set-tog:not(#set-reads):not(#set-ding):not(.set-sfx .set-tog)', ts => ts.every(t => t.getAttribute('aria-pressed') === 'false')) && (await page.$eval('#set-all', b => b.textContent)).includes('הפעלת'), '"mute all" turns every place off (not the reading choice or the prize sounds)');
   await page.click('#set-all');
   check(await page.$$eval('#settings-body .set-tog:not(.set-sfx .set-tog)', ts => ts.every(t => t.getAttribute('aria-pressed') === 'true')), 'and the same button turns them all on again');
   await page.click('#settings-back');

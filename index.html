@@ -2040,6 +2040,7 @@
             if (selectedAnswer === correctAnswer) {
                 canAnswer = false;
                 selectedButton.classList.add("correct");
+                rightDing();
 
                 if (wrongCount === 0 && !wandUsed) { totalScore += 1; correctFirstTryCount++; streak++; updateStreakEmoji(); earnBoxes(); }
                 document.getElementById("wand-btn").disabled = true;
@@ -3455,7 +3456,10 @@
                 b.onclick = () => { settings.prizeSfx = v; saveSettings(); renderSettings(); playUnlockSound(); };
                 prow.append(b);
             }
-            ps.append(gEl("h3", "", "🎉 צלילי פרסים"), prow, gEl("div", "set-note", "הצלילים כשמקבלים פרס, נקודות או מתנה"));
+            const drow = gEl("div", "set-row"); drow.dataset.k = "ding";
+            const db = tog(answerSfx(), "צליל בתשובה נכונה", () => { settings.answerSfx = answerSfx() ? "off" : "on"; saveSettings(); renderSettings(); rightDing(); });
+            db.id = "set-ding"; drow.append(gEl("span", "", "🔔 צליל בתשובה נכונה"), db);
+            ps.append(gEl("h3", "", "🎉 צלילי פרסים"), prow, gEl("div", "set-note", "הצלילים כשמקבלים פרס, נקודות או מתנה"), drow);
             body.replaceChildren(rd, ps, head, all, ...QUIET_PLACES.map(p => {
                 const sec = gEl("div", "set-sec"); sec.append(gEl("h3", "", p.title));
                 for (const [k, label] of p.items) {
@@ -5065,6 +5069,20 @@
             audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
             if (audioCtx.state === "suspended") audioCtx.resume();
             return audioCtx.currentTime + 0.03;
+        }
+        // 🔔 a short soft "ding" on a right answer in a quiz, a little higher with each right one in a row;
+        // settings.answerSfx = "off" turns it off (on by default)
+        const answerSfx = () => settings.answerSfx !== "off";
+        let dingRun = 0, dingAt = 0;
+        function rightDing() {
+            if (!answerSfx()) return;
+            try {
+                const now = Date.now(); dingRun = now - dingAt < 6000 ? Math.min(dingRun + 1, 6) : 0; dingAt = now;
+                const t = sfxStart(), out = sfxOut(), f = 880 * Math.pow(2, dingRun / 12);
+                synthNote(out, "sine", f, t, 0.15, 0.18);
+                synthNote(out, "sine", f * 1.5, t + 0.05, 0.12, 0.08);
+                window.dings = (window.dings || 0) + 1;
+            } catch (e) {}
         }
         // an echo on the way out (for the cool sounds)
         function sfxEcho() {
