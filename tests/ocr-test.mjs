@@ -3533,11 +3533,14 @@ async function testBattle() {
   check(await chosen() === ids[1] && !(await page.$('#battle-panel .bt-pick.b')), 'a tap chooses another one: only one is chosen (no 🔴 to choose)');
   const price = await page.evaluate(id => SHOP_AVATARS.find(a => a.id === id).price, ids[1]);
   const hpTxt = await page.$eval(`.bt-pick[data-id="${ids[1]}"] .bt-hp`, e => e.textContent);
-  const gems = Math.floor(price / 10);
-  check(hpTxt === `💎 ${gems} · 🧪 0`, `the choosing list: 💎 = the character's price ÷ 10, no free 🧪 potions (${hpTxt}, price ${price})`);
+  let gems = await page.evaluate(() => gemPool());
+  check(hpTxt === `💎 ${gems} · 🧪 0` && gems === await page.evaluate(() => shop.owned.filter(x => SHOP_AVATARS.some(a => a.id === x)).reduce((n, x) => n + Math.floor(SHOP_AVATARS.find(a => a.id === x).price / 10), 0)),
+    `the choosing list: 💎 = one shared total, every owned character's price ÷ 10 added once; no free 🧪 potions (${hpTxt}, price ${price})`);
   check(!(await page.$('.bt-pick .bt-next')), 'no more "wins to the next 🧪"');
-  check(await page.evaluate(() => [['dragon', 100], ['robot', 57], ['dog', 1]].every(([id, n]) => battleGems(id) === n && battleWands(id) === 0)), 'price ÷ 10: the dragon (1000) 100 💎, the robot (570) 57, the dog (10) 1; no potions');
-  check(await page.evaluate(() => { battleSave.hp.robot = 600; const g = battleGems('robot'); delete battleSave.hp.robot; return g; }) === 60, 'an old saved ❤️ 600 becomes 💎 60');
+  check(await page.evaluate(() => [['dragon', 100], ['robot', 57], ['dog', 1]].every(([id, n]) => oldGems(id) === n && battleWands(id) === 0)), 'price ÷ 10: the dragon (1000) 100 💎, the robot (570) 57, the dog (10) 1; no potions');
+  check(await page.evaluate(() => { battleSave.hp.robot = 600; const g = oldGems('robot'); delete battleSave.hp.robot; return g; }) === 60, 'an old saved ❤️ 600 becomes 💎 60');
+  check(await page.evaluate(() => { const g0 = gemPool(), dw = battleGems('dog') === battleGems('dragon'); shop.owned.push('robot'); const g1 = gemPool(), g2 = gemPool(); shop.owned.pop(); return dw && g1 === g0 + 57 && g2 === g1; }),
+    '💎 shared: every character shows the same total; a new character adds its 💎 once');
   // the squares: 2 in a row, big; 🏆 in the upper right corner, the level in the upper left
   const sq = await page.$$eval('#battle-panel .bt-pick', bs => bs.map(b => { const r = b.getBoundingClientRect(), t = b.querySelector('.bt-tr').getBoundingClientRect(), l = b.querySelector('.bt-lv').getBoundingClientRect();
     return { top: Math.round(r.top), w: r.width, tr: r.right - t.right < 16 && t.top - r.top < 16, lv: l.left - r.left < 16 && l.top - r.top < 16, txt: b.querySelector('.bt-tr').textContent + ' ' + b.querySelector('.bt-lv').textContent }; }));
@@ -3560,6 +3563,7 @@ async function testBattle() {
     && (await page.$eval('.pk-box.me .pk-name', e => e.textContent)).includes(name) && !(await foe()).includes(name),
     `the arena: yours 🔵 near, a different one 🔴 far away (${await foe()}), the lead 0 on both, a word with 4 meanings`);
   check(await page.evaluate(() => battleLevel) === 1, 'a level 1 character: words from level 1');
+  gems = await page.evaluate(() => gemPool());
   check((await page.$eval('.pk-box.me .pk-hp', e => e.textContent)) === `💎${gems}`, 'the arena: 💎 in its box');
   const answer = right => page.evaluate(async right => {
     const w = document.querySelector('.bt-q').dataset.word, words = await loadLevel(battleLevel), he = words.find(x => x.en === w).he;
@@ -3612,7 +3616,7 @@ async function testBattle() {
   await page.waitForFunction(() => document.querySelector('.pk-text').textContent.includes('מה הפירוש'), { timeout: 8000 });
   check(await lead() === '0:0 0:0', 'another battle: the lead starts again from 0');
   // the 10th win: it levels up in the arena (a stronger look), saved; no 🧪 is given anymore
-  const wb = await page.evaluate(id => { battleSave.wins[id] = 9; battleSave.won[id] = 9; battleSave.gems[id] = 9; return battleWands(id); }, ids[1]);
+  const wb = await page.evaluate(id => { battleSave.wins[id] = 9; battleSave.won[id] = 9; setGems(9); return battleWands(id); }, ids[1]);
   await fight();
   await page.waitForSelector('#battle-result', { timeout: 15000 });
   const lv = await page.evaluate(id => ({ lv: battleLv(id), fig: !!document.querySelector('.pk-spot.me .pk-fig.lv2.up .pk-aura'), res: document.getElementById('battle-result').textContent }), ids[1]);
@@ -3888,7 +3892,7 @@ async function testDuel() {
   check(await inArena(p1) && await inArena(p2), 'a yes: both phones go to the arena (the friend from the home screen)');
   const names = pg => pg.$$eval('#duel-panel .pk-name > span:first-child', s => s.map(x => x.textContent).join('|'));
   check(await names(p1) === '🔵 test|🔴 test2' && await names(p2) === '🔵 test2|🔴 test', `each one sees their own character near (🔵) (${await names(p1)} / ${await names(p2)})`);
-  const g0 = await p1.evaluate(() => grandTotal), gm0 = await p1.evaluate(() => battleGems('dog'));
+  const g0 = await p1.evaluate(() => grandTotal), gm0 = await p1.evaluate(() => battleGems('dog')), gp0 = await p2.evaluate(() => battleGems('dog'));
   await p1.evaluate(() => { battleSave.wands.dog = 1; });   // (a potion, to try it in a battle with a friend)
   let id = Object.keys(store).find(k => store[k].state === 'play');
 check(store[id].bAv === 'dog' && await p2.evaluate(() => duel.A.id) === 'dog', 'the character chosen in the invitation is the one that fights');
@@ -3931,7 +3935,7 @@ check(store[id].bAv === 'dog' && await p2.evaluate(() => duel.A.id) === 'dog', '
   check(store[id] && store[id].state === 'end' && res[0].includes('test ניצח') && res[0].includes('🏆 +1') && res[1].includes('הפסיד'), `5 ahead wins: the winner gets 🏆 +1 and 💎, the other loses a 🏆 (${res.join(' / ').replace(/\n/g, ' ')})`);
   check(await p1.evaluate(() => battleWins('dog')) === 1, 'the battle counts like a battle: 🏆 1');
   const gB = await Promise.all([p1.evaluate(() => battleGems('dog')), p2.evaluate(() => battleGems('dog'))]);
-  check(res[0].includes('💎 +1 מtest2') && res[1].includes('💎 −1') && gB[0] === gm0 + 1 && gB[1] === 0, `played for a 💎: the winner takes 1 from the friend (${gB.join(' / ')}; ${res.join(' / ').replace(/\n/g, ' ')})`);
+  check(res[0].includes('💎 +1 מtest2') && res[1].includes('💎 −1') && gB[0] === gm0 + 1 && gB[1] === gp0 - 1, `played for a 💎: the winner takes 1 from the friend (${gB.join(' / ')}; ${res.join(' / ').replace(/\n/g, ' ')})`);
   // ⚡ another game with the same friend: true or false, first to 5 points
   await p1.click('#duel-again');
   check(await until(p1, () => document.querySelector('#duel-games')) && !store[id], '"another game": the games again (with the same friend); the last one is removed from the cloud');
@@ -3997,15 +4001,15 @@ check(store[id].bAv === 'dog' && await p2.evaluate(() => duel.A.id) === 'dog', '
   await p2.click('#duel-ask [data-cancel]');
   check(await until(p1, () => document.querySelector('.dl-msg') && document.querySelector('#duel-games')), 'a "no" to the rematch: back at the games with the same friend');
   // ⚔️ a battle is on a 💎: without one (you or the friend) it can't be played
-  await p1.evaluate(() => { battleSave.gems.dog = 0; duelGames(); });
+  await p1.evaluate(() => { setGems(0); duelGames(); });
   const nb = await p1.$eval('[data-game="battle"]', b => ({ d: b.disabled, t: b.textContent }));
   check(nb.d && nb.t.includes('אין 💎') && nb.t.includes('אי אפשר'), `your character has no 💎: the battle can't be chosen, and it says why (${nb.t})`);
-  await p1.evaluate(() => { battleSave.gems.dog = 2; duelGames(); });
-  const g2 = await p2.evaluate(() => { const g = { ...battleSave.gems }; battleSave.gems.dog = 0; battleSave.gems.dragon = 0; return g; });
+  await p1.evaluate(() => { setGems(2); duelGames(); });
+  const g2 = await p2.evaluate(() => { const g = gemPool(); setGems(0); return g; });
   await p1.click('[data-game="battle"]');
   check(await until(p1, () => document.querySelector('.dl-msg') && document.querySelector('.dl-msg').textContent.includes('אין יהלומים') && document.querySelector('#duel-games'), null, 8000)
     && !(await p2.$('#duel-ask')), 'the friend has no 💎: no battle - the one who invited is told it cannot be played because of that');
-  await p2.evaluate(g => { battleSave.gems = { ...battleSave.gems, ...g }; }, g2);
+  await p2.evaluate(g => setGems(g), g2);
   // 🃏 memory: one board, in turns; a pair = a point and another turn, not a pair = the friend's turn
   await p1.click('[data-game="memory"]');
   await until(p2, () => document.querySelector('#duel-ask'));
@@ -4153,7 +4157,7 @@ async function testGear() {
   const page = await openPage();
   const vis = id => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
   await page.evaluate(() => { speechSynthesis.speak = u => setTimeout(() => u.onend && u.onend(), 20); speechSynthesis.cancel = () => {};
-    shop.owned = ['dog', 'dragon']; shop.avatar = 'dragon'; saveShop(); battleSave.gems.dragon = 359; showHouse(); });
+    shop.owned = ['dog', 'dragon']; shop.avatar = 'dragon'; saveShop(); setGems(359); showHouse(); });
   check(await vis('house-go-gear') && (await page.$eval('#house-go-gear', e => e.textContent)).includes('חנות שדרוגים'), 'the characters\' page has a 3rd square: 🛍️ the upgrades store');
   await page.click('#house-go-gear');
   check(await vis('gear-panel') && !(await vis('house-body')) && !(await vis('battle-panel')) && (await page.$eval('#house-title', e => e.textContent)).includes('שדרוגים'), 'it opens the store (the world and the battles hidden)');
@@ -4178,7 +4182,7 @@ check(!(await page.$('#gear-panel .bt-note')), 'no explanations in the upgrades 
   await hold('tophat'); g = await st();
   check(g.hp === '💎 319 · 🧪 0' && g.items.tophat === 'on|✅ לבוש' && g.head === 'tophat', `holding it a second buys it: 💎 −40, and the character wears it (letting go does not take it off: ${g.hp}, ${g.head})`);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('englishquiz-battle')));
-  check(saved.gems.dragon === 319 && saved.gear.dragon.includes('tophat') && saved.wear.dragon.head === 'tophat', 'saved: the HP, the upgrade, and that it is worn');
+  check(saved.gemPool === 319 && saved.gear.dragon.includes('tophat') && saved.wear.dragon.head === 'tophat', 'saved: the HP, the upgrade, and that it is worn');
   await buy('crown'); g = await st();
   check(g.hp === '💎 169 · 🧪 0' && g.head === 'crown' && g.items.crown === 'on|✅ לבוש' && g.items.tophat === 'have|👕 ללבוש', `one thing per place: the 👑 replaces the 🎩 on the head (${g.hp})`);
   await tap('tophat'); g = await st();
@@ -4188,9 +4192,10 @@ check(!(await page.$('#gear-panel .bt-note')), 'no explanations in the upgrades 
   await tap('tophat'); await buy('lei'); g = await st();
   check(g.hp === '💎 129 · 🧪 0' && g.head === 'lei,tophat', `places together, all drawn on the baby: a hat and a flower necklace (${g.hp} ${g.head})`);
   check(await page.$$eval('.gr-item .gi-pic', e => e.every(x => x.querySelector('svg.gi-svg') && !x.textContent.trim())) && !(await page.$('.worn')), 'no emoji: the store squares are drawn too');
-  // the dog: its own 💎 (1) - not enough for a cap (20)
+  // the dog: the same shared 💎 (now 1) - not enough for a cap (20); its own upgrades
+  await page.evaluate(() => setGems(1));
   await page.click('.gr-char[data-id="dog"]'); g = await st();
-  check(g.char === 'dog' && g.hp === '💎 1 · 🧪 0' && !g.head && g.items.cap.startsWith('poor'), `another character: its own 💎 and upgrades (${g.hp})`);
+  check(g.char === 'dog' && g.hp === '💎 1 · 🧪 0' && !g.head && g.items.cap.startsWith('poor'), `another character: the shared 💎, its own upgrades (${g.hp})`);
   await tap('cap'); await tap('cap'); g = await st();
   check(g.hp === '💎 1 · 🧪 0' && !g.head && g.msg.includes('חסרים עוד 💎 19'), `not enough 💎: nothing bought, it says how much more (${g.msg})`);
   // seen in the battles and the worlds

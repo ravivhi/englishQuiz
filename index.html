@@ -1771,7 +1771,7 @@
         function dayGift() {
             const c = shop.owned.includes(shop.avatar) ? SHOP_AVATARS.find(a => a.id === shop.avatar) : null;
             pendingCoins += 1; savePending(); collectCoins();
-            if (c) { battleSave.gems[c.id] = battleGems(c.id) + 1; saveBattle(); showWands(); }
+            if (c) { setGems(battleGems(c.id) + 1); saveBattle(); showWands(); }
             return `🎁 הבוחן הראשון היום: ${c ? `💎 +1 ל${c.name} · ` : ""}🪙 +1`;
         }
         // called when a quiz is finished: returns true if today was just added
@@ -7439,7 +7439,18 @@
         // 🪙 a win (a battle, or any game with a friend) also gives WIN_COIN to the ⭐ points; returns its line for the result
         function winCoin() { pendingCoins += WIN_COIN; savePending(); collectCoins(); return `🪙 +${WIN_COIN} מטבע (🪙 ${grandTotal})`; }
         const avPrice = id => (SHOP_AVATARS.find(a => a.id === id) || {}).price || 0;
-        const battleGems = id => battleSave.gems[id] ?? Math.floor((battleSave.hp[id] ?? avPrice(id)) / 10);
+        // 💎 one shared total for all the characters (gemPool). Each character you own adds its own old 💎 once (gemsIn):
+        // the ones it had before the change, or its price ÷ 10 for a new one
+        const oldGems = id => battleSave.gems[id] ?? Math.floor((battleSave.hp[id] ?? avPrice(id)) / 10);
+        function gemPool() {
+            const done = battleSave.gemsIn = battleSave.gemsIn || []; let add = 0;
+            if (battleSave.gemPool == null) battleSave.gemPool = 0;
+            for (const a of SHOP_AVATARS) if (shop.owned.includes(a.id) && !done.includes(a.id)) { add += oldGems(a.id); done.push(a.id); }
+            if (add) { battleSave.gemPool += add; saveBattle(); }
+            return battleSave.gemPool;
+        }
+        const battleGems = id => gemPool();
+        const setGems = n => { gemPool(); battleSave.gemPool = Math.max(0, n); };
         const battleWands = id => battleSave.wands[id] ?? 0;
         // 🧪 drinking a potion (~0.8s): the bottle flies from the button to the character, spinning; a green flash and a ring,
         // sparkles, the character grows and glows, and a "+1" floats up
@@ -7657,7 +7668,7 @@
             const owned = battleSave.gear[a.id] || (battleSave.gear[a.id] = []), wear = battleSave.wear[a.id] || (battleSave.wear[a.id] = {}), hp = battleGems(a.id);
             if (gearConfirm !== g.id || owned.includes(g.id) || hp < g.price || houseView !== "gear") return;
             gearConfirm = null; gearMsg = "";
-            battleSave.gems[a.id] = hp - g.price;
+            setGems(hp - g.price);
             owned.push(g.id); wear[g.slot] = g.id;
             saveBattle();
             gearShop();
@@ -7850,7 +7861,7 @@
                     const after = battleLv(A.id);
                     battleSave.lv[A.id] = after;
                     const hp1 = battleGems(A.id) + BATTLE_GEM_WIN;
-                    battleSave.won[A.id] = (battleSave.won[A.id] || 0) + 1; battleSave.gems[A.id] = hp1;
+                    battleSave.won[A.id] = (battleSave.won[A.id] || 0) + 1; setGems(hp1);
                     saveBattle();
                     side[0].hpEl.textContent = `💎${hp1}`; houseBadge();
                     if (after > before) { await battleEvolve(side[0], A, after, say); if (!alive()) return; lines[0] = `🌟 ${A.name} השתדרג לרמה ${after}!`; }
@@ -7973,7 +7984,7 @@
                 set({ state: "left", left: D.me });
                 if (D.A) { battleSave.lv[D.A.id] = battleLv(D.A.id); battleSave.wins[D.A.id] = Math.max(0, battleWins(D.A.id) - 1); saveBattle(); }
                 if (D.coins) duelPay();   // (and its 🪙 / 💎 go to the friend)
-                else if (D.mc && battleGems(D.mc.id) > 0) { battleSave.gems[D.mc.id] = battleGems(D.mc.id) - 1; saveBattle(); }
+                else if (D.mc && battleGems(D.mc.id) > 0) { setGems(battleGems(D.mc.id) - 1); saveBattle(); }
             }
             else if (D.me === "a" && D.id) cloud.duelDelete(D.id).catch(() => {});   // (its question on the friend's phone goes away)
         }
@@ -9001,9 +9012,9 @@
                 else if (how === 2) lines.push(duelPay());
             } else if (win && mc) {
                 if (D.hisGems === 0) lines.push(`💎 ל${D.names[1]} אין יהלומים – אין מה לקחת`);
-                else { battleSave.gems[mc.id] = battleGems(mc.id) + 1; saveBattle(); lines.push(`💎 +1 מ${D.names[1]} (ל${mc.name} יש ${battleGems(mc.id)})`); }
+                else { setGems(battleGems(mc.id) + 1); saveBattle(); lines.push(`💎 +1 מ${D.names[1]} (ל${mc.name} יש ${battleGems(mc.id)})`); }
             } else if (how === 2 && mc) {
-                if (battleGems(mc.id) > 0) { battleSave.gems[mc.id] = battleGems(mc.id) - 1; saveBattle(); lines.push(`💎 −1 ל${D.names[1]} (ל${mc.name} נשארו ${battleGems(mc.id)})`); }
+                if (battleGems(mc.id) > 0) { setGems(battleGems(mc.id) - 1); saveBattle(); lines.push(`💎 −1 ל${D.names[1]} (ל${mc.name} נשארו ${battleGems(mc.id)})`); }
                 else lines.push("💎 לא היו לכם יהלומים – לא הפסדתם כלום");
             }
             if (battle && mc) s[0].hpEl.textContent = `💎${battleGems(mc.id)}`;
