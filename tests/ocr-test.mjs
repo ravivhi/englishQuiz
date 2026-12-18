@@ -3790,7 +3790,8 @@ async function testGroup() {
   for (const p of [p2, p3]) { await until(p, () => document.querySelector('#group-ask')); await p.evaluate(() => [...document.querySelectorAll('#group-ask button')].find(b => b.textContent.includes('להצטרף')).click()); }
   for (const p of pages) check(await until(p, () => document.querySelectorAll('#duel-mem .mem-card').length === 14, null, 10000), 'group memory: everyone sees the same board of 14 cards (7 pairs)');
   const mid = Object.keys(store).find(k => store[k].game === 'memory' && store[k].mem), mem = () => store[mid].mem;
-  check(mem().turn === 'u1' && await p1.$eval('#group-board .dl-gp.me', e => e.classList.contains('turn')) && (await p2.$eval('#duel-panel .pk-text', e => e.textContent)).includes('התור של test'),
+  check(mem().turn === 'u1' && await p1.$eval('#group-board .dl-gp.me', e => e.classList.contains('turn')) && await p2.$eval('#duel-panel .pk-text', e => e.textContent === '🃏 test' && e.classList.contains('mem-turn') && !e.classList.contains('mine'))
+    && await p1.$eval('#duel-panel .pk-text', e => e.textContent === '🃏 test' && e.classList.contains('mine')),
     'the host plays first: their row lights up, and the others see whose turn it is');
   check(await p2.$$eval('#duel-mem .mem-card', bs => bs.every(b => b.disabled)), 'not your turn: the cards can\'t be turned');
   const flip = async (page, i) => { await until(page, i => { const b = document.querySelector(`#duel-mem .mem-card[data-i="${i}"]`); return b && !b.disabled; }, i); await page.evaluate(i => document.querySelector(`#duel-mem .mem-card[data-i="${i}"]`).click(), i); };
