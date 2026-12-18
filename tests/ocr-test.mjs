@@ -4495,6 +4495,33 @@ async function testBank2() {
   await page.close();
 }
 
+async function testPenalty() {
+  console.log('\n[penalty] games with friends: a wrong answer costs a point (not below 0)');
+  const page = await openPage();
+  const r = await page.evaluate(() => {
+    const sent = []; const had = !!window.cloud; window.cloud = window.cloud || {}; const oldSet = cloud.duelSet, oldG = cloud.groupSet;
+    cloud.duelSet = (id, p) => { sent.push(p); return Promise.resolve(); }; cloud.groupSet = (id, p) => { sent.push(p); return Promise.resolve(); };
+    const out = {};
+    // 1 vs 1: a wrong first answer -> −1 to it, +1 to the other; at 0 it stays 0
+    let D = { id: 'd', game: 'truefalse', resolved: 0, hl: 0, data: { sa: 2, sb: 1, pa: { n: 1, ok: false, ms: 300 }, pb: null } }; duel = D;
+    duelResolve(D, 1); out.duel = [sent[0].sa, sent[0].sb];
+    D = { id: 'd', game: 'truefalse', resolved: 0, hl: 0, data: { sa: 0, sb: 0, pa: { n: 1, ok: false, ms: 300 }, pb: null } }; duel = D;
+    duelResolve(D, 1); out.duel0 = [sent[1].sa, sent[1].sb];
+    D = { id: 'd', game: 'truefalse', resolved: 0, hl: 0, data: { sa: 1, sb: 1, pa: null, pb: { n: 1, ok: true, ms: 300 } } }; duel = D;
+    duelResolve(D, 1); out.right = [sent[2].sa, sent[2].sb];
+    // a group: the first right one +1; every wrong one −1; no answer (time ran out) nothing
+    D = { id: 'g', act: ['u1', 'u2', 'u3', 'u4'], resolved: 0, data: { sc: { u1: 1, u2: 2, u3: 0, u4: 3 }, ans: {
+      u1: { n: 1, ok: true, ms: 900 }, u2: { n: 1, ok: false, ms: 200 }, u3: { n: 1, ok: false, ms: 250 }, u4: { n: 1, ok: false, none: true, ms: 9000 } } } }; duel = D;
+    groupResolve(D, 1); out.group = sent[3].sc; out.bad = sent[3].res.bad;
+    duel = null; cloud.duelSet = oldSet; cloud.groupSet = oldG; if (!had) delete window.cloud;
+    return out;
+  });
+  check(r.duel.join() === '1,2', `1 vs 1: a wrong answer -> −1 to it and the point to the other (2:1 -> ${r.duel})`);
+  check(r.duel0.join() === '0,1', `1 vs 1: not below 0 (${r.duel0})`);
+  check(r.right.join() === '1,2', `1 vs 1: a right answer still gives +1 (${r.right})`);
+  check(JSON.stringify(r.group) === JSON.stringify({ u1: 2, u2: 1, u3: 0, u4: 3 }) && r.bad.join() === 'u2,u3', `a group: right +1, each wrong −1 (not below 0), no answer nothing (${JSON.stringify(r.group)})`);
+  await page.close();
+}
 async function testHeTr() {
   console.log('\n[hetr] the 🔤 square on the home screen: a free Hebrew -> English box');
   const page = await openPage();
@@ -4571,7 +4598,7 @@ async function testHeTr() {
   check(await app.$eval('#home-screen', e => getComputedStyle(e).display !== 'none'), 'back goes to the home screen');
   await app.close();
 }
-const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, mid: testMid, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, split: testSplit, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, group: testGroup, settings: testSettings, photocheck: testPhotoCheck, bank2: testBank2, hetr: testHeTr };
+const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, mid: testMid, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, split: testSplit, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, group: testGroup, settings: testSettings, photocheck: testPhotoCheck, bank2: testBank2, hetr: testHeTr, penalty: testPenalty };
 try {
   let ran = 0;
   for (const [name, run] of Object.entries(TESTS)) {

@@ -8415,7 +8415,8 @@
                 const lead = patch.lead = D.hl = D.hl + (w === "a" ? 1 : w === "b" ? -1 : 0);
                 if (Math.abs(lead) >= BATTLE_LEAD) Object.assign(patch, { state: "end", win: lead > 0 ? "a" : "b" });
             } else {
-                const sa = patch.sa = (d.sa || 0) + (w === "a" ? 1 : 0), sb = patch.sb = (d.sb || 0) + (w === "b" ? 1 : 0);
+                const bad = first && !first[1].ok ? first[0] : "";   // ❌ a wrong answer: −1 to the one who gave it (not below 0), and the point to the other
+                const sa = patch.sa = Math.max(0, (d.sa || 0) + (w === "a" ? 1 : 0) - (bad === "a" ? 1 : 0)), sb = patch.sb = Math.max(0, (d.sb || 0) + (w === "b" ? 1 : 0) - (bad === "b" ? 1 : 0));
                 if (Math.max(sa, sb) >= DUEL_WIN_PTS) Object.assign(patch, { state: "end", win: sa > sb ? "a" : "b" });
             }
             duelSet(D, patch);
@@ -8542,7 +8543,7 @@
             const by = res.by === my ? 0 : 1;
             if (from < 0) { D.text.textContent = "אף אחד לא ענה – אין נקודה"; await wait(1200); }
             else if (D.game !== "battle") {
-                D.text.textContent = res.ok ? `✅ ${D.names[by]} צדק! נקודה ל${D.names[from]}` : `❌ ${D.names[by]} טעה – נקודה ל${D.names[from]}`;
+                D.text.textContent = res.ok ? `✅ ${D.names[by]} צדק! נקודה ל${D.names[from]}` : `❌ ${D.names[by]} טעה – נקודה פחות ל${D.names[by]} ונקודה ל${D.names[from]}`;
                 D.sc = my === "a" ? [d.sa || 0, d.sb || 0] : [d.sb || 0, d.sa || 0];
                 D.side.forEach((x, k) => x.sc.textContent = String(D.sc[k]));
                 D.side[from].sc.animate([{ transform: "scale(1)" }, { transform: "scale(1.6)" }, { transform: "scale(1)" }], { duration: 500 });
@@ -8784,7 +8785,9 @@
             const right = D.act.filter(u => a[u] && a[u].n === n && a[u].ok).sort((x, y) => a[x].ms - a[y].ms);
             const w = right[0] || "", sc = { ...(d.sc || {}) };
             if (w) sc[w] = (sc[w] || 0) + 1;
-            const patch = { res: { n, w }, sc };
+            const bad = D.act.filter(u => a[u] && a[u].n === n && !a[u].ok && !a[u].none);   // ❌ each wrong answer: −1 (not below 0)
+            for (const u of bad) sc[u] = Math.max(0, (sc[u] || 0) - 1);
+            const patch = { res: { n, w, bad }, sc };
             if (w && sc[w] >= DUEL_WIN_PTS) Object.assign(patch, { state: "end", win: w });
             cloud.groupSet(D.id, patch).catch(() => {});
         }
@@ -8943,6 +8946,8 @@
                 D.rows[res.w].sc.animate([{ transform: "scale(1)" }, { transform: "scale(1.6)" }, { transform: "scale(1)" }], { duration: 500 });
                 if (res.w === D.me) avatarBurst(["⭐", "✨"], 6, D.rows[res.w].row, true);
             } else D.text.textContent = "אף אחד לא צדק – אין נקודה";
+            const bad = (res.bad || []).filter(u => D.names[u]);
+            if (bad.length) D.text.textContent += `\n❌ ${bad.map(u => D.names[u]).join(", ")} ${bad.length > 1 ? "טעו" : "טעה"} – נקודה פחות`;
             await new Promise(f => D.timers.push(setTimeout(f, 1300)));
             if (duel !== D || D.over) return;
             if (d.state === "end") return groupEnd(D, d.win === D.me ? 1 : 2);
