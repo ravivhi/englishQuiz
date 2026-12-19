@@ -4565,22 +4565,10 @@
                 sel.setAttribute("aria-label", on ? "שלב" : "רמה");
                 document.getElementById("start-screen").classList.toggle("verb-mode", on);
             }
-            if (on) { let v = lv; if (!isVerbLv(v)) try { v = localStorage.getItem(VERB_KEY); } catch (e) {} sel.value = isVerbLv(v) ? String(v) : "11"; verbLocks(); }
+            if (on) { let v = lv; if (!isVerbLv(v)) try { v = localStorage.getItem(VERB_KEY); } catch (e) {} sel.value = isVerbLv(v) ? String(v) : "11"; }
             else sel.value = document.getElementById("level-select").value;
         }
         function openVerbs() { setVerbMode(true); setMode("category"); showStart(); }
-        // 🔒 a stage opens once every topic of the stage before it is green
-        async function verbLocks() {
-            const sel = document.getElementById("cat-level-select");
-            let open = true;
-            for (const o of [...sel.options]) {
-                if (!verbMode || !isVerbLv(o.value)) return;
-                o.disabled = !open;
-                o.textContent = `${open ? "⏳" : "🔒"} ${o.value - 10}. ${VERB_NAMES[o.value]}`;
-                if (open) try { open = passedSet(+o.value).size >= learnSteps(await loadLevel(+o.value)).length; } catch (e) { open = false; }
-            }
-            if (verbMode && sel.selectedOptions[0] && sel.selectedOptions[0].disabled) { sel.value = "11"; try { localStorage.setItem(VERB_KEY, "11"); } catch (e) {} renderPath(); }
-        }
         // he / she: go -> goes, watch -> watches, fly -> flies, have -> has (only the first word changes: get up -> gets up)
         function verbS(base) {
             const [v, ...rest] = base.split(" ");
@@ -4960,7 +4948,6 @@
             try { words = await loadLevel(level); }
             catch (e) { if (token === pathToken) { list.innerHTML = ""; status.textContent = "לא הצלחנו לטעון את מאגר המילים – בדקו את החיבור לאינטרנט."; } return; }
             if (token !== pathToken) return;   // the level was changed meanwhile
-            if (verbMode) verbLocks();
             const steps = learnSteps(words), passed = passedSet(level), purple = purpleSet(level), mids = midChunks(steps);
             list.innerHTML = "";
             // each row: the part (green with ✅ once its quiz was passed), a 📖 learn button and a 📝 quiz button

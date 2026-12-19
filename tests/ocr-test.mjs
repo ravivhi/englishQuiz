@@ -4516,9 +4516,9 @@ async function testVerbs() {
   const page = await openPage();
   await page.evaluate(() => { setPlayerName('test'); showHome(); });
   await page.click('#home-verbs');
-  await page.waitForFunction(() => document.querySelectorAll('#cat-list .cat-row').length === 5 && document.querySelector('#cat-level-select option[value="12"]').disabled, { timeout: 8000 });
+  await page.waitForFunction(() => document.querySelectorAll('#cat-list .cat-row').length === 5, { timeout: 8000 });
   const r = await page.evaluate(() => ({ tabs: document.getElementById('start-screen').classList.contains('verb-mode') ? 'none' : 'shown', opts: [...document.querySelectorAll('#cat-level-select option')].map(o => (o.disabled ? 'L:' : '') + o.textContent).join(), v: document.getElementById('cat-level-select').value, name: document.querySelector('#cat-list .cat-name').textContent }));
-  check(r.tabs === 'none' && r.v === '11' && r.name.includes('he / she / it') && r.opts.split(',').length === 5 && !r.opts.startsWith('L:') && r.opts.split(',').slice(1).every(o => o.startsWith('L:🔒')) && r.opts.includes('הווה מתמשך') && r.opts.includes('איזה זמן'), `the square opens stage 1 (present simple) with no tabs; stages 2-5 are locked (${JSON.stringify(r)})`);
+  check(r.tabs === 'none' && r.v === '11' && r.name.includes('he / she / it') && r.opts.split(',').length === 5 && !r.opts.includes('L:') && r.opts.includes('הווה מתמשך') && r.opts.includes('איזה זמן'), `the square opens stage 1 (present simple) with no tabs; every stage can be chosen (${JSON.stringify(r)})`);
   check(await page.$eval('#cat-list .cat-row', r => r.children[1].classList.contains('cat-quiz') && r.children[2].classList.contains('cat-learn')), 'the 📝 quiz button comes before 📖 learn');
   check(await page.evaluate(() => localStorage.getItem('englishquiz-level-v2') !== '11'), 'the stage is saved apart: the learning level is not touched');
   // a sentence question: the blank, its own 4 answers; the learning card shows the whole sentence and its Hebrew
@@ -4552,9 +4552,9 @@ async function testVerbs() {
   });
   check(past.n === 24 && past.verbs === 10 && past.words === 380 && past.sent === 100 && past.names === Array.from({ length: 10 }, (_, i) => `פעלים חריגים ${i + 1}`).join() && past.first === ['went','came','ate','drank','saw','ran','swam','sang','slept','sat'].sort().join() && past.he, `stage 3: 24 topics, 10 of them the irregular verbs by their meaning first, and all 100 verbs are asked in a past sentence (${JSON.stringify(past).slice(0, 300)})`);
   check(past.go?.correct === 'went' && past.go.ask === 'עבר' && past.go.ok, `💜 round of a green verbs topic: go -> went among 3 wrong forms (${JSON.stringify(past.go)})`);
-  // 🔒 all of stage 1's topics green: stage 2 opens (stage 3 not yet)
-  const open = await page.evaluate(async () => { learnProgress[11] = [0, 1, 2, 3, 4]; openVerbs(); await verbLocks(); const o = v => document.querySelector(`#cat-level-select option[value="${v}"]`); const out = { two: o(12).disabled, three: o(13).disabled, t: o(12).textContent }; delete learnProgress[11]; return out; });
-  check(!open.two && open.three && open.t.startsWith('⏳'), `stage 1 all green: stage 2 opens, stage 3 stays locked (${JSON.stringify(open)})`);
+  await page.select('#cat-level-select', '14');
+  await page.waitForFunction(() => localStorage.getItem('englishquiz-verb-tense') === '14' && document.querySelectorAll('#cat-list .cat-row').length === 4, { timeout: 5000 });
+  check(true, 'any stage can be chosen with nothing passed: stage 4 shows its 4 topics');
   // 🎁 the big quizzes: 9 of 10 to win the first; the second 10 rounds, 41 / 42 ... of 50, 50 coins each (a short stage: the same share)
   const ex = await page.evaluate(async () => {
     await loadLevel(14);
