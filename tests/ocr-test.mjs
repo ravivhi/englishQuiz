@@ -4519,7 +4519,7 @@ async function testVerbs() {
   check(lv !== '11', 'choosing the past is saved apart: the learning level is not touched');
   await page.evaluate(() => quizStep(11, 0));
   await page.waitForFunction(() => document.getElementById('game-screen').style.display !== 'none' && wordsData.length === 10, { timeout: 5000 });
-  check(await page.evaluate(() => wordsData[0] && ['went','came','ate','drank','saw','said','did','made','got','cut'].includes(wordsData.find(w => w).word)), 'the past tense quiz asks the past forms (went, ate...)');
+  check(await page.evaluate(() => wordsData[0] && ['went','came','ate','drank','saw','ran','swam','sang','slept','sat'].includes(wordsData.find(w => w).word)), 'the past tense quiz asks the past forms, the easiest first (went, ate...)');
   check(await page.evaluate(() => levelBonusOf(11) === 500 && lvName(13) === 'זמן עתיד'), 'a tense\'s prize is like levels 1-2, and it is named by its tense');
   await page.evaluate(() => { leaveToMenu(); openMode('category'); });
   const back = await page.evaluate(() => ({ vm: verbMode, tabs: document.getElementById('start-screen').classList.contains('verb-mode') ? 'none' : 'shown', v: document.getElementById('cat-level-select').value }));

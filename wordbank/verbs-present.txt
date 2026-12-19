@@ -4,73 +4,73 @@ come|בא
 eat|אוכל
 drink|שותה
 see|רואה
-say|אומר
-do|עושה
-make|מכין
-get|מקבל
-cut|חותך
-# פעלים חריגים 2
-give|נותן
-take|לוקח
 run|רץ
 swim|שוחה
 sing|שר
-write|כותב
-read|קורא
 sleep|ישן
+sit|יושב
+# פעלים חריגים 2
+have|יש לו
+do|עושה
+get up|קם
+make|מכין
+read|קורא
+write|כותב
+say|אומר
 buy|קונה
-fly|עף
+give|נותן
+take|לוקח
 # פעלים חריגים 3
+fly|עף
+draw|מצייר
+ride|רוכב
+drive|נוהג
 know|יודע
 think|חושב
 tell|מספר
 find|מוצא
 lose|מאבד
 win|מנצח
-begin|מתחיל
-break|שובר
-bring|מביא
-catch|תופס
 # פעלים חריגים 4
-teach|מלמד
-draw|מצייר
-drive|נוהג
-ride|רוכב
 fall|נופל
 feel|מרגיש
 forget|שוכח
-grow|גדל
 hear|שומע
 hide|מתחבא
-# פעלים חריגים 5
-keep|שומר
-leave|עוזב
 meet|פוגש
-pay|משלם
 put|שם
+stand|עומד
+throw|זורק
+wake up|מתעורר
+# פעלים חריגים 5
+catch|תופס
+teach|מלמד
+bring|מביא
+begin|מתחיל
+break|שובר
+build|בונה
+cut|חותך
+hit|מכה
+hurt|פוגע
+keep|שומר
+# פעלים חריגים 6
+leave|עוזב
+pay|משלם
 send|שולח
 sell|מוכר
 speak|מדבר
-stand|עומד
-throw|זורק
-# פעלים חריגים 6
-wake up|מתעורר
+spend|מוציא כסף
+steal|גונב
 wear|לובש
 understand|מבין
 choose|בוחר
+# פעלים חריגים 7
+get|מקבל
 fight|נלחם
 hold|מחזיק
-hurt|פוגע
-spend|מוציא כסף
-steal|גונב
-build|בונה
-# פעלים חריגים 7
-have|יש לו
-sit|יושב
-get up|קם
+grow|גדל
 fall asleep|נרדם
 lie down|שוכב
-hit|מכה
 bite|נושך
 blow|נושף
 burn|שורף
@@ -78,38 +78,37 @@ dig|חופר
 # פעלים חריגים 8
 dream|חולם
 feed|מאכיל
-forgive|סולח
 freeze|קופא
 hang|תולה
-lead|מוביל
-lend|משאיל
 let|מרשה
 light|מדליק
 mean|מתכוון
-# פעלים חריגים 9
 ring|מצלצל
 shake|מנער
-shine|זורח
 shut|סוגר
+# פעלים חריגים 9
+shine|זורח
 sink|שוקע
 slide|מחליק
 spin|מסתובב
 spread|מורח
 stick|מדביק
 sting|עוקץ
-# פעלים חריגים 10
 swing|מתנדנד
 tear|קורע
-bend|מכופף
-bet|מתערב
-forbid|אוסר
-lay|מניח
-quit|מפסיק
+dive|צולל
+# פעלים חריגים 10
+lend|משאיל
+lead|מוביל
+forgive|סולח
 sweep|מטאטא
-bleed|מדמם
+quit|מפסיק
 cost|עולה כסף
-# פעלים חריגים 11
+bend|מכופף
+lay|מניח
+bet|מתערב
 leap|קופץ
+# פעלים חריגים 11
 shrink|מתכווץ
 split|מחלק
 stink|מסריח
@@ -118,4 +117,5 @@ upset|מרגיז
 broadcast|משדר
 creep|זוחל
 flee|בורח
-dive|צולל
+forbid|אוסר
+bleed|מדמם

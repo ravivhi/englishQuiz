@@ -4,73 +4,73 @@ will come|יבוא
 will eat|יאכל
 will drink|ישתה
 will see|יראה
-will say|יאמר
-will do|יעשה
-will make|יכין
-will get|יקבל
-will cut|יחתוך
-# פעלים חריגים 2
-will give|ייתן
-will take|ייקח
 will run|ירוץ
 will swim|ישחה
 will sing|ישיר
-will write|יכתוב
-will read|יקרא
 will sleep|יישן
+will sit|ישב
+# פעלים חריגים 2
+will have|יהיה לו
+will do|יעשה
+will get up|יקום
+will make|יכין
+will read|יקרא
+will write|יכתוב
+will say|יאמר
 will buy|יקנה
-will fly|יעוף
+will give|ייתן
+will take|ייקח
 # פעלים חריגים 3
+will fly|יעוף
+will draw|יצייר
+will ride|ירכב
+will drive|ינהג
 will know|יידע
 will think|יחשוב
 will tell|יספר
 will find|ימצא
 will lose|יאבד
 will win|ינצח
-will begin|יתחיל
-will break|ישבור
-will bring|יביא
-will catch|יתפוס
 # פעלים חריגים 4
-will teach|ילמד
-will draw|יצייר
-will drive|ינהג
-will ride|ירכב
 will fall|ייפול
 will feel|ירגיש
 will forget|ישכח
-will grow|יגדל
 will hear|ישמע
 will hide|יתחבא
-# פעלים חריגים 5
-will keep|ישמור
-will leave|יעזוב
 will meet|יפגוש
-will pay|ישלם
 will put|ישים
+will stand|יעמוד
+will throw|יזרוק
+will wake up|יתעורר
+# פעלים חריגים 5
+will catch|יתפוס
+will teach|ילמד
+will bring|יביא
+will begin|יתחיל
+will break|ישבור
+will build|יבנה
+will cut|יחתוך
+will hit|יכה
+will hurt|יפגע
+will keep|ישמור
+# פעלים חריגים 6
+will leave|יעזוב
+will pay|ישלם
 will send|ישלח
 will sell|ימכור
 will speak|ידבר
-will stand|יעמוד
-will throw|יזרוק
-# פעלים חריגים 6
-will wake up|יתעורר
+will spend|יוציא כסף
+will steal|יגנוב
 will wear|ילבש
 will understand|יבין
 will choose|יבחר
+# פעלים חריגים 7
+will get|יקבל
 will fight|יילחם
 will hold|יחזיק
-will hurt|יפגע
-will spend|יוציא כסף
-will steal|יגנוב
-will build|יבנה
-# פעלים חריגים 7
-will have|יהיה לו
-will sit|ישב
-will get up|יקום
+will grow|יגדל
 will fall asleep|יירדם
 will lie down|ישכב
-will hit|יכה
 will bite|ינשוך
 will blow|ינשוף
 will burn|ישרוף
@@ -78,38 +78,37 @@ will dig|יחפור
 # פעלים חריגים 8
 will dream|יחלום
 will feed|יאכיל
-will forgive|יסלח
 will freeze|יקפא
 will hang|יתלה
-will lead|יוביל
-will lend|ישאיל
 will let|ירשה
 will light|ידליק
 will mean|יתכוון
-# פעלים חריגים 9
 will ring|יצלצל
 will shake|ינער
-will shine|יזרח
 will shut|יסגור
+# פעלים חריגים 9
+will shine|יזרח
 will sink|ישקע
 will slide|יחליק
 will spin|יסתובב
 will spread|ימרח
 will stick|ידביק
 will sting|יעקוץ
-# פעלים חריגים 10
 will swing|יתנדנד
 will tear|יקרע
-will bend|יכופף
-will bet|יתערב
-will forbid|יאסור
-will lay|יניח
-will quit|יפסיק
+will dive|יצלול
+# פעלים חריגים 10
+will lend|ישאיל
+will lead|יוביל
+will forgive|יסלח
 will sweep|יטאטא
-will bleed|ידמם
+will quit|יפסיק
 will cost|יעלה כסף
-# פעלים חריגים 11
+will bend|יכופף
+will lay|יניח
+will bet|יתערב
 will leap|יקפוץ
+# פעלים חריגים 11
 will shrink|יתכווץ
 will split|יחלק
 will stink|יסריח
@@ -118,4 +117,5 @@ will upset|ירגיז
 will broadcast|ישדר
 will creep|יזחל
 will flee|יברח
-will dive|יצלול
+will forbid|יאסור
+will bleed|ידמם

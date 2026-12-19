@@ -4836,6 +4836,16 @@
         const PURPLE_KEY = "englishquiz-learn-purple";
         let learnPurple = {};
         try { learnPurple = JSON.parse(localStorage.getItem(PURPLE_KEY)) || {}; } catch (e) {}
+        // once: the ⏳ tenses' verbs were put in order of difficulty (other words in each topic), so their marks start fresh
+        try {
+            if (!localStorage.getItem("englishquiz-verbs-order2")) {
+                if ([11, 12, 13].some(lv => learnProgress[lv] || learnPurple[lv])) {   // (nothing there: nothing is written)
+                    for (const lv of [11, 12, 13]) { delete learnProgress[lv]; delete learnPurple[lv]; }
+                    localStorage.setItem(LEARN_KEY, JSON.stringify(learnProgress)); localStorage.setItem(PURPLE_KEY, JSON.stringify(learnPurple));
+                }
+                localStorage.setItem("englishquiz-verbs-order2", "1");
+            }
+        } catch (e) {}
         const purpleSet = level => new Set(Array.isArray(learnPurple[level]) ? learnPurple[level] : []);
         const purpleDone = () => Object.keys(learnPurple).reduce((n, lv) => n + purpleSet(lv).size, 0);   // 💜 in all the levels (the 🏆 list shows it)
         // ✅ how many topics are green, in all the levels together (shown in the 🏆 list)

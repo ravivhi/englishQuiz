@@ -4,73 +4,73 @@ came|בא
 ate|אכל
 drank|שתה
 saw|ראה
-said|אמר
-did|עשה
-made|הכין
-got|קיבל
-cut|חתך
-# פעלים חריגים 2
-gave|נתן
-took|לקח
 ran|רץ
 swam|שחה
 sang|שר
-wrote|כתב
-read|קרא
 slept|ישן
+sat|ישב
+# פעלים חריגים 2
+had|היה לו
+did|עשה
+got up|קם
+made|הכין
+read|קרא
+wrote|כתב
+said|אמר
 bought|קנה
-flew|עף
+gave|נתן
+took|לקח
 # פעלים חריגים 3
+flew|עף
+drew|צייר
+rode|רכב
+drove|נהג
 knew|ידע
 thought|חשב
 told|סיפר
 found|מצא
 lost|איבד
 won|ניצח
-began|התחיל
-broke|שבר
-brought|הביא
-caught|תפס
 # פעלים חריגים 4
-taught|לימד
-drew|צייר
-drove|נהג
-rode|רכב
 fell|נפל
 felt|הרגיש
 forgot|שכח
-grew|גדל
 heard|שמע
 hid|התחבא
-# פעלים חריגים 5
-kept|שמר
-left|עזב
 met|פגש
-paid|שילם
 put|שם
+stood|עמד
+threw|זרק
+woke up|התעורר
+# פעלים חריגים 5
+caught|תפס
+taught|לימד
+brought|הביא
+began|התחיל
+broke|שבר
+built|בנה
+cut|חתך
+hit|היכה
+hurt|פגע
+kept|שמר
+# פעלים חריגים 6
+left|עזב
+paid|שילם
 sent|שלח
 sold|מכר
 spoke|דיבר
-stood|עמד
-threw|זרק
-# פעלים חריגים 6
-woke up|התעורר
+spent|הוציא כסף
+stole|גנב
 wore|לבש
 understood|הבין
 chose|בחר
+# פעלים חריגים 7
+got|קיבל
 fought|נלחם
 held|החזיק
-hurt|פגע
-spent|הוציא כסף
-stole|גנב
-built|בנה
-# פעלים חריגים 7
-had|היה לו
-sat|ישב
-got up|קם
+grew|גדל
 fell asleep|נרדם
 lay down|שכב
-hit|היכה
 bit|נשך
 blew|נשף
 burnt|שרף
@@ -78,38 +78,37 @@ dug|חפר
 # פעלים חריגים 8
 dreamt|חלם
 fed|האכיל
-forgave|סלח
 froze|קפא
 hung|תלה
-led|הוביל
-lent|השאיל
 let|הרשה
 lit|הדליק
 meant|התכוון
-# פעלים חריגים 9
 rang|צלצל
 shook|ניער
-shone|זרח
 shut|סגר
+# פעלים חריגים 9
+shone|זרח
 sank|שקע
 slid|החליק
 spun|הסתובב
 spread|מרח
 stuck|הדביק
 stung|עקץ
-# פעלים חריגים 10
 swung|התנדנד
 tore|קרע
-bent|כופף
-bet|התערב
-forbade|אסר
-laid|הניח
-quit|הפסיק
+dove|צלל
+# פעלים חריגים 10
+lent|השאיל
+led|הוביל
+forgave|סלח
 swept|טאטא
-bled|דימם
+quit|הפסיק
 cost|עלה כסף
-# פעלים חריגים 11
+bent|כופף
+laid|הניח
+bet|התערב
 leapt|קפץ
+# פעלים חריגים 11
 shrank|התכווץ
 split|חילק
 stank|הסריח
@@ -118,4 +117,5 @@ upset|הרגיז
 broadcast|שידר
 crept|זחל
 fled|ברח
-dove|צלל
+forbade|אסר
+bled|דימם
