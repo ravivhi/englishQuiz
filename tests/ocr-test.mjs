@@ -4504,12 +4504,12 @@ async function testVerbs() {
   for (const f of ['past', 'present', 'future']) {
     const lines = fs.readFileSync(path.join(root, 'wordbank', `verbs-${f}.txt`), 'utf8').split(/\r?\n/).filter(l => l.includes('|'));
     const he = lines.map(l => l.split('|')[1]);
-    check(lines.length === 60 && new Set(he).size === he.length && lines.every(l => /^[A-Za-z ]+\|[֐-׿ ]+$/.test(l)), `verbs-${f}.txt: 60 verbs, plain letters, no Hebrew twice`);
+    check(lines.length === 110 && new Set(he).size === he.length && lines.every(l => /^[A-Za-z ]+\|[֐-׿ ]+$/.test(l)), `verbs-${f}.txt: 110 verbs, plain letters, no Hebrew twice`);
   }
   const page = await openPage();
   await page.evaluate(() => { setPlayerName('test'); showHome(); });
   await page.click('#home-verbs');
-  await page.waitForFunction(() => document.querySelectorAll('#cat-list .cat-row').length === 6, { timeout: 8000 });
+  await page.waitForFunction(() => document.querySelectorAll('#cat-list .cat-row').length === 11, { timeout: 8000 });
   const r = await page.evaluate(() => ({ tabs: document.getElementById('start-screen').classList.contains('verb-mode') ? 'none' : 'shown', opts: [...document.querySelectorAll('#cat-level-select option')].map(o => o.textContent).join(), v: document.getElementById('cat-level-select').value, name: document.querySelector('#cat-list .cat-name').textContent }));
   check(r.tabs === 'none' && r.opts.includes('עבר') && r.opts.includes('הווה') && r.opts.includes('עתיד') && r.v === '12' && r.name.includes('פעלים'), `the square opens the path of the present, with a past / present / future choice and no tabs (${JSON.stringify(r)})`);
   check(await page.$eval('#cat-list .cat-row', r => r.children[1].classList.contains('cat-quiz') && r.children[2].classList.contains('cat-learn')), 'in the tenses the 📝 quiz button comes before 📖 learn');

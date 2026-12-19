@@ -64,3 +64,58 @@ hurt|פגע
 spent|הוציא כסף
 stole|גנב
 built|בנה
+# פעלים חריגים 7
+had|היה לו
+sat|ישב
+got up|קם
+fell asleep|נרדם
+lay down|שכב
+hit|היכה
+bit|נשך
+blew|נשף
+burnt|שרף
+dug|חפר
+# פעלים חריגים 8
+dreamt|חלם
+fed|האכיל
+forgave|סלח
+froze|קפא
+hung|תלה
+led|הוביל
+lent|השאיל
+let|הרשה
+lit|הדליק
+meant|התכוון
+# פעלים חריגים 9
+rang|צלצל
+shook|ניער
+shone|זרח
+shut|סגר
+sank|שקע
+slid|החליק
+spun|הסתובב
+spread|מרח
+stuck|הדביק
+stung|עקץ
+# פעלים חריגים 10
+swung|התנדנד
+tore|קרע
+bent|כופף
+bet|התערב
+forbade|אסר
+laid|הניח
+quit|הפסיק
+swept|טאטא
+bled|דימם
+cost|עלה כסף
+# פעלים חריגים 11
+leapt|קפץ
+shrank|התכווץ
+split|חילק
+stank|הסריח
+swore|נשבע
+upset|הרגיז
+broadcast|שידר
+crept|זחל
+fled|ברח
+dove|צלל

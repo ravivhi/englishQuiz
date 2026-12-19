@@ -64,3 +64,58 @@ will hurt|יפגע
 will spend|יוציא כסף
 will steal|יגנוב
 will build|יבנה
+# פעלים חריגים 7
+will have|יהיה לו
+will sit|ישב
+will get up|יקום
+will fall asleep|יירדם
+will lie down|ישכב
+will hit|יכה
+will bite|ינשוך
+will blow|ינשוף
+will burn|ישרוף
+will dig|יחפור
+# פעלים חריגים 8
+will dream|יחלום
+will feed|יאכיל
+will forgive|יסלח
+will freeze|יקפא
+will hang|יתלה
+will lead|יוביל
+will lend|ישאיל
+will let|ירשה
+will light|ידליק
+will mean|יתכוון
+# פעלים חריגים 9
+will ring|יצלצל
+will shake|ינער
+will shine|יזרח
+will shut|יסגור
+will sink|ישקע
+will slide|יחליק
+will spin|יסתובב
+will spread|ימרח
+will stick|ידביק
+will sting|יעקוץ
+# פעלים חריגים 10
+will swing|יתנדנד
+will tear|יקרע
+will bend|יכופף
+will bet|יתערב
+will forbid|יאסור
+will lay|יניח
+will quit|יפסיק
+will sweep|יטאטא
+will bleed|ידמם
+will cost|יעלה כסף
+# פעלים חריגים 11
+will leap|יקפוץ
+will shrink|יתכווץ
+will split|יחלק
+will stink|יסריח
+will swear|יישבע
+will upset|ירגיז
+will broadcast|ישדר
+will creep|יזחל
+will flee|יברח
+will dive|יצלול

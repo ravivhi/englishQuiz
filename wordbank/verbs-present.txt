@@ -64,3 +64,58 @@ hurt|פוגע
 spend|מוציא כסף
 steal|גונב
 build|בונה
+# פעלים חריגים 7
+have|יש לו
+sit|יושב
+get up|קם
+fall asleep|נרדם
+lie down|שוכב
+hit|מכה
+bite|נושך
+blow|נושף
+burn|שורף
+dig|חופר
+# פעלים חריגים 8
+dream|חולם
+feed|מאכיל
+forgive|סולח
+freeze|קופא
+hang|תולה
+lead|מוביל
+lend|משאיל
+let|מרשה
+light|מדליק
+mean|מתכוון
+# פעלים חריגים 9
+ring|מצלצל
+shake|מנער
+shine|זורח
+shut|סוגר
+sink|שוקע
+slide|מחליק
+spin|מסתובב
+spread|מורח
+stick|מדביק
+sting|עוקץ
+# פעלים חריגים 10
+swing|מתנדנד
+tear|קורע
+bend|מכופף
+bet|מתערב
+forbid|אוסר
+lay|מניח
+quit|מפסיק
+sweep|מטאטא
+bleed|מדמם
+cost|עולה כסף
+# פעלים חריגים 11
+leap|קופץ
+shrink|מתכווץ
+split|מחלק
+stink|מסריח
+swear|נשבע
+upset|מרגיז
+broadcast|משדר
+creep|זוחל
+flee|בורח
+dive|צולל
