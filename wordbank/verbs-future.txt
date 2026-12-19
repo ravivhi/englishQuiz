@@ -1,4 +1,4 @@
-# פעלים חריגים 1
+# רמה 1
 will go|ילך
 will come|יבוא
 will eat|יאכל
@@ -9,7 +9,7 @@ will swim|ישחה
 will sing|ישיר
 will sleep|יישן
 will sit|ישב
-# פעלים חריגים 2
+# רמה 2
 will have|יהיה לו
 will do|יעשה
 will get up|יקום
@@ -20,7 +20,7 @@ will say|יאמר
 will buy|יקנה
 will give|ייתן
 will take|ייקח
-# פעלים חריגים 3
+# רמה 3
 will fly|יעוף
 will draw|יצייר
 will ride|ירכב
@@ -31,7 +31,7 @@ will tell|יספר
 will find|ימצא
 will lose|יאבד
 will win|ינצח
-# פעלים חריגים 4
+# רמה 4
 will fall|ייפול
 will feel|ירגיש
 will forget|ישכח
@@ -42,7 +42,7 @@ will put|ישים
 will stand|יעמוד
 will throw|יזרוק
 will wake up|יתעורר
-# פעלים חריגים 5
+# רמה 5
 will catch|יתפוס
 will teach|ילמד
 will bring|יביא
@@ -53,7 +53,7 @@ will cut|יחתוך
 will hit|יכה
 will hurt|יפגע
 will keep|ישמור
-# פעלים חריגים 6
+# רמה 6
 will leave|יעזוב
 will pay|ישלם
 will send|ישלח
@@ -64,7 +64,7 @@ will steal|יגנוב
 will wear|ילבש
 will understand|יבין
 will choose|יבחר
-# פעלים חריגים 7
+# רמה 7
 will get|יקבל
 will fight|יילחם
 will hold|יחזיק
@@ -75,7 +75,7 @@ will bite|ינשוך
 will blow|ינשוף
 will burn|ישרוף
 will dig|יחפור
-# פעלים חריגים 8
+# רמה 8
 will dream|יחלום
 will feed|יאכיל
 will freeze|יקפא
@@ -86,7 +86,7 @@ will mean|יתכוון
 will ring|יצלצל
 will shake|ינער
 will shut|יסגור
-# פעלים חריגים 9
+# רמה 9
 will shine|יזרח
 will sink|ישקע
 will slide|יחליק
@@ -97,7 +97,7 @@ will sting|יעקוץ
 will swing|יתנדנד
 will tear|יקרע
 will dive|יצלול
-# פעלים חריגים 10
+# רמה 10
 will lend|ישאיל
 will lead|יוביל
 will forgive|יסלח
@@ -108,7 +108,7 @@ will bend|יכופף
 will lay|יניח
 will bet|יתערב
 will leap|יקפוץ
-# פעלים חריגים 11
+# רמה 11
 will shrink|יתכווץ
 will split|יחלק
 will stink|יסריח

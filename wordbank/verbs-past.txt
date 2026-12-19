@@ -1,4 +1,4 @@
-# פעלים חריגים 1
+# רמה 1
 went|הלך
 came|בא
 ate|אכל
@@ -9,7 +9,7 @@ swam|שחה
 sang|שר
 slept|ישן
 sat|ישב
-# פעלים חריגים 2
+# רמה 2
 had|היה לו
 did|עשה
 got up|קם
@@ -20,7 +20,7 @@ said|אמר
 bought|קנה
 gave|נתן
 took|לקח
-# פעלים חריגים 3
+# רמה 3
 flew|עף
 drew|צייר
 rode|רכב
@@ -31,7 +31,7 @@ told|סיפר
 found|מצא
 lost|איבד
 won|ניצח
-# פעלים חריגים 4
+# רמה 4
 fell|נפל
 felt|הרגיש
 forgot|שכח
@@ -42,7 +42,7 @@ put|שם
 stood|עמד
 threw|זרק
 woke up|התעורר
-# פעלים חריגים 5
+# רמה 5
 caught|תפס
 taught|לימד
 brought|הביא
@@ -53,7 +53,7 @@ cut|חתך
 hit|היכה
 hurt|פגע
 kept|שמר
-# פעלים חריגים 6
+# רמה 6
 left|עזב
 paid|שילם
 sent|שלח
@@ -64,7 +64,7 @@ stole|גנב
 wore|לבש
 understood|הבין
 chose|בחר
-# פעלים חריגים 7
+# רמה 7
 got|קיבל
 fought|נלחם
 held|החזיק
@@ -75,7 +75,7 @@ bit|נשך
 blew|נשף
 burnt|שרף
 dug|חפר
-# פעלים חריגים 8
+# רמה 8
 dreamt|חלם
 fed|האכיל
 froze|קפא
@@ -86,7 +86,7 @@ meant|התכוון
 rang|צלצל
 shook|ניער
 shut|סגר
-# פעלים חריגים 9
+# רמה 9
 shone|זרח
 sank|שקע
 slid|החליק
@@ -97,7 +97,7 @@ stung|עקץ
 swung|התנדנד
 tore|קרע
 dove|צלל
-# פעלים חריגים 10
+# רמה 10
 lent|השאיל
 led|הוביל
 forgave|סלח
@@ -108,7 +108,7 @@ bent|כופף
 laid|הניח
 bet|התערב
 leapt|קפץ
-# פעלים חריגים 11
+# רמה 11
 shrank|התכווץ
 split|חילק
 stank|הסריח
