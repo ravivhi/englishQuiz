@@ -4905,9 +4905,9 @@
                 card.querySelector(".cat-state").textContent = pur ? "💜" : done ? "✅" : "";
                 const row = document.createElement("div");
                 row.className = "cat-row";
-                row.append(card,
-                    rowButton("cat-learn", "📖", "לימוד", `לימוד: ${s.name}`, () => startLearning(level, i)),
-                    rowButton("cat-quiz", "📝", "בוחן", `בוחן: ${s.name}`, () => quizStep(level, i)));
+                const lb = rowButton("cat-learn", "📖", "לימוד", `לימוד: ${s.name}`, () => startLearning(level, i)),
+                    qb = rowButton("cat-quiz", "📝", "בוחן", `בוחן: ${s.name}`, () => quizStep(level, i));
+                row.append(card, ...(isVerbLv(level) ? [qb, lb] : [lb, qb]));   // (⏳ the tenses: the quiz first)
                 list.appendChild(row);
                 const mid = mids.find(c => c.to === i);   // 🎁 every 100 words: a box for the topics since the last one
                 if (mid) { let all = true, allP = true; for (let j = mid.from; j <= mid.to; j++) { if (!passed.has(j)) all = false; if (!passed.has(j) || !purple.has(j)) allP = false; }

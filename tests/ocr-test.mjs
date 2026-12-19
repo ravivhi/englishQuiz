@@ -4512,6 +4512,7 @@ async function testVerbs() {
   await page.waitForFunction(() => document.querySelectorAll('#cat-list .cat-row').length === 6, { timeout: 8000 });
   const r = await page.evaluate(() => ({ tabs: document.getElementById('start-screen').classList.contains('verb-mode') ? 'none' : 'shown', opts: [...document.querySelectorAll('#cat-level-select option')].map(o => o.textContent).join(), v: document.getElementById('cat-level-select').value, name: document.querySelector('#cat-list .cat-name').textContent }));
   check(r.tabs === 'none' && r.opts.includes('עבר') && r.opts.includes('הווה') && r.opts.includes('עתיד') && r.v === '12' && r.name.includes('פעלים'), `the square opens the path of the present, with a past / present / future choice and no tabs (${JSON.stringify(r)})`);
+  check(await page.$eval('#cat-list .cat-row', r => r.children[1].classList.contains('cat-quiz') && r.children[2].classList.contains('cat-learn')), 'in the tenses the 📝 quiz button comes before 📖 learn');
   await page.select('#cat-level-select', '11');
   await page.waitForFunction(() => verbMode && localStorage.getItem('englishquiz-verb-tense') === '11', { timeout: 5000 });
   const lv = await page.evaluate(() => localStorage.getItem('englishquiz-level-v2'));
