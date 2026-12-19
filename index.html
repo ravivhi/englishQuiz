@@ -2060,6 +2060,7 @@
 
             } else {
                 selectedButton.classList.add("wrong");
+                wrongTone();
                 selectedButton.disabled = true;
                 if (wrongCount === 0) { totalScore = Math.max(0, totalScore - 1); streak = Math.max(0, streak - 1); updateStreakEmoji(); }
                 wrongCount++;
@@ -3460,8 +3461,8 @@
                 prow.append(b);
             }
             const drow = gEl("div", "set-row"); drow.dataset.k = "ding";
-            const db = tog(answerSfx(), "צליל בתשובה נכונה", () => { settings.answerSfx = answerSfx() ? "off" : "on"; saveSettings(); renderSettings(); rightDing(); });
-            db.id = "set-ding"; drow.append(gEl("span", "", "🔔 צליל בתשובה נכונה"), db);
+            const db = tog(answerSfx(), "צליל לתשובה נכונה ולטעות", () => { settings.answerSfx = answerSfx() ? "off" : "on"; saveSettings(); renderSettings(); rightDing(); });
+            db.id = "set-ding"; drow.append(gEl("span", "", "🔔 צליל לתשובה נכונה ולטעות"), db);
             ps.append(gEl("h3", "", "🎉 צלילי פרסים"), prow, gEl("div", "set-note", "הצלילים כשמקבלים פרס, נקודות או מתנה"), drow);
             body.replaceChildren(rd, ps, head, all, ...QUIET_PLACES.map(p => {
                 const sec = gEl("div", "set-sec"); sec.append(gEl("h3", "", p.title));
@@ -5085,6 +5086,16 @@
                 synthNote(out, "sine", f, t, 0.15, 0.18);
                 synthNote(out, "sine", f * 1.5, t + 0.05, 0.12, 0.08);
                 window.dings = (window.dings || 0) + 1;
+            } catch (e) {}
+        }
+        // a wrong answer: a soft low tone that drops (same 🔔 setting as the ding); a wrong answer also restarts the ding's climb
+        function wrongTone() {
+            if (!answerSfx()) return;
+            try {
+                dingRun = 0; dingAt = 0;
+                const t = sfxStart(), out = sfxOut();
+                synthNote(out, "triangle", 220, t, 0.22, 0.16, 165);
+                window.wrongTones = (window.wrongTones || 0) + 1;
             } catch (e) {}
         }
         // an echo on the way out (for the cool sounds)

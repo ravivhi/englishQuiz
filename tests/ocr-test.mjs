@@ -4252,8 +4252,10 @@ async function testSettings() {
   await page.click('#set-ding');
   check(await page.evaluate(() => settings.answerSfx === 'off' && JSON.parse(localStorage.getItem(SETTINGS_KEY)).answerSfx === 'off') && await page.$eval('#set-ding', b => b.getAttribute('aria-pressed')) === 'false', '🔔 a tap turns it off, and it is saved');
   check(await page.evaluate(() => { const d = window.dings || 0; rightDing(); return (window.dings || 0) === d; }), '🔔 off: no ding');
+  check(await page.evaluate(() => { const d = window.wrongTones || 0; wrongTone(); return (window.wrongTones || 0) === d; }), '🔔 off: no wrong-answer tone either');
   await page.click('#set-ding');
   check(await page.evaluate(() => { const d = window.dings || 0; rightDing(); return settings.answerSfx === 'on' && window.dings === d + 1; }), '🔔 on again: it dings');
+  check(await page.evaluate(() => { const d = window.wrongTones || 0; wrongTone(); return window.wrongTones === d + 1; }), '🔔 on: a wrong answer plays the low tone');
   check(await page.evaluate(() => settings.prizeSfx === 'normal' && window.cool === 0), 'back to normal');
   // turning off the learning cards' reading: a card is silent; the 🔊 button still reads
   await page.click('.set-row[data-k="learn"] .set-tog');
