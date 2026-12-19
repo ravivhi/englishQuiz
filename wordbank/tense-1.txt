@@ -108,3 +108,223 @@ What ___ she eat for breakfast?|מה היא אוכלת לארוחת בוקר?|do
 +___ the bus stop here?|האוטובוס עוצר כאן?|Does|Do|Is|Are
 +When ___ they go to school?|מתי הם הולכים לבית הספר?|do|does|is|are
 +Where ___ he work?|איפה הוא עובד?|does|do|is|are
+# כל הפעלים בהווה 1
+!go → goes · come → comes · eat → eats|אחרי he, she, it מוסיפים לפועל s. אחרי o, s, x, ch, sh מוסיפים es. y אחרי עיצור הופכת ל-ies. רק have הופך ל-has
+She ___ to school every day|היא הולכת לבית הספר כל יום|goes|go|going|gos
+He ___ to my house every week|הוא בא אליי הביתה כל שבוע|comes|come|coming|is come
+She ___ an apple every day|היא אוכלת תפוח כל יום|eats|eat|eating|eates
+He ___ water every day|הוא שותה מים כל יום|drinks|drink|drinking|drinkes
+She ___ her friends every day|היא רואה את החברים שלה כל יום|sees|see|seeing|is see
+He ___ in the park every morning|הוא רץ בפארק כל בוקר|runs|run|running|runes
+She ___ in the pool every week|היא שוחה בבריכה כל שבוע|swims|swim|swimming|swimes
+She ___ a song every day|היא שרה שיר כל יום|sings|sing|singing|singes
+The cat ___ on the sofa every day|החתול ישן על הספה כל יום|sleeps|sleep|sleeping|sleepes
+She ___ next to me every day|היא יושבת לידי כל יום|sits|sit|sitting|sites
++My brother ___ to the park every week|אח שלי הולך לפארק כל שבוע|goes|go|going|gos
++The bus ___ to our street every morning|האוטובוס בא לרחוב שלנו כל בוקר|comes|come|coming|is come
++My dog ___ meat every day|הכלב שלי אוכל בשר כל יום|eats|eat|eating|eates
++The baby ___ milk every night|התינוק שותה חלב כל לילה|drinks|drink|drinking|drinkes
++He ___ the sea from his window every morning|הוא רואה את הים מהחלון שלו כל בוקר|sees|see|seeing|is see
++My dog ___ after cats every day|הכלב שלי רץ אחרי חתולים כל יום|runs|run|running|runes
++The duck ___ in the lake every day|הברווז שוחה באגם כל יום|swims|swim|swimming|swimes
++The bird ___ in the tree every morning|הציפור שרה על העץ כל בוקר|sings|sing|singing|singes
++He ___ in his room every night|הוא ישן בחדר שלו כל לילה|sleeps|sleep|sleeping|sleepes
++The dog ___ near the door every morning|הכלב יושב ליד הדלת כל בוקר|sits|sit|sitting|sites
+# כל הפעלים בהווה 2
+!have → has · do → does · get up → gets up|אחרי he, she, it מוסיפים לפועל s. אחרי o, s, x, ch, sh מוסיפים es. y אחרי עיצור הופכת ל-ies. רק have הופך ל-has
+He ___ breakfast every morning|הוא אוכל ארוחת בוקר כל בוקר|has|have|having|haves
+She ___ her homework every day|היא מכינה שיעורי בית כל יום|does|do|doing|dos
+He ___ early every day|הוא קם מוקדם כל יום|gets up|get up|getting up|getes up
+She ___ a sandwich every morning|היא מכינה כריך כל בוקר|makes|make|making|is make
+He ___ a book every night|הוא קורא ספר כל לילה|reads|are reading|reading|is read
+She ___ in her notebook every day|היא כותבת במחברת שלה כל יום|writes|write|writing|is write
+He ___ good morning every morning|הוא אומר בוקר טוב כל בוקר|says|say|saying|sayes
+She ___ bread every morning|היא קונה לחם כל בוקר|buys|buy|buying|buyes
+He ___ food to the cat every day|הוא נותן אוכל לחתול כל יום|gives|give|giving|is give
+He ___ the bus every morning|הוא נוסע באוטובוס כל בוקר|takes|take|taking|is take
++She ___ lunch at school every day|היא אוכלת ארוחת צהריים בבית הספר כל יום|has|have|having|haves
++He ___ the dishes every night|הוא שוטף כלים כל לילה|does|do|doing|dos
++My mother ___ before me every morning|אמא שלי קמה לפניי כל בוקר|gets up|get up|getting up|getes up
++My father ___ dinner for us every night|אבא שלי מכין לנו ארוחת ערב כל לילה|makes|make|making|is make
++She ___ the newspaper every morning|היא קוראת עיתון כל בוקר|reads|are reading|reading|is read
++He ___ a letter every week|הוא כותב מכתב כל שבוע|writes|write|writing|is write
++The teacher ___ hello every day|המורה אומרת שלום כל יום|says|say|saying|sayes
++My father ___ a newspaper every day|אבא שלי קונה עיתון כל יום|buys|buy|buying|buyes
++She ___ water to the plants every week|היא נותנת מים לצמחים כל שבוע|gives|give|giving|is give
++She ___ her dog to the park every day|היא לוקחת את הכלב שלה לפארק כל יום|takes|take|taking|is take
+# כל הפעלים בהווה 3
+!fly → flies · draw → draws · ride → rides|אחרי he, she, it מוסיפים לפועל s. אחרי o, s, x, ch, sh מוסיפים es. y אחרי עיצור הופכת ל-ies. רק have הופך ל-has
+The bird ___ over the house every day|הציפור עפה מעל הבית כל יום|flies|fly|flying|flys
+She ___ a picture every day|היא מציירת תמונה כל יום|draws|draw|drawing|drawes
+He ___ his bike in the park every day|הוא רוכב על האופניים בפארק כל יום|rides|ride|riding|is ride
+My mother ___ to work every morning|אמא שלי נוסעת לעבודה כל בוקר|drives|drive|driving|is drive
+She ___ the answer|היא יודעת את התשובה|knows|know|knowing|knowes
+He ___ about football every day|הוא חושב על כדורגל כל יום|thinks|think|thinking|thinkes
+My grandfather ___ a story every night|סבא שלי מספר סיפור כל לילה|tells|tell|telling|telles
+He ___ money on the street every week|הוא מוצא כסף ברחוב כל שבוע|finds|find|finding|findes
+He ___ his keys every week|הוא מאבד את המפתחות שלו כל שבוע|loses|lose|losing|is lose
+He ___ the game every week|הוא מנצח במשחק כל שבוע|wins|win|winning|wines
++The plane ___ to Eilat every morning|המטוס טס לאילת כל בוקר|flies|fly|flying|flys
++He ___ animals every week|הוא מצייר חיות כל שבוע|draws|draw|drawing|drawes
++She ___ a horse every week|היא רוכבת על סוס כל שבוע|rides|ride|riding|is ride
++He ___ a bus every day|הוא נוהג באוטובוס כל יום|drives|drive|driving|is drive
++He ___ my name|הוא יודע את השם שלי|knows|know|knowing|knowes
++She ___ about her friend every night|היא חושבת על חברה שלה כל לילה|thinks|think|thinking|thinkes
++She ___ a joke every day|היא מספרת בדיחה כל יום|tells|tell|telling|telles
++The dog ___ the ball every day|הכלב מוצא את הכדור כל יום|finds|find|finding|findes
++She ___ her pencil every day|היא מאבדת את העיפרון שלה כל יום|loses|lose|losing|is lose
++Our team ___ the cup every year|הקבוצה שלנו זוכה בגביע כל שנה|wins|win|winning|wines
+# כל הפעלים בהווה 4
+!fall → falls · feel → feels · forget → forgets|אחרי he, she, it מוסיפים לפועל s. אחרי o, s, x, ch, sh מוסיפים es. y אחרי עיצור הופכת ל-ies. רק have הופך ל-has
+The baby ___ on the floor every day|התינוק נופל על הרצפה כל יום|falls|fall|falling|falles
+She ___ happy every day|היא מרגישה שמחה כל יום|feels|feel|feeling|feeles
+He ___ his book every day|הוא שוכח את הספר שלו כל יום|forgets|forget|forgetting|forgetes
+She ___ the birds every morning|היא שומעת את הציפורים כל בוקר|hears|hear|hearing|heares
+The cat ___ under the bed every day|החתול מתחבא מתחת למיטה כל יום|hides|hide|hiding|is hide
+She ___ her friends at the park every week|היא פוגשת את החברים שלה בפארק כל שבוע|meets|meet|meeting|meetes
+She ___ her bag on the chair every day|היא שמה את התיק על הכיסא כל יום|puts|are putting|putting|is put
+He ___ near the door every morning|הוא עומד ליד הדלת כל בוקר|stands|stand|standing|standes
+He ___ the ball to his dog every day|הוא זורק את הכדור לכלב שלו כל יום|throws|throw|throwing|throwes
+The baby ___ early every morning|התינוק מתעורר מוקדם כל בוקר|wakes up|wake up|waking up|is wake up
++Rain ___ on the roof every winter|גשם יורד על הגג כל חורף|falls|fall|falling|falles
++He ___ tired every night|הוא מרגיש עייף כל לילה|feels|feel|feeling|feeles
++She ___ my name every week|היא שוכחת את השם שלי כל שבוע|forgets|forget|forgetting|forgetes
++He ___ music from the street every night|הוא שומע מוזיקה מהרחוב כל לילה|hears|hear|hearing|heares
++He ___ his shoes under the bed every day|הוא מחביא את הנעליים שלו מתחת למיטה כל יום|hides|hide|hiding|is hide
++He ___ his teacher every morning|הוא פוגש את המורה שלו כל בוקר|meets|meet|meeting|meetes
++He ___ sugar in his tea every morning|הוא שם סוכר בתה כל בוקר|puts|are putting|putting|is put
++The teacher ___ next to the board every day|המורה עומדת ליד הלוח כל יום|stands|stand|standing|standes
++She ___ stones into the water every summer|היא זורקת אבנים למים כל קיץ|throws|throw|throwing|throwes
++She ___ before her brother every day|היא מתעוררת לפני אח שלה כל יום|wakes up|wake up|waking up|is wake up
+# כל הפעלים בהווה 5
+!catch → catches · teach → teaches · bring → brings|אחרי he, she, it מוסיפים לפועל s. אחרי o, s, x, ch, sh מוסיפים es. y אחרי עיצור הופכת ל-ies. רק have הופך ל-has
+He ___ the ball every day|הוא תופס את הכדור כל יום|catches|catch|catching|catchs
+She ___ English at my school every day|היא מלמדת אנגלית בבית הספר שלי כל יום|teaches|teach|teaching|teachs
+He ___ his lunch to school every day|הוא מביא את ארוחת הצהריים לבית הספר כל יום|brings|bring|bringing|bringes
+The lesson ___ on time every day|השיעור מתחיל בזמן כל יום|begins|begin|beginning|begines
+He ___ his toys every day|הוא שובר את הצעצועים שלו כל יום|breaks|break|breaking|breakes
+He ___ a tower every day|הוא בונה מגדל כל יום|builds|build|building|buildes
+She ___ the bread every morning|היא חותכת את הלחם כל בוקר|cuts|are cutting|cutting|is cut
+He ___ the ball hard every day|הוא חובט בכדור חזק כל יום|hits|are hitting|hitting|is hit
+My leg ___ every day|הרגל שלי כואבת כל יום|hurts|are hurting|hurting|is hurt
+He ___ the door open every day|הוא משאיר את הדלת פתוחה כל יום|keeps|keep|keeping|keepes
++The cat ___ a mouse every night|החתול תופס עכבר כל לילה|catches|catch|catching|catchs
++He ___ math at my school every week|הוא מלמד מתמטיקה בבית הספר שלי כל שבוע|teaches|teach|teaching|teachs
++She ___ flowers to her grandmother every week|היא מביאה פרחים לסבתא שלה כל שבוע|brings|bring|bringing|bringes
++The show ___ with a song every night|ההופעה מתחילה בשיר כל לילה|begins|begin|beginning|begines
++She ___ the chocolate into pieces every week|היא שוברת את השוקולד לחתיכות כל שבוע|breaks|break|breaking|breakes
++The bird ___ a nest every year|הציפור בונה קן כל שנה|builds|build|building|buildes
++He ___ the grass every week|הוא מכסח את הדשא כל שבוע|cuts|are cutting|cutting|is cut
++The rain ___ the window every winter|הגשם מכה בחלון כל חורף|hits|are hitting|hitting|is hit
++His tooth ___ every night|השן שלו כואבת כל לילה|hurts|are hurting|hurting|is hurt
++She ___ her money in a box every year|היא שומרת את הכסף שלה בקופסה כל שנה|keeps|keep|keeping|keepes
+# כל הפעלים בהווה 6
+!leave → leaves · pay → pays · send → sends|אחרי he, she, it מוסיפים לפועל s. אחרי o, s, x, ch, sh מוסיפים es. y אחרי עיצור הופכת ל-ies. רק have הופך ל-has
+He ___ the house at seven every day|הוא יוצא מהבית בשבע כל יום|leaves|leave|leaving|is leave
+She ___ for the bus every day|היא משלמת על האוטובוס כל יום|pays|pay|paying|payes
+He ___ messages to his friends every day|הוא שולח הודעות לחברים שלו כל יום|sends|send|sending|sendes
+He ___ ice cream every summer|הוא מוכר גלידה כל קיץ|sells|sell|selling|selles
+She ___ English every day|היא מדברת אנגלית כל יום|speaks|speak|speaking|speakes
+He ___ a lot of money every week|הוא מבזבז הרבה כסף כל שבוע|spends|spend|spending|spendes
+The cat ___ food from the table every day|החתול גונב אוכל מהשולחן כל יום|steals|steal|stealing|steales
+She ___ a hat every day|היא חובשת כובע כל יום|wears|wear|wearing|weares
+She ___ the lesson|היא מבינה את השיעור|understands|understand|understanding|understandes
+He ___ a book every week|הוא בוחר ספר כל שבוע|chooses|choose|choosing|is choose
++The train ___ the station every morning|הרכבת יוצאת מהתחנה כל בוקר|leaves|leave|leaving|is leave
++My father ___ for my lunch every week|אבא שלי משלם על ארוחת הצהריים שלי כל שבוע|pays|pay|paying|payes
++She ___ a photo to her mother every week|היא שולחת תמונה לאמא שלה כל שבוע|sends|send|sending|sendes
++She ___ flowers every day|היא מוכרת פרחים כל יום|sells|sell|selling|selles
++He ___ on the phone every night|הוא מדבר בטלפון כל לילה|speaks|speak|speaking|speakes
++She ___ time with her friends every day|היא מבלה עם החברים שלה כל יום|spends|spend|spending|spendes
++The fox ___ eggs every night|השועל גונב ביצים כל לילה|steals|steal|stealing|steales
++He ___ a blue shirt every week|הוא לובש חולצה כחולה כל שבוע|wears|wear|wearing|weares
++He ___ English|הוא מבין אנגלית|understands|understand|understanding|understandes
++She ___ her clothes every morning|היא בוחרת את הבגדים שלה כל בוקר|chooses|choose|choosing|is choose
+# כל הפעלים בהווה 7
+!get → gets · fight → fights · hold → holds|אחרי he, she, it מוסיפים לפועל s. אחרי o, s, x, ch, sh מוסיפים es. y אחרי עיצור הופכת ל-ies. רק have הופך ל-has
+He ___ a present every year|הוא מקבל מתנה כל שנה|gets|get|getting|getes
+He ___ with his brother every day|הוא רב עם אח שלו כל יום|fights|fight|fighting|fightes
+She ___ her mother's hand every day|היא מחזיקה את היד של אמא שלה כל יום|holds|hold|holding|holdes
+He ___ tomatoes every summer|הוא מגדל עגבניות כל קיץ|grows|grow|growing|growes
+The baby ___ in the car every day|התינוק נרדם במכונית כל יום|falls asleep|fall asleep|falling asleep|falles asleep
+She ___ on the sofa every day|היא נשכבת על הספה כל יום|lies down|lie down|lying down|is lie down
+The dog ___ his shoes every day|הכלב נושך את הנעליים שלו כל יום|bites|bite|biting|is bite
+The wind ___ hard every winter|הרוח נושבת חזק כל חורף|blows|blow|blowing|blowes
+The fire ___ in the garden every winter|האש בוערת בגינה כל חורף|burns|burn|burning|burnes
+The dog ___ in the garden every day|הכלב חופר בגינה כל יום|digs|dig|digging|diges
++She ___ good grades every year|היא מקבלת ציונים טובים כל שנה|gets|get|getting|getes
++The cat ___ with the dog every night|החתול רב עם הכלב כל לילה|fights|fight|fighting|fightes
++He ___ the baby every night|הוא מחזיק את התינוק כל לילה|holds|hold|holding|holdes
++The tree ___ fast every year|העץ גדל מהר כל שנה|grows|grow|growing|growes
++He ___ on the sofa every night|הוא נרדם על הספה כל לילה|falls asleep|fall asleep|falling asleep|falles asleep
++The dog ___ on the grass every morning|הכלב נשכב על הדשא כל בוקר|lies down|lie down|lying down|is lie down
++The baby ___ her toys every day|התינוקת נושכת את הצעצועים שלה כל יום|bites|bite|biting|is bite
++She ___ bubbles every day|היא מפריחה בועות כל יום|blows|blow|blowing|blowes
++He ___ the toast every morning|הוא שורף את הטוסט כל בוקר|burns|burn|burning|burnes
++He ___ in the sand every summer|הוא חופר בחול כל קיץ|digs|dig|digging|diges
+# כל הפעלים בהווה 8
+!dream → dreams · feed → feeds · freeze → freezes|אחרי he, she, it מוסיפים לפועל s. אחרי o, s, x, ch, sh מוסיפים es. y אחרי עיצור הופכת ל-ies. רק have הופך ל-has
+She ___ about horses every night|היא חולמת על סוסים כל לילה|dreams|dream|dreaming|dreames
+She ___ the cat every morning|היא מאכילה את החתול כל בוקר|feeds|feed|feeding|feedes
+The lake ___ every winter|האגם קופא כל חורף|freezes|freeze|freezing|is freeze
+She ___ her coat near the door every day|היא תולה את המעיל ליד הדלת כל יום|hangs|hang|hanging|hanges
+She ___ the dog out every morning|היא מוציאה את הכלב כל בוקר|lets|are letting|letting|is let
+He ___ a fire every winter|הוא מדליק מדורה כל חורף|lights|light|lighting|lightes
+This word ___ hello|המילה הזאת אומרת שלום|means|mean|meaning|meanes
+The phone ___ in the kitchen every day|הטלפון מצלצל במטבח כל יום|rings|ring|ringing|ringes
+The dog ___ its head every day|הכלב מנער את הראש כל יום|shakes|shake|shaking|is shake
+He ___ the door every day|הוא סוגר את הדלת כל יום|shuts|are shutting|shutting|is shut
++He ___ about the sea every night|הוא חולם על הים כל לילה|dreams|dream|dreaming|dreames
++He ___ the birds every day|הוא מאכיל את הציפורים כל יום|feeds|feed|feeding|feedes
++The water ___ in the bottle every winter|המים קופאים בבקבוק כל חורף|freezes|freeze|freezing|is freeze
++He ___ the wet clothes outside every week|הוא תולה את הבגדים הרטובים בחוץ כל שבוע|hangs|hang|hanging|hanges
++He ___ the cat in every night|הוא מכניס את החתול כל לילה|lets|are letting|letting|is let
++She ___ the candles every week|היא מדליקה את הנרות כל שבוע|lights|light|lighting|lightes
++The red light ___ stop|האור האדום אומר לעצור|means|mean|meaning|meanes
++The bell ___ at school every morning|הפעמון מצלצל בבית הספר כל בוקר|rings|ring|ringing|ringes
++She ___ the bottle every morning|היא מנערת את הבקבוק כל בוקר|shakes|shake|shaking|is shake
++She ___ the windows every night|היא סוגרת את החלונות כל לילה|shuts|are shutting|shutting|is shut
+# כל הפעלים בהווה 9
+!shine → shines · sink → sinks · slide → slides|אחרי he, she, it מוסיפים לפועל s. אחרי o, s, x, ch, sh מוסיפים es. y אחרי עיצור הופכת ל-ies. רק have הופך ל-has
+The sun ___ in the sky every day|השמש זורחת בשמיים כל יום|shines|shine|shining|is shine
+The sun ___ into the sea every day|השמש שוקעת בים כל יום|sinks|sink|sinking|sinkes
+He ___ on the ice every winter|הוא מחליק על הקרח כל חורף|slides|slide|sliding|is slide
+The wheel ___ fast every day|הגלגל מסתובב מהר כל יום|spins|spin|spinning|spines
+She ___ butter on her bread every morning|היא מורחת חמאה על הלחם כל בוקר|spreads|are spreading|spreading|is spread
+He ___ pictures on the wall every day|הוא מדביק תמונות על הקיר כל יום|sticks|stick|sticking|stickes
+This plant ___ my hands every day|הצמח הזה עוקץ את הידיים שלי כל יום|stings|sting|stinging|stinges
+The monkey ___ from the tree every day|הקוף מתנדנד מהעץ כל יום|swings|swing|swinging|swinges
+The baby ___ the paper every day|התינוק קורע את הנייר כל יום|tears|tear|tearing|teares
+He ___ into the pool every summer|הוא צולל לבריכה כל קיץ|dives|dive|diving|is dive
++The moon ___ over the sea every night|הירח זורח מעל הים כל לילה|shines|shine|shining|is shine
++The toy boat ___ in the bath every day|סירת הצעצוע שוקעת באמבטיה כל יום|sinks|sink|sinking|sinkes
++She ___ down the slide every day|היא מחליקה במגלשה כל יום|slides|slide|sliding|is slide
++He ___ the ball on his finger every day|הוא מסובב את הכדור על האצבע כל יום|spins|spin|spinning|spines
++He ___ jam on his toast every day|הוא מורח ריבה על הטוסט כל יום|spreads|are spreading|spreading|is spread
++She ___ stickers in her notebook every week|היא מדביקה מדבקות במחברת כל שבוע|sticks|stick|sticking|stickes
++The bee ___ the dog every summer|הדבורה עוקצת את הכלב כל קיץ|stings|sting|stinging|stinges
++She ___ on the swing every day|היא מתנדנדת בנדנדה כל יום|swings|swing|swinging|swinges
++He ___ his pants every week|הוא קורע את המכנסיים שלו כל שבוע|tears|tear|tearing|teares
++The bird ___ into the water every day|הציפור צוללת למים כל יום|dives|dive|diving|is dive
+# כל הפעלים בהווה 10
+!lend → lends · lead → leads · forgive → forgives|אחרי he, she, it מוסיפים לפועל s. אחרי o, s, x, ch, sh מוסיפים es. y אחרי עיצור הופכת ל-ies. רק have הופך ל-has
+She ___ me her pencil every day|היא משאילה לי את העיפרון שלה כל יום|lends|lend|lending|lendes
+The teacher ___ the children to the bus every day|המורה מובילה את הילדים לאוטובוס כל יום|leads|lead|leading|leades
+She ___ her brother every day|היא סולחת לאח שלה כל יום|forgives|forgive|forgiving|is forgive
+He ___ the floor every morning|הוא מטאטא את הרצפה כל בוקר|sweeps|sweep|sweeping|sweepes
+He ___ a team every year|הוא עוזב קבוצה כל שנה|quits|are quitting|quitting|is quit
+The ticket ___ ten shekels|הכרטיס עולה עשרה שקלים|costs|are costing|costing|is cost
+He ___ his knees every morning|הוא מכופף את הברכיים כל בוקר|bends|bend|bending|bendes
+The hen ___ an egg every day|התרנגולת מטילה ביצה כל יום|lays|lay|laying|layes
+He ___ on horses every week|הוא מהמר על סוסים כל שבוע|bets|are betting|betting|is bet
+The frog ___ into the water every day|הצפרדע מזנקת למים כל יום|leaps|leap|leaping|leapes
++He ___ his bike to his friend every week|הוא משאיל את האופניים שלו לחבר כל שבוע|lends|lend|lending|lendes
++He ___ the team every year|הוא מוביל את הקבוצה כל שנה|leads|lead|leading|leades
++My mother ___ me every day|אמא שלי סולחת לי כל יום|forgives|forgive|forgiving|is forgive
++She ___ her room every week|היא מטאטאת את החדר שלה כל שבוע|sweeps|sweep|sweeping|sweepes
++She ___ a game in the middle every day|היא עוזבת משחק באמצע כל יום|quits|are quitting|quitting|is quit
++This book ___ a lot|הספר הזה עולה הרבה|costs|are costing|costing|is cost
++The tree ___ in the wind every winter|העץ מתכופף ברוח כל חורף|bends|bend|bending|bendes
++She ___ the baby on the bed every night|היא משכיבה את התינוק על המיטה כל לילה|lays|lay|laying|layes
++She ___ on her team every year|היא מהמרת על הקבוצה שלה כל שנה|bets|are betting|betting|is bet
++The cat ___ onto the table every morning|החתול מזנק על השולחן כל בוקר|leaps|leap|leaping|leapes

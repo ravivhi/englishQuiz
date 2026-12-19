@@ -4506,7 +4506,7 @@ async function testVerbs() {
     const he = lines.map(l => l.split('|')[1]);
     check(lines.length === 100 && new Set(he).size === he.length && lines.every(l => /^[A-Za-z ]+\|[֐-׿ ]+$/.test(l)), `verbs-${f}.txt: 100 verbs, plain letters, no Hebrew twice`);
   }
-  [50, 50, 140, 140, 40].forEach((want, i) => {
+  [150, 140, 140, 140, 100].forEach((want, i) => {
     const lines = fs.readFileSync(path.join(root, 'wordbank', `tense-${i + 1}.txt`), 'utf8').split(/\r?\n/).filter(l => l.trim());
     const qs = lines.filter(l => l.includes('|') && !l.startsWith('!')).map(l => l.replace(/^\+/, '').split('|')), topics = [];
     for (const l of lines) { if (l.startsWith('#')) topics.push({ rule: 0, green: 0, purple: 0 }); else if (l.startsWith('!')) topics[topics.length - 1].rule += /^![^|]*[a-z][^|]*\|[^|]*[֐-׿]/.test(l) ? 1 : 9; else if (l.includes('|')) topics[topics.length - 1][l.startsWith('+') ? 'purple' : 'green']++; }
@@ -4516,7 +4516,7 @@ async function testVerbs() {
   const page = await openPage();
   await page.evaluate(() => { setPlayerName('test'); showHome(); });
   await page.click('#home-verbs');
-  await page.waitForFunction(() => document.querySelectorAll('#cat-list .cat-row').length === 5, { timeout: 8000 });
+  await page.waitForFunction(() => document.querySelectorAll('#cat-list .cat-row').length === 15, { timeout: 8000 });
   const r = await page.evaluate(() => ({ tabs: document.getElementById('start-screen').classList.contains('verb-mode') ? 'none' : 'shown', opts: [...document.querySelectorAll('#cat-level-select option')].map(o => (o.disabled ? 'L:' : '') + o.textContent).join(), v: document.getElementById('cat-level-select').value, name: document.querySelector('#cat-list .cat-name').textContent }));
   check(r.tabs === 'none' && r.v === '11' && r.name.includes('he / she / it') && r.opts.split(',').length === 5 && !r.opts.includes('L:') && r.opts.includes('הווה מתמשך') && r.opts.includes('איזה זמן'), `the square opens stage 1 (present simple) with no tabs; every stage can be chosen (${JSON.stringify(r)})`);
   check(await page.$eval('#cat-list .cat-row', r => r.children[1].classList.contains('cat-quiz') && r.children[2].classList.contains('cat-learn')), 'the 📝 quiz button comes before 📖 learn');
@@ -4569,7 +4569,7 @@ async function testVerbs() {
     out.end = { wins: verbWins(11), taken: prizeTaken(11, 2), saved: JSON.parse(localStorage.getItem('englishquiz-verb-exam2'))[11] };
     return out;
   });
-  check(ex.s1 === 100 && ex.p1 === 90 && ex.s2 === 50 && ex.p2 === 41 && ex.c2 === 50 && ex.n === 50 && ex.form && ex.short === '80,72,50,41' && ex.fut === 100 && ex.will, `the big quizzes: 100 questions / 90 to win; then 50, 41 to win, 50 coins; a stage of 80: 72 to win; all 100 verbs are asked in the future (${JSON.stringify(ex)})`);
+  check(ex.s1 === 100 && ex.p1 === 90 && ex.s2 === 50 && ex.p2 === 41 && ex.c2 === 50 && ex.n === 50 && ex.form && ex.short === '100,90,50,41' && ex.fut === 100 && ex.will, `the big quizzes: 100 questions / 90 to win; then 50, 41 to win, 50 coins; the last stage the same; all 100 verbs are asked in the future (${JSON.stringify(ex)})`);
   check(ex.after.wins === 1 && ex.after.pass === 42 && !ex.after.taken && ex.after.coins >= 50 && ex.end.wins === 10 && ex.end.taken && ex.end.saved === 10, `won once: the next round needs 42; after 10 rounds it is taken (${JSON.stringify(ex.after)} ${JSON.stringify(ex.end)})`);
   // once: marks and prizes of the old 3 tenses start fresh
   await page.evaluate(() => { localStorage.removeItem('englishquiz-verbs-stages1'); localStorage.setItem('englishquiz-learn-progress-probe', '1'); });

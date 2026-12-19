@@ -108,3 +108,201 @@ What ___ they eating?|מה הם אוכלים?|are|is|do|does
 +Where ___ they going?|לאן הם הולכים?|are|is|do|does
 +Why ___ you laughing?|למה אתה צוחק?|are|is|do|does
 +What ___ she drinking?|מה היא שותה?|is|are|do|does
+# כל הפעלים עכשיו 1
+!go → is going · come → is coming · eat → is eating|מה שקורה עכשיו: is אחרי he, she, it, ואחריו הפועל עם ing
+She ___ to school right now|היא הולכת לבית הספר ברגע זה|is going|going|are going|is goes
+He ___ to my house at the moment|הוא בא אליי הביתה כרגע|is coming|coming|are coming|is comes
+She ___ an apple now|היא אוכלת תפוח עכשיו|is eating|eating|are eating|is eats
+He ___ water right now|הוא שותה מים ברגע זה|is drinking|drinking|are drinking|is drinks
+He ___ in the park at the moment|הוא רץ בפארק כרגע|is running|running|are running|is runs
+She ___ in the pool now|היא שוחה בבריכה עכשיו|is swimming|swimming|are swimming|is swims
+She ___ a song right now|היא שרה שיר ברגע זה|is singing|singing|are singing|is sings
+The cat ___ on the sofa at the moment|החתול ישן על הספה כרגע|is sleeping|sleeping|are sleeping|is sleeps
+She ___ next to me now|היא יושבת לידי עכשיו|is sitting|sitting|are sitting|is sits
+He ___ breakfast right now|הוא אוכל ארוחת בוקר ברגע זה|is having|having|are having|is has
++My brother ___ to the park at the moment|אח שלי הולך לפארק כרגע|is going|going|are going|is goes
++The bus ___ to our street now|האוטובוס בא לרחוב שלנו עכשיו|is coming|coming|are coming|is comes
++My dog ___ meat right now|הכלב שלי אוכל בשר ברגע זה|is eating|eating|are eating|is eats
++The baby ___ milk at the moment|התינוק שותה חלב כרגע|is drinking|drinking|are drinking|is drinks
++My dog ___ after cats now|הכלב שלי רץ אחרי חתולים עכשיו|is running|running|are running|is runs
++The duck ___ in the lake right now|הברווז שוחה באגם ברגע זה|is swimming|swimming|are swimming|is swims
++The bird ___ in the tree at the moment|הציפור שרה על העץ כרגע|is singing|singing|are singing|is sings
++He ___ in his room now|הוא ישן בחדר שלו עכשיו|is sleeping|sleeping|are sleeping|is sleeps
++The dog ___ near the door right now|הכלב יושב ליד הדלת ברגע זה|is sitting|sitting|are sitting|is sits
++She ___ lunch at school at the moment|היא אוכלת ארוחת צהריים בבית הספר כרגע|is having|having|are having|is has
+# כל הפעלים עכשיו 2
+!do → is doing · get up → is getting up · make → is making|מה שקורה עכשיו: is אחרי he, she, it, ואחריו הפועל עם ing
+She ___ her homework now|היא מכינה שיעורי בית עכשיו|is doing|doing|are doing|is does
+He ___ early right now|הוא קם מוקדם ברגע זה|is getting up|getting up|are getting up|is gets up
+She ___ a sandwich at the moment|היא מכינה כריך כרגע|is making|making|are making|is makes
+He ___ a book now|הוא קורא ספר עכשיו|is reading|reading|are reading|is reads
+She ___ in her notebook right now|היא כותבת במחברת שלה ברגע זה|is writing|writing|are writing|is writes
+He ___ good morning at the moment|הוא אומר בוקר טוב כרגע|is saying|saying|are saying|is says
+She ___ bread now|היא קונה לחם עכשיו|is buying|buying|are buying|is buys
+He ___ food to the cat right now|הוא נותן אוכל לחתול ברגע זה|is giving|giving|are giving|is gives
+He ___ the bus at the moment|הוא נוסע באוטובוס כרגע|is taking|taking|are taking|is takes
+The bird ___ over the house now|הציפור עפה מעל הבית עכשיו|is flying|flying|are flying|is flies
++He ___ the dishes right now|הוא שוטף כלים ברגע זה|is doing|doing|are doing|is does
++My mother ___ before me at the moment|אמא שלי קמה לפניי כרגע|is getting up|getting up|are getting up|is gets up
++My father ___ dinner for us now|אבא שלי מכין לנו ארוחת ערב עכשיו|is making|making|are making|is makes
++She ___ the newspaper right now|היא קוראת עיתון ברגע זה|is reading|reading|are reading|is reads
++He ___ a letter at the moment|הוא כותב מכתב כרגע|is writing|writing|are writing|is writes
++The teacher ___ hello now|המורה אומרת שלום עכשיו|is saying|saying|are saying|is says
++My father ___ a newspaper right now|אבא שלי קונה עיתון ברגע זה|is buying|buying|are buying|is buys
++She ___ water to the plants at the moment|היא נותנת מים לצמחים כרגע|is giving|giving|are giving|is gives
++She ___ her dog to the park now|היא לוקחת את הכלב שלה לפארק עכשיו|is taking|taking|are taking|is takes
++The plane ___ to Eilat right now|המטוס טס לאילת ברגע זה|is flying|flying|are flying|is flies
+# כל הפעלים עכשיו 3
+!draw → is drawing · ride → is riding · drive → is driving|מה שקורה עכשיו: is אחרי he, she, it, ואחריו הפועל עם ing
+She ___ a picture at the moment|היא מציירת תמונה כרגע|is drawing|drawing|are drawing|is draws
+He ___ his bike in the park now|הוא רוכב על האופניים בפארק עכשיו|is riding|riding|are riding|is rides
+My mother ___ to work right now|אמא שלי נוסעת לעבודה ברגע זה|is driving|driving|are driving|is drives
+He ___ about football at the moment|הוא חושב על כדורגל כרגע|is thinking|thinking|are thinking|is thinks
+My grandfather ___ a story now|סבא שלי מספר סיפור עכשיו|is telling|telling|are telling|is tells
+He ___ the game right now|הוא מנצח במשחק ברגע זה|is winning|winning|are winning|is wins
+The baby ___ on the floor at the moment|התינוק נופל על הרצפה כרגע|is falling|falling|are falling|is falls
+She ___ happy now|היא מרגישה שמחה עכשיו|is feeling|feeling|are feeling|is feels
+The cat ___ under the bed right now|החתול מתחבא מתחת למיטה ברגע זה|is hiding|hiding|are hiding|is hides
+She ___ her friends at the park at the moment|היא פוגשת את החברים שלה בפארק כרגע|is meeting|meeting|are meeting|is meets
++He ___ animals now|הוא מצייר חיות עכשיו|is drawing|drawing|are drawing|is draws
++She ___ a horse right now|היא רוכבת על סוס ברגע זה|is riding|riding|are riding|is rides
++He ___ a bus at the moment|הוא נוהג באוטובוס כרגע|is driving|driving|are driving|is drives
++She ___ about her friend now|היא חושבת על חברה שלה עכשיו|is thinking|thinking|are thinking|is thinks
++She ___ a joke right now|היא מספרת בדיחה ברגע זה|is telling|telling|are telling|is tells
++Our team ___ the cup at the moment|הקבוצה שלנו זוכה בגביע כרגע|is winning|winning|are winning|is wins
++Rain ___ on the roof now|גשם יורד על הגג עכשיו|is falling|falling|are falling|is falls
++He ___ tired right now|הוא מרגיש עייף ברגע זה|is feeling|feeling|are feeling|is feels
++He ___ his shoes under the bed at the moment|הוא מחביא את הנעליים שלו מתחת למיטה כרגע|is hiding|hiding|are hiding|is hides
++He ___ his teacher now|הוא פוגש את המורה שלו עכשיו|is meeting|meeting|are meeting|is meets
+# כל הפעלים עכשיו 4
+!put → is putting · stand → is standing · throw → is throwing|מה שקורה עכשיו: is אחרי he, she, it, ואחריו הפועל עם ing
+She ___ her bag on the chair right now|היא שמה את התיק על הכיסא ברגע זה|is putting|putting|are putting|is puts
+He ___ near the door at the moment|הוא עומד ליד הדלת כרגע|is standing|standing|are standing|is stands
+He ___ the ball to his dog now|הוא זורק את הכדור לכלב שלו עכשיו|is throwing|throwing|are throwing|is throws
+The baby ___ early right now|התינוק מתעורר מוקדם ברגע זה|is waking up|waking up|are waking up|is wakes up
+He ___ the ball at the moment|הוא תופס את הכדור כרגע|is catching|catching|are catching|is catches
+She ___ English at my school now|היא מלמדת אנגלית בבית הספר שלי עכשיו|is teaching|teaching|are teaching|is teaches
+He ___ his lunch to school right now|הוא מביא את ארוחת הצהריים לבית הספר ברגע זה|is bringing|bringing|are bringing|is brings
+The lesson ___ on time at the moment|השיעור מתחיל בזמן כרגע|is beginning|beginning|are beginning|is begins
+He ___ his toys now|הוא שובר את הצעצועים שלו עכשיו|is breaking|breaking|are breaking|is breaks
+He ___ a tower right now|הוא בונה מגדל ברגע זה|is building|building|are building|is builds
++He ___ sugar in his tea at the moment|הוא שם סוכר בתה כרגע|is putting|putting|are putting|is puts
++The teacher ___ next to the board now|המורה עומדת ליד הלוח עכשיו|is standing|standing|are standing|is stands
++She ___ stones into the water right now|היא זורקת אבנים למים ברגע זה|is throwing|throwing|are throwing|is throws
++She ___ before her brother at the moment|היא מתעוררת לפני אח שלה כרגע|is waking up|waking up|are waking up|is wakes up
++The cat ___ a mouse now|החתול תופס עכבר עכשיו|is catching|catching|are catching|is catches
++He ___ math at my school right now|הוא מלמד מתמטיקה בבית הספר שלי ברגע זה|is teaching|teaching|are teaching|is teaches
++She ___ flowers to her grandmother at the moment|היא מביאה פרחים לסבתא שלה כרגע|is bringing|bringing|are bringing|is brings
++The show ___ with a song now|ההופעה מתחילה בשיר עכשיו|is beginning|beginning|are beginning|is begins
++She ___ the chocolate into pieces right now|היא שוברת את השוקולד לחתיכות ברגע זה|is breaking|breaking|are breaking|is breaks
++The bird ___ a nest at the moment|הציפור בונה קן כרגע|is building|building|are building|is builds
+# כל הפעלים עכשיו 5
+!cut → is cutting · hit → is hitting · hurt → is hurting|מה שקורה עכשיו: is אחרי he, she, it, ואחריו הפועל עם ing
+She ___ the bread now|היא חותכת את הלחם עכשיו|is cutting|cutting|are cutting|is cuts
+He ___ the ball hard right now|הוא חובט בכדור חזק ברגע זה|is hitting|hitting|are hitting|is hits
+My leg ___ at the moment|הרגל שלי כואבת כרגע|is hurting|hurting|are hurting|is hurts
+He ___ the door open now|הוא משאיר את הדלת פתוחה עכשיו|is keeping|keeping|are keeping|is keeps
+He ___ the house at seven right now|הוא יוצא מהבית בשבע ברגע זה|is leaving|leaving|are leaving|is leaves
+She ___ for the bus at the moment|היא משלמת על האוטובוס כרגע|is paying|paying|are paying|is pays
+He ___ messages to his friends now|הוא שולח הודעות לחברים שלו עכשיו|is sending|sending|are sending|is sends
+He ___ ice cream right now|הוא מוכר גלידה ברגע זה|is selling|selling|are selling|is sells
+She ___ English at the moment|היא מדברת אנגלית כרגע|is speaking|speaking|are speaking|is speaks
+He ___ a lot of money now|הוא מבזבז הרבה כסף עכשיו|is spending|spending|are spending|is spends
++He ___ the grass right now|הוא מכסח את הדשא ברגע זה|is cutting|cutting|are cutting|is cuts
++The rain ___ the window at the moment|הגשם מכה בחלון כרגע|is hitting|hitting|are hitting|is hits
++His tooth ___ now|השן שלו כואבת עכשיו|is hurting|hurting|are hurting|is hurts
++She ___ her money in a box right now|היא שומרת את הכסף שלה בקופסה ברגע זה|is keeping|keeping|are keeping|is keeps
++The train ___ the station at the moment|הרכבת יוצאת מהתחנה כרגע|is leaving|leaving|are leaving|is leaves
++My father ___ for my lunch now|אבא שלי משלם על ארוחת הצהריים שלי עכשיו|is paying|paying|are paying|is pays
++She ___ a photo to her mother right now|היא שולחת תמונה לאמא שלה ברגע זה|is sending|sending|are sending|is sends
++She ___ flowers at the moment|היא מוכרת פרחים כרגע|is selling|selling|are selling|is sells
++He ___ on the phone now|הוא מדבר בטלפון עכשיו|is speaking|speaking|are speaking|is speaks
++She ___ time with her friends right now|היא מבלה עם החברים שלה ברגע זה|is spending|spending|are spending|is spends
+# כל הפעלים עכשיו 6
+!steal → is stealing · wear → is wearing · choose → is choosing|מה שקורה עכשיו: is אחרי he, she, it, ואחריו הפועל עם ing
+The cat ___ food from the table at the moment|החתול גונב אוכל מהשולחן כרגע|is stealing|stealing|are stealing|is steals
+She ___ a hat now|היא חובשת כובע עכשיו|is wearing|wearing|are wearing|is wears
+He ___ a book right now|הוא בוחר ספר ברגע זה|is choosing|choosing|are choosing|is chooses
+He ___ a present at the moment|הוא מקבל מתנה כרגע|is getting|getting|are getting|is gets
+He ___ with his brother now|הוא רב עם אח שלו עכשיו|is fighting|fighting|are fighting|is fights
+She ___ her mother's hand right now|היא מחזיקה את היד של אמא שלה ברגע זה|is holding|holding|are holding|is holds
+He ___ tomatoes at the moment|הוא מגדל עגבניות כרגע|is growing|growing|are growing|is grows
+The baby ___ in the car now|התינוק נרדם במכונית עכשיו|is falling asleep|falling asleep|are falling asleep|is falls asleep
+She ___ on the sofa right now|היא נשכבת על הספה ברגע זה|is lying down|lying down|are lying down|is lies down
+The dog ___ his shoes at the moment|הכלב נושך את הנעליים שלו כרגע|is biting|biting|are biting|is bites
++The fox ___ eggs now|השועל גונב ביצים עכשיו|is stealing|stealing|are stealing|is steals
++He ___ a blue shirt right now|הוא לובש חולצה כחולה ברגע זה|is wearing|wearing|are wearing|is wears
++She ___ her clothes at the moment|היא בוחרת את הבגדים שלה כרגע|is choosing|choosing|are choosing|is chooses
++She ___ good grades now|היא מקבלת ציונים טובים עכשיו|is getting|getting|are getting|is gets
++The cat ___ with the dog right now|החתול רב עם הכלב ברגע זה|is fighting|fighting|are fighting|is fights
++He ___ the baby at the moment|הוא מחזיק את התינוק כרגע|is holding|holding|are holding|is holds
++The tree ___ fast now|העץ גדל מהר עכשיו|is growing|growing|are growing|is grows
++He ___ on the sofa right now|הוא נרדם על הספה ברגע זה|is falling asleep|falling asleep|are falling asleep|is falls asleep
++The dog ___ on the grass at the moment|הכלב נשכב על הדשא כרגע|is lying down|lying down|are lying down|is lies down
++The baby ___ her toys now|התינוקת נושכת את הצעצועים שלה עכשיו|is biting|biting|are biting|is bites
+# כל הפעלים עכשיו 7
+!blow → is blowing · burn → is burning · dig → is digging|מה שקורה עכשיו: is אחרי he, she, it, ואחריו הפועל עם ing
+The wind ___ hard right now|הרוח נושבת חזק ברגע זה|is blowing|blowing|are blowing|is blows
+The fire ___ in the garden at the moment|האש בוערת בגינה כרגע|is burning|burning|are burning|is burns
+The dog ___ in the garden now|הכלב חופר בגינה עכשיו|is digging|digging|are digging|is digs
+She ___ about horses right now|היא חולמת על סוסים ברגע זה|is dreaming|dreaming|are dreaming|is dreams
+She ___ the cat at the moment|היא מאכילה את החתול כרגע|is feeding|feeding|are feeding|is feeds
+The lake ___ now|האגם קופא עכשיו|is freezing|freezing|are freezing|is freezes
+She ___ her coat near the door right now|היא תולה את המעיל ליד הדלת ברגע זה|is hanging|hanging|are hanging|is hangs
+She ___ the dog out at the moment|היא מוציאה את הכלב כרגע|is letting|letting|are letting|is lets
+He ___ a fire now|הוא מדליק מדורה עכשיו|is lighting|lighting|are lighting|is lights
+The phone ___ in the kitchen right now|הטלפון מצלצל במטבח ברגע זה|is ringing|ringing|are ringing|is rings
++She ___ bubbles at the moment|היא מפריחה בועות כרגע|is blowing|blowing|are blowing|is blows
++He ___ the toast now|הוא שורף את הטוסט עכשיו|is burning|burning|are burning|is burns
++He ___ in the sand right now|הוא חופר בחול ברגע זה|is digging|digging|are digging|is digs
++He ___ about the sea at the moment|הוא חולם על הים כרגע|is dreaming|dreaming|are dreaming|is dreams
++He ___ the birds now|הוא מאכיל את הציפורים עכשיו|is feeding|feeding|are feeding|is feeds
++The water ___ in the bottle right now|המים קופאים בבקבוק ברגע זה|is freezing|freezing|are freezing|is freezes
++He ___ the wet clothes outside at the moment|הוא תולה את הבגדים הרטובים בחוץ כרגע|is hanging|hanging|are hanging|is hangs
++He ___ the cat in now|הוא מכניס את החתול עכשיו|is letting|letting|are letting|is lets
++She ___ the candles right now|היא מדליקה את הנרות ברגע זה|is lighting|lighting|are lighting|is lights
++The bell ___ at school at the moment|הפעמון מצלצל בבית הספר כרגע|is ringing|ringing|are ringing|is rings
+# כל הפעלים עכשיו 8
+!shake → is shaking · shut → is shutting · shine → is shining|מה שקורה עכשיו: is אחרי he, she, it, ואחריו הפועל עם ing
+The dog ___ its head now|הכלב מנער את הראש עכשיו|is shaking|shaking|are shaking|is shakes
+He ___ the door right now|הוא סוגר את הדלת ברגע זה|is shutting|shutting|are shutting|is shuts
+The sun ___ in the sky at the moment|השמש זורחת בשמיים כרגע|is shining|shining|are shining|is shines
+The sun ___ into the sea now|השמש שוקעת בים עכשיו|is sinking|sinking|are sinking|is sinks
+He ___ on the ice right now|הוא מחליק על הקרח ברגע זה|is sliding|sliding|are sliding|is slides
+The wheel ___ fast at the moment|הגלגל מסתובב מהר כרגע|is spinning|spinning|are spinning|is spins
+She ___ butter on her bread now|היא מורחת חמאה על הלחם עכשיו|is spreading|spreading|are spreading|is spreads
+He ___ pictures on the wall right now|הוא מדביק תמונות על הקיר ברגע זה|is sticking|sticking|are sticking|is sticks
+This plant ___ my hands at the moment|הצמח הזה עוקץ את הידיים שלי כרגע|is stinging|stinging|are stinging|is stings
+The monkey ___ from the tree now|הקוף מתנדנד מהעץ עכשיו|is swinging|swinging|are swinging|is swings
++She ___ the bottle right now|היא מנערת את הבקבוק ברגע זה|is shaking|shaking|are shaking|is shakes
++She ___ the windows at the moment|היא סוגרת את החלונות כרגע|is shutting|shutting|are shutting|is shuts
++The moon ___ over the sea now|הירח זורח מעל הים עכשיו|is shining|shining|are shining|is shines
++The toy boat ___ in the bath right now|סירת הצעצוע שוקעת באמבטיה ברגע זה|is sinking|sinking|are sinking|is sinks
++She ___ down the slide at the moment|היא מחליקה במגלשה כרגע|is sliding|sliding|are sliding|is slides
++He ___ the ball on his finger now|הוא מסובב את הכדור על האצבע עכשיו|is spinning|spinning|are spinning|is spins
++He ___ jam on his toast right now|הוא מורח ריבה על הטוסט ברגע זה|is spreading|spreading|are spreading|is spreads
++She ___ stickers in her notebook at the moment|היא מדביקה מדבקות במחברת כרגע|is sticking|sticking|are sticking|is sticks
++The bee ___ the dog now|הדבורה עוקצת את הכלב עכשיו|is stinging|stinging|are stinging|is stings
++She ___ on the swing right now|היא מתנדנדת בנדנדה ברגע זה|is swinging|swinging|are swinging|is swings
+# כל הפעלים עכשיו 9
+!tear → is tearing · dive → is diving · lend → is lending|מה שקורה עכשיו: is אחרי he, she, it, ואחריו הפועל עם ing
+The baby ___ the paper at the moment|התינוק קורע את הנייר כרגע|is tearing|tearing|are tearing|is tears
+He ___ into the pool now|הוא צולל לבריכה עכשיו|is diving|diving|are diving|is dives
+She ___ me her pencil right now|היא משאילה לי את העיפרון שלה ברגע זה|is lending|lending|are lending|is lends
+The teacher ___ the children to the bus at the moment|המורה מובילה את הילדים לאוטובוס כרגע|is leading|leading|are leading|is leads
+He ___ the floor now|הוא מטאטא את הרצפה עכשיו|is sweeping|sweeping|are sweeping|is sweeps
+He ___ a team right now|הוא עוזב קבוצה ברגע זה|is quitting|quitting|are quitting|is quits
+He ___ his knees at the moment|הוא מכופף את הברכיים כרגע|is bending|bending|are bending|is bends
+The hen ___ an egg now|התרנגולת מטילה ביצה עכשיו|is laying|laying|are laying|is lays
+He ___ on horses right now|הוא מהמר על סוסים ברגע זה|is betting|betting|are betting|is bets
+The frog ___ into the water at the moment|הצפרדע מזנקת למים כרגע|is leaping|leaping|are leaping|is leaps
++He ___ his pants now|הוא קורע את המכנסיים שלו עכשיו|is tearing|tearing|are tearing|is tears
++The bird ___ into the water right now|הציפור צוללת למים ברגע זה|is diving|diving|are diving|is dives
++He ___ his bike to his friend at the moment|הוא משאיל את האופניים שלו לחבר כרגע|is lending|lending|are lending|is lends
++He ___ the team now|הוא מוביל את הקבוצה עכשיו|is leading|leading|are leading|is leads
++She ___ her room right now|היא מטאטאת את החדר שלה ברגע זה|is sweeping|sweeping|are sweeping|is sweeps
++She ___ a game in the middle at the moment|היא עוזבת משחק באמצע כרגע|is quitting|quitting|are quitting|is quits
++The tree ___ in the wind now|העץ מתכופף ברוח עכשיו|is bending|bending|are bending|is bends
++She ___ the baby on the bed right now|היא משכיבה את התינוק על המיטה ברגע זה|is laying|laying|are laying|is lays
++She ___ on her team at the moment|היא מהמרת על הקבוצה שלה כרגע|is betting|betting|are betting|is bets
++The cat ___ onto the table now|החתול מזנק על השולחן עכשיו|is leaping|leaping|are leaping|is leaps
