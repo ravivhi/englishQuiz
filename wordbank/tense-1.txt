@@ -1,4 +1,5 @@
 # הוספת s אחרי he / she / it
+!He plays · She likes · It rains|אחרי he, she, it (או שם של מישהו אחד) מוסיפים s לפועל
 He ___ football every day|הוא משחק כדורגל כל יום|plays|play|playing|playes
 She ___ ice cream|היא אוהבת גלידה|likes|like|liking|likees
 My dog ___ on my bed|הכלב שלי ישן על המיטה שלי|sleeps|sleep|sleeping|sleepes
@@ -9,7 +10,18 @@ She ___ to school|היא הולכת ברגל לבית הספר|walks|walk|walkin
 He ___ in Haifa|הוא גר בחיפה|lives|live|living|livees
 My sister ___ in the shower|אחותי שרה במקלחת|sings|sing|singing|singes
 It ___ a lot in winter|יורד הרבה גשם בחורף|rains|rain|raining|raines
++She ___ the guitar every day|היא מנגנת בגיטרה כל יום|plays|play|playing|playes
++He ___ his dog|הוא אוהב את הכלב שלו|loves|love|loving|lovees
++My cat ___ all day|החתול שלי ישן כל היום|sleeps|sleep|sleeping|sleepes
++Noa ___ her father every week|נועה עוזרת לאבא שלה כל שבוע|helps|help|helping|helpes
++My father ___ tea in the evening|אבא שלי שותה תה בערב|drinks|drink|drinking|drinkes
++The dog ___ meat|הכלב אוכל בשר|eats|eat|eating|eates
++He ___ to the park every day|הוא הולך לפארק כל יום|walks|walk|walking|walkes
++She ___ in Eilat|היא גרה באילת|lives|live|living|livees
++My brother ___ very well|אח שלי שר טוב מאוד|sings|sing|singing|singes
++It ___ in the mountains in winter|יורד שלג בהרים בחורף|snows|snow|snowing|snowes
 # סיומת es / ies
+!go → goes · watch → watches · fly → flies|אחרי o, s, x, ch, sh מוסיפים es. כשיש y אחרי עיצור, ה-y הופכת ל-ies
 She ___ TV every evening|היא צופה בטלוויזיה כל ערב|watches|watch|watching|watchs
 He ___ to school by bus|הוא נוסע לבית הספר באוטובוס|goes|go|going|gos
 My father ___ the car on Fridays|אבא שלי שוטף את המכונית בימי שישי|washes|wash|washing|washs
@@ -20,7 +32,18 @@ He ___ his homework after school|הוא מכין שיעורי בית אחרי ב
 My uncle ___ cars|דוד שלי מתקן מכוניות|fixes|fix|fixing|fixs
 She ___ new food|היא מנסה אוכל חדש|tries|try|trying|trys
 Mr. Levi ___ math|מר לוי מלמד מתמטיקה|teaches|teach|teaching|teachs
++He ___ football every Saturday|הוא צופה בכדורגל כל שבת|watches|watch|watching|watchs
++She ___ to bed at nine|היא הולכת לישון בתשע|goes|go|going|gos
++My mother ___ the dishes every evening|אמא שלי שוטפת כלים כל ערב|washes|wash|washing|washs
++The plane ___ to London every day|המטוס טס ללונדון כל יום|flies|fly|flying|flys
++My little sister ___ a lot|אחותי הקטנה בוכה הרבה|cries|cry|crying|crys
++Tom ___ math every evening|תום לומד מתמטיקה כל ערב|studies|study|studying|studys
++She ___ her homework in her room|היא מכינה שיעורי בית בחדר שלה|does|do|doing|dos
++My father ___ my bike|אבא שלי מתקן את האופניים שלי|fixes|fix|fixing|fixs
++He ___ to help|הוא מנסה לעזור|tries|try|trying|trys
++Mrs. Cohen ___ English|גברת כהן מלמדת אנגלית|teaches|teach|teaching|teachs
 # עם s או בלי
+!I play · They play · He plays|אחרי I, you, we, they אין s. רק אחרי he, she, it מוסיפים s
 I ___ with my friends after school|אני משחק עם החברים שלי אחרי בית הספר|play|plays|playing|playes
 They ___ in Tel Aviv|הם גרים בתל אביב|live|lives|living|livees
 We ___ lunch at school|אנחנו אוכלים ארוחת צהריים בבית הספר|eat|eats|eating|eates
@@ -31,7 +54,18 @@ The children ___ in the park|הילדים רצים בפארק|run|runs|running|r
 My brother ___ his bike to school|אח שלי רוכב על האופניים לבית הספר|rides|ride|riding|ridees
 Cats ___ milk|חתולים שותים חלב|drink|drinks|drinking|drinkes
 My grandmother ___ great cakes|סבתא שלי מכינה עוגות נהדרות|makes|make|making|makees
++We ___ chess every evening|אנחנו משחקים שחמט כל ערב|play|plays|playing|playes
++My parents ___ in Haifa|ההורים שלי גרים בחיפה|live|lives|living|livees
++I ___ an apple every day|אני אוכל תפוח כל יום|eat|eats|eating|eates
++The girls ___ music|הבנות אוהבות מוזיקה|like|likes|liking|likees
++They ___ Russian at home|הם מדברים רוסית בבית|speak|speaks|speaking|speakes
++Dana ___ three languages|דנה מדברת שלוש שפות|speaks|speak|speaking|speakes
++My friends ___ every morning|החברים שלי רצים כל בוקר|run|runs|running|runes
++My sister ___ a horse|אחותי רוכבת על סוס|rides|ride|riding|ridees
++Birds ___ water|ציפורים שותות מים|drink|drinks|drinking|drinkes
++My father ___ breakfast every morning|אבא שלי מכין ארוחת בוקר כל בוקר|makes|make|making|makees
 # שלילה don't / doesn't
+!I don't like · He doesn't like|שלילה: don't אחרי I, you, we, they. doesn't אחרי he, she, it. הפועל נשאר בלי s
 She ___ like fish|היא לא אוהבת דגים|doesn't|don't|isn't|aren't
 I ___ like spiders|אני לא אוהב עכבישים|don't|doesn't|isn't|aren't
 We ___ go to school on Saturday|אנחנו לא הולכים לבית הספר בשבת|don't|doesn't|isn't|aren't
@@ -42,7 +76,18 @@ Dana ___ eat meat|דנה לא אוכלת בשר|doesn't|don't|isn't|aren't
 You ___ know my brother|אתה לא מכיר את אח שלי|don't|doesn't|isn't|aren't
 My parents ___ work on Fridays|ההורים שלי לא עובדים בימי שישי|don't|doesn't|isn't|aren't
 It ___ snow in Eilat|לא יורד שלג באילת|doesn't|don't|isn't|aren't
++He ___ like tomatoes|הוא לא אוהב עגבניות|doesn't|don't|isn't|aren't
++We ___ have a car|אין לנו מכונית|don't|doesn't|isn't|aren't
++I ___ drink coffee|אני לא שותה קפה|don't|doesn't|isn't|aren't
++She ___ watch TV in the morning|היא לא צופה בטלוויזיה בבוקר|doesn't|don't|isn't|aren't
++My dog ___ eat fish|הכלב שלי לא אוכל דגים|doesn't|don't|isn't|aren't
++You ___ live near me|אתה לא גר לידי|don't|doesn't|isn't|aren't
++Tom ___ play football|תום לא משחק כדורגל|doesn't|don't|isn't|aren't
++They ___ speak Hebrew|הם לא מדברים עברית|don't|doesn't|isn't|aren't
++My friends ___ like homework|החברים שלי לא אוהבים שיעורי בית|don't|doesn't|isn't|aren't
++It ___ rain here in summer|לא יורד כאן גשם בקיץ|doesn't|don't|isn't|aren't
 # שאלות Do / Does
+!Do you like? · Does she like?|שאלה: Do עם I, you, we, they. Does עם he, she, it. הפועל נשאר בלי s
 ___ you like chocolate?|אתה אוהב שוקולד?|Do|Does|Is|Are
 ___ she play tennis?|היא משחקת טניס?|Does|Do|Is|Are
 ___ they live in Jerusalem?|הם גרים בירושלים?|Do|Does|Is|Are
@@ -53,3 +98,13 @@ ___ your parents work?|ההורים שלך עובדים?|Do|Does|Is|Are
 ___ it rain here in summer?|יורד כאן גשם בקיץ?|Does|Do|Is|Are
 Where ___ you live?|איפה אתה גר?|do|does|is|are
 What ___ she eat for breakfast?|מה היא אוכלת לארוחת בוקר?|does|do|is|are
++___ you play football?|אתה משחק כדורגל?|Do|Does|Is|Are
++___ he like pizza?|הוא אוהב פיצה?|Does|Do|Is|Are
++___ they speak English?|הם מדברים אנגלית?|Do|Does|Is|Are
++___ your sister have a phone?|לאחותך יש טלפון?|Does|Do|Is|Are
++___ we need a pencil?|אנחנו צריכים עיפרון?|Do|Does|Is|Are
++___ she live in Haifa?|היא גרה בחיפה?|Does|Do|Is|Are
++___ your friends like music?|החברים שלך אוהבים מוזיקה?|Do|Does|Is|Are
++___ the bus stop here?|האוטובוס עוצר כאן?|Does|Do|Is|Are
++When ___ they go to school?|מתי הם הולכים לבית הספר?|do|does|is|are
++Where ___ he work?|איפה הוא עובד?|does|do|is|are

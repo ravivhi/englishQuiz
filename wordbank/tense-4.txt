@@ -1,4 +1,5 @@
 # עתיד עם will
+!I will go · She will go|עתיד: will, ואחריו הפועל בצורת הבסיס. זה אותו דבר לכולם
 Tomorrow I ___ my friend|מחר אפגוש את חבר שלי|will meet|met|will met|meeting
 Next week we ___ to Eilat|בשבוע הבא ניסע לאילת|will go|went|will went|going
 She ___ to my house tomorrow|היא תבוא אליי הביתה מחר|will come|came|will came|coming
@@ -9,7 +10,18 @@ We ___ pizza tomorrow evening|נאכל פיצה מחר בערב|will eat|ate|wil
 He ___ you tomorrow|הוא יעזור לך מחר|will help|helped|will helped|helping
 Next year I ___ in sixth grade|בשנה הבאה אהיה בכיתה ו'|will be|was|will was|being
 It ___ tomorrow|מחר ירד גשם|will rain|rained|will rained|raining
++Tomorrow we ___ a movie|מחר נראה סרט|will see|saw|will saw|seeing
++Next week I ___ a new bag|בשבוע הבא אקנה תיק חדש|will buy|bought|will bought|buying
++He ___ to school tomorrow|הוא יבוא לבית הספר מחר|will come|came|will came|coming
++I ___ you tomorrow morning|אעזור לך מחר בבוקר|will help|helped|will helped|helping
++They ___ in the sea tomorrow|הם ישחו בים מחר|will swim|swam|will swam|swimming
++My mother ___ a cake tomorrow|אמא שלי תכין עוגה מחר|will make|made|will made|making
++We ___ at the park tomorrow|ניפגש בפארק מחר|will meet|met|will met|meeting
++She ___ to you next week|היא תכתוב לך בשבוע הבא|will write|wrote|will wrote|writing
++Next year he ___ ten years old|בשנה הבאה הוא יהיה בן עשר|will be|was|will was|being
++It ___ tomorrow night|מחר בלילה ירד שלג|will snow|snowed|will snowed|snowing
 # שלילה won't ושאלות
+!I won't go · Will you go?|שלילה: won't. שאלה: Will עובר לתחילת המשפט
 I ___ be at home tomorrow|לא אהיה בבית מחר|won't|don't|didn't|doesn't
 She ___ be at school next week|היא לא תהיה בבית הספר בשבוע הבא|won't|don't|didn't|doesn't
 We ___ be late tomorrow|לא נאחר מחר|won't|don't|didn't|doesn't
@@ -20,7 +32,18 @@ ___ she be at school tomorrow?|היא תהיה בבית הספר מחר?|Will|Di
 ___ they play with us next week?|הם ישחקו איתנו בשבוע הבא?|Will|Did|Does|Is
 When ___ you be home tomorrow?|מתי תהיה בבית מחר?|will|did|does|is
 Where ___ we eat tomorrow?|איפה נאכל מחר?|will|did|does|is
++He ___ be at the party tomorrow|הוא לא יהיה במסיבה מחר|won't|don't|didn't|doesn't
++I ___ be late tomorrow|לא אאחר מחר|won't|don't|didn't|doesn't
++They ___ be at home tonight|הם לא יהיו בבית הערב|won't|don't|didn't|doesn't
++It ___ be hot tomorrow|לא יהיה חם מחר|won't|don't|didn't|doesn't
++We ___ be at school next week|לא נהיה בבית הספר בשבוע הבא|won't|don't|didn't|doesn't
++___ he come to school tomorrow?|הוא יבוא לבית הספר מחר?|Will|Did|Does|Is
++___ you be at home tomorrow?|תהיה בבית מחר?|Will|Did|Does|Is
++___ they help us next week?|הם יעזרו לנו בשבוע הבא?|Will|Did|Does|Is
++When ___ she be here tomorrow?|מתי היא תהיה כאן מחר?|will|did|does|is
++What ___ we eat tomorrow?|מה נאכל מחר?|will|did|does|is
 # עתיד עם going to
+!I am going to eat|תוכנית לעתיד: am / is / are + going to, ואחריהם הפועל בצורת הבסיס
 She ___ going to buy ice cream|היא הולכת לקנות גלידה|is|am|are|be
 I ___ going to visit my grandmother|אני הולך לבקר את סבתא שלי|am|is|are|be
 We ___ going to watch a movie tonight|אנחנו הולכים לצפות בסרט הערב|are|am|is|be
@@ -31,7 +54,18 @@ She is going to ___ a cake|היא הולכת להכין עוגה|make|made|makes
 We are going to ___ in the sea|אנחנו הולכים לשחות בים|swim|swam|swims|swimming
 He is going to ___ his friend|הוא הולך לפגוש את חבר שלו|meet|met|meets|meeting
 They are going to ___ pizza|הם הולכים לאכול פיצה|eat|ate|eats|eating
++He ___ going to play football|הוא הולך לשחק כדורגל|is|am|are|be
++I ___ going to read a book|אני הולך לקרוא ספר|am|is|are|be
++They ___ going to visit us|הם הולכים לבקר אותנו|are|am|is|be
++We ___ going to eat pizza tonight|אנחנו הולכים לאכול פיצה הערב|are|am|is|be
++She ___ going to call her friend|היא הולכת להתקשר לחברה שלה|is|am|are|be
++I am going to ___ a cake|אני הולך להכין עוגה|make|made|makes|making
++He is going to ___ a letter|הוא הולך לכתוב מכתב|write|wrote|writes|writing
++They are going to ___ in the pool|הם הולכים לשחות בבריכה|swim|swam|swims|swimming
++We are going to ___ our grandmother|אנחנו הולכים לראות את סבתא שלנו|see|saw|sees|seeing
++She is going to ___ a new bag|היא הולכת לקנות תיק חדש|buy|bought|buys|buying
 # שלילה ושאלות עם going to
+!He isn't going to eat · Are you going to eat?|שלילה: am not / isn't / aren't going to. שאלה: Is / Are בתחילת המשפט
 He ___ going to forget your birthday|הוא לא הולך לשכוח את יום ההולדת שלך|isn't|aren't|am not|don't
 We ___ going to watch the game|אנחנו לא הולכים לצפות במשחק|aren't|isn't|am not|don't
 I ___ going to eat this|אני לא הולך לאכול את זה|am not|isn't|aren't|don't
@@ -42,3 +76,13 @@ ___ she going to buy a new phone?|היא הולכת לקנות טלפון חדש
 What ___ you going to do tomorrow?|מה אתה הולך לעשות מחר?|are|is|do|does
 When ___ he going to call?|מתי הוא הולך להתקשר?|is|are|do|does
 Where ___ they going to sleep?|איפה הם הולכים לישון?|are|is|do|does
++She ___ going to forget this|היא לא הולכת לשכוח את זה|isn't|aren't|am not|don't
++They ___ going to come tomorrow|הם לא הולכים לבוא מחר|aren't|isn't|am not|don't
++I ___ going to play today|אני לא הולך לשחק היום|am not|isn't|aren't|don't
++He ___ going to eat the soup|הוא לא הולך לאכול את המרק|isn't|aren't|am not|don't
++We ___ going to be late|אנחנו לא הולכים לאחר|aren't|isn't|am not|don't
++___ he going to come to the party?|הוא הולך לבוא למסיבה?|Is|Are|Do|Does
++___ they going to buy a new car?|הם הולכים לקנות מכונית חדשה?|Are|Is|Do|Does
++What ___ she going to do tomorrow?|מה היא הולכת לעשות מחר?|is|are|do|does
++When ___ you going to call?|מתי אתה הולך להתקשר?|are|is|do|does
++Where ___ we going to eat?|איפה אנחנו הולכים לאכול?|are|is|do|does

@@ -1,4 +1,5 @@
 # כל יום, אתמול, מחר
+!every day → plays · yesterday → played · tomorrow → will play|מילת הזמן במשפט אומרת באיזה זמן לבחור
 Yesterday we ___ pizza|אתמול אכלנו פיצה|ate|eat|are eating|will eat
 Tomorrow I ___ to the beach|מחר אלך לים|will go|went|will went|going
 She ___ to school every day|היא הולכת לבית הספר כל יום|goes|go|is going|going
@@ -9,7 +10,18 @@ Next year we ___ to London|בשנה הבאה נטוס ללונדון|will fly|fl
 She ___ a letter now|היא כותבת מכתב עכשיו|is writing|writes|wrote|will write
 He ___ his homework yesterday|הוא הכין את שיעורי הבית אתמול|did|does|is doing|will do
 They ___ football every Friday|הם משחקים כדורגל כל יום שישי|play|plays|are playing|playing
++Yesterday I ___ a new book|אתמול קניתי ספר חדש|bought|buy|am buying|will buy
++Tomorrow we ___ our friends|מחר נפגוש את החברים שלנו|will meet|met|will met|meeting
++He ___ milk every morning|הוא שותה חלב כל בוקר|drinks|drink|is drinking|drinking
++Look! She ___ now|תראו! היא שוחה עכשיו|is swimming|swims|swam|will swim
++Last week I ___ a great movie|בשבוע שעבר ראיתי סרט נהדר|saw|see|am seeing|will see
++We ___ football every Sunday|אנחנו משחקים כדורגל כל יום ראשון|play|plays|are playing|playing
++Next year she ___ to Paris|בשנה הבאה היא תטוס לפריז|will fly|flew|will flew|flying
++He ___ a cake now|הוא מכין עוגה עכשיו|is making|makes|made|will make
++They ___ to the beach yesterday|הם הלכו לים אתמול|went|go|are going|will go
++I ___ my room every Friday|אני מסדר את החדר שלי כל יום שישי|clean|cleans|am cleaning|cleaning
 # עכשיו או תמיד
+!now → is playing · always → plays|now ו-Look! = הווה מתמשך. always, usually ו-every = הווה פשוט
 My mother ___ a cake now|אמא שלי מכינה עוגה עכשיו|is making|makes|made|will make
 We ___ a great movie last night|ראינו סרט נהדר אתמול בלילה|saw|see|are seeing|will see
 I ___ you tomorrow|אתקשר אליך מחר|will call|called|will called|calling
@@ -20,7 +32,18 @@ Next week she ___ her grandmother|בשבוע הבא היא תבקר את סבת�
 We usually ___ dinner at seven|אנחנו בדרך כלל אוכלים ארוחת ערב בשבע|eat|eats|are eating|eating
 They ___ in the pool right now|הם שוחים בבריכה ברגע זה|are swimming|swim|swam|will swim
 Last year he ___ the race|בשנה שעברה הוא ניצח במרוץ|won|wins|is winning|will win
++My father ___ the car now|אבא שלי שוטף את המכונית עכשיו|is washing|washes|washed|will wash
++I ___ a letter last night|כתבתי מכתב אתמול בלילה|wrote|write|am writing|will write
++She ___ you tomorrow|היא תתקשר אליך מחר|will call|called|will called|calling
++She always ___ her bike to school|היא תמיד רוכבת על האופניים לבית הספר|rides|ride|is riding|riding
++Three days ago he ___ his phone|לפני שלושה ימים הוא איבד את הטלפון שלו|lost|loses|is losing|will lose
++Be quiet! I ___|שקט! אני ישן|am sleeping|sleep|slept|will sleep
++Next week we ___ our uncle|בשבוע הבא נבקר את דוד שלנו|will visit|visited|will visited|visiting
++They usually ___ lunch at one|הם בדרך כלל אוכלים ארוחת צהריים באחת|eat|eats|are eating|eating
++He ___ to school right now|הוא רץ לבית הספר ברגע זה|is running|runs|ran|will run
++Last year we ___ the cup|בשנה שעברה זכינו בגביע|won|win|are winning|will win
 # תערובת זמנים
+!two days ago → lost · next week → will visit|ago ו-last = עבר. next ו-tomorrow = עתיד
 I ___ to music every evening|אני מקשיב למוזיקה כל ערב|listen|listens|am listening|listening
 Yesterday she ___ a letter to her friend|אתמול היא כתבה מכתב לחברה שלה|wrote|writes|is writing|will write
 Listen! The birds ___|תקשיבו! הציפורים שרות|are singing|sing|sang|will sing
@@ -31,7 +54,18 @@ I can't talk now. I ___ lunch|אני לא יכול לדבר עכשיו. אני �
 Next month they ___ a new house|בחודש הבא הם יקנו בית חדש|will buy|bought|will bought|buying
 She ___ her room every Friday|היא מסדרת את החדר שלה כל יום שישי|cleans|clean|is cleaning|cleaning
 An hour ago he ___ home|לפני שעה הוא הגיע הביתה|came|comes|is coming|will come
++She ___ to music every night|היא מקשיבה למוזיקה כל לילה|listens|listen|is listening|listening
++Yesterday we ___ to Haifa|אתמול נסענו לחיפה|drove|drive|are driving|will drive
++Listen! The baby ___|תקשיבו! התינוק בוכה|is crying|cries|cried|will cry
++Tomorrow I ___ a new game|מחר אקנה משחק חדש|will buy|bought|will bought|buying
++They ___ their bikes every day|הם רוכבים על האופניים כל יום|ride|rides|are riding|riding
++Last night she ___ a bad dream|אתמול בלילה היה לה חלום רע|had|has|is having|will have
++We can't come now. We ___ dinner|אנחנו לא יכולים לבוא עכשיו. אנחנו אוכלים ארוחת ערב|are eating|eat|ate|will eat
++Next month he ___ a new bike|בחודש הבא הוא יקבל אופניים חדשים|will get|got|will got|getting
++He ___ the dishes every evening|הוא שוטף כלים כל ערב|washes|wash|is washing|washing
++An hour ago they ___ the house|לפני שעה הם יצאו מהבית|left|leave|are leaving|will leave
 # עוד תערובת זמנים
+!at the moment → are watching · never → drinks|at the moment ו-right now = הווה מתמשך. never ו-every = הווה פשוט
 We ___ TV at the moment|אנחנו צופים בטלוויזיה כרגע|are watching|watch|watched|will watch
 My father ___ to work every morning|אבא שלי נוסע לעבודה כל בוקר|drives|drive|is driving|driving
 Last Friday we ___ our friends|ביום שישי שעבר פגשנו את החברים שלנו|met|meet|are meeting|will meet
@@ -42,3 +76,13 @@ Look! It ___|תראו! יורד שלג|is snowing|snows|snowed|will snow
 Tomorrow morning she ___ early|מחר בבוקר היא תקום מוקדם|will get up|got up|will got up|getting up
 He never ___ coffee|הוא אף פעם לא שותה קפה|drinks|drink|is drinking|drinking
 Last week she ___ her leg|בשבוע שעבר היא שברה את הרגל|broke|breaks|is breaking|will break
++I ___ a letter at the moment|אני כותב מכתב כרגע|am writing|write|wrote|will write
++My mother ___ coffee every morning|אמא שלי שותה קפה כל בוקר|drinks|drink|is drinking|drinking
++Last Sunday he ___ his grandmother|ביום ראשון שעבר הוא ביקר את סבתא שלו|visited|visits|is visiting|will visit
++Next Friday we ___ you the photos|ביום שישי הבא ניתן לך את התמונות|will give|gave|will gave|giving
++My dogs ___ in the garden every day|הכלבים שלי רצים בגינה כל יום|run|runs|are running|running
++Yesterday she ___ at six|אתמול היא קמה בשש|got up|gets up|is getting up|will get up
++Look! They ___|תראו! הם רוקדים|are dancing|dance|danced|will dance
++Tomorrow he ___ at six|מחר הוא יקום בשש|will get up|got up|will got up|getting up
++She never ___ meat|היא אף פעם לא אוכלת בשר|eats|eat|is eating|eating
++Last week I ___ my arm|בשבוע שעבר שברתי את היד|broke|break|am breaking|will break

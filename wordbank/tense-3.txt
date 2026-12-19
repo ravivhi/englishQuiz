@@ -1,4 +1,5 @@
 # הפועל was / were
+!I was · He was · They were|להיות בעבר: was אחרי I, he, she, it. were אחרי you, we, they
 I ___ at home yesterday|הייתי בבית אתמול|was|were|is|are
 They ___ at the beach last week|הם היו בים בשבוע שעבר|were|was|is|are
 She ___ tired last night|היא הייתה עייפה אתמול בלילה|was|were|is|are
@@ -9,7 +10,18 @@ He ___ sick last week|הוא היה חולה בשבוע שעבר|was|were|is|are
 The children ___ happy at the party yesterday|הילדים היו שמחים במסיבה אתמול|were|was|is|are
 It ___ cold yesterday|היה קר אתמול|was|were|is|are
 My friends ___ at my house last night|החברים שלי היו אצלי בבית אתמול בלילה|were|was|is|are
++He ___ at school yesterday|הוא היה בבית הספר אתמול|was|were|is|are
++We ___ at the park last Saturday|היינו בפארק בשבת שעברה|were|was|is|are
++I ___ very happy yesterday|הייתי שמח מאוד אתמול|was|were|is|are
++They ___ in Haifa last week|הם היו בחיפה בשבוע שעבר|were|was|is|are
++The test yesterday ___ easy|המבחן אתמול היה קל|was|were|is|are
++You ___ at my party last year|היית במסיבה שלי בשנה שעברה|were|was|is|are
++She ___ at home last night|היא הייתה בבית אתמול בלילה|was|were|is|are
++My parents ___ in London last month|ההורים שלי היו בלונדון בחודש שעבר|were|was|is|are
++It ___ hot yesterday|היה חם אתמול|was|were|is|are
++The boys ___ tired after the game yesterday|הבנים היו עייפים אחרי המשחק אתמול|were|was|is|are
 # פעלים רגילים ed
+!play → played · like → liked · cry → cried · stop → stopped|בעבר מוסיפים ed. אחרי e מוסיפים רק d. y אחרי עיצור הופכת ל-ied. בפועל קצר מכפילים את העיצור האחרון
 play + ed = ___|לשחק|played|playd|plaied|playing
 walk + ed = ___|ללכת|walked|walkd|walkked|walks
 like + ed = ___|לאהוב|liked|likeed|likked|likes
@@ -20,8 +32,19 @@ dance + ed = ___|לרקוד|danced|danceed|dancd|dances
 study + ed = ___|ללמוד|studied|studyed|studed|studies
 jump + ed = ___|לקפוץ|jumped|jumpd|jumpped|jumps
 plan + ed = ___|לתכנן|planned|planed|pland|plans
++help + ed = ___|לעזור|helped|helpd|helpped|helps
++love + ed = ___|לאהוב|loved|loveed|lovved|loves
++try + ed = ___|לנסות|tried|tryed|tryd|tries
++open + ed = ___|לפתוח|opened|opend|openned|opens
++clean + ed = ___|לנקות|cleaned|cleand|cleanned|cleans
++live + ed = ___|לגור|lived|liveed|livd|lives
++carry + ed = ___|לסחוב|carried|carryed|carryd|carries
++drop + ed = ___|להפיל|dropped|droped|dropd|drops
++wash + ed = ___|לשטוף|washed|washd|washt|washes
++smile + ed = ___|לחייך|smiled|smileed|smild|smiles
 @verbs
 # פעלים חריגים במשפט
+!Yesterday I went|לפועל חריג יש צורה מיוחדת בעבר, בלי ed: אומרים went ולא goed
 Yesterday I ___ to the beach|אתמול הלכתי לים|went|goed|goes|going
 We ___ pizza last night|אכלנו פיצה אתמול בלילה|ate|eated|eats|eating
 She ___ a big dog yesterday|היא ראתה כלב גדול אתמול|saw|seed|sees|seeing
@@ -32,7 +55,18 @@ My mother ___ a cake yesterday|אמא שלי הכינה עוגה אתמול|made
 Dan ___ to school this morning|דן רץ לבית הספר הבוקר|ran|runned|runs|running
 We ___ in the pool last summer|שחינו בבריכה בקיץ שעבר|swam|swimmed|swims|swimming
 I ___ ten hours last night|ישנתי עשר שעות אתמול בלילה|slept|sleeped|sleeps|sleeping
++Last night we ___ a good movie|אתמול בלילה ראינו סרט טוב|saw|seed|sees|seeing
++Yesterday she ___ to the doctor|אתמול היא הלכה לרופא|went|goed|goes|going
++I ___ two apples this morning|אכלתי שני תפוחים הבוקר|ate|eated|eats|eating
++They ___ cold water after the game yesterday|הם שתו מים קרים אחרי המשחק אתמול|drank|drinked|drinks|drinking
++He ___ to my house yesterday|הוא בא אליי הביתה אתמול|came|comed|comes|coming
++My parents ___ a new sofa last month|ההורים שלי קנו ספה חדשה בחודש שעבר|bought|buyed|buys|buying
++I ___ a sandwich this morning|הכנתי כריך הבוקר|made|maked|makes|making
++The dog ___ after the cat yesterday|הכלב רץ אחרי החתול אתמול|ran|runned|runs|running
++She ___ in the sea last week|היא שחתה בים בשבוע שעבר|swam|swimmed|swims|swimming
++The baby ___ well last night|התינוק ישן טוב אתמול בלילה|slept|sleeped|sleeps|sleeping
 # עוד פעלים חריגים במשפט
+!She wrote · He took|עוד פעלים חריגים. מילים כמו yesterday ו-last week מראות שהמשפט בעבר
 She ___ a story last week|היא כתבה סיפור בשבוע שעבר|wrote|writed|writes|writing
 He ___ my pencil yesterday|הוא לקח את העיפרון שלי אתמול|took|taked|takes|taking
 I ___ ten shekels yesterday|מצאתי עשרה שקלים אתמול|found|finded|finds|finding
@@ -43,7 +77,18 @@ I ___ my book at home yesterday|שכחתי את הספר בבית אתמול|for
 She ___ me a present last week|היא נתנה לי מתנה בשבוע שעבר|gave|gived|gives|giving
 The teacher ___ us a story yesterday|המורה סיפרה לנו סיפור אתמול|told|telled|tells|telling
 He ___ the window last week|הוא שבר את החלון בשבוע שעבר|broke|breaked|breaks|breaking
++I ___ a letter to my friend yesterday|כתבתי מכתב לחבר שלי אתמול|wrote|writed|writes|writing
++She ___ the bus to school yesterday|היא נסעה באוטובוס לבית הספר אתמול|took|taked|takes|taking
++We ___ a small cat last week|מצאנו חתול קטן בשבוע שעבר|found|finded|finds|finding
++Our team ___ the cup last year|הקבוצה שלנו זכתה בגביע בשנה שעברה|won|winned|wins|winning
++He ___ to work yesterday|הוא נסע לעבודה אתמול|drove|drived|drives|driving
++I ___ my teacher at the shop yesterday|פגשתי את המורה שלי בחנות אתמול|met|meeted|meets|meeting
++She ___ her bag yesterday|היא שכחה את התיק שלה אתמול|forgot|forgetted|forgets|forgetting
++My grandfather ___ me a book last week|סבא שלי נתן לי ספר בשבוע שעבר|gave|gived|gives|giving
++He ___ me a secret yesterday|הוא סיפר לי סוד אתמול|told|telled|tells|telling
++I ___ a glass this morning|שברתי כוס הבוקר|broke|breaked|breaks|breaking
 # שלילה didn't
+!He didn't go|שלילה בעבר: didn't, ואחריו הפועל בצורת הבסיס (go ולא went)
 He ___ go to school yesterday|הוא לא הלך לבית הספר אתמול|didn't|doesn't|wasn't|don't
 We ___ see the movie last night|לא ראינו את הסרט אתמול בלילה|didn't|doesn't|wasn't|don't
 I ___ eat breakfast this morning|לא אכלתי ארוחת בוקר הבוקר|didn't|doesn't|wasn't|don't
@@ -54,7 +99,18 @@ I didn't ___ to the park|לא הלכתי לפארק|go|went|goes|going
 He didn't ___ his homework|הוא לא הכין את שיעורי הבית|do|did|does|doing
 We didn't ___ him at school|לא ראינו אותו בבית הספר|see|saw|sees|seeing
 They didn't ___ the game|הם לא ניצחו במשחק|win|won|wins|winning
++She ___ come to school yesterday|היא לא באה לבית הספר אתמול|didn't|doesn't|wasn't|don't
++I ___ see you at the party last night|לא ראיתי אותך במסיבה אתמול בלילה|didn't|doesn't|wasn't|don't
++We ___ go to the beach last week|לא הלכנו לים בשבוע שעבר|didn't|doesn't|wasn't|don't
++He ___ eat his lunch yesterday|הוא לא אכל את ארוחת הצהריים שלו אתמול|didn't|doesn't|wasn't|don't
++They ___ win the game yesterday|הם לא ניצחו במשחק אתמול|didn't|doesn't|wasn't|don't
++I didn't ___ the letter|לא כתבתי את המכתב|write|wrote|writes|writing
++He didn't ___ the bus|הוא לא נסע באוטובוס|take|took|takes|taking
++We didn't ___ any milk|לא קנינו חלב|buy|bought|buys|buying
++She didn't ___ to the party|היא לא באה למסיבה|come|came|comes|coming
++They didn't ___ the keys|הם לא מצאו את המפתחות|find|found|finds|finding
 # שאלות Did
+!Did you go?|שאלה בעבר: Did בתחילת המשפט, והפועל בצורת הבסיס (go ולא went)
 ___ you see the movie yesterday?|ראית את הסרט אתמול?|Did|Do|Was|Were
 ___ she go to school yesterday?|היא הלכה לבית הספר אתמול?|Did|Do|Was|Were
 ___ they win the game last week?|הם ניצחו במשחק בשבוע שעבר?|Did|Do|Was|Were
@@ -65,3 +121,13 @@ Did she ___ a letter?|היא כתבה מכתב?|write|wrote|writes|writing
 Did they ___ to the party?|הם באו למסיבה?|come|came|comes|coming
 When did he ___ the house?|מתי הוא יצא מהבית?|leave|left|leaves|leaving
 What did you ___ at the shop?|מה קנית בחנות?|buy|bought|buys|buying
++___ he come to school yesterday?|הוא בא לבית הספר אתמול?|Did|Do|Was|Were
++___ you eat breakfast this morning?|אכלת ארוחת בוקר הבוקר?|Did|Do|Was|Were
++___ they buy a new car last year?|הם קנו מכונית חדשה בשנה שעברה?|Did|Do|Was|Were
++When ___ she go home yesterday?|מתי היא הלכה הביתה אתמול?|did|do|was|were
++What ___ you see at the zoo last week?|מה ראיתם בגן החיות בשבוע שעבר?|did|do|was|were
++Did you ___ the movie?|ראית את הסרט?|see|saw|sees|seeing
++Did he ___ the game?|הוא ניצח במשחק?|win|won|wins|winning
++Did she ___ you a present?|היא נתנה לך מתנה?|give|gave|gives|giving
++Where did they ___ yesterday?|לאן הם הלכו אתמול?|go|went|goes|going
++What did you ___ for lunch?|מה אכלת לארוחת צהריים?|eat|ate|eats|eating

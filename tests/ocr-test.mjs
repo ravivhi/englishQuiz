@@ -4508,10 +4508,10 @@ async function testVerbs() {
   }
   [50, 50, 60, 40, 40].forEach((want, i) => {
     const lines = fs.readFileSync(path.join(root, 'wordbank', `tense-${i + 1}.txt`), 'utf8').split(/\r?\n/).filter(l => l.trim());
-    const qs = lines.filter(l => l.includes('|')).map(l => l.split('|')), topics = [];
-    for (const l of lines) { if (l.startsWith('#')) topics.push(0); else if (l.includes('|')) topics[topics.length - 1]++; }
+    const qs = lines.filter(l => l.includes('|') && !l.startsWith('!')).map(l => l.replace(/^\+/, '').split('|')), topics = [];
+    for (const l of lines) { if (l.startsWith('#')) topics.push({ rule: 0, green: 0, purple: 0 }); else if (l.startsWith('!')) topics[topics.length - 1].rule += /^![^|]*[a-z][^|]*\|[^|]*[֐-׿]/.test(l) ? 1 : 9; else if (l.includes('|')) topics[topics.length - 1][l.startsWith('+') ? 'purple' : 'green']++; }
     const bad = qs.filter(q => q.length !== 6 || (q[0].match(/___/g) || []).length !== 1 || new Set(q.slice(2)).size !== 4 || !/[֐-׿]/.test(q[1]) || q.slice(2).some(a => !/^[A-Za-z' ]+$/.test(a)));
-    check(qs.length === want && !bad.length && topics.every(n => n === 10) && new Set(qs.map(q => q[0])).size === qs.length, `tense-${i + 1}.txt: ${want} questions, 10 a topic, one blank, Hebrew, 4 different answers (${qs.length}; bad: ${bad.slice(0, 2).map(q => q[0])})`);
+    check(qs.length === want * 2 && !bad.length && topics.every(t => t.rule === 1 && t.green === 10 && t.purple === 10) && new Set(qs.map(q => q[0])).size === qs.length, `tense-${i + 1}.txt: ${want} questions and ${want} more for the 💜 round, each topic a rule and 10 + 10, one blank, Hebrew, 4 different answers, no sentence twice (${qs.length}; bad: ${bad.slice(0, 2).map(q => q[0])})`);
   });
   const page = await openPage();
   await page.evaluate(() => { setPlayerName('test'); showHome(); });
@@ -4526,8 +4526,16 @@ async function testVerbs() {
   await page.waitForFunction(() => document.getElementById('game-screen').style.display !== 'none' && wordsData.length === 10, { timeout: 5000 });
   const sq = await page.evaluate(() => { const q = wordsData[currentIndex], el = document.getElementById('question-word'); return { all: wordsData.every(w => w.word.includes('___') && w.dynamics.length === 3 && !w.dynamics.includes(w.correct) && /s$/.test(w.correct)), shown: el.innerText, small: el.classList.contains('sentence'), say: q.say, ask: document.getElementById('question-ask').textContent, btns: [...document.querySelectorAll('#answers-container .btn-answer')].map(b => b.innerText.trim()).sort().join(), want: [q.correct, ...q.dynamics].sort().join() }; });
   check(sq.all && sq.shown.includes('___') && sq.small && !sq.say.includes('_') && sq.btns === sq.want && sq.ask === 'מה חסר במשפט?', `stage 1's first quiz: 10 sentences with a blank, he / she + s, the file's 4 answers (${JSON.stringify(sq)})`);
-  const card = await page.evaluate(async () => { leaveToMenu(); await startLearning(11, 0); const w = learnWord(); return { en: document.getElementById('learn-word').textContent, he: document.getElementById('learn-meaning').textContent, ok: w.en.includes(w.correct) }; });
+  const card = await page.evaluate(async () => { leaveToMenu(); await startLearning(11, 0); const rule = { en: document.getElementById('learn-word').textContent, he: document.getElementById('learn-meaning').textContent, n: document.getElementById('learn-count').textContent, is: !!learnWord().rule }; learnStep(1); const w = learnWord();  return { rule, en: document.getElementById('learn-word').textContent, he: document.getElementById('learn-meaning').textContent, ok: w.en.includes(w.correct) }; });
+  check(card.rule.is && card.rule.en.includes('He plays') && /[֐-׿]/.test(card.rule.he) && card.rule.n === '1/11', `the first learning card is the topic's rule (${JSON.stringify(card.rule)})`);
   check(card.ok && !card.en.includes('_') && /[֐-׿]/.test(card.he), `the learning card shows the whole sentence and its Hebrew (${JSON.stringify(card)})`);
+  const pur = await page.evaluate(async () => {
+    leaveToMenu(); await quizStep(11, 0); await new Promise(r => setTimeout(r, 200)); const green = wordsData.map(w => w.word);
+    leaveToMenu(); learnProgress[11] = [0]; await quizStep(11, 0); await new Promise(r => setTimeout(r, 200)); const purple = wordsData.map(w => w.word);
+    leaveToMenu(); delete learnProgress[11];
+    return { n: purple.length, same: purple.filter(q => green.includes(q)).length, blank: purple.every(q => q.includes('___')) };
+  });
+  check(pur.n === 10 && pur.same === 0 && pur.blank, `💜 round of a green topic: 10 other sentences (${JSON.stringify(pur)})`);
   check(await page.evaluate(() => levelBonusOf(11) === 500 && lvName(13) === 'שלב 3 – עבר פשוט' && verbS('go') === 'goes' && verbS('fly') === 'flies' && verbS('have') === 'has' && verbS('get up') === 'gets up'), 'a stage\'s prize is like levels 1-2, it is named by its stage; goes, flies, has, gets up');
   // stage 3 (past): its sentences, and the 100 irregular verbs in the middle - meaning first, then (green) "choose the form"
   const past = await page.evaluate(async () => {
@@ -4542,7 +4550,7 @@ async function testVerbs() {
     leaveToMenu(); delete learnProgress[13];
     return out;
   });
-  check(past.n === 16 && past.verbs === 10 && past.words === 160 && past.names === Array.from({ length: 10 }, (_, i) => `פעלים חריגים ${i + 1}`).join() && past.first === ['went','came','ate','drank','saw','ran','swam','sang','slept','sat'].sort().join() && past.he, `stage 3: 16 topics in order, 10 of them the irregular verbs, asked by their meaning first (${JSON.stringify(past).slice(0, 300)})`);
+  check(past.n === 16 && past.verbs === 10 && past.words === 220 && past.names === Array.from({ length: 10 }, (_, i) => `פעלים חריגים ${i + 1}`).join() && past.first === ['went','came','ate','drank','saw','ran','swam','sang','slept','sat'].sort().join() && past.he, `stage 3: 16 topics in order, 10 of them the irregular verbs, asked by their meaning first (${JSON.stringify(past).slice(0, 300)})`);
   check(past.go?.correct === 'went' && past.go.ask === 'עבר' && past.go.ok, `💜 round of a green verbs topic: go -> went among 3 wrong forms (${JSON.stringify(past.go)})`);
   // 🔒 all of stage 1's topics green: stage 2 opens (stage 3 not yet)
   const open = await page.evaluate(async () => { learnProgress[11] = [0, 1, 2, 3, 4]; openVerbs(); await verbLocks(); const o = v => document.querySelector(`#cat-level-select option[value="${v}"]`); const out = { two: o(12).disabled, three: o(13).disabled, t: o(12).textContent }; delete learnProgress[11]; return out; });
@@ -4561,7 +4569,7 @@ async function testVerbs() {
     out.end = { wins: verbWins(11), taken: prizeTaken(11, 2), saved: JSON.parse(localStorage.getItem('englishquiz-verb-exam2'))[11] };
     return out;
   });
-  check(ex.s1 === 50 && ex.p1 === 45 && ex.s2 === 50 && ex.p2 === 41 && ex.c2 === 50 && ex.n === 50 && ex.form && ex.short === '40,36,40,33', `the big quizzes: 50 questions / 45 to win; then 41 to win, 50 coins; a stage of 40: 36 and 33 (${JSON.stringify(ex)})`);
+  check(ex.s1 === 100 && ex.p1 === 90 && ex.s2 === 50 && ex.p2 === 41 && ex.c2 === 50 && ex.n === 50 && ex.form && ex.short === '80,72,50,41', `the big quizzes: 100 questions / 90 to win; then 50, 41 to win, 50 coins; a stage of 80: 72 to win (${JSON.stringify(ex)})`);
   check(ex.after.wins === 1 && ex.after.pass === 42 && !ex.after.taken && ex.after.coins >= 50 && ex.end.wins === 10 && ex.end.taken && ex.end.saved === 10, `won once: the next round needs 42; after 10 rounds it is taken (${JSON.stringify(ex.after)} ${JSON.stringify(ex.end)})`);
   // once: marks and prizes of the old 3 tenses start fresh
   await page.evaluate(() => { localStorage.removeItem('englishquiz-verbs-stages1'); localStorage.setItem('englishquiz-learn-progress-probe', '1'); });

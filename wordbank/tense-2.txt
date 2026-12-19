@@ -1,4 +1,5 @@
 # הפועל am / is / are
+!I am · He is · They are + playing|מה שקורה עכשיו: am אחרי I. is אחרי he, she, it. are אחרי you, we, they
 I ___ reading a book now|אני קורא ספר עכשיו|am|is|are|be
 She ___ eating an apple|היא אוכלת תפוח|is|am|are|be
 They ___ playing football now|הם משחקים כדורגל עכשיו|are|am|is|be
@@ -9,7 +10,18 @@ You ___ sitting on my chair|אתה יושב על הכיסא שלי|are|am|is|be
 My friends ___ dancing|החברים שלי רוקדים|are|am|is|be
 I ___ doing my homework|אני מכין שיעורי בית|am|is|are|be
 It ___ raining now|יורד גשם עכשיו|is|am|are|be
++I ___ eating breakfast now|אני אוכל ארוחת בוקר עכשיו|am|is|are|be
++He ___ drinking water|הוא שותה מים|is|am|are|be
++We ___ playing a game now|אנחנו משחקים במשחק עכשיו|are|am|is|be
++They ___ running in the park|הם רצים בפארק|are|am|is|be
++She ___ singing now|היא שרה עכשיו|is|am|are|be
++The cat ___ sleeping on the sofa|החתול ישן על הספה|is|am|are|be
++You ___ reading my book|אתה קורא את הספר שלי|are|am|is|be
++The children ___ swimming|הילדים שוחים|are|am|is|be
++I ___ writing a story|אני כותב סיפור|am|is|are|be
++It ___ snowing now|יורד שלג עכשיו|is|am|are|be
 # הכתיב של ing
+!play → playing · make → making · run → running|מוסיפים ing. אם יש e בסוף, היא נופלת. בפועל קצר שנגמר בעיצור אחד מכפילים אותו
 play + ing = ___|לשחק|playing|plaing|playying|plays
 make + ing = ___|להכין|making|makeing|makking|makes
 run + ing = ___|לרוץ|running|runing|runeing|runs
@@ -20,7 +32,18 @@ dance + ing = ___|לרקוד|dancing|danceing|dancying|dances
 read + ing = ___|לקרוא|reading|readding|reeding|reads
 ride + ing = ___|לרכוב|riding|rideing|ridding|rides
 cut + ing = ___|לחתוך|cutting|cuting|cuteing|cuts
++eat + ing = ___|לאכול|eating|eatting|eateing|eats
++come + ing = ___|לבוא|coming|comeing|comming|comes
++stop + ing = ___|לעצור|stopping|stoping|stopeing|stops
++sleep + ing = ___|לישון|sleeping|sleepping|slepping|sleeps
++take + ing = ___|לקחת|taking|takeing|takking|takes
++put + ing = ___|לשים|putting|puting|puteing|puts
++drive + ing = ___|לנהוג|driving|driveing|drivving|drives
++jump + ing = ___|לקפוץ|jumping|jumpping|jumpeing|jumps
++give + ing = ___|לתת|giving|giveing|givving|gives
++get + ing = ___|לקבל|getting|geting|geteing|gets
 # משפטים בהווה מתמשך
+!She is reading now|הווה מתמשך: am / is / are, ואחריהם הפועל עם ing
 She ___ a book now|היא קוראת ספר עכשיו|is reading|reading|are reading|is read
 The boys ___ basketball now|הבנים משחקים כדורסל עכשיו|are playing|playing|is playing|are play
 I ___ a letter now|אני כותב מכתב עכשיו|am writing|writing|is writing|am write
@@ -31,7 +54,18 @@ They ___ to the bus now|הם רצים לאוטובוס עכשיו|are running|ru
 He ___ his bike now|הוא רוכב על האופניים עכשיו|is riding|riding|are riding|is ride
 You ___ in my place|אתה יושב במקום שלי|are sitting|sitting|is sitting|are sit
 The birds ___ in the tree now|הציפורים שרות על העץ עכשיו|are singing|singing|is singing|are sing
++He ___ an apple now|הוא אוכל תפוח עכשיו|is eating|eating|are eating|is eat
++The girls ___ now|הבנות רוקדות עכשיו|are dancing|dancing|is dancing|are dance
++I ___ a comic now|אני קורא קומיקס עכשיו|am reading|reading|is reading|am read
++My mother ___ to work now|אמא שלי נוסעת לעבודה עכשיו|is driving|driving|are driving|is drive
++We ___ a cake now|אנחנו מכינים עוגה עכשיו|are making|making|is making|are make
++Look! The dog ___|תראו! הכלב שוחה|is swimming|swimming|are swimming|is swim
++They ___ in the garden now|הם יושבים בגינה עכשיו|are sitting|sitting|is sitting|are sit
++She ___ an email now|היא כותבת אימייל עכשיו|is writing|writing|are writing|is write
++You ___ on my foot|אתה עומד לי על הרגל|are standing|standing|is standing|are stand
++The children ___ now|הילדים ישנים עכשיו|are sleeping|sleeping|is sleeping|are sleep
 # שלילה isn't / aren't
+!He isn't sleeping · I am not sleeping|שלילה: am not, isn't או aren't לפני הפועל עם ing
 My brother ___ sleeping now|אח שלי לא ישן עכשיו|isn't|aren't|am not|don't
 We ___ playing now|אנחנו לא משחקים עכשיו|aren't|isn't|am not|don't
 I ___ watching TV|אני לא צופה בטלוויזיה|am not|isn't|aren't|don't
@@ -42,7 +76,18 @@ You ___ helping me|אתה לא עוזר לי|aren't|isn't|am not|don't
 I ___ crying|אני לא בוכה|am not|isn't|aren't|don't
 The children ___ doing their homework|הילדים לא מכינים שיעורי בית|aren't|isn't|am not|don't
 My mother ___ working today|אמא שלי לא עובדת היום|isn't|aren't|am not|don't
++She ___ sleeping now|היא לא ישנה עכשיו|isn't|aren't|am not|don't
++They ___ working today|הם לא עובדים היום|aren't|isn't|am not|don't
++I ___ eating now|אני לא אוכל עכשיו|am not|isn't|aren't|don't
++He ___ doing his homework|הוא לא מכין שיעורי בית|isn't|aren't|am not|don't
++We ___ watching TV now|אנחנו לא צופים בטלוויזיה עכשיו|aren't|isn't|am not|don't
++It ___ snowing today|לא יורד שלג היום|isn't|aren't|am not|don't
++You ___ listening to me|אתה לא מקשיב לי|aren't|isn't|am not|don't
++I ___ playing now|אני לא משחק עכשיו|am not|isn't|aren't|don't
++My friends ___ coming today|החברים שלי לא באים היום|aren't|isn't|am not|don't
++The baby ___ crying now|התינוק לא בוכה עכשיו|isn't|aren't|am not|don't
 # שאלות Is / Are
+!Are you eating? · Is she eating?|שאלה: Am / Is / Are עוברים לתחילת המשפט
 ___ you eating now?|אתה אוכל עכשיו?|Are|Is|Do|Does
 ___ she sleeping?|היא ישנה?|Is|Are|Do|Does
 ___ they playing outside?|הם משחקים בחוץ?|Are|Is|Do|Does
@@ -53,3 +98,13 @@ What ___ you doing?|מה אתה עושה?|are|is|do|does
 Where ___ she going?|לאן היא הולכת?|is|are|do|does
 Why ___ the baby crying?|למה התינוק בוכה?|is|are|do|does
 What ___ they eating?|מה הם אוכלים?|are|is|do|does
++___ you sleeping?|אתה ישן?|Are|Is|Do|Does
++___ he eating now?|הוא אוכל עכשיו?|Is|Are|Do|Does
++___ they coming?|הם באים?|Are|Is|Do|Does
++___ it snowing?|יורד שלג?|Is|Are|Do|Does
++___ she reading a book?|היא קוראת ספר?|Is|Are|Do|Does
++___ your friends playing football?|החברים שלך משחקים כדורגל?|Are|Is|Do|Does
++What ___ he doing?|מה הוא עושה?|is|are|do|does
++Where ___ they going?|לאן הם הולכים?|are|is|do|does
++Why ___ you laughing?|למה אתה צוחק?|are|is|do|does
++What ___ she drinking?|מה היא שותה?|is|are|do|does

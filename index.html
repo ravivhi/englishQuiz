@@ -1212,6 +1212,8 @@
         .learn-emoji:empty { display: none; }   /* a word with no picture of its own */
         #learn-word, #learn-meaning { font-size: clamp(1.8rem, 6vh, 2.6rem); font-weight: bold; line-height: 1.2; overflow-wrap: anywhere; }
         #learn-card.sentence #learn-word, #learn-card.sentence #learn-meaning { font-size: clamp(1.25rem, 4vh, 1.7rem); overflow-wrap: break-word; }
+        #learn-card.rule #learn-word, #learn-card.rule #learn-meaning { font-size: clamp(1rem, 2.9vh, 1.2rem); font-weight: 600; line-height: 1.5; white-space: pre-line; }   /* ⏳ a topic's rule: an example a line */
+        #learn-card.rule #learn-emoji { display: none; }
         #learn-speak { flex: none; width: 48px; height: 48px; font-size: 1.6rem; line-height: 1; background: rgba(255,255,255,0.25); border: none; border-radius: 50%; cursor: pointer; }
         .learn-nav { display: flex; gap: 10px; margin-top: clamp(12px, 3vh, 24px); }
         .learn-nav button {
@@ -4613,13 +4615,17 @@
         }
         function bankWords(text) {
             const words = [];
+            words.rules = {};   // ⏳ "!english|hebrew" under a topic: its rule, the first card of its learning
             let cat = "";   // '# name' lines start a category; the words under it belong to it
-            for (const line of text.split(/\r?\n/)) {
+            for (let line of text.split(/\r?\n/)) {
                 if (line.startsWith("#")) { cat = line.slice(1).trim(); continue; }
+                if (line.startsWith("!")) { const [en, he] = line.slice(1).split("|"); words.rules[cat] = { rule: true, en: en.trim(), he: (he || "").trim(), pic: "📘" }; continue; }
+                const purple = line.startsWith("+");   // ⏳ "+question": asked in the topic's 💜 second round (other sentences)
+                if (purple) line = line.slice(1);
                 const p = line.split("|").map(x => x.trim());
                 if (line.trim() === "@verbs") words.push({ verbs: true });
                 // a tense question: sentence with ___ | Hebrew | the right answer | 3 wrong answers
-                else if (p.length >= 6 && p[0].includes("___")) words.push({ en: p[0].replace(/_+/, p[2]), he: p[1], cat, pic: "", q: p[0], correct: p[2], wrong: p.slice(3, 6) });
+                else if (p.length >= 6 && p[0].includes("___")) words.push({ en: p[0].replace(/_+/, p[2]), he: p[1], cat, pic: "", q: p[0], correct: p[2], wrong: p.slice(3, 6), purple });
                 // an optional 3rd field is a picture (emoji) for the word, shown on its learning card
                 else if (p.length >= 2 && p[0] && p[1]) words.push({ en: p[0], he: p[1], cat, pic: p[2] || "" });
             }
@@ -4633,7 +4639,10 @@
             if (at >= 0) {   // ⏳ "@verbs": the 100 irregular verbs come in here, 10 topics (each knows its base: the same line in both files)
                 const [past, pres] = await Promise.all(["verbs-past", "verbs-present"].map(async f => bankWords(await bankText(f))));
                 const verbs = past.map((w, i) => ({ ...w, cat: `פעלים חריגים ${+w.cat.replace(/\D/g, "") || 1}`, base: pres[i] ? pres[i].en : w.en, past: w.en, form: w.en }));
+                const rules = words.rules;
+                for (const v of verbs) rules[v.cat] = { rule: true, en: "go → went · eat → ate · see → saw", he: "לפעלים חריגים אין ed בעבר. לכל פועל יש צורה משלו, וצריך לזכור אותה", pic: "📘" };
                 words = [...words.slice(0, at), ...verbs, ...words.slice(at + 1)];
+                words.rules = rules;
             }
             words.level = level;   // (levels 1-2 cut their topics into smaller parts: see learnSteps)
             return (bankCache[level] = words);
@@ -4928,16 +4937,17 @@
         function learnSteps(words) {
             const cats = [];
             for (const w of words) {
-                if (!cats.length || cats[cats.length - 1].key !== w.cat) cats.push({ key: w.cat, name: w.cat || "מילים", words: [] });
-                cats[cats.length - 1].words.push(w);
+                if (!cats.length || cats[cats.length - 1].key !== w.cat) cats.push({ key: w.cat, name: w.cat || "מילים", words: [], purple: [] });
+                (w.purple ? cats[cats.length - 1].purple : cats[cats.length - 1].words).push(w);
             }
             const steps = [];
             for (const c of cats) {
                 const parts = Math.ceil(c.words.length / (words.level <= 2 ? KID_PART_MAX : PART_MAX)), size = Math.ceil(c.words.length / parts);
-                for (let p = 0; p < parts; p++) steps.push({ name: c.name, part: parts > 1 ? p + 1 : 0, parts, words: c.words.slice(p * size, (p + 1) * size) });
+                for (let p = 0; p < parts; p++) steps.push({ name: c.name, part: parts > 1 ? p + 1 : 0, parts, words: c.words.slice(p * size, (p + 1) * size), purple: parts > 1 ? [] : c.purple, rule: words.rules && words.rules[c.key] });
             }
             return steps;
         }
+        const learnCards = step => step.rule ? { ...step, words: [step.rule, ...step.words] } : step;   // ⏳ the topic's rule is its first card
         const stepLabel = s => s.name + (s.part ? ` (${s.part}/${s.parts})` : "");
 
         let pathToken = 0;
@@ -5069,7 +5079,7 @@
             const steps = learnSteps(words);
             if (!steps[index]) return;
             if (isVerbLv(level) || verbMode) setVerbMode(isVerbLv(level), level);
-            learn = { level, index, steps, step: steps[index], i: 0 };
+            learn = { level, index, steps, step: learnCards(steps[index]), i: 0 };
             openLearnScreen();
         }
         function openLearnScreen() {
@@ -5094,11 +5104,12 @@
             document.getElementById("learn-title").textContent = learn.list ? "📖 המילים שלי" : `${catEmoji(s.name)} ${stepLabel(s)}`;
             document.getElementById("learn-count").textContent = `${learn.i + 1}/${s.words.length}`;
             document.getElementById("learn-emoji").textContent = w.pic;   // only the word's own picture (none: nothing; a category picture misled, e.g. 🍕 on "fork")
-            card.classList.toggle("sentence", !!w.q && w.en.length > 20);   // ⏳ a whole sentence: smaller letters
-            document.getElementById("learn-word").textContent = w.en;
-            document.getElementById("learn-meaning").textContent = w.he;   // always the word bank's meaning (a meaning saved on the device is not used here)
+            card.classList.toggle("sentence", !!w.q && w.en.length > 20);
+            card.classList.toggle("rule", !!w.rule);   // ⏳ a whole sentence: smaller letters
+            document.getElementById("learn-word").textContent = w.rule ? w.en.replace(/ · /g, "\n") : w.en;
+            document.getElementById("learn-meaning").textContent = w.rule ? w.he.replace(/\. /g, ".\n") : w.he;   // always the word bank's meaning (a meaning saved on the device is not used here)
             updateLearnNav();
-            sayAuto("learn", [w.en]);
+            if (!w.rule) sayAuto("learn", [w.en]);
             saveSession("learn");
         }
 
@@ -5110,7 +5121,7 @@
 
         function finishLearning() {
             const { index, steps } = learn;
-            histAdd({ k: "learn", name: learn.list ? "📖 המילים שלי" : `${catEmoji(steps[index].name)} ${stepLabel(steps[index])}`, lv: learn.list ? 0 : learn.level, n: learn.step.words.length, coins: 0 });
+            histAdd({ k: "learn", name: learn.list ? "📖 המילים שלי" : `${catEmoji(steps[index].name)} ${stepLabel(steps[index])}`, lv: learn.list ? 0 : learn.level, n: (learn.list ? learn.step : steps[index]).words.length, coins: 0 });
             try { speechSynthesis.cancel(); } catch (e) {}
             document.getElementById("learn-screen").style.display = "none";
             document.getElementById("learn-done-screen").style.display = "block";
@@ -5144,7 +5155,7 @@
             const catWords = steps.filter(s => s.name === step.name).flatMap(s => s.words);   // all parts of the category
             const levelWords = steps.flatMap(s => s.words);
             const forms = isVerbLv(level) && passedSet(level).has(index);   // ⏳ a green topic of the irregular verbs: now choose the form (💜)
-            const game = step.words.map(w => {
+            const game = (forms && step.purple && step.purple.length ? step.purple : step.words).map(w => {   // 💜 other sentences
                 if (w.q) return tenseQuestion(w);
                 if (forms && w.form) return verbQuestion(w, level, levelWords);
                 const right = meaning(w), wrong = [];
@@ -9495,7 +9506,7 @@
                     return;
                 }
                 if (s.screen === "learn" || s.screen === "learn-done") {
-                    const step = steps && steps[s.learn.index];
+                    const step = steps && steps[s.learn.index] && learnCards(steps[s.learn.index]);
                     if (!step) return;
                     learn = { level: lv, index: s.learn.index, steps, step, i: Math.max(0, Math.min(step.words.length - 1, s.learn.i || 0)) };
                     hide();
