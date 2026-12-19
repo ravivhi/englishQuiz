@@ -1,0 +1,66 @@
+# פעלים חריגים 1
+will go|ילך
+will come|יבוא
+will eat|יאכל
+will drink|ישתה
+will see|יראה
+will say|יאמר
+will do|יעשה
+will make|יכין
+will get|יקבל
+will cut|יחתוך
+# פעלים חריגים 2
+will give|ייתן
+will take|ייקח
+will run|ירוץ
+will swim|ישחה
+will sing|ישיר
+will write|יכתוב
+will read|יקרא
+will sleep|יישן
+will buy|יקנה
+will fly|יעוף
+# פעלים חריגים 3
+will know|יידע
+will think|יחשוב
+will tell|יספר
+will find|ימצא
+will lose|יאבד
+will win|ינצח
+will begin|יתחיל
+will break|ישבור
+will bring|יביא
+will catch|יתפוס
+# פעלים חריגים 4
+will teach|ילמד
+will draw|יצייר
+will drive|ינהג
+will ride|ירכב
+will fall|ייפול
+will feel|ירגיש
+will forget|ישכח
+will grow|יגדל
+will hear|ישמע
+will hide|יתחבא
+# פעלים חריגים 5
+will keep|ישמור
+will leave|יעזוב
+will meet|יפגוש
+will pay|ישלם
+will put|ישים
+will send|ישלח
+will sell|ימכור
+will speak|ידבר
+will stand|יעמוד
+will throw|יזרוק
+# פעלים חריגים 6
+will wake up|יתעורר
+will wear|ילבש
+will understand|יבין
+will choose|יבחר
+will fight|יילחם
+will hold|יחזיק
+will hurt|יפגע
+will spend|יוציא כסף
+will steal|יגנוב
+will build|יבנה

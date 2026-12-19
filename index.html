@@ -1369,6 +1369,7 @@
                 <button type="button" id="home-duel" class="home-sq" onclick="duelFriend = null; showHouse('duel')" style="--c:#4fd1c5, #3182ce"><span class="hs-pic">🆚</span><span class="hs-name">משחק נגד חבר</span></button>
                 <button type="button" id="home-history" class="home-sq" onclick="showHistory()" style="--c:#fbd38d, #c05621"><span class="hs-pic">📅</span><span class="hs-name">היסטוריה</span></button>
                 <button type="button" id="home-translate" class="home-sq" onclick="openTranslate()" style="--c:#90cdf4, #2b6cb0"><span class="hs-pic">🔤</span><span class="hs-name">תרגום</span></button>
+                <button type="button" id="home-verbs" class="home-sq" onclick="openVerbs()" style="--c:#fc8181, #c53030"><span class="hs-pic">⏳</span><span class="hs-name">עבר הווה עתיד</span></button>
             </div>
         </div>
 
@@ -3280,7 +3281,7 @@
             if (mode === "category") renderPath();
             saveSession("mode");
         }
-        function openMode(m) { setMode(m); showStart(); }
+        function openMode(m) { setVerbMode(false); setMode(m); showStart(); }
         // 🏠 the home screen
         // 📅 History: what was done on this device - quizzes (the words right / wrong), learning, games, games with a friend.
         // Kept for 30 days (the page shows the last 7). [{ t: when (ms), k: "quiz" | "learn" | "game" | "duel", ... }]
@@ -3373,7 +3374,7 @@
                     body.append(gEl("div", "hi-day", ago <= 0 ? "היום" : ago === 1 ? "אתמול" : `יום ${days[dt.getDay()]} ${dt.getDate()}.${dt.getMonth() + 1}`));
                 }
                 const it = gEl("div", "hi-item hi-" + x.k), head = gEl("div", "hi-head");
-                const lv = x.lv ? ` · רמה ${x.lv}` : "";
+                const lv = x.lv ? ` · ${lvName(x.lv)}` : "";
                 if (x.k === "quiz") {
                     head.append(gEl("span", "", `📝 בוחן: ${x.name}${lv}`), gEl("span", "hi-res " + (x.right === x.total ? "ok" : x.right * 2 >= x.total ? "" : "no"), `✅ ${x.right}/${x.total}`));
                     it.append(head);
@@ -4544,10 +4545,28 @@
         // The level numbers changed when levels 1-2 were added, so the saved choice uses a new key.
         const LEVEL_COUNT = 10;
         const LEVEL_KEY = 'englishquiz-level-v2';
+        // ⏳ the verbs square: the same learning path, with past / present / future in place of the levels (levels 11-13, own files)
+        const VERB_NAMES = { 11: "עבר", 12: "הווה", 13: "עתיד" }, VERB_FILES = ["past", "present", "future"], VERB_KEY = "englishquiz-verb-tense";
+        const isVerbLv = l => +l >= 11 && +l <= 13;
+        const lvName = l => isVerbLv(l) ? `זמן ${VERB_NAMES[l]}` : `רמה ${l}`;
+        let verbMode = false, levelOptions = "";
+        function setVerbMode(on, lv) {
+            const sel = document.getElementById("cat-level-select");
+            if (!levelOptions) levelOptions = sel.innerHTML;
+            if (on !== verbMode) {
+                verbMode = on;
+                sel.innerHTML = on ? Object.keys(VERB_NAMES).map(k => `<option value="${k}">⏳ ${VERB_NAMES[k]}</option>`).join("") : levelOptions;
+                sel.setAttribute("aria-label", on ? "זמן" : "רמה");
+                document.getElementById("start-screen").classList.toggle("verb-mode", on);
+            }
+            if (on) { let v = lv; if (!isVerbLv(v)) try { v = localStorage.getItem(VERB_KEY); } catch (e) {} sel.value = isVerbLv(v) ? String(v) : "12"; }
+            else sel.value = document.getElementById("level-select").value;
+        }
+        function openVerbs() { setVerbMode(true); setMode("category"); showStart(); }
         const levelCache = {};
         async function loadLevel(level) {
             if (levelCache[level]) return levelCache[level];
-            const res = await fetch(`wordbank/level-${level}.txt`, { cache: "no-cache" });   // never an old copy from the browser cache
+            const res = await fetch(isVerbLv(level) ? `wordbank/verbs-${VERB_FILES[level - 11]}.txt` : `wordbank/level-${level}.txt`, { cache: "no-cache" });   // never an old copy from the browser cache
             if (!res.ok) throw new Error("לא נטען");
             const text = new TextDecoder("utf-8").decode(await res.arrayBuffer());
             const words = [];
@@ -4564,6 +4583,7 @@
 
         // the random tab and the learning tab share one chosen level
         function saveLevel(from) {
+            if (verbMode && from && from.id === "cat-level-select") { try { localStorage.setItem(VERB_KEY, from.value); } catch (e) {} renderPath(); return; }
             const v = (from || document.getElementById("level-select")).value;
             for (const id of ["level-select", "cat-level-select"]) document.getElementById(id).value = v;
             try { localStorage.setItem(LEVEL_KEY, v); } catch (e) {}
@@ -4974,6 +4994,7 @@
             try { words = await loadLevel(level); } catch (e) { return; }
             const steps = learnSteps(words);
             if (!steps[index]) return;
+            if (isVerbLv(level) || verbMode) setVerbMode(isVerbLv(level), level);
             learn = { level, index, steps, step: steps[index], i: 0 };
             openLearnScreen();
         }
@@ -5035,6 +5056,7 @@
             try { words = await loadLevel(level); } catch (e) { return; }
             const steps = learnSteps(words);
             if (!steps[index]) return;
+            if (isVerbLv(level) || verbMode) setVerbMode(isVerbLv(level), level);
             learn = { level, index, steps, step: steps[index], i: 0 };
             hideMenus();
             startStepQuiz();
@@ -5496,8 +5518,8 @@
                 fireworks();   // 🎆 the topic's quiz is done
                 res.style.color = "#2f855a";
                 // 🏆 the last topic of the level just turned green: the 🎁 1000-coin box at the end of the path opens
-                res.textContent = becamePurple ? (allPurple && levelBonusGiven.includes(level) && !levelBonus2Given.includes(level) ? `💜 כל הנושאים ברמה ${level} סגולים! 🎁 בסוף המסלול נפתח בוחן שני על ${tierPrize(level, 2)} מטבעות!` : "💜 עברתם את הנושא בפעם השנייה! הוא סגול עכשיו")
-                    : wasPassed ? "✅ עברתם את הבוחן!" : allPassed ? `🏆 עברתם את כל הנושאים ברמה ${level}!` + (levelBonusGiven.includes(level) ? "" : ` 🎁 בסוף המסלול נפתח בוחן של ${examSize(level)} שאלות על ${tierPrize(level, 1)} מטבעות!`) : "✅ עברתם את הנושא! הוא מסומן עכשיו בירוק";
+                res.textContent = becamePurple ? (allPurple && levelBonusGiven.includes(level) && !levelBonus2Given.includes(level) ? `💜 כל הנושאים ב${lvName(level)} סגולים! 🎁 בסוף המסלול נפתח בוחן שני על ${tierPrize(level, 2)} מטבעות!` : "💜 עברתם את הנושא בפעם השנייה! הוא סגול עכשיו")
+                    : wasPassed ? "✅ עברתם את הבוחן!" : allPassed ? `🏆 עברתם את כל הנושאים ב${lvName(level)}!` + (levelBonusGiven.includes(level) ? "" : ` 🎁 בסוף המסלול נפתח בוחן של ${examSize(level)} שאלות על ${tierPrize(level, 1)} מטבעות!`) : "✅ עברתם את הנושא! הוא מסומן עכשיו בירוק";
             } else if (wasPassed) res.style.display = "none";   // already green: nothing to add
             else {
                 res.style.color = "#c05621";
@@ -5505,12 +5527,12 @@
             }
             // nothing is locked: the next topic (or level) is always there
             const next = steps[index + 1];
-            if (next || level < LEVEL_COUNT) { nextBtn.textContent = next ? "▶ לנושא הבא" : `▶ לרמה ${level + 1}`; nextBtn.style.display = ""; }
+            if (next || (isVerbLv(level) ? level < 13 : level < LEVEL_COUNT)) { nextBtn.textContent = next ? "▶ לנושא הבא" : `▶ ל${lvName(level + 1)}`; nextBtn.style.display = ""; }
         }
 
         // 🏆 A whole level green opens the 🎁 box at the end of its path (prizeCard); passing its big quiz gives LEVEL_BONUS points (🔥 on a streak: double), once per
         // level (saved), added right away, shown with a golden pop-up, coins raining, fireworks and the points counting up.
-        const LEVEL_BONUS = 500, levelBonusOf = level => LEVEL_BONUS * Math.ceil(level / 2),   // every 2 levels 500 more: 1-2 500, 3-4 1000, 5-6 1500 ...
+        const LEVEL_BONUS = 500, levelBonusOf = level => isVerbLv(level) ? LEVEL_BONUS : LEVEL_BONUS * Math.ceil(level / 2),   // every 2 levels 500 more: 1-2 500, 3-4 1000, 5-6 1500 ...
             levelPrize = level => levelBonusOf(level) * (pointsDoubled() ? 2 : 1), LEVEL_BONUS_KEY = "englishquiz-level-bonus";   // [levels that already gave it]
         let levelBonusGiven = [], levelBonus2Given = [];   // the second box (all topics purple): its own list
         const LEVEL_BONUS2_KEY = "englishquiz-level-bonus2";
@@ -5555,7 +5577,7 @@
                 <div class="lb-trophy">🏆</div><div class="lb-title"></div>
                 <div class="lb-sub">בונוס מיוחד${prize > tierBonusOf(level, tier) ? " · 🔥 כפול בזכות הימים ברצף!" : ""}</div><div class="lb-coins">+<span class="lb-n">0</span> 💰</div>
                 <div class="lb-tap">לחצו להמשך</div></div>`;
-            pop.querySelector(".lb-title").textContent = (playerName ? `${playerName}, ` : "") + (tier === 2 ? `כל הנושאים ברמה ${level} סגולים! 💜` : isMid(tier) ? `עברתם את הבוחן הגדול ברמה ${level}! 🎯` : `כל הנושאים ברמה ${level} ירוקים!`);
+            pop.querySelector(".lb-title").textContent = (playerName ? `${playerName}, ` : "") + (tier === 2 ? `כל הנושאים ב${lvName(level)} סגולים! 💜` : isMid(tier) ? `עברתם את הבוחן הגדול ב${lvName(level)}! 🎯` : `כל הנושאים ב${lvName(level)} ירוקים!`);
             const rain = pop.querySelector(".lb-rain");
             if (!matchMedia("(prefers-reduced-motion: reduce)").matches) for (let k = 0; k < 36; k++) {
                 const c = document.createElement("span");
@@ -5580,8 +5602,7 @@
         function nextLearnCategory() {
             if (learn.index + 1 < learn.steps.length) return startLearning(learn.level, learn.index + 1);
             const sel = document.getElementById("cat-level-select");
-            sel.value = String(learn.level + 1);
-            saveLevel(sel);
+            if (!(isVerbLv(learn.level) && learn.level >= 13)) { sel.value = String(learn.level + 1); saveLevel(sel); }
             showStart();
         }
 

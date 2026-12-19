@@ -1,0 +1,66 @@
+# פעלים חריגים 1
+went|הלך
+came|בא
+ate|אכל
+drank|שתה
+saw|ראה
+said|אמר
+did|עשה
+made|הכין
+got|קיבל
+cut|חתך
+# פעלים חריגים 2
+gave|נתן
+took|לקח
+ran|רץ
+swam|שחה
+sang|שר
+wrote|כתב
+read|קרא
+slept|ישן
+bought|קנה
+flew|עף
+# פעלים חריגים 3
+knew|ידע
+thought|חשב
+told|סיפר
+found|מצא
+lost|איבד
+won|ניצח
+began|התחיל
+broke|שבר
+brought|הביא
+caught|תפס
+# פעלים חריגים 4
+taught|לימד
+drew|צייר
+drove|נהג
+rode|רכב
+fell|נפל
+felt|הרגיש
+forgot|שכח
+grew|גדל
+heard|שמע
+hid|התחבא
+# פעלים חריגים 5
+kept|שמר
+left|עזב
+met|פגש
+paid|שילם
+put|שם
+sent|שלח
+sold|מכר
+spoke|דיבר
+stood|עמד
+threw|זרק
+# פעלים חריגים 6
+woke up|התעורר
+wore|לבש
+understood|הבין
+chose|בחר
+fought|נלחם
+held|החזיק
+hurt|פגע
+spent|הוציא כסף
+stole|גנב
+built|בנה

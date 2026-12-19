@@ -1899,9 +1899,9 @@ async function testFriends() {
   await new Promise(r => setTimeout(r, 500));   // the screen comes in with a short animation (it scales the buttons)
   const sqs = await page.$$eval('#home-grid .home-sq', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
   const sqRows = [...new Set(sqs.map(q => Math.round(q.top)))];
-  check(sqs.map(q => q.id).join() === 'home-learn,home-random,home-picture,games-btn,home-chars,home-shop,friends-btn,top-btn,settings-btn,home-duel,home-history,home-translate' && sqRows.length === 4
+  check(sqs.map(q => q.id).join() === 'home-learn,home-random,home-picture,games-btn,home-chars,home-shop,friends-btn,top-btn,settings-btn,home-duel,home-history,home-translate,home-verbs' && sqRows.length === 5
     && sqs.every(q => Math.abs(q.width - sqs[0].width) < 1 && Math.abs(q.width - q.height) < 2 && q.width > 80 && q.right <= 360),
-    `the home screen: 12 squares (… settings, duel, history, translate), 3 in a row, all the same size (${sqs.map(q => q.id).join()})`);
+    `the home screen: 13 squares (… settings, duel, history, translate, verbs), 3 in a row, all the same size (${sqs.map(q => q.id).join()})`);
   const [nm, st, tot] = await Promise.all(['player-name', 'menu-stats', 'home-total'].map(rect));
   check(nm.bottom <= tot.top + 2 && tot.bottom <= st.top + 2 && (await page.$eval('#home-total', e => e.textContent)).includes('🪙')
     && !(await page.$eval('#grand-total', e => e.getBoundingClientRect().width > 0)), 'the home screen: the total points, big, between the name and the counters (not twice)');
@@ -4499,6 +4499,32 @@ async function testBank2() {
   await page.close();
 }
 
+async function testVerbs() {
+  console.log('\n[verbs] ⏳ the verbs square: the learning path with past / present / future in place of the levels');
+  for (const f of ['past', 'present', 'future']) {
+    const lines = fs.readFileSync(path.join(root, 'wordbank', `verbs-${f}.txt`), 'utf8').split(/\r?\n/).filter(l => l.includes('|'));
+    const he = lines.map(l => l.split('|')[1]);
+    check(lines.length === 60 && new Set(he).size === he.length && lines.every(l => /^[A-Za-z ]+\|[֐-׿ ]+$/.test(l)), `verbs-${f}.txt: 60 verbs, plain letters, no Hebrew twice`);
+  }
+  const page = await openPage();
+  await page.evaluate(() => { setPlayerName('test'); showHome(); });
+  await page.click('#home-verbs');
+  await page.waitForFunction(() => document.querySelectorAll('#cat-list .cat-row').length === 6, { timeout: 8000 });
+  const r = await page.evaluate(() => ({ tabs: document.getElementById('start-screen').classList.contains('verb-mode') ? 'none' : 'shown', opts: [...document.querySelectorAll('#cat-level-select option')].map(o => o.textContent).join(), v: document.getElementById('cat-level-select').value, name: document.querySelector('#cat-list .cat-name').textContent }));
+  check(r.tabs === 'none' && r.opts.includes('עבר') && r.opts.includes('הווה') && r.opts.includes('עתיד') && r.v === '12' && r.name.includes('פעלים'), `the square opens the path of the present, with a past / present / future choice and no tabs (${JSON.stringify(r)})`);
+  await page.select('#cat-level-select', '11');
+  await page.waitForFunction(() => verbMode && localStorage.getItem('englishquiz-verb-tense') === '11', { timeout: 5000 });
+  const lv = await page.evaluate(() => localStorage.getItem('englishquiz-level-v2'));
+  check(lv !== '11', 'choosing the past is saved apart: the learning level is not touched');
+  await page.evaluate(() => quizStep(11, 0));
+  await page.waitForFunction(() => document.getElementById('game-screen').style.display !== 'none' && wordsData.length === 10, { timeout: 5000 });
+  check(await page.evaluate(() => wordsData[0] && ['went','came','ate','drank','saw','said','did','made','got','cut'].includes(wordsData.find(w => w).word)), 'the past tense quiz asks the past forms (went, ate...)');
+  check(await page.evaluate(() => levelBonusOf(11) === 500 && lvName(13) === 'זמן עתיד'), 'a tense\'s prize is like levels 1-2, and it is named by its tense');
+  await page.evaluate(() => { leaveToMenu(); openMode('category'); });
+  const back = await page.evaluate(() => ({ vm: verbMode, tabs: document.getElementById('start-screen').classList.contains('verb-mode') ? 'none' : 'shown', v: document.getElementById('cat-level-select').value }));
+  check(!back.vm && back.tabs !== 'none' && +back.v >= 1 && +back.v <= 10, `📚 learning still shows the levels (${JSON.stringify(back)})`);
+  await page.close();
+}
 async function testPenalty() {
   console.log('\n[penalty] games with friends: a wrong answer costs a point (not below 0)');
   const page = await openPage();
@@ -4627,7 +4653,7 @@ async function testHeTr() {
   check(await app.$eval('#home-screen', e => getComputedStyle(e).display !== 'none'), 'back goes to the home screen');
   await app.close();
 }
-const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, mid: testMid, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, split: testSplit, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, group: testGroup, settings: testSettings, photocheck: testPhotoCheck, bank2: testBank2, hetr: testHeTr, penalty: testPenalty };
+const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, mid: testMid, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, split: testSplit, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, group: testGroup, settings: testSettings, photocheck: testPhotoCheck, bank2: testBank2, hetr: testHeTr, penalty: testPenalty, verbs: testVerbs };
 try {
   let ran = 0;
   for (const [name, run] of Object.entries(TESTS)) {

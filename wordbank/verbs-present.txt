@@ -1,0 +1,66 @@
+# פעלים חריגים 1
+go|הולך
+come|בא
+eat|אוכל
+drink|שותה
+see|רואה
+say|אומר
+do|עושה
+make|מכין
+get|מקבל
+cut|חותך
+# פעלים חריגים 2
+give|נותן
+take|לוקח
+run|רץ
+swim|שוחה
+sing|שר
+write|כותב
+read|קורא
+sleep|ישן
+buy|קונה
+fly|עף
+# פעלים חריגים 3
+know|יודע
+think|חושב
+tell|מספר
+find|מוצא
+lose|מאבד
+win|מנצח
+begin|מתחיל
+break|שובר
+bring|מביא
+catch|תופס
+# פעלים חריגים 4
+teach|מלמד
+draw|מצייר
+drive|נוהג
+ride|רוכב
+fall|נופל
+feel|מרגיש
+forget|שוכח
+grow|גדל
+hear|שומע
+hide|מתחבא
+# פעלים חריגים 5
+keep|שומר
+leave|עוזב
+meet|פוגש
+pay|משלם
+put|שם
+send|שולח
+sell|מוכר
+speak|מדבר
+stand|עומד
+throw|זורק
+# פעלים חריגים 6
+wake up|מתעורר
+wear|לובש
+understand|מבין
+choose|בוחר
+fight|נלחם
+hold|מחזיק
+hurt|פוגע
+spend|מוציא כסף
+steal|גונב
+build|בונה
