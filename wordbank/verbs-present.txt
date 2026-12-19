@@ -108,14 +108,3 @@ bend|מכופף
 lay|מניח
 bet|מתערב
 leap|קופץ
-# רמה 11
-shrink|מתכווץ
-split|מחלק
-stink|מסריח
-swear|נשבע
-upset|מרגיז
-broadcast|משדר
-creep|זוחל
-flee|בורח
-forbid|אוסר
-bleed|מדמם

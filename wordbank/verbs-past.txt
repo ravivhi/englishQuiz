@@ -108,14 +108,3 @@ bent|כופף
 laid|הניח
 bet|התערב
 leapt|קפץ
-# רמה 11
-shrank|התכווץ
-split|חילק
-stank|הסריח
-swore|נשבע
-upset|הרגיז
-broadcast|שידר
-crept|זחל
-fled|ברח
-forbade|אסר
-bled|דימם

@@ -108,14 +108,3 @@ will bend|יכופף
 will lay|יניח
 will bet|יתערב
 will leap|יקפוץ
-# רמה 11
-will shrink|יתכווץ
-will split|יחלק
-will stink|יסריח
-will swear|יישבע
-will upset|ירגיז
-will broadcast|ישדר
-will creep|יזחל
-will flee|יברח
-will forbid|יאסור
-will bleed|ידמם
