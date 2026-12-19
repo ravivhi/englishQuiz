@@ -1,0 +1,67 @@
+# הפועל was / were
+I ___ at home yesterday|הייתי בבית אתמול|was|were|is|are
+They ___ at the beach last week|הם היו בים בשבוע שעבר|were|was|is|are
+She ___ tired last night|היא הייתה עייפה אתמול בלילה|was|were|is|are
+We ___ in Eilat last summer|היינו באילת בקיץ שעבר|were|was|is|are
+The movie last night ___ very funny|הסרט אתמול בלילה היה מצחיק מאוד|was|were|is|are
+You ___ late yesterday|איחרת אתמול|were|was|is|are
+He ___ sick last week|הוא היה חולה בשבוע שעבר|was|were|is|are
+The children ___ happy at the party yesterday|הילדים היו שמחים במסיבה אתמול|were|was|is|are
+It ___ cold yesterday|היה קר אתמול|was|were|is|are
+My friends ___ at my house last night|החברים שלי היו אצלי בבית אתמול בלילה|were|was|is|are
+# פעלים רגילים ed
+play + ed = ___|לשחק|played|playd|plaied|playing
+walk + ed = ___|ללכת|walked|walkd|walkked|walks
+like + ed = ___|לאהוב|liked|likeed|likked|likes
+stop + ed = ___|לעצור|stopped|stoped|stopd|stops
+cry + ed = ___|לבכות|cried|cryed|cryd|cries
+watch + ed = ___|לצפות|watched|watchd|watcht|watches
+dance + ed = ___|לרקוד|danced|danceed|dancd|dances
+study + ed = ___|ללמוד|studied|studyed|studed|studies
+jump + ed = ___|לקפוץ|jumped|jumpd|jumpped|jumps
+plan + ed = ___|לתכנן|planned|planed|pland|plans
+@verbs
+# פעלים חריגים במשפט
+Yesterday I ___ to the beach|אתמול הלכתי לים|went|goed|goes|going
+We ___ pizza last night|אכלנו פיצה אתמול בלילה|ate|eated|eats|eating
+She ___ a big dog yesterday|היא ראתה כלב גדול אתמול|saw|seed|sees|seeing
+He ___ all the juice yesterday|הוא שתה את כל המיץ אתמול|drank|drinked|drinks|drinking
+They ___ home late last night|הם הגיעו הביתה מאוחר אתמול בלילה|came|comed|comes|coming
+I ___ a new bag last week|קניתי תיק חדש בשבוע שעבר|bought|buyed|buys|buying
+My mother ___ a cake yesterday|אמא שלי הכינה עוגה אתמול|made|maked|makes|making
+Dan ___ to school this morning|דן רץ לבית הספר הבוקר|ran|runned|runs|running
+We ___ in the pool last summer|שחינו בבריכה בקיץ שעבר|swam|swimmed|swims|swimming
+I ___ ten hours last night|ישנתי עשר שעות אתמול בלילה|slept|sleeped|sleeps|sleeping
+# עוד פעלים חריגים במשפט
+She ___ a story last week|היא כתבה סיפור בשבוע שעבר|wrote|writed|writes|writing
+He ___ my pencil yesterday|הוא לקח את העיפרון שלי אתמול|took|taked|takes|taking
+I ___ ten shekels yesterday|מצאתי עשרה שקלים אתמול|found|finded|finds|finding
+They ___ the game last week|הם ניצחו במשחק בשבוע שעבר|won|winned|wins|winning
+My father ___ to Haifa yesterday|אבא שלי נסע לחיפה אתמול|drove|drived|drives|driving
+We ___ our friends last night|פגשנו את החברים שלנו אתמול בלילה|met|meeted|meets|meeting
+I ___ my book at home yesterday|שכחתי את הספר בבית אתמול|forgot|forgetted|forgets|forgetting
+She ___ me a present last week|היא נתנה לי מתנה בשבוע שעבר|gave|gived|gives|giving
+The teacher ___ us a story yesterday|המורה סיפרה לנו סיפור אתמול|told|telled|tells|telling
+He ___ the window last week|הוא שבר את החלון בשבוע שעבר|broke|breaked|breaks|breaking
+# שלילה didn't
+He ___ go to school yesterday|הוא לא הלך לבית הספר אתמול|didn't|doesn't|wasn't|don't
+We ___ see the movie last night|לא ראינו את הסרט אתמול בלילה|didn't|doesn't|wasn't|don't
+I ___ eat breakfast this morning|לא אכלתי ארוחת בוקר הבוקר|didn't|doesn't|wasn't|don't
+They ___ come to the party last week|הם לא באו למסיבה בשבוע שעבר|didn't|doesn't|wasn't|don't
+She ___ do her homework yesterday|היא לא הכינה שיעורי בית אתמול|didn't|doesn't|wasn't|don't
+She didn't ___ the cake|היא לא אכלה את העוגה|eat|ate|eats|eating
+I didn't ___ to the park|לא הלכתי לפארק|go|went|goes|going
+He didn't ___ his homework|הוא לא הכין את שיעורי הבית|do|did|does|doing
+We didn't ___ him at school|לא ראינו אותו בבית הספר|see|saw|sees|seeing
+They didn't ___ the game|הם לא ניצחו במשחק|win|won|wins|winning
+# שאלות Did
+___ you see the movie yesterday?|ראית את הסרט אתמול?|Did|Do|Was|Were
+___ she go to school yesterday?|היא הלכה לבית הספר אתמול?|Did|Do|Was|Were
+___ they win the game last week?|הם ניצחו במשחק בשבוע שעבר?|Did|Do|Was|Were
+Where ___ you go last summer?|לאן נסעתם בקיץ שעבר?|did|do|was|were
+What ___ he eat this morning?|מה הוא אכל הבוקר?|did|do|was|were
+Did you ___ your homework?|הכנת את שיעורי הבית?|do|did|does|doing
+Did she ___ a letter?|היא כתבה מכתב?|write|wrote|writes|writing
+Did they ___ to the party?|הם באו למסיבה?|come|came|comes|coming
+When did he ___ the house?|מתי הוא יצא מהבית?|leave|left|leaves|leaving
+What did you ___ at the shop?|מה קנית בחנות?|buy|bought|buys|buying

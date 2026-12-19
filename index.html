@@ -1211,6 +1211,7 @@
         .learn-emoji { font-size: clamp(2rem, 7vh, 3.2rem); line-height: 1; }
         .learn-emoji:empty { display: none; }   /* a word with no picture of its own */
         #learn-word, #learn-meaning { font-size: clamp(1.8rem, 6vh, 2.6rem); font-weight: bold; line-height: 1.2; overflow-wrap: anywhere; }
+        #learn-card.sentence #learn-word, #learn-card.sentence #learn-meaning { font-size: clamp(1.25rem, 4vh, 1.7rem); overflow-wrap: break-word; }
         #learn-speak { flex: none; width: 48px; height: 48px; font-size: 1.6rem; line-height: 1; background: rgba(255,255,255,0.25); border: none; border-radius: 50%; cursor: pointer; }
         .learn-nav { display: flex; gap: 10px; margin-top: clamp(12px, 3vh, 24px); }
         .learn-nav button {
@@ -1230,6 +1231,7 @@
         #shop-screen :is(#shop-title, #shop-balance, #faces-count, .shop-section), #house-screen.pets :is(#house-title, .pt-note) { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.55); }
         /* the app's name: each letter its own solid rainbow color (a see-through gradient text vanished when the phone's dark mode recolored the page) */
         .question-text { color: #4c51bf; }
+        .question-text.sentence { font-size: 1.45rem; line-height: 1.35; }
         .header-info { border-bottom: 3px dashed #e9d8fd; }
         /* the 3 tabs: green / orange / blue */
         .tab-btn { border: 2px solid transparent; border-radius: 16px; box-shadow: 0 4px 0 rgba(0,0,0,0.12); transition: transform 0.1s, box-shadow 0.1s; }
@@ -1475,7 +1477,7 @@
             </div>
             <div id="exam-need" hidden><span id="exam-need-text"></span><button type="button" id="exam-again-btn" onclick="examAgain()" hidden>🔄 להתחיל מחדש</button><button type="button" id="exam-stop-btn" onclick="examFinish()" hidden>🏁 לסיים ולקבל את הפרס</button></div>
             
-            <div class="instruction-text"><span id="game-avatar" aria-hidden="true"></span>מה הפירוש הנכון של המילה:</div>
+            <div class="instruction-text"><span id="game-avatar" aria-hidden="true"></span><span id="question-ask">מה הפירוש הנכון של המילה:</span></div>
             <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
                 <div class="question-text" id="question-word" dir="ltr">Word</div>
                 <button type="button" id="speak-btn" onclick="speakWord()" aria-label="השמעת המילה" title="השמעת המילה" style="font-size:1.6rem;line-height:1;padding:6px 10px;margin-bottom:5px;background:#e2e8f0;border:none;border-radius:50%;cursor:pointer;">🔊</button>
@@ -1920,6 +1922,8 @@
 
             const currentData = wordsData[currentIndex];
             document.getElementById("question-word").innerText = currentData.ask ? `${currentData.word} → ${currentData.ask}?` : currentData.word;
+            document.getElementById("question-word").classList.toggle("sentence", !!currentData.say);   // ⏳ a whole sentence: smaller letters
+            document.getElementById("question-ask").textContent = currentData.say ? "מה חסר במשפט?" : currentData.ask ? "מה הצורה הנכונה?" : "מה הפירוש הנכון של המילה:";
 
             if (!(saved && Array.isArray(saved.answers) && saved.answers.includes(currentData.correct) && Array.isArray(saved.wrong))) saved = null;
             const allAnswers = saved ? saved.answers : shuffle([currentData.correct, ...currentData.dynamics]);
@@ -3232,7 +3236,7 @@
             wrap.scrollTop = wrap.scrollHeight;
         }
 
-        function speakWord() { const q = wordsData[currentIndex]; speakText(q && q.ask ? q.word : document.getElementById("question-word").innerText.trim()); }   // (⏳ a form question: only the English verb)
+        function speakWord() { const q = wordsData[currentIndex]; speakText(q && q.say ? q.say : q && q.ask ? q.word : document.getElementById("question-word").innerText.trim()); }   // (⏳ a form question: only the English verb)
         function speakText(word) { speakTexts([word]); }
         // several English texts one after the other (e.g. the character's "Woof woof!" and then a word).
         // Returns a promise that resolves when the last one has been read (or after a time limit, as some phones
@@ -4545,42 +4549,53 @@
         // The level numbers changed when levels 1-2 were added, so the saved choice uses a new key.
         const LEVEL_COUNT = 10;
         const LEVEL_KEY = 'englishquiz-level-v2';
-        // ⏳ the verbs square: the same learning path, with past / present / future in place of the levels (levels 11-13, own files)
-        const VERB_NAMES = { 11: "עבר", 12: "הווה", 13: "עתיד" }, VERB_FILES = ["past", "present", "future"], VERB_KEY = "englishquiz-verb-tense";
-        const isVerbLv = l => +l >= 11 && +l <= 13;
-        const lvName = l => isVerbLv(l) ? `זמן ${VERB_NAMES[l]}` : `רמה ${l}`;
+        // ⏳ the tenses square: the same learning path, with 5 stages in place of the levels (levels 11-15, own files tense-1..5.txt)
+        const VERB_NAMES = { 11: "הווה פשוט", 12: "הווה מתמשך", 13: "עבר פשוט", 14: "עתיד", 15: "איזה זמן?" }, VERB_LAST = 15, VERB_KEY = "englishquiz-verb-tense";
+        const isVerbLv = l => +l >= 11 && +l <= VERB_LAST;
+        const lvName = l => isVerbLv(l) ? `שלב ${l - 10} – ${VERB_NAMES[l]}` : `רמה ${l}`;
         let verbMode = false, levelOptions = "";
         function setVerbMode(on, lv) {
             const sel = document.getElementById("cat-level-select");
             if (!levelOptions) levelOptions = sel.innerHTML;
             if (on !== verbMode) {
                 verbMode = on;
-                sel.innerHTML = on ? Object.keys(VERB_NAMES).map(k => `<option value="${k}">⏳ ${VERB_NAMES[k]}</option>`).join("") : levelOptions;
-                sel.setAttribute("aria-label", on ? "זמן" : "רמה");
+                sel.innerHTML = on ? Object.keys(VERB_NAMES).map(k => `<option value="${k}">⏳ ${k - 10}. ${VERB_NAMES[k]}</option>`).join("") : levelOptions;
+                sel.setAttribute("aria-label", on ? "שלב" : "רמה");
                 document.getElementById("start-screen").classList.toggle("verb-mode", on);
             }
-            if (on) { let v = lv; if (!isVerbLv(v)) try { v = localStorage.getItem(VERB_KEY); } catch (e) {} sel.value = isVerbLv(v) ? String(v) : "12"; }
+            if (on) { let v = lv; if (!isVerbLv(v)) try { v = localStorage.getItem(VERB_KEY); } catch (e) {} sel.value = isVerbLv(v) ? String(v) : "11"; verbLocks(); }
             else sel.value = document.getElementById("level-select").value;
         }
         function openVerbs() { setVerbMode(true); setMode("category"); showStart(); }
+        // 🔒 a stage opens once every topic of the stage before it is green
+        async function verbLocks() {
+            const sel = document.getElementById("cat-level-select");
+            let open = true;
+            for (const o of [...sel.options]) {
+                if (!verbMode || !isVerbLv(o.value)) return;
+                o.disabled = !open;
+                o.textContent = `${open ? "⏳" : "🔒"} ${o.value - 10}. ${VERB_NAMES[o.value]}`;
+                if (open) try { open = passedSet(+o.value).size >= learnSteps(await loadLevel(+o.value)).length; } catch (e) { open = false; }
+            }
+            if (verbMode && sel.selectedOptions[0] && sel.selectedOptions[0].disabled) { sel.value = "11"; try { localStorage.setItem(VERB_KEY, "11"); } catch (e) {} renderPath(); }
+        }
         // he / she: go -> goes, watch -> watches, fly -> flies, have -> has (only the first word changes: get up -> gets up)
         function verbS(base) {
             const [v, ...rest] = base.split(" ");
             const f = v === "have" ? "has" : /(s|x|z|ch|sh|o)$/.test(v) ? v + "es" : /[^aeiou]y$/.test(v) ? v.slice(0, -1) + "ies" : v + "s";
             return [f, ...rest].join(" ");
         }
-        // ⏳ "choose the form" questions: the base verb, and its form in this tense among wrong forms (a wrong ending first)
+        // ⏳ "choose the form" questions on the irregular verbs: the base verb, and its past among wrong forms (a wrong ending first)
         function verbQuestion(w, level, pool) {
             const [v, ...rest] = w.base.split(" "), tail = rest.length ? " " + rest.join(" ") : "";
             const ed = (/e$/.test(v) ? v + "d" : /[^aeiou]y$/.test(v) ? v.slice(0, -1) + "ied" : v + "ed") + tail;
-            const near = level === 11 ? [ed, verbS(w.base), w.base]
-                : level === 12 ? [v + "s" + tail, v + "es" + tail, (/y$/.test(v) ? v.slice(0, -1) + "ies" : v + "ies") + tail, w.base, w.past]
-                : ["will " + w.past, "will " + verbS(w.base), "will " + v + "ing" + tail];
             const wrong = [];
-            for (const t of shuffle([...new Set(near)])) if (wrong.length < 2 && t !== w.form) wrong.push(t);
-            for (const t of shuffle(pool.map(x => x.form))) if (wrong.length < 3 && t !== w.form && !wrong.includes(t)) wrong.push(t);
-            return { word: w.base, ask: VERB_NAMES[level], correct: w.form, dynamics: wrong };
+            for (const t of shuffle([...new Set([ed, verbS(w.base), w.base])])) if (wrong.length < 2 && t !== w.form) wrong.push(t);
+            for (const t of shuffle(pool.filter(x => x.form).map(x => x.form))) if (wrong.length < 3 && t !== w.form && !wrong.includes(t)) wrong.push(t);
+            return { word: w.base, ask: "עבר", correct: w.form, dynamics: wrong };
         }
+        // ⏳ a sentence with a blank (or "make + ing = ___"): its own right answer and 3 wrong ones, from the stage's file
+        const tenseQuestion = w => ({ word: w.q, correct: w.correct, dynamics: w.wrong, say: /[+=]/.test(w.q) ? w.q.split(" ")[0] : w.q.replace(/_+/, "…") });
         // 🎁 the tenses' second big quiz: 10 rounds of 50 "choose the form" questions, each won once (+50); round k needs 40 + k right
         const VERB_EXAM2_KEY = "englishquiz-verb-exam2", VERB_EXAM2_ROUNDS = 10;
         let verbExam2 = {};
@@ -4589,26 +4604,36 @@
         const levelCache = {};
         async function loadLevel(level) {
             if (levelCache[level]) return levelCache[level];
-            const words = await loadBankFile(level);
-            if (isVerbLv(level)) {   // ⏳ each verb knows its base, its past and its form in this tense (the same line in all 3 files)
-                const past = level === 11 ? words : await loadBankFile(11), pres = level === 12 ? words : await loadBankFile(12);
-                words.forEach((w, i) => { const b = pres[i] ? pres[i].en : w.en; w.base = b; w.past = past[i] ? past[i].en : ""; w.form = level === 11 ? w.past : level === 12 ? verbS(b) : "will " + b; });
-            }
-            return (levelCache[level] = words);
+            return (levelCache[level] = await loadBankFile(level));
         }
-        const bankCache = {};
-        async function loadBankFile(level) {
-            if (bankCache[level]) return bankCache[level];
-            const res = await fetch(isVerbLv(level) ? `wordbank/verbs-${VERB_FILES[level - 11]}.txt` : `wordbank/level-${level}.txt`, { cache: "no-cache" });   // never an old copy from the browser cache
+        async function bankText(name) {
+            const res = await fetch(`wordbank/${name}.txt`, { cache: "no-cache" });   // never an old copy from the browser cache
             if (!res.ok) throw new Error("לא נטען");
-            const text = new TextDecoder("utf-8").decode(await res.arrayBuffer());
+            return new TextDecoder("utf-8").decode(await res.arrayBuffer());
+        }
+        function bankWords(text) {
             const words = [];
             let cat = "";   // '# name' lines start a category; the words under it belong to it
             for (const line of text.split(/\r?\n/)) {
                 if (line.startsWith("#")) { cat = line.slice(1).trim(); continue; }
-                const p = line.split("|");
+                const p = line.split("|").map(x => x.trim());
+                if (line.trim() === "@verbs") words.push({ verbs: true });
+                // a tense question: sentence with ___ | Hebrew | the right answer | 3 wrong answers
+                else if (p.length >= 6 && p[0].includes("___")) words.push({ en: p[0].replace(/_+/, p[2]), he: p[1], cat, pic: "", q: p[0], correct: p[2], wrong: p.slice(3, 6) });
                 // an optional 3rd field is a picture (emoji) for the word, shown on its learning card
-                if (p.length >= 2 && p[0].trim() && p[1].trim()) words.push({ en: p[0].trim(), he: p[1].trim(), cat, pic: (p[2] || "").trim() });
+                else if (p.length >= 2 && p[0] && p[1]) words.push({ en: p[0], he: p[1], cat, pic: p[2] || "" });
+            }
+            return words;
+        }
+        const bankCache = {};
+        async function loadBankFile(level) {
+            if (bankCache[level]) return bankCache[level];
+            let words = bankWords(await bankText(isVerbLv(level) ? `tense-${level - 10}` : `level-${level}`));
+            const at = words.findIndex(w => w.verbs);
+            if (at >= 0) {   // ⏳ "@verbs": the 100 irregular verbs come in here, 10 topics (each knows its base: the same line in both files)
+                const [past, pres] = await Promise.all(["verbs-past", "verbs-present"].map(async f => bankWords(await bankText(f))));
+                const verbs = past.map((w, i) => ({ ...w, cat: `פעלים חריגים ${+w.cat.replace(/\D/g, "") || 1}`, base: pres[i] ? pres[i].en : w.en, past: w.en, form: w.en }));
+                words = [...words.slice(0, at), ...verbs, ...words.slice(at + 1)];
             }
             words.level = level;   // (levels 1-2 cut their topics into smaller parts: see learnSteps)
             return (bankCache[level] = words);
@@ -4869,14 +4894,15 @@
         const PURPLE_KEY = "englishquiz-learn-purple";
         let learnPurple = {};
         try { learnPurple = JSON.parse(localStorage.getItem(PURPLE_KEY)) || {}; } catch (e) {}
-        // once: the ⏳ tenses' verbs were put in order of difficulty (other words in each topic), so their marks start fresh
+        // once: the ⏳ tenses became 5 stages (other questions under each number), so their marks start fresh (the prizes: see below)
         try {
-            if (!localStorage.getItem("englishquiz-verbs-order2")) {
-                if ([11, 12, 13].some(lv => learnProgress[lv] || learnPurple[lv])) {   // (nothing there: nothing is written)
-                    for (const lv of [11, 12, 13]) { delete learnProgress[lv]; delete learnPurple[lv]; }
+            if (!localStorage.getItem("englishquiz-verbs-stages1")) {
+                if ([11, 12, 13, 14, 15].some(lv => learnProgress[lv] || learnPurple[lv])) {   // (nothing there: nothing is written)
+                    for (const lv of [11, 12, 13, 14, 15]) { delete learnProgress[lv]; delete learnPurple[lv]; }
                     localStorage.setItem(LEARN_KEY, JSON.stringify(learnProgress)); localStorage.setItem(PURPLE_KEY, JSON.stringify(learnPurple));
                 }
-                localStorage.setItem("englishquiz-verbs-order2", "1");
+                if (Object.keys(verbExam2).length) { verbExam2 = {}; localStorage.setItem(VERB_EXAM2_KEY, "{}"); }
+                localStorage.removeItem(VERB_KEY);
             }
         } catch (e) {}
         const purpleSet = level => new Set(Array.isArray(learnPurple[level]) ? learnPurple[level] : []);
@@ -4923,6 +4949,7 @@
             try { words = await loadLevel(level); }
             catch (e) { if (token === pathToken) { list.innerHTML = ""; status.textContent = "לא הצלחנו לטעון את מאגר המילים – בדקו את החיבור לאינטרנט."; } return; }
             if (token !== pathToken) return;   // the level was changed meanwhile
+            if (verbMode) verbLocks();
             const steps = learnSteps(words), passed = passedSet(level), purple = purpleSet(level), mids = midChunks(steps);
             list.innerHTML = "";
             // each row: the part (green with ✅ once its quiz was passed), a 📖 learn button and a 📝 quiz button
@@ -4944,7 +4971,7 @@
                 card.innerHTML = '<span class="cat-emoji"></span><span class="cat-text"><span class="cat-name"></span><span class="cat-meta"></span></span><span class="cat-state"></span>';
                 card.querySelector(".cat-emoji").textContent = catEmoji(s.name);
                 card.querySelector(".cat-name").textContent = `${i + 1}. ${s.name}`;
-                card.querySelector(".cat-meta").textContent = (s.part ? `חלק ${s.part} מתוך ${s.parts} · ` : "") + `${s.words.length} מילים`;
+                card.querySelector(".cat-meta").textContent = (s.part ? `חלק ${s.part} מתוך ${s.parts} · ` : "") + `${s.words.length} ${s.words[0].q ? "שאלות" : "מילים"}`;
                 card.querySelector(".cat-state").textContent = pur ? "💜" : done ? "✅" : "";
                 const row = document.createElement("div");
                 row.className = "cat-row";
@@ -4998,8 +5025,9 @@
         // 📝 the level's big quiz: EXAM_SIZE random words of the level (each once), wrong answers from the same topic first
         const EXAM_SIZE = 100, EXAM_PASS = { 1: 70, 2: 90 };   // how many right answers each box's quiz needs (the mid boxes: as the first)
         // every level: the same quiz (the coins grow every 2 levels: see levelBonusOf)
-        const examSize = (level, tier) => isMid(tier) ? MID_SIZE : isVerbLv(level) && tier === 2 ? 50 : EXAM_SIZE;
-        const examPass = (level, tier) => isMid(tier) ? MID_PASS[midRound(tier)] : isVerbLv(level) ? (tier === 2 ? 41 + Math.min(verbWins(level), VERB_EXAM2_ROUNDS - 1) : 90) : EXAM_PASS[tier === 2 ? 2 : 1];
+        const verbSize = (level, size) => Math.min(size, (levelCache[level] || []).length || size);   // ⏳ a stage can have fewer questions than the quiz
+        const examSize = (level, tier) => isMid(tier) ? MID_SIZE : isVerbLv(level) ? verbSize(level, tier === 2 ? 50 : EXAM_SIZE) : EXAM_SIZE;
+        const examPass = (level, tier) => isMid(tier) ? MID_PASS[midRound(tier)] : isVerbLv(level) ? Math.round((tier === 2 ? 41 + Math.min(verbWins(level), VERB_EXAM2_ROUNDS - 1) : 45) / 50 * examSize(level, tier)) : EXAM_PASS[tier === 2 ? 2 : 1];
         // 🎁 the mid boxes: the path in chunks of at least MID_WORDS words (not after the last topic: the end box is there)
         // each mid box has two rounds: the first (tier MID_TIER + k) once its topics are green, 40 of 50; the second
         // (tier MID2_TIER + k) once the first was won and its topics are purple, 45 of 50. The coins are split between them.
@@ -5018,7 +5046,9 @@
             if (isMid(tier) && !mid) return;
             const from = mid ? steps.slice(mid.from, mid.to + 1).flatMap(s => s.words) : words;   // a mid box: only its topics' words
             const pool = shuffle(from.filter(w => { const k = w.en.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })).slice(0, examSize(level, tier));
-            const game = isVerbLv(level) && tier === 2 ? pool.map(w => verbQuestion(w, level, words)) : pool.map(w => {
+            const game = pool.map(w => {
+                if (w.q) return tenseQuestion(w);
+                if (w.form && tier === 2) return verbQuestion(w, level, words);
                 const wrong = [];
                 for (const src of [words.filter(x => x.cat === w.cat), words]) {
                     for (const t of shuffle([...new Set(src.map(x => x.he))])) if (wrong.length < 3 && t !== w.he && !wrong.includes(t)) wrong.push(t);
@@ -5064,6 +5094,7 @@
             document.getElementById("learn-title").textContent = learn.list ? "📖 המילים שלי" : `${catEmoji(s.name)} ${stepLabel(s)}`;
             document.getElementById("learn-count").textContent = `${learn.i + 1}/${s.words.length}`;
             document.getElementById("learn-emoji").textContent = w.pic;   // only the word's own picture (none: nothing; a category picture misled, e.g. 🍕 on "fork")
+            card.classList.toggle("sentence", !!w.q && w.en.length > 20);   // ⏳ a whole sentence: smaller letters
             document.getElementById("learn-word").textContent = w.en;
             document.getElementById("learn-meaning").textContent = w.he;   // always the word bank's meaning (a meaning saved on the device is not used here)
             updateLearnNav();
@@ -5112,8 +5143,10 @@
             const meaning = w => w.he;   // always the word bank's meaning
             const catWords = steps.filter(s => s.name === step.name).flatMap(s => s.words);   // all parts of the category
             const levelWords = steps.flatMap(s => s.words);
-            const forms = isVerbLv(level) && passedSet(level).has(index);   // ⏳ a green topic of the tenses: now choose the form (💜)
-            const game = forms ? step.words.map(w => verbQuestion(w, level, levelWords)) : step.words.map(w => {
+            const forms = isVerbLv(level) && passedSet(level).has(index);   // ⏳ a green topic of the irregular verbs: now choose the form (💜)
+            const game = step.words.map(w => {
+                if (w.q) return tenseQuestion(w);
+                if (forms && w.form) return verbQuestion(w, level, levelWords);
                 const right = meaning(w), wrong = [];
                 for (const pool of [step.words, catWords, levelWords]) {   // closest first: this step, its category, the level
                     for (const t of shuffle([...new Set(pool.map(meaning))])) if (wrong.length < 3 && t !== right && !wrong.includes(t)) wrong.push(t);
@@ -5572,7 +5605,7 @@
             }
             // nothing is locked: the next topic (or level) is always there
             const next = steps[index + 1];
-            if (next || (isVerbLv(level) ? level < 13 : level < LEVEL_COUNT)) { nextBtn.textContent = next ? "▶ לנושא הבא" : `▶ ל${lvName(level + 1)}`; nextBtn.style.display = ""; }
+            if (next || (isVerbLv(level) ? level < VERB_LAST : level < LEVEL_COUNT)) { nextBtn.textContent = next ? "▶ לנושא הבא" : `▶ ל${lvName(level + 1)}`; nextBtn.style.display = ""; }
         }
 
         // 🏆 A whole level green opens the 🎁 box at the end of its path (prizeCard); passing its big quiz gives LEVEL_BONUS points (🔥 on a streak: double), once per
@@ -5594,6 +5627,14 @@
             for (const t of [...levelBonusMidGiven]) if (/^\d+:\d+$/.test(t)) { const [l, k] = t.split(":"); if (!levelBonusMidGiven.includes(`${l}:2:${k}`)) levelBonusMidGiven.push(`${l}:2:${k}`); }
             try { localStorage.setItem(LEVEL_BONUS_MID_KEY, JSON.stringify(levelBonusMidGiven)); localStorage.setItem("englishquiz-mid2-split", "1"); } catch (e) {}
         }
+        try {   // (once, with the ⏳ stages above: their big quizzes' prizes can be won again)
+            if (!localStorage.getItem("englishquiz-verbs-stages1")) {
+                if (levelBonusGiven.some(isVerbLv)) { levelBonusGiven = levelBonusGiven.filter(l => !isVerbLv(l)); localStorage.setItem(LEVEL_BONUS_KEY, JSON.stringify(levelBonusGiven)); }
+                if (levelBonus2Given.some(isVerbLv)) { levelBonus2Given = levelBonus2Given.filter(l => !isVerbLv(l)); localStorage.setItem(LEVEL_BONUS2_KEY, JSON.stringify(levelBonus2Given)); }
+                if (levelBonusMidGiven.some(t => isVerbLv(t.split(":")[0]))) { levelBonusMidGiven = levelBonusMidGiven.filter(t => !isVerbLv(t.split(":")[0])); localStorage.setItem(LEVEL_BONUS_MID_KEY, JSON.stringify(levelBonusMidGiven)); }
+                localStorage.setItem("englishquiz-verbs-stages1", "1");
+            }
+        } catch (e) {}
         const prizeTaken = (level, tier) => isMid(tier) ? levelBonusMidGiven.includes(midTag(level, tier)) : isVerbLv(level) && tier === 2 ? verbWins(level) >= VERB_EXAM2_ROUNDS : bonusGiven(tier).includes(level);
         const tierBonusOf = (level, tier) => isVerbLv(level) && tier === 2 ? 50 : tier === 2 ? levelBonusOf(level) : isMid(tier) ? levelBonusOf(level) / 4 : levelBonusOf(level) / 2;
         const tierPrize = (level, tier) => tierBonusOf(level, tier) * (pointsDoubled() ? 2 : 1);
@@ -5648,7 +5689,7 @@
         function nextLearnCategory() {
             if (learn.index + 1 < learn.steps.length) return startLearning(learn.level, learn.index + 1);
             const sel = document.getElementById("cat-level-select");
-            if (!(isVerbLv(learn.level) && learn.level >= 13)) { sel.value = String(learn.level + 1); saveLevel(sel); }
+            if (!(isVerbLv(learn.level) && learn.level >= VERB_LAST)) { sel.value = String(learn.level + 1); saveLevel(sel); }
             showStart();
         }
 

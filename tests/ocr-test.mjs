@@ -4500,56 +4500,77 @@ async function testBank2() {
 }
 
 async function testVerbs() {
-  console.log('\n[verbs] ⏳ the verbs square: the learning path with past / present / future in place of the levels');
-  for (const f of ['past', 'present', 'future']) {
+  console.log('\n[verbs] ⏳ the tenses square: 5 stages (present simple, progressive, past, future, which tense), each opens after the one before');
+  for (const f of ['past', 'present']) {
     const lines = fs.readFileSync(path.join(root, 'wordbank', `verbs-${f}.txt`), 'utf8').split(/\r?\n/).filter(l => l.includes('|'));
     const he = lines.map(l => l.split('|')[1]);
     check(lines.length === 100 && new Set(he).size === he.length && lines.every(l => /^[A-Za-z ]+\|[֐-׿ ]+$/.test(l)), `verbs-${f}.txt: 100 verbs, plain letters, no Hebrew twice`);
   }
+  [50, 50, 60, 40, 40].forEach((want, i) => {
+    const lines = fs.readFileSync(path.join(root, 'wordbank', `tense-${i + 1}.txt`), 'utf8').split(/\r?\n/).filter(l => l.trim());
+    const qs = lines.filter(l => l.includes('|')).map(l => l.split('|')), topics = [];
+    for (const l of lines) { if (l.startsWith('#')) topics.push(0); else if (l.includes('|')) topics[topics.length - 1]++; }
+    const bad = qs.filter(q => q.length !== 6 || (q[0].match(/___/g) || []).length !== 1 || new Set(q.slice(2)).size !== 4 || !/[֐-׿]/.test(q[1]) || q.slice(2).some(a => !/^[A-Za-z' ]+$/.test(a)));
+    check(qs.length === want && !bad.length && topics.every(n => n === 10) && new Set(qs.map(q => q[0])).size === qs.length, `tense-${i + 1}.txt: ${want} questions, 10 a topic, one blank, Hebrew, 4 different answers (${qs.length}; bad: ${bad.slice(0, 2).map(q => q[0])})`);
+  });
   const page = await openPage();
   await page.evaluate(() => { setPlayerName('test'); showHome(); });
   await page.click('#home-verbs');
-  await page.waitForFunction(() => document.querySelectorAll('#cat-list .cat-row').length === 10, { timeout: 8000 });
-  const r = await page.evaluate(() => ({ tabs: document.getElementById('start-screen').classList.contains('verb-mode') ? 'none' : 'shown', opts: [...document.querySelectorAll('#cat-level-select option')].map(o => o.textContent).join(), v: document.getElementById('cat-level-select').value, name: document.querySelector('#cat-list .cat-name').textContent }));
-  check(r.tabs === 'none' && r.opts.includes('עבר') && r.opts.includes('הווה') && r.opts.includes('עתיד') && r.v === '12' && r.name.includes('רמה 1'), `the square opens the path of the present, with a past / present / future choice and no tabs (${JSON.stringify(r)})`);
+  await page.waitForFunction(() => document.querySelectorAll('#cat-list .cat-row').length === 5 && document.querySelector('#cat-level-select option[value="12"]').disabled, { timeout: 8000 });
+  const r = await page.evaluate(() => ({ tabs: document.getElementById('start-screen').classList.contains('verb-mode') ? 'none' : 'shown', opts: [...document.querySelectorAll('#cat-level-select option')].map(o => (o.disabled ? 'L:' : '') + o.textContent).join(), v: document.getElementById('cat-level-select').value, name: document.querySelector('#cat-list .cat-name').textContent }));
+  check(r.tabs === 'none' && r.v === '11' && r.name.includes('he / she / it') && r.opts.split(',').length === 5 && !r.opts.startsWith('L:') && r.opts.split(',').slice(1).every(o => o.startsWith('L:🔒')) && r.opts.includes('הווה מתמשך') && r.opts.includes('איזה זמן'), `the square opens stage 1 (present simple) with no tabs; stages 2-5 are locked (${JSON.stringify(r)})`);
   check(await page.$eval('#cat-list .cat-row', r => r.children[1].classList.contains('cat-quiz') && r.children[2].classList.contains('cat-learn')), 'the 📝 quiz button comes before 📖 learn');
-  await page.select('#cat-level-select', '11');
-  await page.waitForFunction(() => verbMode && localStorage.getItem('englishquiz-verb-tense') === '11', { timeout: 5000 });
-  const lv = await page.evaluate(() => localStorage.getItem('englishquiz-level-v2'));
-  check(lv !== '11', 'choosing the past is saved apart: the learning level is not touched');
+  check(await page.evaluate(() => localStorage.getItem('englishquiz-level-v2') !== '11'), 'the stage is saved apart: the learning level is not touched');
+  // a sentence question: the blank, its own 4 answers; the learning card shows the whole sentence and its Hebrew
   await page.evaluate(() => quizStep(11, 0));
   await page.waitForFunction(() => document.getElementById('game-screen').style.display !== 'none' && wordsData.length === 10, { timeout: 5000 });
-  check(await page.evaluate(() => wordsData[0] && ['went','came','ate','drank','saw','ran','swam','sang','slept','sat'].includes(wordsData.find(w => w).word)), 'the past tense quiz asks the past forms, the easiest first (went, ate...)');
-  check(await page.evaluate(() => levelBonusOf(11) === 500 && lvName(13) === 'זמן עתיד'), 'a tense\'s prize is like levels 1-2, and it is named by its tense');
-  // 💜 a green topic: now "choose the form" - the base verb, and the form in this tense
-  check(await page.evaluate(() => verbS('go') === 'goes' && verbS('watch') === 'watches' && verbS('fly') === 'flies' && verbS('have') === 'has' && verbS('get up') === 'gets up' && verbS('buy') === 'buys'), 'present forms: goes, watches, flies, has, gets up, buys');
-  const conj = await page.evaluate(async () => {
-    leaveToMenu(); learnProgress[11] = [0]; learnProgress[12] = [0]; learnProgress[13] = [0];
-    const out = {};
-    for (const lv of [11, 12, 13]) {
-      await quizStep(lv, 0); await new Promise(r => setTimeout(r, 200));
-      const q = wordsData.find(w => w.word === 'go');
-      out[lv] = q && { correct: q.correct, ask: q.ask, n: q.dynamics.length, ok: !q.dynamics.includes(q.correct) && new Set(q.dynamics).size === 3, shown: document.getElementById('question-word').innerText };
-      leaveToMenu();
-    }
-    return out;
-  });
-  check(conj[11]?.correct === 'went' && conj[12]?.correct === 'goes' && conj[13]?.correct === 'will go' && [11, 12, 13].every(l => conj[l].ok) && conj[11].ask === 'עבר', `💜 round of a green topic: go -> went / goes / will go, 3 other wrong forms (${JSON.stringify(conj)})`);
-  // 🎁 the big quizzes: the first 100 words (90 to win), the second 50 forms, 10 rounds, 41 / 42 / ... and 50 coins each
-  const ex = await page.evaluate(async () => {
-    const out = { s1: examSize(12, 1), p1: examPass(12, 1), s2: examSize(12, 2), p2: examPass(12, 2), c2: tierBonusOf(12, 2) };
-    await startLevelExam(12, 2); await new Promise(r => setTimeout(r, 200));
-    out.n = wordsData.length; out.form = wordsData.every(w => w.ask === 'הווה');
+  const sq = await page.evaluate(() => { const q = wordsData[currentIndex], el = document.getElementById('question-word'); return { all: wordsData.every(w => w.word.includes('___') && w.dynamics.length === 3 && !w.dynamics.includes(w.correct) && /s$/.test(w.correct)), shown: el.innerText, small: el.classList.contains('sentence'), say: q.say, ask: document.getElementById('question-ask').textContent, btns: [...document.querySelectorAll('#answers-container .btn-answer')].map(b => b.innerText.trim()).sort().join(), want: [q.correct, ...q.dynamics].sort().join() }; });
+  check(sq.all && sq.shown.includes('___') && sq.small && !sq.say.includes('_') && sq.btns === sq.want && sq.ask === 'מה חסר במשפט?', `stage 1's first quiz: 10 sentences with a blank, he / she + s, the file's 4 answers (${JSON.stringify(sq)})`);
+  const card = await page.evaluate(async () => { leaveToMenu(); await startLearning(11, 0); const w = learnWord(); return { en: document.getElementById('learn-word').textContent, he: document.getElementById('learn-meaning').textContent, ok: w.en.includes(w.correct) }; });
+  check(card.ok && !card.en.includes('_') && /[֐-׿]/.test(card.he), `the learning card shows the whole sentence and its Hebrew (${JSON.stringify(card)})`);
+  check(await page.evaluate(() => levelBonusOf(11) === 500 && lvName(13) === 'שלב 3 – עבר פשוט' && verbS('go') === 'goes' && verbS('fly') === 'flies' && verbS('have') === 'has' && verbS('get up') === 'gets up'), 'a stage\'s prize is like levels 1-2, it is named by its stage; goes, flies, has, gets up');
+  // stage 3 (past): its sentences, and the 100 irregular verbs in the middle - meaning first, then (green) "choose the form"
+  const past = await page.evaluate(async () => {
     leaveToMenu();
-    const g0 = grandTotal; levelBonus(12, 0, 2); document.getElementById('level-bonus')?.remove();
-    out.after = { wins: verbWins(12), pass: examPass(12, 2), coins: grandTotal - g0, taken: prizeTaken(12, 2) };
-    for (let k = 1; k < 10; k++) levelBonus(12, 0, 2);
-    document.getElementById('level-bonus')?.remove();
-    out.end = { wins: verbWins(12), taken: prizeTaken(12, 2), saved: JSON.parse(localStorage.getItem('englishquiz-verb-exam2'))[12] };
+    const steps = learnSteps(await loadLevel(13)), out = { n: steps.length, names: steps.slice(2, 12).map(s => s.name).join(), verbs: steps.filter(s => s.name.includes('פעלים חריגים') && s.words[0].form).length, words: (await loadLevel(13)).length };
+    await quizStep(13, 2); await new Promise(r => setTimeout(r, 200));
+    out.first = wordsData.map(w => w.word).sort().join(); out.he = wordsData.every(w => /[֐-׿]/.test(w.correct));
+    leaveToMenu(); learnProgress[13] = [2];
+    await quizStep(13, 2); await new Promise(r => setTimeout(r, 200));
+    const q = wordsData.find(w => w.word === 'go');
+    out.go = q && { correct: q.correct, ask: q.ask, ok: q.dynamics.length === 3 && !q.dynamics.includes('went') && new Set(q.dynamics).size === 3 };
+    leaveToMenu(); delete learnProgress[13];
     return out;
   });
-  check(ex.s1 === 100 && ex.p1 === 90 && ex.s2 === 50 && ex.p2 === 41 && ex.c2 === 50 && ex.n === 50 && ex.form, `the big quizzes: 100 words / 90 to win; then 50 forms, 41 to win, 50 coins (${JSON.stringify(ex)})`);
+  check(past.n === 16 && past.verbs === 10 && past.words === 160 && past.names === Array.from({ length: 10 }, (_, i) => `פעלים חריגים ${i + 1}`).join() && past.first === ['went','came','ate','drank','saw','ran','swam','sang','slept','sat'].sort().join() && past.he, `stage 3: 16 topics in order, 10 of them the irregular verbs, asked by their meaning first (${JSON.stringify(past).slice(0, 300)})`);
+  check(past.go?.correct === 'went' && past.go.ask === 'עבר' && past.go.ok, `💜 round of a green verbs topic: go -> went among 3 wrong forms (${JSON.stringify(past.go)})`);
+  // 🔒 all of stage 1's topics green: stage 2 opens (stage 3 not yet)
+  const open = await page.evaluate(async () => { learnProgress[11] = [0, 1, 2, 3, 4]; openVerbs(); await verbLocks(); const o = v => document.querySelector(`#cat-level-select option[value="${v}"]`); const out = { two: o(12).disabled, three: o(13).disabled, t: o(12).textContent }; delete learnProgress[11]; return out; });
+  check(!open.two && open.three && open.t.startsWith('⏳'), `stage 1 all green: stage 2 opens, stage 3 stays locked (${JSON.stringify(open)})`);
+  // 🎁 the big quizzes: 9 of 10 to win the first; the second 10 rounds, 41 / 42 ... of 50, 50 coins each (a short stage: the same share)
+  const ex = await page.evaluate(async () => {
+    await loadLevel(14);
+    const out = { s1: examSize(11, 1), p1: examPass(11, 1), s2: examSize(11, 2), p2: examPass(11, 2), c2: tierBonusOf(11, 2), short: [examSize(14, 1), examPass(14, 1), examSize(14, 2), examPass(14, 2)].join() };
+    await startLevelExam(11, 2); await new Promise(r => setTimeout(r, 200));
+    out.n = wordsData.length; out.form = wordsData.every(w => w.word.includes('___'));
+    leaveToMenu();
+    const g0 = grandTotal; levelBonus(11, 0, 2); document.getElementById('level-bonus')?.remove();
+    out.after = { wins: verbWins(11), pass: examPass(11, 2), coins: grandTotal - g0, taken: prizeTaken(11, 2) };
+    for (let k = 1; k < 10; k++) levelBonus(11, 0, 2);
+    document.getElementById('level-bonus')?.remove();
+    out.end = { wins: verbWins(11), taken: prizeTaken(11, 2), saved: JSON.parse(localStorage.getItem('englishquiz-verb-exam2'))[11] };
+    return out;
+  });
+  check(ex.s1 === 50 && ex.p1 === 45 && ex.s2 === 50 && ex.p2 === 41 && ex.c2 === 50 && ex.n === 50 && ex.form && ex.short === '40,36,40,33', `the big quizzes: 50 questions / 45 to win; then 41 to win, 50 coins; a stage of 40: 36 and 33 (${JSON.stringify(ex)})`);
   check(ex.after.wins === 1 && ex.after.pass === 42 && !ex.after.taken && ex.after.coins >= 50 && ex.end.wins === 10 && ex.end.taken && ex.end.saved === 10, `won once: the next round needs 42; after 10 rounds it is taken (${JSON.stringify(ex.after)} ${JSON.stringify(ex.end)})`);
+  // once: marks and prizes of the old 3 tenses start fresh
+  await page.evaluate(() => { localStorage.removeItem('englishquiz-verbs-stages1'); localStorage.setItem('englishquiz-learn-progress-probe', '1'); });
+  const keys = await page.evaluate(() => ({ learn: LEARN_KEY, purple: PURPLE_KEY, b1: LEVEL_BONUS_KEY }));
+  await page.evaluate(k => { localStorage.setItem(k.learn, JSON.stringify({ 3: [0, 1], 12: [0, 1, 2] })); localStorage.setItem(k.b1, JSON.stringify([2, 12])); localStorage.setItem('englishquiz-verb-exam2', '{"12":4}'); localStorage.setItem('englishquiz-verb-tense', '13'); localStorage.removeItem('englishquiz-learn-progress-probe'); }, keys);
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForFunction(() => typeof learnProgress !== 'undefined' && localStorage.getItem('englishquiz-verbs-stages1'), { timeout: 8000 });
+  const mig = await page.evaluate(() => ({ l3: (learnProgress[3] || []).length, l12: learnProgress[12], b: levelBonusGiven.join(), ex: JSON.stringify(verbExam2), tense: localStorage.getItem('englishquiz-verb-tense') }));
+  check(mig.l3 === 2 && !mig.l12 && mig.b === '2' && mig.ex === '{}' && mig.tense === null, `once: the old tenses' marks, prizes and rounds start fresh, the levels' stay (${JSON.stringify(mig)})`);
   await page.evaluate(() => { leaveToMenu(); openMode('category'); });
   const back = await page.evaluate(() => ({ vm: verbMode, tabs: document.getElementById('start-screen').classList.contains('verb-mode') ? 'none' : 'shown', v: document.getElementById('cat-level-select').value }));
   check(!back.vm && back.tabs !== 'none' && +back.v >= 1 && +back.v <= 10, `📚 learning still shows the levels (${JSON.stringify(back)})`);

@@ -1,0 +1,55 @@
+# הפועל am / is / are
+I ___ reading a book now|אני קורא ספר עכשיו|am|is|are|be
+She ___ eating an apple|היא אוכלת תפוח|is|am|are|be
+They ___ playing football now|הם משחקים כדורגל עכשיו|are|am|is|be
+We ___ watching a movie|אנחנו צופים בסרט|are|am|is|be
+He ___ sleeping now|הוא ישן עכשיו|is|am|are|be
+The dog ___ running in the garden|הכלב רץ בגינה|is|am|are|be
+You ___ sitting on my chair|אתה יושב על הכיסא שלי|are|am|is|be
+My friends ___ dancing|החברים שלי רוקדים|are|am|is|be
+I ___ doing my homework|אני מכין שיעורי בית|am|is|are|be
+It ___ raining now|יורד גשם עכשיו|is|am|are|be
+# הכתיב של ing
+play + ing = ___|לשחק|playing|plaing|playying|plays
+make + ing = ___|להכין|making|makeing|makking|makes
+run + ing = ___|לרוץ|running|runing|runeing|runs
+swim + ing = ___|לשחות|swimming|swiming|swimeing|swims
+write + ing = ___|לכתוב|writing|writeing|writting|writes
+sit + ing = ___|לשבת|sitting|siting|siteing|sits
+dance + ing = ___|לרקוד|dancing|danceing|dancying|dances
+read + ing = ___|לקרוא|reading|readding|reeding|reads
+ride + ing = ___|לרכוב|riding|rideing|ridding|rides
+cut + ing = ___|לחתוך|cutting|cuting|cuteing|cuts
+# משפטים בהווה מתמשך
+She ___ a book now|היא קוראת ספר עכשיו|is reading|reading|are reading|is read
+The boys ___ basketball now|הבנים משחקים כדורסל עכשיו|are playing|playing|is playing|are play
+I ___ a letter now|אני כותב מכתב עכשיו|am writing|writing|is writing|am write
+My father ___ dinner now|אבא שלי מבשל ארוחת ערב עכשיו|is cooking|cooking|are cooking|is cook
+We ___ in the sea now|אנחנו שוחים בים עכשיו|are swimming|swimming|is swimming|are swim
+Look! The baby ___|תראו! התינוק הולך|is walking|walking|are walking|is walk
+They ___ to the bus now|הם רצים לאוטובוס עכשיו|are running|running|is running|are run
+He ___ his bike now|הוא רוכב על האופניים עכשיו|is riding|riding|are riding|is ride
+You ___ in my place|אתה יושב במקום שלי|are sitting|sitting|is sitting|are sit
+The birds ___ in the tree now|הציפורים שרות על העץ עכשיו|are singing|singing|is singing|are sing
+# שלילה isn't / aren't
+My brother ___ sleeping now|אח שלי לא ישן עכשיו|isn't|aren't|am not|don't
+We ___ playing now|אנחנו לא משחקים עכשיו|aren't|isn't|am not|don't
+I ___ watching TV|אני לא צופה בטלוויזיה|am not|isn't|aren't|don't
+She ___ listening to the teacher|היא לא מקשיבה למורה|isn't|aren't|am not|don't
+They ___ eating now|הם לא אוכלים עכשיו|aren't|isn't|am not|don't
+It ___ raining today|לא יורד גשם היום|isn't|aren't|am not|don't
+You ___ helping me|אתה לא עוזר לי|aren't|isn't|am not|don't
+I ___ crying|אני לא בוכה|am not|isn't|aren't|don't
+The children ___ doing their homework|הילדים לא מכינים שיעורי בית|aren't|isn't|am not|don't
+My mother ___ working today|אמא שלי לא עובדת היום|isn't|aren't|am not|don't
+# שאלות Is / Are
+___ you eating now?|אתה אוכל עכשיו?|Are|Is|Do|Does
+___ she sleeping?|היא ישנה?|Is|Are|Do|Does
+___ they playing outside?|הם משחקים בחוץ?|Are|Is|Do|Does
+___ it raining?|יורד גשם?|Is|Are|Do|Does
+___ he doing his homework?|הוא מכין שיעורי בית?|Is|Are|Do|Does
+___ the children watching TV?|הילדים צופים בטלוויזיה?|Are|Is|Do|Does
+What ___ you doing?|מה אתה עושה?|are|is|do|does
+Where ___ she going?|לאן היא הולכת?|is|are|do|does
+Why ___ the baby crying?|למה התינוק בוכה?|is|are|do|does
+What ___ they eating?|מה הם אוכלים?|are|is|do|does

@@ -1,0 +1,55 @@
+# הוספת s אחרי he / she / it
+He ___ football every day|הוא משחק כדורגל כל יום|plays|play|playing|playes
+She ___ ice cream|היא אוהבת גלידה|likes|like|liking|likees
+My dog ___ on my bed|הכלב שלי ישן על המיטה שלי|sleeps|sleep|sleeping|sleepes
+Dan ___ his mother every day|דן עוזר לאמא שלו כל יום|helps|help|helping|helpes
+My mother ___ coffee in the morning|אמא שלי שותה קפה בבוקר|drinks|drink|drinking|drinkes
+The cat ___ fish|החתול אוכל דגים|eats|eat|eating|eates
+She ___ to school|היא הולכת ברגל לבית הספר|walks|walk|walking|walkes
+He ___ in Haifa|הוא גר בחיפה|lives|live|living|livees
+My sister ___ in the shower|אחותי שרה במקלחת|sings|sing|singing|singes
+It ___ a lot in winter|יורד הרבה גשם בחורף|rains|rain|raining|raines
+# סיומת es / ies
+She ___ TV every evening|היא צופה בטלוויזיה כל ערב|watches|watch|watching|watchs
+He ___ to school by bus|הוא נוסע לבית הספר באוטובוס|goes|go|going|gos
+My father ___ the car on Fridays|אבא שלי שוטף את המכונית בימי שישי|washes|wash|washing|washs
+The bird ___ in the sky|הציפור עפה בשמיים|flies|fly|flying|flys
+The baby ___ at night|התינוק בוכה בלילה|cries|cry|crying|crys
+Maya ___ English every day|מאיה לומדת אנגלית כל יום|studies|study|studying|studys
+He ___ his homework after school|הוא מכין שיעורי בית אחרי בית הספר|does|do|doing|dos
+My uncle ___ cars|דוד שלי מתקן מכוניות|fixes|fix|fixing|fixs
+She ___ new food|היא מנסה אוכל חדש|tries|try|trying|trys
+Mr. Levi ___ math|מר לוי מלמד מתמטיקה|teaches|teach|teaching|teachs
+# עם s או בלי
+I ___ with my friends after school|אני משחק עם החברים שלי אחרי בית הספר|play|plays|playing|playes
+They ___ in Tel Aviv|הם גרים בתל אביב|live|lives|living|livees
+We ___ lunch at school|אנחנו אוכלים ארוחת צהריים בבית הספר|eat|eats|eating|eates
+My friends ___ pizza|החברים שלי אוהבים פיצה|like|likes|liking|likees
+You ___ English well|אתה מדבר אנגלית טוב|speak|speaks|speaking|speakes
+Tom ___ Hebrew and English|תום מדבר עברית ואנגלית|speaks|speak|speaking|speakes
+The children ___ in the park|הילדים רצים בפארק|run|runs|running|runes
+My brother ___ his bike to school|אח שלי רוכב על האופניים לבית הספר|rides|ride|riding|ridees
+Cats ___ milk|חתולים שותים חלב|drink|drinks|drinking|drinkes
+My grandmother ___ great cakes|סבתא שלי מכינה עוגות נהדרות|makes|make|making|makees
+# שלילה don't / doesn't
+She ___ like fish|היא לא אוהבת דגים|doesn't|don't|isn't|aren't
+I ___ like spiders|אני לא אוהב עכבישים|don't|doesn't|isn't|aren't
+We ___ go to school on Saturday|אנחנו לא הולכים לבית הספר בשבת|don't|doesn't|isn't|aren't
+He ___ play the piano|הוא לא מנגן בפסנתר|doesn't|don't|isn't|aren't
+My cat ___ drink milk|החתול שלי לא שותה חלב|doesn't|don't|isn't|aren't
+They ___ live here|הם לא גרים כאן|don't|doesn't|isn't|aren't
+Dana ___ eat meat|דנה לא אוכלת בשר|doesn't|don't|isn't|aren't
+You ___ know my brother|אתה לא מכיר את אח שלי|don't|doesn't|isn't|aren't
+My parents ___ work on Fridays|ההורים שלי לא עובדים בימי שישי|don't|doesn't|isn't|aren't
+It ___ snow in Eilat|לא יורד שלג באילת|doesn't|don't|isn't|aren't
+# שאלות Do / Does
+___ you like chocolate?|אתה אוהב שוקולד?|Do|Does|Is|Are
+___ she play tennis?|היא משחקת טניס?|Does|Do|Is|Are
+___ they live in Jerusalem?|הם גרים בירושלים?|Do|Does|Is|Are
+___ your brother go to school?|אח שלך הולך לבית הספר?|Does|Do|Is|Are
+___ we have a test today?|יש לנו מבחן היום?|Do|Does|Is|Are
+___ he speak English?|הוא מדבר אנגלית?|Does|Do|Is|Are
+___ your parents work?|ההורים שלך עובדים?|Do|Does|Is|Are
+___ it rain here in summer?|יורד כאן גשם בקיץ?|Does|Do|Is|Are
+Where ___ you live?|איפה אתה גר?|do|does|is|are
+What ___ she eat for breakfast?|מה היא אוכלת לארוחת בוקר?|does|do|is|are
