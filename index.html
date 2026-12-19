@@ -1919,7 +1919,7 @@
             examNeed(true);
 
             const currentData = wordsData[currentIndex];
-            document.getElementById("question-word").innerText = currentData.word;
+            document.getElementById("question-word").innerText = currentData.ask ? `${currentData.word} → ${currentData.ask}?` : currentData.word;
 
             if (!(saved && Array.isArray(saved.answers) && saved.answers.includes(currentData.correct) && Array.isArray(saved.wrong))) saved = null;
             const allAnswers = saved ? saved.answers : shuffle([currentData.correct, ...currentData.dynamics]);
@@ -3232,7 +3232,7 @@
             wrap.scrollTop = wrap.scrollHeight;
         }
 
-        function speakWord() { speakText(document.getElementById("question-word").innerText.trim()); }
+        function speakWord() { const q = wordsData[currentIndex]; speakText(q && q.ask ? q.word : document.getElementById("question-word").innerText.trim()); }   // (⏳ a form question: only the English verb)
         function speakText(word) { speakTexts([word]); }
         // several English texts one after the other (e.g. the character's "Woof woof!" and then a word).
         // Returns a promise that resolves when the last one has been read (or after a time limit, as some phones
@@ -4563,9 +4563,42 @@
             else sel.value = document.getElementById("level-select").value;
         }
         function openVerbs() { setVerbMode(true); setMode("category"); showStart(); }
+        // he / she: go -> goes, watch -> watches, fly -> flies, have -> has (only the first word changes: get up -> gets up)
+        function verbS(base) {
+            const [v, ...rest] = base.split(" ");
+            const f = v === "have" ? "has" : /(s|x|z|ch|sh|o)$/.test(v) ? v + "es" : /[^aeiou]y$/.test(v) ? v.slice(0, -1) + "ies" : v + "s";
+            return [f, ...rest].join(" ");
+        }
+        // ⏳ "choose the form" questions: the base verb, and its form in this tense among wrong forms (a wrong ending first)
+        function verbQuestion(w, level, pool) {
+            const [v, ...rest] = w.base.split(" "), tail = rest.length ? " " + rest.join(" ") : "";
+            const ed = (/e$/.test(v) ? v + "d" : /[^aeiou]y$/.test(v) ? v.slice(0, -1) + "ied" : v + "ed") + tail;
+            const near = level === 11 ? [ed, verbS(w.base), w.base]
+                : level === 12 ? [v + "s" + tail, v + "es" + tail, (/y$/.test(v) ? v.slice(0, -1) + "ies" : v + "ies") + tail, w.base, w.past]
+                : ["will " + w.past, "will " + verbS(w.base), "will " + v + "ing" + tail];
+            const wrong = [];
+            for (const t of shuffle([...new Set(near)])) if (wrong.length < 2 && t !== w.form) wrong.push(t);
+            for (const t of shuffle(pool.map(x => x.form))) if (wrong.length < 3 && t !== w.form && !wrong.includes(t)) wrong.push(t);
+            return { word: w.base, ask: VERB_NAMES[level], correct: w.form, dynamics: wrong };
+        }
+        // 🎁 the tenses' second big quiz: 10 rounds of 50 "choose the form" questions, each won once (+50); round k needs 40 + k right
+        const VERB_EXAM2_KEY = "englishquiz-verb-exam2", VERB_EXAM2_ROUNDS = 10;
+        let verbExam2 = {};
+        try { verbExam2 = JSON.parse(localStorage.getItem(VERB_EXAM2_KEY)) || {}; } catch (e) {}
+        const verbWins = l => +verbExam2[l] || 0;
         const levelCache = {};
         async function loadLevel(level) {
             if (levelCache[level]) return levelCache[level];
+            const words = await loadBankFile(level);
+            if (isVerbLv(level)) {   // ⏳ each verb knows its base, its past and its form in this tense (the same line in all 3 files)
+                const past = level === 11 ? words : await loadBankFile(11), pres = level === 12 ? words : await loadBankFile(12);
+                words.forEach((w, i) => { const b = pres[i] ? pres[i].en : w.en; w.base = b; w.past = past[i] ? past[i].en : ""; w.form = level === 11 ? w.past : level === 12 ? verbS(b) : "will " + b; });
+            }
+            return (levelCache[level] = words);
+        }
+        const bankCache = {};
+        async function loadBankFile(level) {
+            if (bankCache[level]) return bankCache[level];
             const res = await fetch(isVerbLv(level) ? `wordbank/verbs-${VERB_FILES[level - 11]}.txt` : `wordbank/level-${level}.txt`, { cache: "no-cache" });   // never an old copy from the browser cache
             if (!res.ok) throw new Error("לא נטען");
             const text = new TextDecoder("utf-8").decode(await res.arrayBuffer());
@@ -4578,7 +4611,7 @@
                 if (p.length >= 2 && p[0].trim() && p[1].trim()) words.push({ en: p[0].trim(), he: p[1].trim(), cat, pic: (p[2] || "").trim() });
             }
             words.level = level;   // (levels 1-2 cut their topics into smaller parts: see learnSteps)
-            return (levelCache[level] = words);
+            return (bankCache[level] = words);
         }
 
         // the random tab and the learning tab share one chosen level
@@ -4949,6 +4982,7 @@
             const x2 = !taken && pointsDoubled();
             btn.querySelector(".cat-name").textContent = `${tierBonusOf(level, tier) * (x2 ? 2 : 1)} מטבעות` + (x2 ? " 🔥" : "");
             btn.querySelector(".cat-meta").textContent = taken ? `קיבלתם את הפרס! 🔁 אפשר לעשות שוב את הבוחן (${examSize(level, tier)} שאלות) – בלי הפרס` : (open ? `בוחן של ${examSize(level, tier)} שאלות${mid ? ` על המילים של נושאים ${topics}` : ""}${mid && midRound(tier) === 2 ? " (פעם שנייה)" : ""} – צדקו ב-${need} לפחות וקבלו את הפרס!` : mid && midRound(tier) === 2 ? `פעם שנייה: נפתח אחרי הפרס הקודם, כשנושאים ${topics} סגולים 💜` : mid ? `נפתח כשנושאים ${topics} ירוקים` : tier === 2 ? "נפתח אחרי הפרס הראשון, כשכל הנושאים ברמה סגולים 💜 (עוברים כל נושא בפעם השנייה)" : "נפתח כשכל הנושאים ברמה ירוקים") + (x2 ? " · כפול בזכות הימים ברצף!" : "");
+            if (isVerbLv(level) && tier === 2 && !taken) btn.querySelector(".cat-meta").textContent += ` · ⏳ בחירת הצורה הנכונה, סבב ${verbWins(level) + 1} מתוך ${VERB_EXAM2_ROUNDS}`;
             btn.querySelector(".cat-state").textContent = taken ? "🔁" : open ? "👆" : "🔒";
             btn.setAttribute("aria-label", btn.querySelector(".cat-name").textContent + " – " + btn.querySelector(".cat-meta").textContent);
             btn.onclick = () => {
@@ -4964,8 +4998,8 @@
         // 📝 the level's big quiz: EXAM_SIZE random words of the level (each once), wrong answers from the same topic first
         const EXAM_SIZE = 100, EXAM_PASS = { 1: 70, 2: 90 };   // how many right answers each box's quiz needs (the mid boxes: as the first)
         // every level: the same quiz (the coins grow every 2 levels: see levelBonusOf)
-        const examSize = (level, tier) => isMid(tier) ? MID_SIZE : EXAM_SIZE;
-        const examPass = (level, tier) => isMid(tier) ? MID_PASS[midRound(tier)] : EXAM_PASS[tier === 2 ? 2 : 1];
+        const examSize = (level, tier) => isMid(tier) ? MID_SIZE : isVerbLv(level) && tier === 2 ? 50 : EXAM_SIZE;
+        const examPass = (level, tier) => isMid(tier) ? MID_PASS[midRound(tier)] : isVerbLv(level) ? (tier === 2 ? 41 + Math.min(verbWins(level), VERB_EXAM2_ROUNDS - 1) : 90) : EXAM_PASS[tier === 2 ? 2 : 1];
         // 🎁 the mid boxes: the path in chunks of at least MID_WORDS words (not after the last topic: the end box is there)
         // each mid box has two rounds: the first (tier MID_TIER + k) once its topics are green, 40 of 50; the second
         // (tier MID2_TIER + k) once the first was won and its topics are purple, 45 of 50. The coins are split between them.
@@ -4984,7 +5018,7 @@
             if (isMid(tier) && !mid) return;
             const from = mid ? steps.slice(mid.from, mid.to + 1).flatMap(s => s.words) : words;   // a mid box: only its topics' words
             const pool = shuffle(from.filter(w => { const k = w.en.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })).slice(0, examSize(level, tier));
-            const game = pool.map(w => {
+            const game = isVerbLv(level) && tier === 2 ? pool.map(w => verbQuestion(w, level, words)) : pool.map(w => {
                 const wrong = [];
                 for (const src of [words.filter(x => x.cat === w.cat), words]) {
                     for (const t of shuffle([...new Set(src.map(x => x.he))])) if (wrong.length < 3 && t !== w.he && !wrong.includes(t)) wrong.push(t);
@@ -5078,7 +5112,8 @@
             const meaning = w => w.he;   // always the word bank's meaning
             const catWords = steps.filter(s => s.name === step.name).flatMap(s => s.words);   // all parts of the category
             const levelWords = steps.flatMap(s => s.words);
-            const game = step.words.map(w => {
+            const forms = isVerbLv(level) && passedSet(level).has(index);   // ⏳ a green topic of the tenses: now choose the form (💜)
+            const game = forms ? step.words.map(w => verbQuestion(w, level, levelWords)) : step.words.map(w => {
                 const right = meaning(w), wrong = [];
                 for (const pool of [step.words, catWords, levelWords]) {   // closest first: this step, its category, the level
                     for (const t of shuffle([...new Set(pool.map(meaning))])) if (wrong.length < 3 && t !== right && !wrong.includes(t)) wrong.push(t);
@@ -5559,12 +5594,13 @@
             for (const t of [...levelBonusMidGiven]) if (/^\d+:\d+$/.test(t)) { const [l, k] = t.split(":"); if (!levelBonusMidGiven.includes(`${l}:2:${k}`)) levelBonusMidGiven.push(`${l}:2:${k}`); }
             try { localStorage.setItem(LEVEL_BONUS_MID_KEY, JSON.stringify(levelBonusMidGiven)); localStorage.setItem("englishquiz-mid2-split", "1"); } catch (e) {}
         }
-        const prizeTaken = (level, tier) => isMid(tier) ? levelBonusMidGiven.includes(midTag(level, tier)) : bonusGiven(tier).includes(level);
-        const tierBonusOf = (level, tier) => tier === 2 ? levelBonusOf(level) : isMid(tier) ? levelBonusOf(level) / 4 : levelBonusOf(level) / 2;
+        const prizeTaken = (level, tier) => isMid(tier) ? levelBonusMidGiven.includes(midTag(level, tier)) : isVerbLv(level) && tier === 2 ? verbWins(level) >= VERB_EXAM2_ROUNDS : bonusGiven(tier).includes(level);
+        const tierBonusOf = (level, tier) => isVerbLv(level) && tier === 2 ? 50 : tier === 2 ? levelBonusOf(level) : isMid(tier) ? levelBonusOf(level) / 4 : levelBonusOf(level) / 2;
         const tierPrize = (level, tier) => tierBonusOf(level, tier) * (pointsDoubled() ? 2 : 1);
         function levelBonus(level, delay = 1200, tier = 1) {
             if (prizeTaken(level, tier)) return;
             if (isMid(tier)) { levelBonusMidGiven.push(midTag(level, tier)); try { localStorage.setItem(LEVEL_BONUS_MID_KEY, JSON.stringify(levelBonusMidGiven)); } catch (e) {} }
+            else if (isVerbLv(level) && tier === 2) { verbExam2[level] = verbWins(level) + 1; try { localStorage.setItem(VERB_EXAM2_KEY, JSON.stringify(verbExam2)); } catch (e) {} }
             else {
                 const given = bonusGiven(tier);
                 given.push(level);
