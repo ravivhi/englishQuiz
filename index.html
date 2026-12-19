@@ -4592,7 +4592,8 @@
             const [v, ...rest] = w.base.split(" "), tail = rest.length ? " " + rest.join(" ") : "";
             const ed = (/e$/.test(v) ? v + "d" : /[^aeiou]y$/.test(v) ? v.slice(0, -1) + "ied" : v + "ed") + tail;
             const wrong = [];
-            for (const t of shuffle([...new Set([ed, verbS(w.base), w.base])])) if (wrong.length < 2 && t !== w.form) wrong.push(t);
+            const edRight = /^(burn|dream|leap|dive|light|shine|hang|bet|quit)$/.test(v);   // burned, dreamed, dived ... are right too: never a wrong answer
+            for (const t of shuffle([...new Set([...(edRight ? [] : [ed]), verbS(w.base), w.base])])) if (wrong.length < 2 && t !== w.form) wrong.push(t);
             for (const t of shuffle(pool.filter(x => x.form).map(x => x.form))) if (wrong.length < 3 && t !== w.form && !wrong.includes(t)) wrong.push(t);
             return { word: w.base, ask: "עבר", correct: w.form, dynamics: wrong };
         }

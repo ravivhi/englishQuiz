@@ -4506,7 +4506,7 @@ async function testVerbs() {
     const he = lines.map(l => l.split('|')[1]);
     check(lines.length === 100 && new Set(he).size === he.length && lines.every(l => /^[A-Za-z ]+\|[֐-׿ ]+$/.test(l)), `verbs-${f}.txt: 100 verbs, plain letters, no Hebrew twice`);
   }
-  [50, 50, 60, 40, 40].forEach((want, i) => {
+  [50, 50, 140, 40, 40].forEach((want, i) => {
     const lines = fs.readFileSync(path.join(root, 'wordbank', `tense-${i + 1}.txt`), 'utf8').split(/\r?\n/).filter(l => l.trim());
     const qs = lines.filter(l => l.includes('|') && !l.startsWith('!')).map(l => l.replace(/^\+/, '').split('|')), topics = [];
     for (const l of lines) { if (l.startsWith('#')) topics.push({ rule: 0, green: 0, purple: 0 }); else if (l.startsWith('!')) topics[topics.length - 1].rule += /^![^|]*[a-z][^|]*\|[^|]*[֐-׿]/.test(l) ? 1 : 9; else if (l.includes('|')) topics[topics.length - 1][l.startsWith('+') ? 'purple' : 'green']++; }
@@ -4540,7 +4540,7 @@ async function testVerbs() {
   // stage 3 (past): its sentences, and the 100 irregular verbs in the middle - meaning first, then (green) "choose the form"
   const past = await page.evaluate(async () => {
     leaveToMenu();
-    const steps = learnSteps(await loadLevel(13)), out = { n: steps.length, names: steps.slice(2, 12).map(s => s.name).join(), verbs: steps.filter(s => s.name.includes('פעלים חריגים') && s.words[0].form).length, words: (await loadLevel(13)).length };
+    const steps = learnSteps(await loadLevel(13)), out = { n: steps.length, sent: new Set(steps.filter(s => s.name.includes('במשפט')).flatMap(s => s.words.map(w => w.correct))).size, names: steps.slice(2, 12).map(s => s.name).join(), verbs: steps.filter(s => s.name.includes('פעלים חריגים') && s.words[0].form).length, words: (await loadLevel(13)).length };
     await quizStep(13, 2); await new Promise(r => setTimeout(r, 200));
     out.first = wordsData.map(w => w.word).sort().join(); out.he = wordsData.every(w => /[֐-׿]/.test(w.correct));
     leaveToMenu(); learnProgress[13] = [2];
@@ -4550,7 +4550,7 @@ async function testVerbs() {
     leaveToMenu(); delete learnProgress[13];
     return out;
   });
-  check(past.n === 16 && past.verbs === 10 && past.words === 220 && past.names === Array.from({ length: 10 }, (_, i) => `פעלים חריגים ${i + 1}`).join() && past.first === ['went','came','ate','drank','saw','ran','swam','sang','slept','sat'].sort().join() && past.he, `stage 3: 16 topics in order, 10 of them the irregular verbs, asked by their meaning first (${JSON.stringify(past).slice(0, 300)})`);
+  check(past.n === 24 && past.verbs === 10 && past.words === 380 && past.sent === 100 && past.names === Array.from({ length: 10 }, (_, i) => `פעלים חריגים ${i + 1}`).join() && past.first === ['went','came','ate','drank','saw','ran','swam','sang','slept','sat'].sort().join() && past.he, `stage 3: 24 topics, 10 of them the irregular verbs by their meaning first, and all 100 verbs are asked in a past sentence (${JSON.stringify(past).slice(0, 300)})`);
   check(past.go?.correct === 'went' && past.go.ask === 'עבר' && past.go.ok, `💜 round of a green verbs topic: go -> went among 3 wrong forms (${JSON.stringify(past.go)})`);
   // 🔒 all of stage 1's topics green: stage 2 opens (stage 3 not yet)
   const open = await page.evaluate(async () => { learnProgress[11] = [0, 1, 2, 3, 4]; openVerbs(); await verbLocks(); const o = v => document.querySelector(`#cat-level-select option[value="${v}"]`); const out = { two: o(12).disabled, three: o(13).disabled, t: o(12).textContent }; delete learnProgress[11]; return out; });

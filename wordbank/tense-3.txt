@@ -43,7 +43,7 @@ plan + ed = ___|לתכנן|planned|planed|pland|plans
 +wash + ed = ___|לשטוף|washed|washd|washt|washes
 +smile + ed = ___|לחייך|smiled|smileed|smild|smiles
 @verbs
-# פעלים חריגים במשפט
+# פעלים חריגים במשפט 1
 !Yesterday I went|לפועל חריג יש צורה מיוחדת בעבר, בלי ed: אומרים went ולא goed
 Yesterday I ___ to the beach|אתמול הלכתי לים|went|goed|goes|going
 We ___ pizza last night|אכלנו פיצה אתמול בלילה|ate|eated|eats|eating
@@ -65,7 +65,7 @@ I ___ ten hours last night|ישנתי עשר שעות אתמול בלילה|slep
 +The dog ___ after the cat yesterday|הכלב רץ אחרי החתול אתמול|ran|runned|runs|running
 +She ___ in the sea last week|היא שחתה בים בשבוע שעבר|swam|swimmed|swims|swimming
 +The baby ___ well last night|התינוק ישן טוב אתמול בלילה|slept|sleeped|sleeps|sleeping
-# עוד פעלים חריגים במשפט
+# פעלים חריגים במשפט 2
 !She wrote · He took|עוד פעלים חריגים. מילים כמו yesterday ו-last week מראות שהמשפט בעבר
 She ___ a story last week|היא כתבה סיפור בשבוע שעבר|wrote|writed|writes|writing
 He ___ my pencil yesterday|הוא לקח את העיפרון שלי אתמול|took|taked|takes|taking
@@ -87,6 +87,182 @@ He ___ the window last week|הוא שבר את החלון בשבוע שעבר|br
 +My grandfather ___ me a book last week|סבא שלי נתן לי ספר בשבוע שעבר|gave|gived|gives|giving
 +He ___ me a secret yesterday|הוא סיפר לי סוד אתמול|told|telled|tells|telling
 +I ___ a glass this morning|שברתי כוס הבוקר|broke|breaked|breaks|breaking
+# פעלים חריגים במשפט 3
+!sing → sang · sit → sat · have → had|גם לפעלים האלה אין ed בעבר. מילים כמו yesterday, last ו-ago מראות שהמשפט בעבר
+We ___ a song at the party yesterday|שרנו שיר במסיבה אתמול|sang|singed|sings|singing
+I ___ next to Dan yesterday|ישבתי ליד דן אתמול|sat|sited|sits|sitting
+We ___ a party last week|הייתה לנו מסיבה בשבוע שעבר|had|haved|has|having
+I ___ my homework last night|הכנתי את שיעורי הבית אתמול בלילה|did|doed|does|doing
+We ___ late yesterday|קמנו מאוחר אתמול|got up|geted up|gets up|getting up
+She ___ a good book last week|היא קראה ספר טוב בשבוע שעבר|read|readed|reads|reading
+He ___ hello to me yesterday|הוא אמר לי שלום אתמול|said|sayed|says|saying
+We ___ to London last summer|טסנו ללונדון בקיץ שעבר|flew|flied|flies|flying
+I ___ a horse yesterday|ציירתי סוס אתמול|drew|drawed|draws|drawing
+He ___ his bike to school yesterday|הוא רכב על האופניים לבית הספר אתמול|rode|rided|rides|riding
++She ___ in the show last night|היא שרה בהופעה אתמול בלילה|sang|singed|sings|singing
++They ___ on the grass last Saturday|הם ישבו על הדשא בשבת שעברה|sat|sited|sits|sitting
++I ___ a test yesterday|היה לי מבחן אתמול|had|haved|has|having
++She ___ the dishes yesterday|היא שטפה את הכלים אתמול|did|doed|does|doing
++He ___ at six this morning|הוא קם בשש הבוקר|got up|geted up|gets up|getting up
++I ___ your letter yesterday|קראתי את המכתב שלך אתמול|read|readed|reads|reading
++The teacher ___ my name yesterday|המורה אמרה את השם שלי אתמול|said|sayed|says|saying
++The bird ___ away a minute ago|הציפור עפה לפני דקה|flew|flied|flies|flying
++She ___ a picture of her cat last week|היא ציירה תמונה של החתול שלה בשבוע שעבר|drew|drawed|draws|drawing
++We ___ horses last summer|רכבנו על סוסים בקיץ שעבר|rode|rided|rides|riding
+# פעלים חריגים במשפט 4
+!know → knew · think → thought · lose → lost|גם לפעלים האלה אין ed בעבר. מילים כמו yesterday, last ו-ago מראות שהמשפט בעבר
+I ___ the answer yesterday|ידעתי את התשובה אתמול|knew|knowed|knows|knowing
+I ___ about you yesterday|חשבתי עליך אתמול|thought|thinked|thinks|thinking
+I ___ my pencil yesterday|איבדתי את העיפרון שלי אתמול|lost|losed|loses|losing
+He ___ off his bike yesterday|הוא נפל מהאופניים אתמול|fell|falled|falls|falling
+I ___ sick yesterday|הרגשתי חולה אתמול|felt|feeled|feels|feeling
+We ___ a loud noise last night|שמענו רעש חזק אתמול בלילה|heard|heared|hears|hearing
+The cat ___ under the bed yesterday|החתול התחבא מתחת למיטה אתמול|hid|hided|hides|hiding
+She ___ the book on the table a minute ago|היא שמה את הספר על השולחן לפני דקה|put|puted|puts|putting
+We ___ in line for an hour yesterday|עמדנו בתור שעה אתמול|stood|standed|stands|standing
+He ___ the ball to me yesterday|הוא זרק לי את הכדור אתמול|threw|throwed|throws|throwing
++She ___ all the words in the test last week|היא ידעה את כל המילים במבחן בשבוע שעבר|knew|knowed|knows|knowing
++We ___ about the trip last night|חשבנו על הטיול אתמול בלילה|thought|thinked|thinks|thinking
++Our team ___ the game last week|הקבוצה שלנו הפסידה במשחק בשבוע שעבר|lost|losed|loses|losing
++The glass ___ on the floor a minute ago|הכוס נפלה על הרצפה לפני דקה|fell|falled|falls|falling
++She ___ happy at the party last night|היא הרגישה שמחה במסיבה אתמול בלילה|felt|feeled|feels|feeling
++I ___ a good song yesterday|שמעתי שיר טוב אתמול|heard|heared|hears|hearing
++I ___ the present in my room last week|החבאתי את המתנה בחדר שלי בשבוע שעבר|hid|hided|hides|hiding
++I ___ my shoes near the door yesterday|שמתי את הנעליים ליד הדלת אתמול|put|puted|puts|putting
++He ___ near the door a minute ago|הוא עמד ליד הדלת לפני דקה|stood|standed|stands|standing
++I ___ the old shoes away last week|זרקתי את הנעליים הישנות בשבוע שעבר|threw|throwed|throws|throwing
+# פעלים חריגים במשפט 5
+!wake up → woke up · catch → caught · teach → taught|גם לפעלים האלה אין ed בעבר. מילים כמו yesterday, last ו-ago מראות שהמשפט בעבר
+I ___ early yesterday|התעוררתי מוקדם אתמול|woke up|waked up|wakes up|waking up
+She ___ the ball yesterday|היא תפסה את הכדור אתמול|caught|catched|catches|catching
+My father ___ me to swim last summer|אבא שלי לימד אותי לשחות בקיץ שעבר|taught|teached|teaches|teaching
+He ___ a cake to the party yesterday|הוא הביא עוגה למסיבה אתמול|brought|bringed|brings|bringing
+The movie ___ at eight last night|הסרט התחיל בשמונה אתמול בלילה|began|begined|begins|beginning
+We ___ a house of sand yesterday|בנינו בית מחול אתמול|built|builded|builds|building
+She ___ the cake a minute ago|היא חתכה את העוגה לפני דקה|cut|cuted|cuts|cutting
+He ___ the ball very hard yesterday|הוא חבט בכדור חזק מאוד אתמול|hit|hited|hits|hitting
+I ___ my leg yesterday|נפצעתי ברגל אתמול|hurt|hurted|hurts|hurting
+He ___ the secret last year|הוא שמר על הסוד בשנה שעברה|kept|keeped|keeps|keeping
++The baby ___ at five this morning|התינוק התעורר בחמש הבוקר|woke up|waked up|wakes up|waking up
++We ___ a big fish last summer|תפסנו דג גדול בקיץ שעבר|caught|catched|catches|catching
++She ___ us a new song yesterday|היא לימדה אותנו שיר חדש אתמול|taught|teached|teaches|teaching
++I ___ my dog to school last week|הבאתי את הכלב שלי לבית הספר בשבוע שעבר|brought|bringed|brings|bringing
++The lesson ___ late yesterday|השיעור התחיל מאוחר אתמול|began|begined|begins|beginning
++My grandfather ___ this house many years ago|סבא שלי בנה את הבית הזה לפני הרבה שנים|built|builded|builds|building
++I ___ my finger yesterday|חתכתי את האצבע אתמול|cut|cuted|cuts|cutting
++The ball ___ the window last week|הכדור פגע בחלון בשבוע שעבר|hit|hited|hits|hitting
++She ___ her hand last week|היא נפצעה ביד בשבוע שעבר|hurt|hurted|hurts|hurting
++We ___ the dog in the garden last summer|החזקנו את הכלב בגינה בקיץ שעבר|kept|keeped|keeps|keeping
+# פעלים חריגים במשפט 6
+!leave → left · pay → paid · send → sent|גם לפעלים האלה אין ed בעבר. מילים כמו yesterday, last ו-ago מראות שהמשפט בעבר
+She ___ her bag at school yesterday|היא השאירה את התיק בבית הספר אתמול|left|leaved|leaves|leaving
+My mother ___ for the pizza yesterday|אמא שלי שילמה על הפיצה אתמול|paid|payed|pays|paying
+I ___ a message to my friend yesterday|שלחתי הודעה לחבר שלי אתמול|sent|sended|sends|sending
+He ___ his old bike last week|הוא מכר את האופניים הישנים שלו בשבוע שעבר|sold|selled|sells|selling
+She ___ to the teacher yesterday|היא דיברה עם המורה אתמול|spoke|speaked|speaks|speaking
+I ___ all my money yesterday|בזבזתי את כל הכסף שלי אתמול|spent|spended|spends|spending
+The cat ___ my sandwich yesterday|החתול גנב את הכריך שלי אתמול|stole|stealed|steals|stealing
+She ___ a red dress yesterday|היא לבשה שמלה אדומה אתמול|wore|weared|wears|wearing
+I ___ the lesson yesterday|הבנתי את השיעור אתמול|understood|understanded|understands|understanding
+He ___ the blue shirt yesterday|הוא בחר בחולצה הכחולה אתמול|chose|choosed|chooses|choosing
++The bus ___ ten minutes ago|האוטובוס יצא לפני עשר דקות|left|leaved|leaves|leaving
++I ___ ten shekels for the book last week|שילמתי עשרה שקלים על הספר בשבוע שעבר|paid|payed|pays|paying
++She ___ me a letter last month|היא שלחה לי מכתב בחודש שעבר|sent|sended|sends|sending
++We ___ our car last year|מכרנו את המכונית שלנו בשנה שעברה|sold|selled|sells|selling
++We ___ on the phone last night|דיברנו בטלפון אתמול בלילה|spoke|speaked|speaks|speaking
++We ___ a week in Eilat last summer|בילינו שבוע באילת בקיץ שעבר|spent|spended|spends|spending
++Someone ___ his bike last week|מישהו גנב את האופניים שלו בשבוע שעבר|stole|stealed|steals|stealing
++I ___ my new shoes last night|נעלתי את הנעליים החדשות שלי אתמול בלילה|wore|weared|wears|wearing
++She ___ every word last night|היא הבינה כל מילה אתמול בלילה|understood|understanded|understands|understanding
++We ___ a name for the dog last week|בחרנו שם לכלב בשבוע שעבר|chose|choosed|chooses|choosing
+# פעלים חריגים במשפט 7
+!get → got · fight → fought · hold → held|גם לפעלים האלה אין ed בעבר. מילים כמו yesterday, last ו-ago מראות שהמשפט בעבר
+I ___ a new phone last week|קיבלתי טלפון חדש בשבוע שעבר|got|geted|gets|getting
+The boys ___ in the yard yesterday|הבנים רבו בחצר אתמול|fought|fighted|fights|fighting
+She ___ my hand yesterday|היא החזיקה לי את היד אתמול|held|holded|holds|holding
+We ___ tomatoes last summer|גידלנו עגבניות בקיץ שעבר|grew|growed|grows|growing
+I ___ on the sofa last night|נרדמתי על הספה אתמול בלילה|fell asleep|falled asleep|falls asleep|falling asleep
+He ___ on the bed an hour ago|הוא נשכב על המיטה לפני שעה|lay down|lied down|lies down|lying down
+The dog ___ my shoe yesterday|הכלב נשך את הנעל שלי אתמול|bit|bited|bites|biting
+The wind ___ hard last night|הרוח נשבה חזק אתמול בלילה|blew|blowed|blows|blowing
+I ___ my hand yesterday|שרפתי את היד אתמול|burnt|burnted|burns|burning
+The dog ___ a hole in the garden yesterday|הכלב חפר בור בגינה אתמול|dug|diged|digs|digging
++She ___ a present yesterday|היא קיבלה מתנה אתמול|got|geted|gets|getting
++My cats ___ last night|החתולים שלי רבו אתמול בלילה|fought|fighted|fights|fighting
++He ___ the baby last night|הוא החזיק את התינוק אתמול בלילה|held|holded|holds|holding
++The tree ___ a lot last year|העץ גדל הרבה בשנה שעברה|grew|growed|grows|growing
++The baby ___ in the car yesterday|התינוק נרדם במכונית אתמול|fell asleep|falled asleep|falls asleep|falling asleep
++I ___ on the grass yesterday|נשכבתי על הדשא אתמול|lay down|lied down|lies down|lying down
++A fish ___ my finger last summer|דג נשך לי את האצבע בקיץ שעבר|bit|bited|bites|biting
++She ___ out the candles yesterday|היא כיבתה את הנרות אתמול|blew|blowed|blows|blowing
++He ___ the toast this morning|הוא שרף את הטוסט הבוקר|burnt|burnted|burns|burning
++We ___ in the sand last summer|חפרנו בחול בקיץ שעבר|dug|diged|digs|digging
+# פעלים חריגים במשפט 8
+!dream → dreamt · feed → fed · freeze → froze|גם לפעלים האלה אין ed בעבר. מילים כמו yesterday, last ו-ago מראות שהמשפט בעבר
+I ___ about a horse last night|חלמתי על סוס אתמול בלילה|dreamt|dreamted|dreams|dreaming
+She ___ the cat this morning|היא האכילה את החתול הבוקר|fed|feeded|feeds|feeding
+The water ___ last night|המים קפאו אתמול בלילה|froze|freezed|freezes|freezing
+I ___ the picture on the wall yesterday|תליתי את התמונה על הקיר אתמול|hung|hunged|hangs|hanging
+My mother ___ me go to the party yesterday|אמא שלי הרשתה לי ללכת למסיבה אתמול|let|leted|lets|letting
+We ___ the candles last night|הדלקנו את הנרות אתמול בלילה|lit|litted|lights|lighting
+I ___ to call you yesterday|התכוונתי להתקשר אליך אתמול|meant|meaned|means|meaning
+The phone ___ a minute ago|הטלפון צלצל לפני דקה|rang|ringed|rings|ringing
+He ___ my hand yesterday|הוא לחץ לי את היד אתמול|shook|shaked|shakes|shaking
+She ___ the door a minute ago|היא סגרה את הדלת לפני דקה|shut|shuted|shuts|shutting
++She ___ about the sea last night|היא חלמה על הים אתמול בלילה|dreamt|dreamted|dreams|dreaming
++We ___ the birds yesterday|האכלנו את הציפורים אתמול|fed|feeded|feeds|feeding
++The lake ___ last winter|האגם קפא בחורף שעבר|froze|freezed|freezes|freezing
++She ___ her coat near the door a minute ago|היא תלתה את המעיל ליד הדלת לפני דקה|hung|hunged|hangs|hanging
++He ___ me use his phone last night|הוא נתן לי להשתמש בטלפון שלו אתמול בלילה|let|leted|lets|letting
++He ___ a fire yesterday|הוא הדליק מדורה אתמול|lit|litted|lights|lighting
++She ___ to help us last week|היא התכוונה לעזור לנו בשבוע שעבר|meant|meaned|means|meaning
++The bell ___ at eight this morning|הפעמון צלצל בשמונה הבוקר|rang|ringed|rings|ringing
++The house ___ last night|הבית רעד אתמול בלילה|shook|shaked|shakes|shaking
++I ___ the window last night|סגרתי את החלון אתמול בלילה|shut|shuted|shuts|shutting
+# פעלים חריגים במשפט 9
+!shine → shone · sink → sank · slide → slid|גם לפעלים האלה אין ed בעבר. מילים כמו yesterday, last ו-ago מראות שהמשפט בעבר
+The sun ___ all day yesterday|השמש זרחה כל היום אתמול|shone|shoned|shines|shining
+The boat ___ last night|הסירה טבעה אתמול בלילה|sank|sinked|sinks|sinking
+We ___ on the ice last winter|החלקנו על הקרח בחורף שעבר|slid|slided|slides|sliding
+The wheel ___ fast a minute ago|הגלגל הסתובב מהר לפני דקה|spun|spined|spins|spinning
+I ___ butter on the bread this morning|מרחתי חמאה על הלחם הבוקר|spread|spreaded|spreads|spreading
+He ___ a picture on the wall yesterday|הוא הדביק תמונה על הקיר אתמול|stuck|sticked|sticks|sticking
+A bee ___ me yesterday|דבורה עקצה אותי אתמול|stung|stinged|stings|stinging
+The monkey ___ from the tree a minute ago|הקוף התנדנד מהעץ לפני דקה|swung|swinged|swings|swinging
+I ___ my shirt yesterday|קרעתי את החולצה אתמול|tore|teared|tears|tearing
+He ___ into the pool yesterday|הוא צלל לבריכה אתמול|dove|doved|dives|diving
++The moon ___ last night|הירח זרח אתמול בלילה|shone|shoned|shines|shining
++My toy ___ in the pool yesterday|הצעצוע שלי שקע בבריכה אתמול|sank|sinked|sinks|sinking
++He ___ down the hill yesterday|הוא החליק במורד הגבעה אתמול|slid|slided|slides|sliding
++She ___ the bottle last night|היא סובבה את הבקבוק אתמול בלילה|spun|spined|spins|spinning
++She ___ jam on her toast yesterday|היא מרחה ריבה על הטוסט אתמול|spread|spreaded|spreads|spreading
++I ___ a stamp on the letter last week|הדבקתי בול על המכתב בשבוע שעבר|stuck|sticked|sticks|sticking
++A bee ___ my dog last week|דבורה עקצה את הכלב שלי בשבוע שעבר|stung|stinged|stings|stinging
++We ___ in the park yesterday|התנדנדנו בפארק אתמול|swung|swinged|swings|swinging
++She ___ the paper a minute ago|היא קרעה את הדף לפני דקה|tore|teared|tears|tearing
++We ___ into the sea last summer|צללנו לים בקיץ שעבר|dove|doved|dives|diving
+# פעלים חריגים במשפט 10
+!lend → lent · lead → led · forgive → forgave|גם לפעלים האלה אין ed בעבר. מילים כמו yesterday, last ו-ago מראות שהמשפט בעבר
+She ___ me her pencil yesterday|היא השאילה לי את העיפרון שלה אתמול|lent|lended|lends|lending
+The teacher ___ us to the bus yesterday|המורה הובילה אותנו לאוטובוס אתמול|led|leaded|leads|leading
+My friend ___ me yesterday|חבר שלי סלח לי אתמול|forgave|forgived|forgives|forgiving
+He ___ the floor this morning|הוא טאטא את הרצפה הבוקר|swept|sweeped|sweeps|sweeping
+He ___ the team last month|הוא עזב את הקבוצה בחודש שעבר|quit|quited|quits|quitting
+The book ___ ten shekels last year|הספר עלה עשרה שקלים בשנה שעברה|cost|costed|costs|costing
+He ___ the spoon yesterday|הוא כופף את הכפית אתמול|bent|bended|bends|bending
+She ___ the baby on the bed a minute ago|היא השכיבה את התינוק על המיטה לפני דקה|laid|layed|lays|laying
+He ___ on the red horse yesterday|הוא הימר על הסוס האדום אתמול|bet|beted|bets|betting
+The frog ___ into the water a minute ago|הצפרדע זינקה למים לפני דקה|leapt|leapted|leaps|leaping
++I ___ him my book last week|השאלתי לו את הספר שלי בשבוע שעבר|lent|lended|lends|lending
++He ___ the team last year|הוא הוביל את הקבוצה בשנה שעברה|led|leaded|leads|leading
++She ___ her brother last night|היא סלחה לאח שלה אתמול בלילה|forgave|forgived|forgives|forgiving
++I ___ my room yesterday|טאטאתי את החדר שלי אתמול|swept|sweeped|sweeps|sweeping
++She ___ her job last year|היא עזבה את העבודה שלה בשנה שעברה|quit|quited|quits|quitting
++The ticket ___ a lot last summer|הכרטיס עלה הרבה בקיץ שעבר|cost|costed|costs|costing
++I ___ my knees a minute ago|כופפתי את הברכיים לפני דקה|bent|bended|bends|bending
++The hen ___ an egg this morning|התרנגולת הטילה ביצה הבוקר|laid|layed|lays|laying
++I ___ on our team last week|הימרתי על הקבוצה שלנו בשבוע שעבר|bet|beted|bets|betting
++The cat ___ onto the table yesterday|החתול זינק על השולחן אתמול|leapt|leapted|leaps|leaping
 # שלילה didn't
 !He didn't go|שלילה בעבר: didn't, ואחריו הפועל בצורת הבסיס (go ולא went)
 He ___ go to school yesterday|הוא לא הלך לבית הספר אתמול|didn't|doesn't|wasn't|don't
