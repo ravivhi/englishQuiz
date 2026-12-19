@@ -4506,7 +4506,7 @@ async function testVerbs() {
     const he = lines.map(l => l.split('|')[1]);
     check(lines.length === 100 && new Set(he).size === he.length && lines.every(l => /^[A-Za-z ]+\|[֐-׿ ]+$/.test(l)), `verbs-${f}.txt: 100 verbs, plain letters, no Hebrew twice`);
   }
-  [50, 50, 140, 40, 40].forEach((want, i) => {
+  [50, 50, 140, 140, 40].forEach((want, i) => {
     const lines = fs.readFileSync(path.join(root, 'wordbank', `tense-${i + 1}.txt`), 'utf8').split(/\r?\n/).filter(l => l.trim());
     const qs = lines.filter(l => l.includes('|') && !l.startsWith('!')).map(l => l.replace(/^\+/, '').split('|')), topics = [];
     for (const l of lines) { if (l.startsWith('#')) topics.push({ rule: 0, green: 0, purple: 0 }); else if (l.startsWith('!')) topics[topics.length - 1].rule += /^![^|]*[a-z][^|]*\|[^|]*[֐-׿]/.test(l) ? 1 : 9; else if (l.includes('|')) topics[topics.length - 1][l.startsWith('+') ? 'purple' : 'green']++; }
@@ -4553,12 +4553,12 @@ async function testVerbs() {
   check(past.n === 24 && past.verbs === 10 && past.words === 380 && past.sent === 100 && past.names === Array.from({ length: 10 }, (_, i) => `פעלים חריגים ${i + 1}`).join() && past.first === ['went','came','ate','drank','saw','ran','swam','sang','slept','sat'].sort().join() && past.he, `stage 3: 24 topics, 10 of them the irregular verbs by their meaning first, and all 100 verbs are asked in a past sentence (${JSON.stringify(past).slice(0, 300)})`);
   check(past.go?.correct === 'went' && past.go.ask === 'עבר' && past.go.ok, `💜 round of a green verbs topic: go -> went among 3 wrong forms (${JSON.stringify(past.go)})`);
   await page.select('#cat-level-select', '14');
-  await page.waitForFunction(() => localStorage.getItem('englishquiz-verb-tense') === '14' && document.querySelectorAll('#cat-list .cat-row').length === 4, { timeout: 5000 });
-  check(true, 'any stage can be chosen with nothing passed: stage 4 shows its 4 topics');
+  await page.waitForFunction(() => localStorage.getItem('englishquiz-verb-tense') === '14' && document.querySelectorAll('#cat-list .cat-row').length === 14, { timeout: 5000 });
+  check(true, 'any stage can be chosen with nothing passed: stage 4 shows its 14 topics');
   // 🎁 the big quizzes: 9 of 10 to win the first; the second 10 rounds, 41 / 42 ... of 50, 50 coins each (a short stage: the same share)
   const ex = await page.evaluate(async () => {
-    await loadLevel(14);
-    const out = { s1: examSize(11, 1), p1: examPass(11, 1), s2: examSize(11, 2), p2: examPass(11, 2), c2: tierBonusOf(11, 2), short: [examSize(14, 1), examPass(14, 1), examSize(14, 2), examPass(14, 2)].join() };
+    await loadLevel(15); const fut = learnSteps(await loadLevel(14)).filter(s => s.name.includes('כל הפעלים בעתיד')).flatMap(s => s.words.map(w => w.correct));
+    const out = { s1: examSize(11, 1), p1: examPass(11, 1), s2: examSize(11, 2), p2: examPass(11, 2), c2: tierBonusOf(11, 2), short: [examSize(15, 1), examPass(15, 1), examSize(15, 2), examPass(15, 2)].join(), fut: new Set(fut).size, will: fut.every(a => a.startsWith('will ')) };
     await startLevelExam(11, 2); await new Promise(r => setTimeout(r, 200));
     out.n = wordsData.length; out.form = wordsData.every(w => w.word.includes('___'));
     leaveToMenu();
@@ -4569,7 +4569,7 @@ async function testVerbs() {
     out.end = { wins: verbWins(11), taken: prizeTaken(11, 2), saved: JSON.parse(localStorage.getItem('englishquiz-verb-exam2'))[11] };
     return out;
   });
-  check(ex.s1 === 100 && ex.p1 === 90 && ex.s2 === 50 && ex.p2 === 41 && ex.c2 === 50 && ex.n === 50 && ex.form && ex.short === '80,72,50,41', `the big quizzes: 100 questions / 90 to win; then 50, 41 to win, 50 coins; a stage of 80: 72 to win (${JSON.stringify(ex)})`);
+  check(ex.s1 === 100 && ex.p1 === 90 && ex.s2 === 50 && ex.p2 === 41 && ex.c2 === 50 && ex.n === 50 && ex.form && ex.short === '80,72,50,41' && ex.fut === 100 && ex.will, `the big quizzes: 100 questions / 90 to win; then 50, 41 to win, 50 coins; a stage of 80: 72 to win; all 100 verbs are asked in the future (${JSON.stringify(ex)})`);
   check(ex.after.wins === 1 && ex.after.pass === 42 && !ex.after.taken && ex.after.coins >= 50 && ex.end.wins === 10 && ex.end.taken && ex.end.saved === 10, `won once: the next round needs 42; after 10 rounds it is taken (${JSON.stringify(ex.after)} ${JSON.stringify(ex.end)})`);
   // once: marks and prizes of the old 3 tenses start fresh
   await page.evaluate(() => { localStorage.removeItem('englishquiz-verbs-stages1'); localStorage.setItem('englishquiz-learn-progress-probe', '1'); });
