@@ -1583,12 +1583,12 @@ async function testPhoneBack() {
   check(await vis('home-screen') && (await hist()).eq === 0, 'and back again: the home screen');
 
   // the pages opened from the home screen (🎮 🏆 👫 ⚙️ 🏪): back goes home
-  for (const [btn, scr] of [['#games-btn', 'games-screen'], ['#top-btn', 'top-screen'], ['#friends-btn', 'friends-screen'], ['#settings-btn', 'settings-screen'], ['#home-shop', 'shop-screen']]) {
+  for (const [btn, scr] of [['#games-btn', 'games-screen'], ['#top-btn', 'top-screen'], ['#friends-btn', 'friends-screen'], ['#settings-btn', 'settings-screen'], ['#home-shop-btn', 'shop-screen']]) {
     await page.click(btn); await settle();
     const a = await hist(); await back();
     check(a.eq === 1 && await vis('home-screen') && !(await vis(scr)) && (await hist()).eq === 0, `${btn}: its page sets one entry, back goes to the home screen`);
   }
-  await page.click('#home-shop'); await settle(); await page.click('#shop-back'); await settle();
+  await page.click('#home-shop-btn'); await settle(); await page.click('#shop-back'); await settle();
   check(await vis('home-screen') && (await hist()).eq === 0, 'the shop opened from the home screen: its back button goes home');
 
   // reopened on another screen (the app remembers where it was, and where the shop was opened from)

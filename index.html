@@ -1478,6 +1478,17 @@
         /* ---- the shop sits on the same paper as every other screen ---- */
         .game-container:has(#shop-screen:not([style*="none"])) { background: var(--paper) !important; box-shadow: 0 6px 0 rgba(20,26,45,0.55) !important; }
         #shop-screen :is(#shop-title, #shop-balance, #faces-count, .shop-section) { color: var(--ink) !important; text-shadow: none !important; }
+        /* ---- the games' pieces, the week's history ---- */
+        .mem-card { border: 2.5px solid var(--line); border-radius: 14px; background: var(--purple); box-shadow: 0 3px 0 var(--line); }
+        .mem-card.open { border-color: var(--line); }
+        .mem-card.done { border-color: var(--line); background: #C9F2D6; box-shadow: none; }
+        .spell-tile { border: 2.5px solid var(--line); border-radius: 12px; background: var(--yellow); box-shadow: 0 3px 0 var(--line); color: var(--ink); }
+        .match-cell { border: 2.5px solid var(--line); border-radius: 14px; box-shadow: 0 3px 0 var(--line); color: var(--ink); }
+        .match-cell.sel { border-color: var(--line); background: #E8DEFF; box-shadow: 0 3px 0 var(--line); }
+        .match-cell.done { border-color: var(--line); background: #C9F2D6; box-shadow: none; }
+        .dl-game { border: var(--bd); box-shadow: 0 4px 0 var(--line); }
+        .hi-stat, .hi-item { border: 2.5px solid var(--line); border-radius: 14px; box-shadow: none; }
+        .hi-day { color: var(--ink); text-shadow: none; }
     </style>
 </head>
 <body>
