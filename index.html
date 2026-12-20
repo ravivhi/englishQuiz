@@ -1444,7 +1444,7 @@
         #menu-stats > div:not(#menu-streak):not(:empty) { padding: 2px 10px; border: 2.5px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink) !important; font-size: 0.95rem; }
         @media (max-width: 600px) { #avatar-sky span { opacity: 0.18; } }
         /* ---- every screen's head: the back button at the start, the title in the middle ---- */
-        #games-title, #friends-title, #top-title, #shop-title, #house-title, #settings-title, #mode-title, #translate-title, #history-title { color: var(--ink); font-size: 1.15rem; font-weight: bold; }
+        #games-title, #friends-title, #top-title, #house-title, #settings-title, #mode-title, #translate-title, #history-title { color: var(--ink); font-size: 1.15rem; font-weight: bold; }
         .learn-head .action-btn { border-radius: 999px; }
         /* ---- the quiz answers: white cards, the colour comes only with the answer ---- */
         .btn-answer:nth-child(n) { background-color: var(--card); border-color: var(--line); }
@@ -1475,9 +1475,6 @@
         .top-tab[aria-selected="true"] { background: var(--yellow); border-color: var(--line); color: var(--ink); }
         .top-tab#top-tab-topics[aria-selected="true"] { background: var(--green); border-color: var(--line); color: #fff; }
         .set-tog { border: 2.5px solid var(--line); box-shadow: 0 2px 0 var(--line); }
-        /* ---- the shop sits on the same paper as every other screen ---- */
-        .game-container:has(#shop-screen:not([style*="none"])) { background: var(--paper) !important; box-shadow: 0 6px 0 rgba(20,26,45,0.55) !important; }
-        #shop-screen :is(#shop-title, #shop-balance, #faces-count, .shop-section) { color: var(--ink) !important; text-shadow: none !important; }
         /* ---- the games' pieces, the week's history ---- */
         .mem-card { border: 2.5px solid var(--line); border-radius: 14px; background: var(--purple); box-shadow: 0 3px 0 var(--line); }
         .mem-card.open { border-color: var(--line); }
@@ -1489,6 +1486,8 @@
         .dl-game { border: var(--bd); box-shadow: 0 4px 0 var(--line); }
         .hi-stat, .hi-item { border: 2.5px solid var(--line); border-radius: 14px; box-shadow: none; }
         .hi-day { color: var(--ink); text-shadow: none; }
+        /* the shop and the pets sit right on the background (it is what the shop sells): no card, no outline */
+        .game-container:has(#shop-screen:not([style*="none"]), #house-screen.pets:not([style*="none"])) { border-color: transparent; }
     </style>
 </head>
 <body>
