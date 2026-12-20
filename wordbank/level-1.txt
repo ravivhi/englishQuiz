@@ -172,7 +172,7 @@ sock|גרב|🧦
 hat|כובע|👒
 coat|מעיל|🧥
 bag|תיק|👜
-blouse|חולצה
+blouse|חולצת נשים
 
 # הבית
 house|בית|🏠
