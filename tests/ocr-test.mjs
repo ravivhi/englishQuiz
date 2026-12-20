@@ -2584,21 +2584,40 @@ async function testFire() {
     return r;
   });
   check(mark.none === '' && mark.one.includes('יום אחד') && mark.notYet.includes('עוד לא עשיתם היום בוחן') && mark.notYet.includes('6') && mark.done === '', `the home screen says when today's quiz is not done yet, from 1 day in a row, and nothing once it is done (${JSON.stringify(mark)})`);
-  // ▶ no pop-up asks for the day's quiz: the home screen's big button is the way in. It opens the first topic not passed, in the easiest level
-  await page.evaluate(() => { daily = { last: yesterdayStr(), days: 5 }; localStorage.setItem(DAILY_KEY, JSON.stringify(daily));
+  // 📝 once a day, when no quiz was done yet: a pop-up; its button opens the first topic not passed, in the easiest level
+  await page.evaluate(() => { daily = { last: yesterdayStr(), days: 5 }; localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); localStorage.setItem('englishquiz-fire-ask', '2000-01-01');
     localStorage.setItem('englishquiz-learn-progress', JSON.stringify({ 1: Array.from({ length: 60 }, (_, i) => i), 2: [0, 1] })); localStorage.setItem('englishquiz-session', 'null'); });
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForSelector('[data-dialog] [data-ok]', { timeout: 5000 }).catch(() => {});
+  const ask = await page.evaluate(() => { const d = document.querySelector('[data-dialog]'); return d && { text: d.querySelector('[data-text]').textContent, ok: d.querySelector('[data-ok]').textContent }; });
+  check(ask && ask.text.includes('5') && ask.text.includes('בוחן') && ask.ok.includes('לבוחן'), `the first time the app opens on a day with no quiz yet: a pop-up to do a quiz (${ask && ask.text})`);
+  await page.click('[data-dialog] [data-ok]');
+  await page.waitForFunction(() => stepQuiz && getComputedStyle(document.getElementById('game-screen')).display !== 'none', { timeout: 5000 }).catch(() => {});
+  const q = await page.evaluate(() => stepQuiz && { level: stepQuiz.level, index: stepQuiz.index, cards: getComputedStyle(document.getElementById('learn-screen')).display !== 'none' });
+  check(q && q.level === 2 && q.index === 2 && !q.cards, `its button goes straight to the quiz (no learning cards) of the first topic not passed yet in the easiest level that has one (level 1 all green: level 2, topic 3) (${JSON.stringify(q)})`);
   await page.reload({ waitUntil: 'load' }); await new Promise(res => setTimeout(res, 2200));
-  check(!(await page.$('[data-dialog]')), 'opening the app on a day with no quiz yet: no pop-up');
+  check(!(await page.$('[data-dialog]')), 'it comes once a day');
+  // from another page (the shop): the quiz opens on its own page, the shop does not stay on the screen
+  await page.evaluate(() => { localStorage.setItem('englishquiz-fire-ask', '2000-01-01'); daily = { last: yesterdayStr(), days: 5 }; leaveToMenu(); openShop(); fireReminder(); });
+  await page.waitForSelector('[data-dialog] [data-ok]', { timeout: 5000 }).catch(() => {});
+  await page.click('[data-dialog] [data-ok]');
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('game-screen')).display !== 'none', { timeout: 5000 }).catch(() => {});
+  const vis = await page.evaluate(() => [...document.querySelectorAll('body > div[id$="-screen"], #app > div[id$="-screen"], [id$="-screen"]')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.id));
+  check(vis.includes('game-screen') && !vis.includes('shop-screen') && !vis.includes('start-screen') && !vis.includes('learn-screen'), `the reminder from the shop: only the quiz is shown (${vis.join(', ')})`);
+  await page.evaluate(() => { localStorage.setItem('englishquiz-fire-ask', '2000-01-01'); leaveToMenu(); showHouse(); battleOn = true; fireReminder(); battleOn = false; });
+  check(await page.waitForSelector('[data-dialog] [data-ok]', { timeout: 3000 }).then(() => true, () => false), 'the reminder comes on any page (here: in a battle)');
+  await page.click('[data-dialog] [data-cancel]');
+  await page.evaluate(() => { leaveToMenu(); localStorage.setItem('englishquiz-fire-ask', dayStr()); });
+  // ▶ the home screen's big button opens the same quiz
+  await page.evaluate(() => { leaveToMenu(); showHome(); });
   await page.waitForFunction(() => document.getElementById('home-go-next').textContent, { timeout: 5000 }).catch(() => {});
   await page.click('#home-go');
   await page.waitForFunction(() => stepQuiz && getComputedStyle(document.getElementById('game-screen')).display !== 'none', { timeout: 5000 }).catch(() => {});
-  const q = await page.evaluate(() => stepQuiz && { level: stepQuiz.level, index: stepQuiz.index, cards: getComputedStyle(document.getElementById('learn-screen')).display !== 'none' });
-  check(q && q.level === 2 && q.index === 2 && !q.cards, `the big button goes straight to the quiz (no learning cards) of the first topic not passed yet in the easiest level that has one (level 1 all green: level 2, topic 3) (${JSON.stringify(q)})`);
-  // from another page (the shop): the quiz opens on its own page, the shop does not stay on the screen
-  await page.evaluate(async () => { leaveToMenu(); openShop(); await fireLearn(); });
-  await page.waitForFunction(() => getComputedStyle(document.getElementById('game-screen')).display !== 'none', { timeout: 5000 }).catch(() => {});
-  const vis = await page.evaluate(() => [...document.querySelectorAll('[id$="-screen"]')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.id));
-  check(vis.includes('game-screen') && !vis.includes('shop-screen') && !vis.includes('start-screen') && !vis.includes('learn-screen'), `the quiz from the shop: only the quiz is shown (${vis.join(', ')})`);
+  check(await page.evaluate(() => !!stepQuiz && stepQuiz.level === 2 && stepQuiz.index === 2), 'the big home button goes straight to the same quiz');
+  await page.evaluate(() => { leaveToMenu(); });
+  await page.evaluate(() => { localStorage.setItem('englishquiz-fire-ask', '2000-01-01'); daily = { last: dayStr(), days: 6 }; localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); localStorage.setItem('englishquiz-session', 'null'); });
+  await page.reload({ waitUntil: 'load' }); await new Promise(res => setTimeout(res, 2200));
+  check(!(await page.$('[data-dialog]')), 'not on a day a quiz was already done');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
 }

@@ -1946,9 +1946,21 @@
             let ice = 0; try { ice = shop.ice || 0; } catch (e) {}   // (the shop is not loaded yet)
             try { if (window.EnglishQuizApp && EnglishQuizApp.setStreak) EnglishQuizApp.setStreak(daily.last || "", daily.days || 0, ice); } catch (e) {}
         }
-        document.addEventListener("visibilitychange", () => { if (!document.hidden) showDaily(); });
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) { showDaily(); setTimeout(fireReminder, 1500); } });
         // 🔥 Once a day, when the app opens with no quiz done yet today: a pop-up reminding to do one (passing it is not
         // needed); its button opens the first topic not passed yet, in the easiest level that has one
+        const FIRE_ASK_KEY = "englishquiz-fire-ask";   // the day it was last shown
+        function fireReminder() {
+            const today = dayStr();
+            if (daily.last === today || document.hidden) return;
+            let asked = ""; try { asked = localStorage.getItem(FIRE_ASK_KEY) || ""; } catch (e) {}
+            if (asked === today || document.querySelector("[data-dialog]")) return;
+            try { localStorage.setItem(FIRE_ASK_KEY, today); } catch (e) {}
+            const n = daily.last === yesterdayStr() ? daily.days : 0;
+            askConfirm(n ? `🔥 יש לכם ${n} ${n === 1 ? "יום" : "ימים"} ברצף! עשו היום בוחן כדי להמשיך את הרצף`
+                         : "🔥 עשו היום בוחן וקבלו 🔥 יום ברצף!", "📝 לבוחן", "#dd6b20")
+                .then(go => { if (go) fireLearn(); });
+        }
         // the first topic not green (all green: not purple) from level 1 up - straight to its quiz (no learning cards first)
         async function fireLearn() {
             for (const done of [passedSet, purpleSet]) for (let lv = 1; lv <= 9; lv++) {
@@ -9743,7 +9755,7 @@
         for (const id of ["game-screen", "learn-screen", "games-screen", "house-screen"]) busyWatch.observe(document.getElementById(id), { attributes: true, attributeFilter: ["style"] });
         markBusy();
         placeStats("home-stats-slot");   // (the counters start on the home screen)
-        restoreSession().finally(() => { if (pendingCoins && !shownEl("summary-screen")) collectCoins(); });   // a box can only wait on its result screen
+        restoreSession().finally(() => { if (pendingCoins && !shownEl("summary-screen")) collectCoins(); setTimeout(fireReminder, 1500); });   // a box can only wait on its result screen
     </script>
     <script type="module">
         // ☁️ The player's name and points, saved in Firebase (project ravivh-apps, shared by all of Raviv's apps).
