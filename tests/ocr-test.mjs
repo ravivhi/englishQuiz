@@ -1899,16 +1899,16 @@ async function testFriends() {
   await new Promise(r => setTimeout(r, 500));   // the screen comes in with a short animation (it scales the buttons)
   const sqs = await page.$$eval('#home-grid .home-sq', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
   const sqRows = [...new Set(sqs.map(q => Math.round(q.top)))];
-  check(sqs.map(q => q.id).join() === 'home-learn,home-verbs,home-picture,games-btn,home-chars,friends-btn' && sqRows.length === 2
+  check(sqs.map(q => q.id).join() === 'home-learn,home-verbs,home-picture,games-btn,home-chars,home-duel' && sqRows.length === 2
     && sqs.every(q => Math.abs(q.width - sqs[0].width) < 1 && Math.abs(q.height - sqs[0].height) < 1 && q.width > 80 && q.right <= 360),
-    `the home screen: 6 big squares (words, tenses, picture, games, characters, friends), 3 in a row, all the same size (${sqs.map(q => q.id).join()})`);
+    `the home screen: 6 big squares (words, tenses, picture, games, characters, against a friend), 3 in a row, all the same size (${sqs.map(q => q.id).join()})`);
   // ▶ one big button above them: the next topic not green yet, and its quiz
   const go = await page.evaluate(() => { const g = document.getElementById('home-go').getBoundingClientRect(), q = document.querySelector('#home-grid .home-sq').getBoundingClientRect();
     return { above: g.bottom <= q.top, wide: g.width > 250, next: document.getElementById('home-go-next').textContent }; });
   check(go.above && go.wide && go.next.includes('ברכות'), `the home screen: one big "continue" button above the squares, with the next topic's name (${JSON.stringify(go)})`);
   // the smaller things: one quiet row under the squares
   const minis = await page.$$eval('#home-more .home-mini', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
-  check(minis.map(m => m.id).join() === 'home-random,home-duel,top-btn,home-history,home-translate' && new Set(minis.map(m => Math.round(m.top))).size === 1
+  check(minis.map(m => m.id).join() === 'home-random,friends-btn,top-btn,home-history,home-translate' && new Set(minis.map(m => Math.round(m.top))).size === 1
     && minis.every(m => m.top >= sqs[5].bottom && m.width > 44 && m.right <= 360), `the home screen: 5 small buttons in one row under the squares (${minis.map(m => m.id).join()})`);
   check(await page.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(), s = r('settings-btn'), h = r('home-shop-btn'); return s.width > 40 && Math.abs(s.top - h.top) < 2 && s.left >= h.right; }),
     'the home screen: ⚙️ settings is a round button at the top, next to the 🏪');
@@ -2689,8 +2689,8 @@ async function testHistory() {
   const page = await openPage();
   const shown = id => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
   await page.evaluate(() => showHome());
-  const [du, hi] = await Promise.all(['home-duel', 'home-history'].map(id => page.$eval('#' + id, b => b.getBoundingClientRect().toJSON())));
-  check(Math.abs(du.top - hi.top) < 2 && hi.width > 44 && Math.abs(du.width - hi.width) < 1 && hi.right <= 360, 'the home screen: a 📅 button in the row of the 🆚 one, the same size');
+  const [du, hi] = await Promise.all(['friends-btn', 'home-history'].map(id => page.$eval('#' + id, b => b.getBoundingClientRect().toJSON())));
+  check(Math.abs(du.top - hi.top) < 2 && hi.width > 44 && Math.abs(du.width - hi.width) < 1 && hi.right <= 360, 'the home screen: a 📅 button in the row of the 👫 one, the same size');
   const gr = await page.$eval('#home-grid', g => { const r = g.getBoundingClientRect(), p = g.parentElement.getBoundingClientRect(); return { over: g.scrollWidth - g.clientWidth, l: r.left - p.left, r: p.right - r.right }; });
   check(gr.over <= 0 && Math.abs(gr.l - gr.r) < 2, `the squares are in the middle, not wider than the screen (${JSON.stringify(gr)})`);
   await page.click('#home-history');

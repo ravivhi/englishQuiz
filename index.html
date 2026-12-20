@@ -1514,12 +1514,12 @@
                 <button type="button" id="home-picture" class="home-sq" onclick="openMode('picture')" style="--k:#2D7FF9"><span class="hs-pic">📷</span><span class="hs-name">מילים מתמונה</span></button>
                 <button type="button" id="games-btn" class="home-sq" onclick="openGames()" style="--k:#8E5CF7"><span class="hs-pic">🎮</span><span class="hs-name">משחקים</span></button>
                 <button type="button" id="home-chars" class="home-sq" onclick="avatarTap()" style="--k:#13B5B1"><span class="hs-pic"><span id="menu-avatar" aria-hidden="true"></span><span class="hs-world">🌍</span></span><span class="hs-name">הדמויות</span></button>
-                <button type="button" id="friends-btn" class="home-sq" onclick="showFriends()" style="--k:#FF5FA2"><span class="hs-pic">👫</span><span class="hs-name">חברים</span></button>
+                <button type="button" id="home-duel" class="home-sq" onclick="duelFriend = null; showHouse('duel')" style="--k:#FF5FA2"><span class="hs-pic">🆚</span><span class="hs-name">נגד חבר</span></button>
             </div>
             <!-- the smaller things, one quiet row -->
             <div id="home-more">
                 <button type="button" id="home-random" class="home-mini" onclick="openMode('random')"><span class="hm-pic">🎲</span><span class="hm-name">אקראי</span></button>
-                <button type="button" id="home-duel" class="home-mini" onclick="duelFriend = null; showHouse('duel')"><span class="hm-pic">🆚</span><span class="hm-name">נגד חבר</span></button>
+                <button type="button" id="friends-btn" class="home-mini" onclick="showFriends()"><span class="hm-pic">👫</span><span class="hm-name">חברים</span></button>
                 <button type="button" id="top-btn" class="home-mini" onclick="showTop()"><span class="hm-pic">🏆</span><span class="hm-name">המובילים</span></button>
                 <button type="button" id="home-history" class="home-mini" onclick="showHistory()"><span class="hm-pic">📅</span><span class="hm-name">היסטוריה</span></button>
                 <button type="button" id="home-translate" class="home-mini" onclick="openTranslate()"><span class="hm-pic">🔤</span><span class="hm-name">תרגום</span></button>
