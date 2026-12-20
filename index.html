@@ -1343,6 +1343,141 @@
             left: calc(var(--edge) + (100% - 2 * var(--edge) - var(--size)) * var(--k) / var(--n)) !important; right: auto !important; }
         #shop-btn { --k: 0; }
         @media (max-width: 360px) { #shop-btn { --edge: -10px; --size: 36px; } }
+        /* ================= The look (one design language for every screen) =================
+           Cream paper, dark-blue ink, thick outlines and flat "sticker" shadows; one clear colour per action.
+           Everything below restyles the parts above; the layout rules stay where they are. */
+        @font-face { font-family: 'Varela Round'; font-style: normal; font-weight: 600 900; font-display: swap; src: url(fonts/rubik-bold.ttf) format('truetype'); }   /* bold text: Rubik Bold (Hebrew and English) */
+        :root { --paper: #FFF6E5; --ink: #24304A; --soft: #6B7A99; --card: #FFFFFF; --line: #24304A;
+                --orange: #FF8A00; --blue: #2D7FF9; --green: #2EB85C; --red: #F25C54; --purple: #8E5CF7; --yellow: #FFC928; --teal: #13B5B1; --pink: #FF5FA2;
+                --bd: 3px solid var(--line); --drop: 0 4px 0 var(--line); --r: 18px; }
+        body { color: var(--ink); }
+        #kid-sky { display: none; }
+        .game-container { background: var(--paper); border: var(--bd); border-radius: 28px; box-shadow: 0 6px 0 rgba(20,26,45,0.55); padding: 16px; color: var(--ink); }
+        button { font-family: inherit; color: var(--ink); }
+        /* buttons press down onto their shadow */
+        .btn-answer, .action-btn, .tab-btn, .home-sq, .home-mini .hm-pic, #home-go, .btn-restart, .cat-btn, .set-tog, .game-card, #home-shop-btn, #settings-btn, #shop-btn { transition: transform 0.08s, box-shadow 0.08s, background-color 0.15s; }
+
+        /* ---- home ---- */
+        #home-screen { gap: 0; }
+        #home-me { width: 52px; height: 52px; flex-basis: 52px; border: var(--bd); background: var(--yellow); box-shadow: 0 3px 0 var(--line); }
+        #home-shop-btn, #settings-btn { position: absolute; top: 0; z-index: 5; width: 46px; height: 46px; padding: 0; border: var(--bd); border-radius: 50%; font-size: 1.4rem; line-height: 1;
+                                        display: flex; align-items: center; justify-content: center; background: var(--card); box-shadow: 0 3px 0 var(--line); cursor: pointer; animation: none; }
+        #home-shop-btn { left: 0; background: var(--yellow); } #settings-btn { left: 54px; }
+        #home-shop-btn:active, #settings-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--line); }
+        #home-shop-btn[data-boxes]::after { border: 2px solid var(--line); top: -7px; right: -7px; background: var(--red); }
+        #home-screen #player-name { margin: 8px 60px 2px 108px; max-width: none; font-size: 1.15rem; font-weight: bold; color: var(--ink); text-align: center; }
+        #home-pills { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+        #home-total { margin: 0; padding: 3px 14px; font-size: 1.2rem; font-weight: bold; color: var(--ink); background: var(--card); border: var(--bd); border-radius: 999px; white-space: nowrap; }
+        #home-pills #menu-stats { margin: 0 !important; }
+        #home-earned { font-size: 0.82rem; color: var(--soft); margin: 2px 0 0; }
+        #home-fire-msg { border: 2.5px solid var(--line); border-radius: 14px; background: #FFE9C7; color: var(--ink); margin: 6px auto 0; padding: 4px 10px; font-size: 0.82rem; }
+        #home-go { display: flex; align-items: center; gap: 12px; width: 100%; margin: 10px 0 12px; padding: 12px 16px; border: var(--bd); border-radius: 24px; background: var(--green); color: #fff;
+                   box-shadow: 0 6px 0 var(--line); cursor: pointer; touch-action: manipulation; text-align: start; }
+        #home-go:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--line); }
+        #home-go .hg-pic { flex: none; width: 54px; height: 54px; border-radius: 50%; background: #fff; color: var(--green); border: var(--bd); display: flex; align-items: center; justify-content: center; font-size: 1.7rem; padding-inline-start: 4px; }
+        #home-go .hg-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        #home-go .hg-title { font-size: 1.5rem; font-weight: bold; line-height: 1.1; }
+        #home-go-next { font-size: 0.95rem; font-weight: bold; opacity: 0.95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #home-go-next:empty { display: none; }
+        #home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+        .home-sq { aspect-ratio: 1 / 0.92; background: var(--k, var(--blue)); border: var(--bd); border-radius: 22px; box-shadow: 0 5px 0 var(--line); color: #fff; gap: 6px; }
+        .home-sq:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); }
+        .home-sq .hs-name { font-size: 0.98rem; font-weight: bold; text-shadow: none; }
+        #home-more { display: flex; justify-content: space-between; gap: 4px; margin: 0 2px 2px; }
+        .home-mini { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+        .home-mini .hm-pic { width: 46px; height: 46px; border-radius: 50%; background: var(--card); border: var(--bd); box-shadow: 0 3px 0 var(--line); display: flex; align-items: center; justify-content: center; font-size: 1.35rem; line-height: 1; }
+        .home-mini:active .hm-pic { transform: translateY(3px); box-shadow: 0 0 0 var(--line); }
+        .home-mini .hm-name { font-size: 0.74rem; font-weight: bold; color: var(--ink); white-space: nowrap; }
+        @media (max-width: 360px) { .home-mini .hm-pic { width: 40px; height: 40px; font-size: 1.15rem; } .home-mini .hm-name { font-size: 0.66rem; } #home-go .hg-title { font-size: 1.25rem; } }
+
+        /* ---- shared parts ---- */
+        .action-btn { background: var(--card); color: var(--ink); border: 2.5px solid var(--line); border-radius: 14px; box-shadow: 0 3px 0 var(--line); font-weight: bold; }
+        .action-btn:active { background: #F3EBDA; box-shadow: 0 0 0 var(--line); transform: translateY(3px); }
+        .tabs { gap: 8px; }
+        .tab-btn { background: var(--card); color: var(--ink); border: 2.5px solid var(--line); border-radius: 14px; box-shadow: 0 3px 0 var(--line); font-weight: bold; }
+        .tab-btn[aria-selected="true"] { background: var(--blue); border-color: var(--line); color: #fff; box-shadow: 0 3px 0 var(--line); }
+        .learn-head { margin-bottom: 10px; }
+        #mode-title, #settings-title { color: var(--ink); }
+        select { font-family: inherit; color: var(--ink); background-color: var(--card); border: 2.5px solid var(--line); border-radius: 12px; font-weight: bold; }
+        input[type="text"], input:not([type]), textarea { font-family: inherit; color: var(--ink); border: 2.5px solid var(--line); border-radius: 12px; }
+
+        /* ---- the quiz ---- */
+        .header-info { border-bottom: 0; padding: 6px 12px; background: var(--card); border: var(--bd); border-radius: 999px; color: var(--ink); }
+        .score-box { color: var(--blue); } .timer-box { color: var(--orange); } .progress-box { color: var(--soft); font-weight: bold; }
+        .question-text { color: var(--ink); font-size: 2.2rem; }
+        .instruction-text { color: var(--soft); font-weight: bold; }
+        .answers-grid { gap: 14px; }
+        .btn-answer { background-color: var(--card); color: var(--ink); border: var(--bd); border-radius: var(--r); box-shadow: var(--drop); font-weight: bold; font-size: 1.25rem; }
+        .btn-answer:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+        .btn-answer.correct { background-color: var(--green) !important; border-color: var(--line) !important; }
+        .btn-answer.wrong { background-color: var(--red) !important; border-color: var(--line) !important; }
+        .btn-restart { background-color: var(--green); border: var(--bd); border-radius: 20px; box-shadow: 0 5px 0 var(--line); }
+        .btn-restart:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); }
+        .result-title { color: var(--ink); }
+        .bonus-badge { background-color: #FFE9C7; color: var(--ink); border: 2.5px solid var(--line); }
+
+        /* ---- the learning path ---- */
+        .cat-step { border: 2.5px solid var(--line); border-radius: var(--r); box-shadow: 0 3px 0 var(--line); color: var(--ink); }
+        .cat-step .cat-emoji { background: var(--paper); }
+        .cat-step.done { background: var(--green); border-color: var(--line); }
+        .cat-step.done.purple { background: var(--purple); border-color: var(--line); }
+        .cat-prize { border: 2.5px dashed var(--line); border-radius: var(--r); background: #EFE6D2; color: var(--soft); }
+        #path-progress { color: var(--green); }
+
+        /* ---- settings, lists, dialogs ---- */
+        .set-sec { background: var(--card); border: 2.5px solid var(--line); border-radius: var(--r); }
+        .set-sec h3 { color: var(--ink); }
+        .set-row { border-top: 2px solid #EFE6D2; }
+        [data-dialog] > div { background: var(--paper) !important; color: var(--ink) !important; border: var(--bd); border-radius: 24px !important; box-shadow: 0 6px 0 rgba(20,26,45,0.55) !important; }
+        [data-dialog] button { border: 2.5px solid var(--line) !important; border-radius: 14px !important; box-shadow: 0 3px 0 var(--line); font-weight: bold !important; }
+        /* the same two colours everywhere: blue = learn, green = quiz */
+        .cat-btn { border: 2.5px solid var(--line); border-radius: 16px; box-shadow: 0 3px 0 var(--line); }
+        .cat-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--line); }
+        .cat-learn, #learn-list-btn:not(:disabled) { background: var(--blue); }
+        .cat-quiz, #start-btn:not(:disabled) { background: var(--green); }
+        #start-btn:not(:disabled) { animation: none; }
+        #shop-btn { border: 3px solid var(--line); background: var(--yellow); box-shadow: 0 3px 0 var(--line); animation: none; display: flex; align-items: center; justify-content: center; line-height: 1; font-size: 1.4rem; }
+        #shop-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--line); }
+        .words-box { border: 2.5px solid var(--line) !important; border-radius: var(--r) !important; background: var(--card); }
+        /* the counters (coins, green topics, days in a row): small pills */
+        #menu-stats { gap: 6px !important; flex-wrap: wrap; }
+        #menu-stats > div:not(#menu-streak):not(:empty) { padding: 2px 10px; border: 2.5px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink) !important; font-size: 0.95rem; }
+        @media (max-width: 600px) { #avatar-sky span { opacity: 0.18; } }
+        /* ---- every screen's head: the back button at the start, the title in the middle ---- */
+        #games-title, #friends-title, #top-title, #shop-title, #house-title, #settings-title, #mode-title, #translate-title, #history-title { color: var(--ink); font-size: 1.15rem; font-weight: bold; }
+        .learn-head .action-btn { border-radius: 999px; }
+        /* ---- the quiz answers: white cards, the colour comes only with the answer ---- */
+        .btn-answer:nth-child(n) { background-color: var(--card); border-color: var(--line); }
+        #speak-btn, .g-speak { border: 2.5px solid var(--line); box-shadow: 0 3px 0 var(--line); }
+        #wand-btn { border: 2.5px solid var(--line); box-shadow: 0 2px 0 var(--line); }
+        /* ---- learning cards ---- */
+        .learn-card { border: var(--bd); box-shadow: 0 5px 0 var(--line); }
+        .learn-top { background: var(--blue); } .learn-bottom { background: var(--green); border-top: var(--bd); }
+        .learn-nav button { border: var(--bd); border-radius: 18px; }
+        #learn-prev { background: var(--card); color: var(--ink); box-shadow: 0 4px 0 var(--line); }
+        #learn-next { background: var(--blue); box-shadow: 0 4px 0 var(--line); }
+        .learn-nav button:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+        /* ---- games, characters ---- */
+        .gsrc-btn { border: 2.5px solid var(--line); border-radius: 14px; box-shadow: 0 3px 0 var(--line); color: var(--ink); font-weight: bold; }
+        .gsrc-btn.on { background: var(--purple); border-color: var(--line); color: #fff; }
+        .game-card { border: var(--bd); border-radius: 20px; box-shadow: 0 4px 0 var(--line); }
+        .game-card:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+        .h-sq { border: var(--bd); border-radius: 24px; box-shadow: 0 5px 0 var(--line); }
+        .h-sq:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); }
+        .h-sq.world { background: var(--teal); } .h-sq.battle { background: var(--orange); } .h-sq.upgrades { background: var(--purple); } .h-sq.pets { background: var(--pink); }
+        .h-sq-name { text-shadow: none; }
+        /* ---- friends, the leaders ---- */
+        #fr-search { border: 2.5px solid var(--line); border-radius: 14px; }
+        .top-scope { background: var(--card); border: 2.5px solid var(--line); border-radius: 16px; }
+        .top-scope button { color: var(--ink); }
+        .top-scope button[aria-checked="true"] { background: var(--purple); color: #fff; box-shadow: none; }
+        .top-tab { background: var(--card); color: var(--ink); border: 2.5px solid var(--line); border-radius: 14px; box-shadow: 0 3px 0 var(--line); }
+        .top-tab[aria-selected="true"] { background: var(--yellow); border-color: var(--line); color: var(--ink); }
+        .top-tab#top-tab-topics[aria-selected="true"] { background: var(--green); border-color: var(--line); color: #fff; }
+        .set-tog { border: 2.5px solid var(--line); box-shadow: 0 2px 0 var(--line); }
+        /* ---- the shop sits on the same paper as every other screen ---- */
+        .game-container:has(#shop-screen:not([style*="none"])) { background: var(--paper) !important; box-shadow: 0 6px 0 rgba(20,26,45,0.55) !important; }
+        #shop-screen :is(#shop-title, #shop-balance, #faces-count, .shop-section) { color: var(--ink) !important; text-shadow: none !important; }
     </style>
 </head>
 <body>
@@ -1354,26 +1489,29 @@
         <div id="home-screen">
             <button type="button" id="home-me" onclick="homeMeTap()" aria-label="הדמות שלי – לחצו עליה"></button>
             <button type="button" id="home-shop-btn" onclick="openShop()" aria-label="חנות" title="חנות">🏪</button>
+            <button type="button" id="settings-btn" onclick="openSettings()" aria-label="הגדרות" title="הגדרות">⚙️</button>
             <div id="avatar-bubble" role="status" onclick="avatarBubbleTap()"></div>
             <button type="button" id="player-name" onclick="askName()"></button>
+            <div id="home-pills"><div id="home-total" title="מטבעות"></div><div id="home-stats-slot"></div></div>
             <div id="home-earned" title="כל הנקודות שהרווחתם אי פעם – קניות בחנות לא מורידות מהן"></div>
-            <div id="home-total" title="מטבעות"></div>
-            <div id="home-stats-slot"></div>
             <button type="button" id="home-fire-msg" hidden onclick="fireLearn()"></button>
+            <!-- the one obvious next step: the next topic that is not green yet -->
+            <button type="button" id="home-go" onclick="fireLearn()"><span class="hg-pic" aria-hidden="true">▶</span><span class="hg-text"><span class="hg-title">ממשיכים ללמוד</span><span id="home-go-next"></span></span></button>
             <div id="home-grid">
-                <button type="button" id="home-learn" class="home-sq" onclick="openMode('category')" style="--c:#68d391, #2f855a"><span class="hs-pic">📚</span><span class="hs-name">לימוד</span></button>
-                <button type="button" id="home-random" class="home-sq" onclick="openMode('random')" style="--c:#f6ad55, #dd6b20"><span class="hs-pic">🎲</span><span class="hs-name">מילים אקראיות</span></button>
-                <button type="button" id="home-picture" class="home-sq" onclick="openMode('picture')" style="--c:#63b3ed, #3182ce"><span class="hs-pic">📷</span><span class="hs-name">מילים מתמונה</span></button>
-                <button type="button" id="games-btn" class="home-sq" onclick="openGames()" style="--c:#b794f4, #805ad5"><span class="hs-pic">🎮</span><span class="hs-name">משחקים</span></button>
-                <button type="button" id="home-chars" class="home-sq" onclick="avatarTap()" style="--c:#4fd1c5, #2c7a7b"><span class="hs-pic"><span id="menu-avatar" aria-hidden="true"></span><span class="hs-world">🌍</span></span><span class="hs-name">הדמויות</span></button>
-                <button type="button" id="home-shop" class="home-sq" onclick="openShop()" style="--c:#f687b3, #d53f8c"><span class="hs-pic">🏪</span><span class="hs-name">חנות</span></button>
-                <button type="button" id="friends-btn" class="home-sq" onclick="showFriends()" style="--c:#68d391, #38a169"><span class="hs-pic">👫</span><span class="hs-name">חברים</span></button>
-                <button type="button" id="top-btn" class="home-sq" onclick="showTop()" style="--c:#f6e05e, #d69e2e"><span class="hs-pic">🏆</span><span class="hs-name">המובילים</span></button>
-                <button type="button" id="settings-btn" class="home-sq" onclick="openSettings()" style="--c:#a0aec0, #4a5568"><span class="hs-pic">⚙️</span><span class="hs-name">הגדרות</span></button>
-                <button type="button" id="home-duel" class="home-sq" onclick="duelFriend = null; showHouse('duel')" style="--c:#4fd1c5, #3182ce"><span class="hs-pic">🆚</span><span class="hs-name">משחק נגד חבר</span></button>
-                <button type="button" id="home-history" class="home-sq" onclick="showHistory()" style="--c:#fbd38d, #c05621"><span class="hs-pic">📅</span><span class="hs-name">היסטוריה</span></button>
-                <button type="button" id="home-translate" class="home-sq" onclick="openTranslate()" style="--c:#90cdf4, #2b6cb0"><span class="hs-pic">🔤</span><span class="hs-name">תרגום</span></button>
-                <button type="button" id="home-verbs" class="home-sq" onclick="openVerbs()" style="--c:#fc8181, #c53030"><span class="hs-pic">⏳</span><span class="hs-name">עבר הווה עתיד</span></button>
+                <button type="button" id="home-learn" class="home-sq" onclick="openMode('category')" style="--k:#2EB85C"><span class="hs-pic">📚</span><span class="hs-name">מילים</span></button>
+                <button type="button" id="home-verbs" class="home-sq" onclick="openVerbs()" style="--k:#FF8A00"><span class="hs-pic">⏳</span><span class="hs-name">עבר הווה עתיד</span></button>
+                <button type="button" id="home-picture" class="home-sq" onclick="openMode('picture')" style="--k:#2D7FF9"><span class="hs-pic">📷</span><span class="hs-name">מילים מתמונה</span></button>
+                <button type="button" id="games-btn" class="home-sq" onclick="openGames()" style="--k:#8E5CF7"><span class="hs-pic">🎮</span><span class="hs-name">משחקים</span></button>
+                <button type="button" id="home-chars" class="home-sq" onclick="avatarTap()" style="--k:#13B5B1"><span class="hs-pic"><span id="menu-avatar" aria-hidden="true"></span><span class="hs-world">🌍</span></span><span class="hs-name">הדמויות</span></button>
+                <button type="button" id="friends-btn" class="home-sq" onclick="showFriends()" style="--k:#FF5FA2"><span class="hs-pic">👫</span><span class="hs-name">חברים</span></button>
+            </div>
+            <!-- the smaller things, one quiet row -->
+            <div id="home-more">
+                <button type="button" id="home-random" class="home-mini" onclick="openMode('random')"><span class="hm-pic">🎲</span><span class="hm-name">אקראי</span></button>
+                <button type="button" id="home-duel" class="home-mini" onclick="duelFriend = null; showHouse('duel')"><span class="hm-pic">🆚</span><span class="hm-name">נגד חבר</span></button>
+                <button type="button" id="top-btn" class="home-mini" onclick="showTop()"><span class="hm-pic">🏆</span><span class="hm-name">המובילים</span></button>
+                <button type="button" id="home-history" class="home-mini" onclick="showHistory()"><span class="hm-pic">📅</span><span class="hm-name">היסטוריה</span></button>
+                <button type="button" id="home-translate" class="home-mini" onclick="openTranslate()"><span class="hm-pic">🔤</span><span class="hm-name">תרגום</span></button>
             </div>
         </div>
 
@@ -1797,21 +1935,9 @@
             let ice = 0; try { ice = shop.ice || 0; } catch (e) {}   // (the shop is not loaded yet)
             try { if (window.EnglishQuizApp && EnglishQuizApp.setStreak) EnglishQuizApp.setStreak(daily.last || "", daily.days || 0, ice); } catch (e) {}
         }
-        document.addEventListener("visibilitychange", () => { if (!document.hidden) { showDaily(); setTimeout(fireReminder, 1500); } });
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) showDaily(); });
         // 🔥 Once a day, when the app opens with no quiz done yet today: a pop-up reminding to do one (passing it is not
         // needed); its button opens the first topic not passed yet, in the easiest level that has one
-        const FIRE_ASK_KEY = "englishquiz-fire-ask";   // the day it was last shown
-        function fireReminder() {
-            const today = dayStr();
-            if (daily.last === today || document.hidden) return;
-            let asked = ""; try { asked = localStorage.getItem(FIRE_ASK_KEY) || ""; } catch (e) {}
-            if (asked === today || document.querySelector("[data-dialog]")) return;
-            try { localStorage.setItem(FIRE_ASK_KEY, today); } catch (e) {}
-            const n = daily.last === yesterdayStr() ? daily.days : 0;
-            askConfirm(n ? `🔥 יש לכם ${n} ${n === 1 ? "יום" : "ימים"} ברצף! עשו היום בוחן כדי להמשיך את הרצף`
-                         : "🔥 עשו היום בוחן וקבלו 🔥 יום ברצף!", "📝 לבוחן", "#dd6b20")
-                .then(go => { if (go) fireLearn(); });
-        }
         // the first topic not green (all green: not purple) from level 1 up - straight to its quiz (no learning cards first)
         async function fireLearn() {
             for (const done of [passedSet, purpleSet]) for (let lv = 1; lv <= 9; lv++) {
@@ -3403,8 +3529,21 @@
                 body.append(it);
             }
         }
+        // ▶ the big button of the home screen: the name of the topic it opens (the first one not green; all green: not purple)
+        async function homeNext() {
+            const el = document.getElementById("home-go-next");
+            try {
+                for (const done of [passedSet, purpleSet]) for (let lv = 1; lv <= 9; lv++) {
+                    const steps = learnSteps(await loadLevel(lv)), i = steps.findIndex((st, k) => !done(lv).has(k));
+                    if (i >= 0) { el.textContent = `${catEmoji(steps[i].name)} ${stepLabel(steps[i])}`; return; }
+                }
+            } catch (e) {}
+            el.textContent = "";
+        }
+        addEventListener("load", () => homeNext());   // (the page can open straight on the home screen)
         function showHome() {
             leaveToMenu();
+            homeNext();
             placeStats("home-stats-slot");
             document.getElementById("home-screen").style.display = "flex";
             showWands();
@@ -6170,7 +6309,7 @@
             putMyPic(document.getElementById("menu-avatar"), a);
             putMyPic(document.getElementById("home-me"), a);
             const sb = document.getElementById("shop-btn");   // a red count on the shop button while boxes wait to be opened
-            for (const b of [sb, document.getElementById("home-shop"), document.getElementById("home-shop-btn")]) if (shop.boxes > 0) b.dataset.boxes = shop.boxes; else delete b.dataset.boxes;
+            for (const b of [sb, document.getElementById("home-shop-btn")]) if (shop.boxes > 0) b.dataset.boxes = shop.boxes; else delete b.dataset.boxes;
             putMyPic(document.getElementById("game-avatar"), a);
             avatarSkyId = undefined; showAvatarSky(a);   // (drawn again: its pet look may have changed)
             showWands();
@@ -9593,7 +9732,7 @@
         for (const id of ["game-screen", "learn-screen", "games-screen", "house-screen"]) busyWatch.observe(document.getElementById(id), { attributes: true, attributeFilter: ["style"] });
         markBusy();
         placeStats("home-stats-slot");   // (the counters start on the home screen)
-        restoreSession().finally(() => { if (pendingCoins && !shownEl("summary-screen")) collectCoins(); setTimeout(fireReminder, 1500); });   // a box can only wait on its result screen
+        restoreSession().finally(() => { if (pendingCoins && !shownEl("summary-screen")) collectCoins(); });   // a box can only wait on its result screen
     </script>
     <script type="module">
         // ☁️ The player's name and points, saved in Firebase (project ravivh-apps, shared by all of Raviv's apps).

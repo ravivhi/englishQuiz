@@ -1899,18 +1899,28 @@ async function testFriends() {
   await new Promise(r => setTimeout(r, 500));   // the screen comes in with a short animation (it scales the buttons)
   const sqs = await page.$$eval('#home-grid .home-sq', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
   const sqRows = [...new Set(sqs.map(q => Math.round(q.top)))];
-  check(sqs.map(q => q.id).join() === 'home-learn,home-random,home-picture,games-btn,home-chars,home-shop,friends-btn,top-btn,settings-btn,home-duel,home-history,home-translate,home-verbs' && sqRows.length === 5
-    && sqs.every(q => Math.abs(q.width - sqs[0].width) < 1 && Math.abs(q.width - q.height) < 2 && q.width > 80 && q.right <= 360),
-    `the home screen: 13 squares (… settings, duel, history, translate, verbs), 3 in a row, all the same size (${sqs.map(q => q.id).join()})`);
+  check(sqs.map(q => q.id).join() === 'home-learn,home-verbs,home-picture,games-btn,home-chars,friends-btn' && sqRows.length === 2
+    && sqs.every(q => Math.abs(q.width - sqs[0].width) < 1 && Math.abs(q.height - sqs[0].height) < 1 && q.width > 80 && q.right <= 360),
+    `the home screen: 6 big squares (words, tenses, picture, games, characters, friends), 3 in a row, all the same size (${sqs.map(q => q.id).join()})`);
+  // ▶ one big button above them: the next topic not green yet, and its quiz
+  const go = await page.evaluate(() => { const g = document.getElementById('home-go').getBoundingClientRect(), q = document.querySelector('#home-grid .home-sq').getBoundingClientRect();
+    return { above: g.bottom <= q.top, wide: g.width > 250, next: document.getElementById('home-go-next').textContent }; });
+  check(go.above && go.wide && go.next.includes('ברכות'), `the home screen: one big "continue" button above the squares, with the next topic's name (${JSON.stringify(go)})`);
+  // the smaller things: one quiet row under the squares
+  const minis = await page.$$eval('#home-more .home-mini', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
+  check(minis.map(m => m.id).join() === 'home-random,home-duel,top-btn,home-history,home-translate' && new Set(minis.map(m => Math.round(m.top))).size === 1
+    && minis.every(m => m.top >= sqs[5].bottom && m.width > 44 && m.right <= 360), `the home screen: 5 small buttons in one row under the squares (${minis.map(m => m.id).join()})`);
+  check(await page.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(), s = r('settings-btn'), h = r('home-shop-btn'); return s.width > 40 && Math.abs(s.top - h.top) < 2 && s.left >= h.right; }),
+    'the home screen: ⚙️ settings is a round button at the top, next to the 🏪');
   const [nm, st, tot] = await Promise.all(['player-name', 'menu-stats', 'home-total'].map(rect));
-  check(nm.bottom <= tot.top + 2 && tot.bottom <= st.top + 2 && (await page.$eval('#home-total', e => e.textContent)).includes('🪙')
-    && !(await page.$eval('#grand-total', e => e.getBoundingClientRect().width > 0)), 'the home screen: the total points, big, between the name and the counters (not twice)');
-  // 🏅 the all-time points: under the ⭐ points, above the counters; they grow with the points and buying never lowers them
+  check(nm.bottom <= tot.top + 2 && Math.abs((tot.top + tot.bottom) / 2 - (st.top + st.bottom) / 2) < 6 && (await page.$eval('#home-total', e => e.textContent)).includes('🪙')
+    && !(await page.$eval('#grand-total', e => e.getBoundingClientRect().width > 0)), 'the home screen: the coins under the name, in one row with the counters (not twice)');
+  // 🏅 the all-time points: a small line under the coins; they grow with the points and buying never lowers them
   const ern = await rect('home-earned');
   const ernText = () => page.$eval('#home-earned', e => e.textContent);
   const e0 = await page.evaluate(() => earnedTotal);
-  check(ern.bottom <= tot.top + 2 && tot.bottom <= st.top + 2 && ern.height > 0 && (await ernText()) === `🏅 ניקוד כל הזמנים: ${e0}`,
-    `the home screen: the all-time points above the ⭐ points (${await ernText()})`);
+  check(tot.bottom <= ern.top + 2 && ern.height > 0 && (await ernText()) === `🏅 ניקוד כל הזמנים: ${e0}`,
+    `the home screen: the all-time points under the coins (${await ernText()})`);
   await page.evaluate(() => addEarned(7));
   check((await ernText()).includes(String(e0 + 7)), `the all-time points grow when points are earned (${await ernText()})`);
   await page.evaluate(n => { earnedTotal = n; localStorage.setItem(EARNED_KEY, String(n)); showEarned(); }, e0);
@@ -2136,9 +2146,9 @@ async function testPictures() {
   const resized = await page.waitForFunction(b => getComputedStyle(document.body).getPropertyValue('--bg') !== b, { timeout: 5000 }, before).then(() => true, () => false);
   await page.setViewport({ width: 360, height: 800 });
   check(resized, 'turning the screen draws the picture again for the new size');
-  // back to a plain background: no picture, the card is white again
+  // back to a plain background: no picture, the card is the cream paper again
   await page.evaluate(() => { shop.theme = 'purple'; saveShop(); applyShop(); });
-  check(await page.evaluate(() => !document.body.classList.contains('pic-theme') && !document.body.classList.contains('see-bg') && getComputedStyle(document.querySelector('.game-container')).backgroundColor === 'rgb(255, 255, 255)' && SHOP_THEMES[0].name === 'ללא'), 'the first background ("ללא" - none) has no picture and a white card');
+  check(await page.evaluate(() => !document.body.classList.contains('pic-theme') && !document.body.classList.contains('see-bg') && getComputedStyle(document.querySelector('.game-container')).backgroundColor === 'rgb(255, 246, 229)' && SHOP_THEMES[0].name === 'ללא'), 'the first background ("ללא" - none) has no picture and the cream card');
   // a chosen color background fills the screen and shows behind the see-through card, like a picture one
   await page.evaluate(() => { shop.owned.push('ocean'); shop.theme = 'ocean'; saveShop(); applyShop(); });
   check(await page.evaluate(() => document.body.classList.contains('see-bg') && getComputedStyle(document.querySelector('.game-container')).backgroundColor.startsWith('rgba') && !getComputedStyle(document.body).getPropertyValue('--bg').includes('blob:')), 'a chosen color background shows behind the see-through card too');
@@ -2574,33 +2584,21 @@ async function testFire() {
     return r;
   });
   check(mark.none === '' && mark.one.includes('יום אחד') && mark.notYet.includes('עוד לא עשיתם היום בוחן') && mark.notYet.includes('6') && mark.done === '', `the home screen says when today's quiz is not done yet, from 1 day in a row, and nothing once it is done (${JSON.stringify(mark)})`);
-  // 📝 once a day, when no quiz was done yet: a pop-up; its button opens the first topic not passed, in the easiest level
-  await page.evaluate(() => { daily = { last: yesterdayStr(), days: 5 }; localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); localStorage.setItem('englishquiz-fire-ask', '2000-01-01');
+  // ▶ no pop-up asks for the day's quiz: the home screen's big button is the way in. It opens the first topic not passed, in the easiest level
+  await page.evaluate(() => { daily = { last: yesterdayStr(), days: 5 }; localStorage.setItem(DAILY_KEY, JSON.stringify(daily));
     localStorage.setItem('englishquiz-learn-progress', JSON.stringify({ 1: Array.from({ length: 60 }, (_, i) => i), 2: [0, 1] })); localStorage.setItem('englishquiz-session', 'null'); });
-  await page.reload({ waitUntil: 'load' });
-  await page.waitForSelector('[data-dialog] [data-ok]', { timeout: 5000 }).catch(() => {});
-  const ask = await page.evaluate(() => { const d = document.querySelector('[data-dialog]'); return d && { text: d.querySelector('[data-text]').textContent, ok: d.querySelector('[data-ok]').textContent }; });
-  check(ask && ask.text.includes('5') && ask.text.includes('בוחן') && ask.ok.includes('לבוחן'), `the first time the app opens on a day with no quiz yet: a pop-up to do a quiz (${ask && ask.text})`);
-  await page.click('[data-dialog] [data-ok]');
+  await page.reload({ waitUntil: 'load' }); await new Promise(res => setTimeout(res, 2200));
+  check(!(await page.$('[data-dialog]')), 'opening the app on a day with no quiz yet: no pop-up');
+  await page.waitForFunction(() => document.getElementById('home-go-next').textContent, { timeout: 5000 }).catch(() => {});
+  await page.click('#home-go');
   await page.waitForFunction(() => stepQuiz && getComputedStyle(document.getElementById('game-screen')).display !== 'none', { timeout: 5000 }).catch(() => {});
   const q = await page.evaluate(() => stepQuiz && { level: stepQuiz.level, index: stepQuiz.index, cards: getComputedStyle(document.getElementById('learn-screen')).display !== 'none' });
-  check(q && q.level === 2 && q.index === 2 && !q.cards, `its button goes straight to the quiz (no learning cards) of the first topic not passed yet in the easiest level that has one (level 1 all green: level 2, topic 3) (${JSON.stringify(q)})`);
-  await page.reload({ waitUntil: 'load' }); await new Promise(res => setTimeout(res, 2200));
-  check(!(await page.$('[data-dialog]')), 'it comes once a day');
+  check(q && q.level === 2 && q.index === 2 && !q.cards, `the big button goes straight to the quiz (no learning cards) of the first topic not passed yet in the easiest level that has one (level 1 all green: level 2, topic 3) (${JSON.stringify(q)})`);
   // from another page (the shop): the quiz opens on its own page, the shop does not stay on the screen
-  await page.evaluate(() => { localStorage.setItem('englishquiz-fire-ask', '2000-01-01'); daily = { last: yesterdayStr(), days: 5 }; leaveToMenu(); openShop(); fireReminder(); });
-  await page.waitForSelector('[data-dialog] [data-ok]', { timeout: 5000 }).catch(() => {});
-  await page.click('[data-dialog] [data-ok]');
+  await page.evaluate(async () => { leaveToMenu(); openShop(); await fireLearn(); });
   await page.waitForFunction(() => getComputedStyle(document.getElementById('game-screen')).display !== 'none', { timeout: 5000 }).catch(() => {});
-  const vis = await page.evaluate(() => [...document.querySelectorAll('body > div[id$="-screen"], #app > div[id$="-screen"], [id$="-screen"]')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.id));
-  check(vis.includes('game-screen') && !vis.includes('shop-screen') && !vis.includes('start-screen') && !vis.includes('learn-screen'), `the reminder from the shop: only the quiz is shown (${vis.join(', ')})`);
-  await page.evaluate(() => { localStorage.setItem('englishquiz-fire-ask', '2000-01-01'); leaveToMenu(); showHouse(); battleOn = true; fireReminder(); battleOn = false; });
-  check(await page.waitForSelector('[data-dialog] [data-ok]', { timeout: 3000 }).then(() => true, () => false), 'the reminder comes on any page (here: in a battle)');
-  await page.click('[data-dialog] [data-cancel]');
-  await page.evaluate(() => { leaveToMenu(); localStorage.setItem('englishquiz-fire-ask', dayStr()); });
-  await page.evaluate(() => { localStorage.setItem('englishquiz-fire-ask', '2000-01-01'); daily = { last: dayStr(), days: 6 }; localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); localStorage.setItem('englishquiz-session', 'null'); });
-  await page.reload({ waitUntil: 'load' }); await new Promise(res => setTimeout(res, 2200));
-  check(!(await page.$('[data-dialog]')), 'not on a day a quiz was already done');
+  const vis = await page.evaluate(() => [...document.querySelectorAll('[id$="-screen"]')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.id));
+  check(vis.includes('game-screen') && !vis.includes('shop-screen') && !vis.includes('start-screen') && !vis.includes('learn-screen'), `the quiz from the shop: only the quiz is shown (${vis.join(', ')})`);
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
 }
@@ -2692,7 +2690,7 @@ async function testHistory() {
   const shown = id => page.$eval('#' + id, e => getComputedStyle(e).display !== 'none');
   await page.evaluate(() => showHome());
   const [du, hi] = await Promise.all(['home-duel', 'home-history'].map(id => page.$eval('#' + id, b => b.getBoundingClientRect().toJSON())));
-  check(Math.abs(du.top - hi.top) < 2 && hi.width > 60 && Math.abs(du.width - hi.width) < 1 && hi.right <= 360, 'the home screen: a 📅 square next to the 🆚 one, the same size');
+  check(Math.abs(du.top - hi.top) < 2 && hi.width > 44 && Math.abs(du.width - hi.width) < 1 && hi.right <= 360, 'the home screen: a 📅 button in the row of the 🆚 one, the same size');
   const gr = await page.$eval('#home-grid', g => { const r = g.getBoundingClientRect(), p = g.parentElement.getBoundingClientRect(); return { over: g.scrollWidth - g.clientWidth, l: r.left - p.left, r: p.right - r.right }; });
   check(gr.over <= 0 && Math.abs(gr.l - gr.r) < 2, `the squares are in the middle, not wider than the screen (${JSON.stringify(gr)})`);
   await page.click('#home-history');
@@ -2746,7 +2744,7 @@ async function testTop() {
   await new Promise(r => setTimeout(r, 500));   // the screen comes in with a short animation (it scales the buttons)
   await page.evaluate(() => showHome());
   const r = await page.$eval('#top-btn', b => b.getBoundingClientRect().toJSON());
-  check(r.width > 60 && Math.abs(r.width - r.height) < 4 && (await page.$eval('#top-btn', b => b.textContent)).includes('המובילים'), 'the home screen has a 🏆 square');
+  check(r.width > 44 && (await page.$eval('#top-btn', b => b.textContent)).includes('המובילים'), 'the home screen has a 🏆 button');
   // no cloud (no network): it says so
   await page.click('#top-btn');
   check((await shown('top-screen')) && !(await shown('home-screen')) && !(await page.$('[data-dialog]')), 'it opens a page of its own (not a pop-up), instead of the home screen');
@@ -4302,10 +4300,10 @@ async function testReading() {
   await page.evaluate(() => { document.getElementById('name-dialog')?.remove(); learnPurple = { 1: [0, 1, 2] }; showGrandTotal(); showHome(); });
   const home = await page.evaluate(() => { const b = document.getElementById('home-shop-btn').getBoundingClientRect(), s = document.getElementById('home-screen').getBoundingClientRect();
     const e = document.getElementById('home-earned'), t = document.getElementById('home-total');
-    return { shop: b.width > 0 && b.left - s.left < 20 && b.top - s.top < 20, purple: document.getElementById('menu-purple').textContent, earnedFirst: !!(e.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
+    return { shop: b.width > 0 && b.left - s.left < 20 && b.top - s.top < 20, purple: document.getElementById('menu-purple').textContent, earnedFirst: !!(t.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
   check(home.shop, 'the home screen has a 🏪 button in its top-left corner');
   check(home.purple === '💜 3', `the home screen shows how many topics are purple (${home.purple})`);
-  check(home.earnedFirst, 'the all-time points are above the points to spend');
+  check(home.earnedFirst, 'the all-time points are a line under the coins to spend');
   await page.click('#home-shop-btn');
   check(await page.evaluate(() => getComputedStyle(document.getElementById('shop-screen')).display !== 'none'), 'the 🏪 button opens the shop');
   // the first time: the name box asks about reading English too
