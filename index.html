@@ -5947,11 +5947,6 @@
             { id: "goldbear", pic: "", img: "images/pets/adult-goldbear.png", name: "דובי זהב", price: 2400 },
             { id: "goldunicorn", pic: "", img: "images/pets/adult-goldunicorn.png", name: "חד-קרן זהב", price: 2600 },
             { id: "golddragon", pic: "", img: "images/pets/adult-golddragon.png", name: "דרקון זהב", price: 3000 },
-            // 🎨 drawn characters (pictures in images/chars): no emoji, no pet to hatch
-            { id: "mangogamer", pic: "", img: "images/chars/mangogamer.png", name: "מנגו גיימר", price: 2700 }, { id: "pizza", pic: "", img: "images/chars/pizza.png", name: "פיצה כועסת", price: 2100 },
-            { id: "tennisball", pic: "", img: "images/chars/tennisball.png", name: "כדור טניס מגניב", price: 1900 }, { id: "kingalien", pic: "", img: "images/chars/kingalien.png", name: "חייזר עם כתר", price: 2800 },
-            { id: "mangorobot", pic: "", img: "images/chars/mangorobot.png", name: "מנגו רובוט", price: 3200 }, { id: "skull", pic: "", img: "images/chars/skull.png", name: "גולגולת מגניבה", price: 2300 },
-            { id: "emojiwizard", pic: "", img: "images/chars/emojiwizard.png", name: "קוסם אימוג׳י", price: 2900 }, { id: "fireemoji", pic: "", img: "images/chars/fireemoji.png", name: "אימוג׳י אש", price: 3300 },
         ].sort((a, b) => a.price - b.price);   // cheapest first
         // drawings used in the picture backgrounds (by name in a scene's "big" list) and as their icons in the shop
         const SCENE_IMGS = {
@@ -6400,10 +6395,6 @@
             fairy: { move: "fly", fx: ["✨", "🌟"], say: "Sparkle sparkle!" },    superhero: { move: "fly", fx: ["💥", "⭐"], say: "To the rescue!" },
             mermaid: { move: "flip", fx: ["🫧", "🐚"], say: "Under the sea!" },   astronaut: { move: "float", fx: ["⭐", "🪐", "🚀"], say: "Blast off!" },
             prince: { move: "grow", fx: ["👑", "💎"], say: "Hello, my friend!" }, princess: { move: "spin", fx: ["👑", "💖"], say: "Welcome to my castle!" },
-            mangogamer: { move: "bighop", fx: ["🎮", "🎧", "⭐"], say: "Game on!" },   pizza: { move: "wiggle", fx: ["🍕", "💢", "🧀"], say: "Who ate my slice?" },
-            tennisball: { move: "hop", fx: ["🎾", "🏆", "✨"], say: "Game, set, match!" }, kingalien: { move: "float", fx: ["👑", "🛸", "✨"], say: "Take me to your teacher!" },
-            mangorobot: { move: "grow", fx: ["⚡", "🔩", "🥭"], say: "Mango power, on!" },  skull: { move: "wag", fx: ["🕶️", "🦴", "🎵"], say: "Cool to the bone!" },
-            emojiwizard: { move: "spin", fx: ["🪄", "✨", "🌟"], say: "Abracadabra, smile!" }, fireemoji: { move: "zigzag", fx: ["🔥", "😎", "💥"], say: "I'm on fire!" },
         };
         // the characters' phrases in Hebrew (shown under the English in the GIF)
         const AVATAR_SAY_HE = {
@@ -6420,8 +6411,6 @@
             zebra: "תראו את הפסים שלי!", elephant: "טו טו!", parrot: "שלום! שלום!", dolphin: "שפריץ!", octopus: "יש לי שמונה זרועות!",
             flamingo: "אני עומד על רגל אחת!", shark: "חאם חאם!", sauropod: "בום בום!", ghost: "בו!", wizard: "אברה קדברה!",
             fairy: "נצנוץ נצנוץ!", superhero: "לעזרה!", mermaid: "מתחת לים!", astronaut: "המראה!", prince: "שלום, חבר שלי!", princess: "ברוכים הבאים לטירה שלי!",
-            mangogamer: "מתחילים לשחק!", pizza: "מי אכל את המשולש שלי?", tennisball: "משחק, מערכה, ניצחון!", kingalien: "קחו אותי למורה שלכם!",
-            mangorobot: "כוח מנגו, הפעלה!", skull: "מגניב עד העצם!", emojiwizard: "אברה קדברה, חייכו!", fireemoji: "אני בוער!",
         };
         const AVATAR_MOVES = {   // keyframes for element.animate()
             hop: [{ transform: "translateY(0)" }, { transform: "translateY(-14px)" }, { transform: "translateY(0)" }, { transform: "translateY(-8px)" }, { transform: "translateY(0)" }],
@@ -6757,10 +6746,6 @@
             phoenix: ["fly", "magic", "dance", "chase"],     goldbear: ["eat", "dance", "juggle", "sleep"],
             goldunicorn: ["magic", "fly", "dance", "rain"],  golddragon: ["fly", "magic", "chase", "rocket"],
             messi: ["goal", "juggle", "chase", "dance"],
-            mangogamer: ["juggle", "dance", "skate", "rocket"], pizza: ["eat", "chase", "sneeze", "hide"],
-            tennisball: ["bounce", "goal", "juggle", "chase"],  kingalien: ["rocket", "fly", "magic", "dance"],
-            mangorobot: ["rocket", "skate", "dance", "chase"],  skull: ["spooky", "dance", "skate", "hide"],
-            emojiwizard: ["magic", "juggle", "rain", "fly"],    fireemoji: ["dance", "chase", "bounce", "magic"],
         };
         const gifNext = {};   // which of its 4 comes next (starts at a random one)
         // opens the pop-up; resolves when it closes (by itself after ms, or tapped)
@@ -6846,15 +6831,15 @@
               decor: [["🌳", 6, 22, 4.4], ["☀️", 78, 12, 3.4, "spin"], ["🪨", 56, 42, 1.8], ["🌾", 32, 43, 1.8], ["🌾", 92, 44, 1.6]] },
             { name: "❄️ ארץ השלג", chars: "penguin snowman eagle wolf", sky: "linear-gradient(#a9cdfb, #f0f9ff 55%)", ground: "linear-gradient(#ffffff, #d6e6fb)", clouds: 1,
               decor: [["🏔️", 2, 14, 5.8], ["🏔️", 60, 20, 4.6], ["🌲", 88, 30, 3], ["⛸️", 40, 44, 1.6]], amb: ["❄️", "wFall", 10] },
-            { name: "🏙️ העיר", chars: "superhero ninja clown messi mangogamer pizza tennisball", sky: "linear-gradient(#b9a7fb, #efeaff 55%)", ground: "linear-gradient(#a0a7b3, #6b7280)", clouds: 2,
+            { name: "🏙️ העיר", chars: "superhero ninja clown messi", sky: "linear-gradient(#b9a7fb, #efeaff 55%)", ground: "linear-gradient(#a0a7b3, #6b7280)", clouds: 2,
               decor: [["🏙️", 2, 16, 5.6], ["🏟️", 52, 26, 4], ["🎡", 80, 14, 4.4, "spin"], ["🎈", 34, 16, 1.6, "float"]] },
-            { name: "🚀 החלל", chars: "robot alien astronaut monster star kingalien mangorobot", sky: "linear-gradient(#0b1027, #2e2a7a)", ground: "linear-gradient(#9ca3af, #4b5563)",
+            { name: "🚀 החלל", chars: "robot alien astronaut monster star", sky: "linear-gradient(#0b1027, #2e2a7a)", ground: "linear-gradient(#9ca3af, #4b5563)",
               decor: [["🪐", 6, 14, 3.2, "float"], ["🌍", 76, 14, 2.6, "spin"], ["🚀", 44, 22, 3, "float"], ["🛸", 88, 30, 2.4, "float"]], amb: ["✨", "wTwinkle", 10] },
-            { name: "🌋 עמק הדינוזאורים", chars: "dino sauropod dragon phoenix fireemoji", sky: "linear-gradient(#fb9a5b, #ffe1c4 55%)", ground: "linear-gradient(#9a4a14, #6b3410)", clouds: 1,
+            { name: "🌋 עמק הדינוזאורים", chars: "dino sauropod dragon phoenix", sky: "linear-gradient(#fb9a5b, #ffe1c4 55%)", ground: "linear-gradient(#9a4a14, #6b3410)", clouds: 1,
               decor: [["🌋", 4, 12, 5.8], ["🌴", 66, 18, 4.6], ["🥚", 90, 43, 1.6, "rock"], ["🦴", 40, 45, 1.4]], amb: ["🔥", "wRise", 4] },
-            { name: "🌙 יער הרפאים", chars: "ghost vampire pumpkin skull", sky: "linear-gradient(#3b1a7a, #15123a)", ground: "linear-gradient(#46464f, #1c1c22)",
+            { name: "🌙 יער הרפאים", chars: "ghost vampire pumpkin", sky: "linear-gradient(#3b1a7a, #15123a)", ground: "linear-gradient(#46464f, #1c1c22)",
               decor: [["🏚️", 6, 20, 4.6], ["🌕", 78, 14, 3], ["🦇", 40, 16, 1.6, "float"], ["🦇", 58, 24, 1.2, "float"], ["🕸️", 90, 30, 2], ["🪦", 30, 43, 1.6]], amb: ["✨", "wTwinkle", 6] },
-            { name: "🏰 הממלכה הקסומה", chars: "unicorn wizard fairy prince princess genie goldbear goldunicorn golddragon emojiwizard", sky: "linear-gradient(#f7a3d0, #fde8f4 55%)", ground: "linear-gradient(#b294fb, #7c3aed)", clouds: 2,
+            { name: "🏰 הממלכה הקסומה", chars: "unicorn wizard fairy prince princess genie goldbear goldunicorn golddragon", sky: "linear-gradient(#f7a3d0, #fde8f4 55%)", ground: "linear-gradient(#b294fb, #7c3aed)", clouds: 2,
               decor: [["🏰", 4, 12, 5.8], ["🌈", 62, 16, 4.4], ["💎", 88, 42, 1.6, "glow"], ["🍭", 34, 40, 2]], amb: ["✨", "wTwinkle", 8] },
         ];
         const LAND_OF = {};   // character id -> its land (one no land names lives on the farm)
