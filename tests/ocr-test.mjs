@@ -1272,8 +1272,8 @@ async function testShop() {
   await page.click('#shop-btn');
   check(await vis('shop-screen') && !(await vis('start-screen')), 'it opens the shop');
   check((await page.$$('#shop-avatars .shop-item')).length >= 10 && (await page.$$('#shop-themes .shop-item')).length >= 5, 'the shop has characters and backgrounds');
-  const soc = await page.evaluate(() => ({ in: [...document.querySelectorAll('#shop-soccer .shop-item')].map(b => b.dataset.id), out: [...document.querySelectorAll('#shop-avatars .shop-item')].map(b => b.dataset.id), all: SHOP_AVATARS.length }));
-  check(soc.in.length === 8 && soc.in.includes('messi') && !soc.out.some(i => soc.in.includes(i)) && soc.in.length + soc.out.length === soc.all, `⚽ the ${soc.in.length} football players have a part of their own in the shop (${soc.in})`);
+  const soc = await page.evaluate(() => ({ in: [...document.querySelectorAll('#shop-soccer .shop-item')].map(b => b.dataset.id), out: [...document.querySelectorAll('#shop-avatars .shop-item')].map(b => b.dataset.id), all: SHOP_AVATARS.length, unique: new Set(SHOP_AVATARS.map(a => a.price)).size === SHOP_AVATARS.length }));
+  check(soc.in.length === 8 && soc.in.slice(0, 2).join() === 'fbbull,fbrooster' && soc.in.at(-1) === 'messi' && soc.unique && !soc.out.some(i => soc.in.includes(i)) && soc.in.length + soc.out.length === soc.all, `⚽ the ${soc.in.length} football players have a part of their own in the shop (${soc.in})`);
   check((await cls('shop-avatars', 'dog')).includes('active') && (await text('menu-avatar')) === '🐶', `everyone has the 🐶 puppy without buying it, and it is in use from the start (${await cls('shop-avatars', 'dog')} / ${await text('menu-avatar')})`);
   check((await text('shop-balance')).includes('0') && (await cls('shop-avatars', 'cat')).includes('poor'), 'with 0 points everything costs more than you have');
   await page.click(item('shop-avatars', 'cat'));
