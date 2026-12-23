@@ -2516,7 +2516,7 @@ async function testFire() {
   const fire = () => page.evaluate(() => { showStart(); return document.getElementById('menu-fire').textContent; });
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('englishquiz-daily-streak')));
 
-  check((await fire()) === '🔥 1' && (await page.evaluate(() => { openShop(); const t = document.getElementById('shop-fire').textContent; showStart(); return t; })) === '🔥 × 1', 'before playing the first day already shows 🔥 1 (main screen and shop)');
+  check((await fire()) === '🔥 0' && (await page.evaluate(() => { openShop(); const t = document.getElementById('shop-fire').textContent; showStart(); return t; })) === '🔥 × 0', 'a player who never played has 🔥 0 (main screen and shop)');
   await page.evaluate(() => { if (!shop.owned.includes('dog')) shop.owned.push('dog'); shop.avatar = 'dog'; saveShop(); applyShop(); });
   const gift = () => page.evaluate(() => ({ gift: document.getElementById('day-gift')?.innerText || '', gems: battleGems('dog'), coins: grandTotal + pendingCoins }));
   const grey = () => page.evaluate(() => { showStart(); const e = document.getElementById('menu-fire'); return e.classList.contains('not-today') && getComputedStyle(e).filter.includes('grayscale'); });
