@@ -1272,6 +1272,8 @@ async function testShop() {
   await page.click('#shop-btn');
   check(await vis('shop-screen') && !(await vis('start-screen')), 'it opens the shop');
   check((await page.$$('#shop-avatars .shop-item')).length >= 10 && (await page.$$('#shop-themes .shop-item')).length >= 5, 'the shop has characters and backgrounds');
+  const soc = await page.evaluate(() => ({ in: [...document.querySelectorAll('#shop-soccer .shop-item')].map(b => b.dataset.id), out: [...document.querySelectorAll('#shop-avatars .shop-item')].map(b => b.dataset.id), all: SHOP_AVATARS.length }));
+  check(soc.in.length === 8 && soc.in.includes('messi') && !soc.out.some(i => soc.in.includes(i)) && soc.in.length + soc.out.length === soc.all, `⚽ the ${soc.in.length} football players have a part of their own in the shop (${soc.in})`);
   check((await cls('shop-avatars', 'dog')).includes('active') && (await text('menu-avatar')) === '🐶', `everyone has the 🐶 puppy without buying it, and it is in use from the start (${await cls('shop-avatars', 'dog')} / ${await text('menu-avatar')})`);
   check((await text('shop-balance')).includes('0') && (await cls('shop-avatars', 'cat')).includes('poor'), 'with 0 points everything costs more than you have');
   await page.click(item('shop-avatars', 'cat'));
@@ -2159,7 +2161,7 @@ async function testPictures() {
     const t = SHOP_THEMES.find(x => x.id === 'messigoat'), a = SHOP_AVATARS.find(x => x.id === 'messi');
     shop.owned.push('messi', 'messigoat'); shop.avatar = 'messi'; shop.theme = 'messigoat'; saveShop(); applyShop(); openShop();
     return { bad: drawn.filter(Boolean), names: t && t.scene.big.map(b => b[0]), img: !!(a && a.img), says: AVATAR_FX.messi.says.length,
-      shop: !!document.querySelector('#shop-avatars [data-id="messi"] img.pic-img'), swatch: !!document.querySelector('#shop-themes [data-id="messigoat"] img.pic-img'),
+      shop: !!document.querySelector('#shop-soccer [data-id="messi"] img.pic-img'), swatch: !!document.querySelector('#shop-themes [data-id="messigoat"] img.pic-img'),
       bothIds: SHOP_AVATARS.some(x => x.id === 'messigoat') || SHOP_THEMES.some(x => x.id === 'messi') };
   });
   check(!m.bad.length && m.img && m.names && m.names.includes('messi') && m.names.includes('goat') && m.names.includes('⚽') && m.shop && m.swatch && !m.bothIds,
@@ -4116,8 +4118,8 @@ async function testPets() {
     const r = { cards: [...document.querySelectorAll('.pt-card')].every(b => b.classList.contains('mine') && /images\/pets\/adult-/.test(b.querySelector('img').src)), have: SHOP_AVATARS.every(a => hasChar(a.id)), gems: battleGems('dog') };
     petPage('rabbit'); r.looks = [...document.querySelectorAll('.pt-look')].map(b => b.disabled ? '-' : '+').join('');
     document.querySelector('.pt-look[data-look="0"]').click(); r.baby = petStageOf('rabbit');
-    openShop(); r.shop = [...document.querySelectorAll('#shop-avatars .shop-item')].every(b => /owned|active/.test(b.className)); r.themes = document.querySelectorAll('#shop-themes .owned').length;
-    document.querySelector('#shop-avatars [data-id="messi"]').click(); r.use = shop.avatar;
+    openShop(); r.shop = [...document.querySelectorAll('#shop-avatars .shop-item, #shop-soccer .shop-item')].every(b => /owned|active/.test(b.className)); r.themes = document.querySelectorAll('#shop-themes .owned').length;
+    document.querySelector('#shop-soccer [data-id="messi"]').click(); r.use = shop.avatar;
     r.same = JSON.stringify([shop.owned, pets, grandTotal]) === real; r.kept = localStorage.getItem('englishquiz-all-chars'); return r; });
   check(allOn.cards && allOn.have && allOn.looks === '+++' && allOn.baby === 0 && allOn.shop && allOn.themes === 0 && allOn.use === 'messi' && allOn.same && allOn.kept === '1', `🗝️ allChars: every character is open and grown, every look can be chosen, and nothing real is changed (${JSON.stringify(allOn)})`);
   const allOff = await page.evaluate(() => { setAllChars(false); const r = { av: shop.avatar, rabbit: petStageOf('rabbit'), messi: hasChar('messi'), dragon: hasChar('dragon'), kept: localStorage.getItem('englishquiz-all-chars') };

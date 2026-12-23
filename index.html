@@ -1740,6 +1740,8 @@
                 </div>
                 <div class="shop-section">🧸 דמויות</div>
                 <div class="shop-grid" id="shop-avatars"></div>
+                <div class="shop-section">⚽ שחקני כדורגל</div>
+                <div class="shop-grid" id="shop-soccer"></div>
                 <div class="shop-section">🎨 רקעים</div>
                 <div class="shop-grid" id="shop-themes"></div>
             </div>
@@ -5925,19 +5927,20 @@
               name: "קפיברה", price: 1150 },
             // ⚽ Messi: his grown pet's picture
             { id: "messi", pic: "", img: "images/pets/adult-messi.png",
-              name: "מסי", price: 3500 },   // (the most expensive character)
+              name: "מסי", price: 3500, soccer: true },   // (the most expensive character)
             // 🥚 from "Reading with Butz": no emoji for them, so their grown pet's picture (pic "" = no emoji in texts)
             { id: "axolotl", pic: "", img: "images/pets/adult-axolotl.png", name: "אקסולוטל", price: 710 },
             { id: "star", pic: "", img: "images/pets/adult-star.png", name: "כוכב", price: 880 },
             { id: "phoenix", pic: "", img: "images/pets/adult-phoenix.png", name: "עוף החול", price: 1250 },
             // ✨ the golden ones (gold versions of the bear, the unicorn and the dragon): the most expensive
-            // ⚽ the football animals (cut from the owner's own sheet; all their pictures are in images/pets)
-            { id: "fbjaguar", pic: "", img: "images/pets/adult-fbjaguar.png", name: "רונאלדו", price: 3200 },
-            { id: "fbcurly", pic: "", img: "images/pets/adult-fbcurly.png", name: "מראדונה", price: 3100 },
-            { id: "fbmonkey", pic: "", img: "images/pets/adult-fbmonkey.png", name: "ניימאר", price: 2900 },
-            { id: "fbrooster", pic: "", img: "images/pets/adult-fbrooster.png", name: "אמבפה", price: 2800 },
-            { id: "fbbull", pic: "", img: "images/pets/adult-fbbull.png", name: "הולאנד", price: 2700 },
-            { id: "fbfox", pic: "", img: "images/pets/adult-fbfox.png", name: "מדריץ׳", price: 1900 },
+            // ⚽ the football players (drawn by the app's owner; soccer: their own part of the shop; all their pictures are in images/pets)
+            { id: "fbjaguar", pic: "", img: "images/pets/adult-fbjaguar.png", name: "רונאלדו CR7", price: 3200, soccer: true },
+            { id: "fbcurly", pic: "", img: "images/pets/adult-fbcurly.png", name: "מראדונה", price: 3100, soccer: true },
+            { id: "ronaldinho", pic: "", img: "images/pets/adult-ronaldinho.png", name: "רונאליניו", price: 2900, soccer: true },
+            { id: "fbrooster", pic: "", img: "images/pets/adult-fbrooster.png", name: "אמבפה", price: 2800, soccer: true },
+            { id: "fbbull", pic: "", img: "images/pets/adult-fbbull.png", name: "הולאנד", price: 2700, soccer: true },
+            { id: "zidane", pic: "", img: "images/pets/adult-zidane.png", name: "זידאן", price: 2500, soccer: true },
+            { id: "ronaldobr", pic: "", img: "images/pets/adult-ronaldobr.png", name: "רונאלדו הברזילאי", price: 2300, soccer: true },
             { id: "goldbear", pic: "", img: "images/pets/adult-goldbear.png", name: "דובי זהב", price: 2400 },
             { id: "goldunicorn", pic: "", img: "images/pets/adult-goldunicorn.png", name: "חד-קרן זהב", price: 2600 },
             { id: "golddragon", pic: "", img: "images/pets/adult-golddragon.png", name: "דרקון זהב", price: 3000 },
@@ -6365,10 +6368,11 @@
             goldunicorn: { move: "spin", fx: ["🌟", "✨", "🌈"], say: "Shiny and magic!" }, golddragon: { move: "grow", fx: ["🔥", "💰", "✨"], say: "All my treasure is gold!" },
             fbjaguar: { move: "zigzag", fx: ["⚡", "⚽", "🔥"], say: "Fast as lightning!" },
             fbcurly: { move: "wiggle", fx: ["⚽", "🌟", "💫"], say: "The ball loves me!" },
-            fbmonkey: { move: "flip", fx: ["⭐", "⚽", "🎵"], say: "Let's dance and score!" },
+            ronaldinho: { move: "flip", fx: ["⭐", "⚽", "🎵"], say: "Let's dance and score!" },
             fbrooster: { move: "fly", fx: ["🚀", "⚽", "💨"], say: "Catch me if you can!" },
             fbbull: { move: "grow", fx: ["🏔️", "⚽", "💪"], say: "Strong as a mountain!" },
-            fbfox: { move: "wag", fx: ["♟️", "⚽", "✨"], say: "I think before I kick!" },
+            zidane: { move: "spin", fx: ["👑", "⚽", "✨"], say: "Calm feet, magic ball!" },
+            ronaldobr: { move: "bighop", fx: ["⚽", "🥅", "🌟"], say: "I love to score goals!" },
             // ⚽ Messi says one of his football lines each time (says: [English, Hebrew]; see avatarTurn)
             messi: { move: "bighop", fx: ["⚽", "🏆", "🐐"], say: "I'm the greatest!", says: [
                 ["Goal! I'm the greatest player of all time!", "גול! אני השחקן הכי גדול בכל הזמנים!"],
@@ -6414,9 +6418,9 @@
         // the characters' phrases in Hebrew (shown under the English in the GIF)
         const AVATAR_SAY_HE = {
             axolotl: "בלוב בלוב, שלום!", star: "נצנוץ נצנוץ!", phoenix: "אני קם מתוך האש!", goldbear: "אני עשוי מזהב!", goldunicorn: "נוצץ וקסום!", golddragon: "כל האוצר שלי מזהב!",
-            fbjaguar: "מהיר כמו ברק!", fbcurly: "הכדור אוהב אותי!", fbmonkey: "בואו נרקוד ונבקיע!",
+            fbjaguar: "מהיר כמו ברק!", fbcurly: "הכדור אוהב אותי!", ronaldinho: "בואו נרקוד ונבקיע!",
             fbrooster: "תתפסו אותי אם תצליחו!", fbbull: "חזק כמו הר!",
-            fbfox: "אני חושב לפני שאני בועט!",
+            zidane: "רגליים רגועות, כדור קסום!", ronaldobr: "אני אוהב להבקיע שערים!",
             capybara: "אני כל כך רגוע!", messi: "אני הכי גדול!", hamster: "נום נום נום!", turtle: "לאט ובטוח!", ladybug: "יש לי שבע נקודות!", crab: "קליק קלאק!",
             horse: "היייהההה!", hedgehog: "אני קצת דוקרני!", whale: "שפריץ!", sloth: "כל כך עייף...", otter: "בואו נשחה!", kangaroo: "בוינג בוינג!",
             hippo: "אני אוהב בוץ!", llama: "בלי דרמה, לאמה!", raccoon: "יש משהו לנשנש?", wolf: "אווווו!", swan: "כל כך אלגנטי!",
@@ -6765,10 +6769,11 @@
             goldunicorn: ["magic", "fly", "dance", "rain"],  golddragon: ["fly", "magic", "chase", "rocket"],
             fbjaguar: ["goal", "chase", "skate", "bounce"],
             fbcurly: ["juggle", "goal", "dance", "bounce"],
-            fbmonkey: ["dance", "goal", "juggle", "skate"],
+            ronaldinho: ["dance", "goal", "juggle", "skate"],
             fbrooster: ["rocket", "goal", "chase", "fly"],
             fbbull: ["goal", "snow", "eat", "bounce"],
-            fbfox: ["goal", "hide", "magic", "dance"],
+            zidane: ["goal", "magic", "juggle", "dance"],
+            ronaldobr: ["goal", "chase", "bounce", "eat"],
             messi: ["goal", "juggle", "chase", "dance"],
         };
         const gifNext = {};   // which of its 4 comes next (starts at a random one)
@@ -6857,7 +6862,7 @@
               decor: [["🏔️", 2, 14, 5.8], ["🏔️", 60, 20, 4.6], ["🌲", 88, 30, 3], ["⛸️", 40, 44, 1.6]], amb: ["❄️", "wFall", 10] },
             { name: "🏙️ העיר", chars: "superhero ninja clown", sky: "linear-gradient(#b9a7fb, #efeaff 55%)", ground: "linear-gradient(#a0a7b3, #6b7280)", clouds: 2,
               decor: [["🏙️", 2, 16, 5.6], ["🏟️", 52, 26, 4], ["🎡", 80, 14, 4.4, "spin"], ["🎈", 34, 16, 1.6, "float"]] },
-            { name: "⚽ האצטדיון", chars: "messi fbjaguar fbcurly fbmonkey fbrooster fbbull fbfox", sky: "linear-gradient(#5aa9f5, #dff1ff 55%)", ground: "linear-gradient(#5cc05a, #2f8f3a)", clouds: 2,
+            { name: "⚽ האצטדיון", chars: "messi fbjaguar fbcurly ronaldinho fbrooster fbbull zidane ronaldobr", sky: "linear-gradient(#5aa9f5, #dff1ff 55%)", ground: "linear-gradient(#5cc05a, #2f8f3a)", clouds: 2,
               decor: [["🏟️", 4, 14, 5.4], ["🥅", 80, 34, 3.4], ["🏆", 46, 16, 2.4, "float"], ["🚩", 94, 40, 1.6, "rock"], ["⚽", 34, 43, 1.6, "rock"]], amb: ["✨", "wTwinkle", 6] },
             { name: "🚀 החלל", chars: "robot alien astronaut monster star", sky: "linear-gradient(#0b1027, #2e2a7a)", ground: "linear-gradient(#9ca3af, #4b5563)",
               decor: [["🪐", 6, 14, 3.2, "float"], ["🌍", 76, 14, 2.6, "spin"], ["🚀", 44, 22, 3, "float"], ["🛸", 88, 30, 2.4, "float"]], amb: ["✨", "wTwinkle", 10] },
@@ -7285,13 +7290,14 @@
             { id: "goldbear", food: "עוגיות זהב", toy: "כדור זהב", color: "#FFF3C4", spark: ["✨", "💛"], taps: ["jump", "spin", "dance"], toyMove: "toss", art: [[113, 157], [125, 162], [117, 185], [110, 204], [100, 111], [106, 113]] },
             { id: "goldunicorn", food: "עוגיות נוצצות", toy: "עפיפון זהב", color: "#FFF0CC", spark: ["✨", "🌟"], taps: ["spin", "float", "jump"], toyMove: "fly", art: [[123, 163], [133, 184], [126, 214], [122, 235], [97, 99], [109, 122]] },
             { id: "golddragon", food: "פירות זהב", toy: "בועות זהב", color: "#FFEBB8", spark: ["✨", "🌟"], taps: ["jump", "spin", "flip"], toyMove: "bubbles", art: [[133, 156], [162, 178], [153, 209], [148, 238], [116, 96], [133, 112]] },
-            { id: "fbjaguar", food: "אננס", toy: "נעל אש", color: "#FFE1DC", spark: ["⚡", "🔥"], taps: ["jump", "flip", "spin"], toyMove: "fly", art: [[217, 256], [181, 256], [221, 256], [173, 256], [245, 256], [256, 208]] },
-            { id: "fbcurly", food: "אמפנדס", toy: "כדורגל", color: "#DDF0FF", spark: ["⚽", "✨"], taps: ["dance", "spin", "jump"], toyMove: "bounce", art: [[224, 256], [191, 256], [242, 256], [181, 256], [256, 193], [253, 256]] },
-            { id: "fbmonkey", food: "קערת אסאי", toy: "כדור כוכב", color: "#FFF6C2", spark: ["⭐", "✨"], taps: ["dance", "flip", "jump"], toyMove: "bounce", art: [[221, 256], [186, 256], [232, 256], [177, 256], [256, 214], [190, 182]] },
-            { id: "fbrooster", food: "מקרון", toy: "שער קפיצי", color: "#E0E6FF", spark: ["🚀", "✨"], taps: ["jump", "float", "flip"], toyMove: "jumpOver", art: [[215, 256], [165, 256], [192, 256], [168, 256], [256, 159], [256, 193]] },
-            { id: "fbbull", food: "שייק אנרגיה", toy: "פטיש הגולים", color: "#DDEFFB", spark: ["💪", "⚡"], taps: ["jump", "tumble", "squish"], toyMove: "toss", art: [[207, 256], [173, 256], [214, 256], [155, 256], [182, 256], [217, 256]] },
-            { id: "fbfox", food: "תאנים", toy: "כלי שחמט", color: "#FFE3E0", spark: ["♟️", "✨"], taps: ["wiggle", "spin", "dance"], toyMove: "open", art: [[213, 256], [168, 256], [199, 256], [176, 256], [256, 220], [177, 256]] },
-            { id: "messi", food: "מאטה", toy: "כדור הזהב", color: "#E3F1FB", spark: ["⚽⭐"], taps: ["jump", "spin", "dance"], toyMove: "toss", art: [[223, 256], [184, 256], [225, 256], [169, 256], [256, 224], [217, 256]] },
+            { id: "fbjaguar", food: "סטייק", toy: "נעל כחולה", color: "#FFE1DC", spark: ["⚡", "🔥"], taps: ["jump", "flip", "spin"], toyMove: "fly", art: [[256, 254], [219, 256], [174, 256], [166, 256], [256, 148], [256, 202]] },
+            { id: "fbcurly", food: "פיצה", toy: "שלט משחקים", color: "#DDF0FF", spark: ["⚽", "✨"], taps: ["dance", "spin", "jump"], toyMove: "notes", art: [[256, 246], [256, 251], [224, 256], [211, 256], [256, 158], [256, 188]] },
+            { id: "ronaldinho", food: "קערת אסאי", toy: "כדורגל", color: "#FFF6C2", spark: ["⭐", "✨"], taps: ["dance", "flip", "jump"], toyMove: "bounce", art: [[256, 249], [256, 247], [216, 256], [216, 256], [256, 214], [256, 255]] },
+            { id: "fbrooster", food: "המבורגר", toy: "נעל זהב", color: "#E0E6FF", spark: ["🚀", "✨"], taps: ["jump", "float", "flip"], toyMove: "fly", art: [[256, 244], [245, 256], [205, 256], [193, 256], [256, 188], [256, 210]] },
+            { id: "fbbull", food: "נקניקייה", toy: "קסדת ויקינגים", color: "#FFE3E0", spark: ["💪", "⚡"], taps: ["jump", "tumble", "squish"], toyMove: "toss", art: [[255, 256], [256, 220], [232, 256], [226, 256], [256, 156], [256, 177]] },
+            { id: "zidane", food: "גבינה", toy: "כתר", color: "#E3E9FF", spark: ["👑", "✨"], taps: ["spin", "wiggle", "dance"], toyMove: "stars", art: [[256, 245], [253, 256], [204, 256], [198, 256], [256, 167], [256, 186]] },
+            { id: "ronaldobr", food: "לחם חם", toy: "שער", color: "#FFF3B8", spark: ["⚽", "🌟"], taps: ["jump", "dance", "spin"], toyMove: "jumpOver", art: [[256, 254], [231, 256], [194, 256], [193, 256], [256, 159], [256, 179]] },
+            { id: "messi", food: "מאטה", toy: "גביע הזהב", color: "#E3F1FB", spark: ["⚽⭐"], taps: ["jump", "spin", "dance"], toyMove: "toss", art: [[256, 249], [221, 256], [176, 256], [150, 256], [256, 238], [201, 256]] },
         ];
         const PET_ART_KIND = { egg: 0, baby: 1, pet: 2, adult: 3, food: 4, toy: 5 };
         const petInfo = id => PET_LIST.find(p => p.id === id);
@@ -9528,7 +9534,8 @@
                     box.appendChild(b);
                 }
             };
-            fill("shop-avatars", SHOP_AVATARS, "avatar");
+            fill("shop-avatars", SHOP_AVATARS.filter(a => !a.soccer), "avatar");
+            fill("shop-soccer", SHOP_AVATARS.filter(a => a.soccer), "avatar");   // ⚽ the football players: a part of their own
             fill("shop-themes", SHOP_THEMES, "theme");
         }
 
