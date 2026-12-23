@@ -2558,7 +2558,7 @@ async function testFire() {
   check(odds.wand === 0 && odds.ice === 120 && odds[50] === 0 && odds[100] === 240 && odds[200] === 240, `🔥 in a streak everything in the shop box is doubled: 20% 2 ice cubes, 40% 100, 40% 200, never 50, no wands (${JSON.stringify(odds)})`);
   // a missed day: back to 0 on the main screen, and the next quiz starts again from 1, points no longer doubled
   await setDay(11);
-  check((await fire()) === '🔥 1', 'a day missed: back to 🔥 1');
+  check((await fire()) === '🔥 0', 'a day missed: back to 🔥 0');
   r = await finishQuiz();
   check((await fire()) === '🔥 1' && r.points === 6, `playing again starts from 🔥 1, no double points (${r.points})`);
   await page.reload({ waitUntil: 'load' });
@@ -3272,7 +3272,7 @@ async function testIce() {
   check(r.ice === 0 && r.fire === '🔥 7' && r.shopIce === '🧊 × 0', `two missed days use two 🧊 (left ${r.ice}), 🔥 7 stays`);
   // three days missed with only 1 ice cube: the 🔥 days start again and the ice is kept
   r = await setup(1, await daysAgo(4), 8);
-  check(r.ice === 1 && r.fire === '🔥 1', `not enough 🧊 for the missed days: 🔥 starts again (${r.fire}), the 🧊 is kept (${r.ice})`);
+  check(r.ice === 1 && r.fire === '🔥 0', `not enough 🧊 for the missed days: 🔥 starts again (${r.fire}), the 🧊 is kept (${r.ice})`);
   // played yesterday or today: no ice used
   r = await setup(1, await daysAgo(1), 3);
   check(r.ice === 1 && r.fire === '🔥 3', 'no day missed: no 🧊 used');

@@ -1976,8 +1976,8 @@
         function showDaily() {
             useIce();
             tellAppStreak();
-            // never finished a quiz: 0. After that today always counts as a day: a broken streak shows 1
-            const el = document.getElementById("menu-fire"), n = daily.last ? Math.max(1, dailyDays()) : 0;   // (0 until the first quiz ever)
+            // never finished a quiz, or missed a day (with no ice for it): 0
+            const el = document.getElementById("menu-fire"), n = dailyDays();
             if (el) el.textContent = `🔥 ${n}${n >= DAILY_DOUBLE ? " ×2" : ""}`;
             // grey until today's quiz is done, then bright orange: so you can see if today's 🔥 is already in
             if (el) el.classList.toggle("not-today", daily.last !== dayStr());
