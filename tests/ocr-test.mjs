@@ -4111,6 +4111,18 @@ async function testPets() {
   check(cost === '2/3,15/30,50/100,110/220|true', `a meal and a play cost by the character's price: dog, owl, dragon, ninja (${cost})`);
   const loaded = await page.evaluate(() => Promise.all([...document.querySelectorAll('.pt-card img')].map(i => i.decode().then(() => i.naturalWidth > 0, () => false))));
   check(loaded.every(Boolean), 'all the egg pictures load');
+  // 🗝️ allChars (set by hand in the database): everything open and grown, with nothing added to what was really bought
+  const allOn = await page.evaluate(() => { const real = JSON.stringify([shop.owned, pets, grandTotal]); setAllChars(true); petsMenu();
+    const r = { cards: [...document.querySelectorAll('.pt-card')].every(b => b.classList.contains('mine') && /images\/pets\/adult-/.test(b.querySelector('img').src)), have: SHOP_AVATARS.every(a => hasChar(a.id)), gems: battleGems('dog') };
+    petPage('rabbit'); r.looks = [...document.querySelectorAll('.pt-look')].map(b => b.disabled ? '-' : '+').join('');
+    document.querySelector('.pt-look[data-look="0"]').click(); r.baby = petStageOf('rabbit');
+    openShop(); r.shop = [...document.querySelectorAll('#shop-avatars .shop-item')].every(b => /owned|active/.test(b.className)); r.themes = document.querySelectorAll('#shop-themes .owned').length;
+    document.querySelector('#shop-avatars [data-id="messi"]').click(); r.use = shop.avatar;
+    r.same = JSON.stringify([shop.owned, pets, grandTotal]) === real; r.kept = localStorage.getItem('englishquiz-all-chars'); return r; });
+  check(allOn.cards && allOn.have && allOn.looks === '+++' && allOn.baby === 0 && allOn.shop && allOn.themes === 0 && allOn.use === 'messi' && allOn.same && allOn.kept === '1', `🗝️ allChars: every character is open and grown, every look can be chosen, and nothing real is changed (${JSON.stringify(allOn)})`);
+  const allOff = await page.evaluate(() => { setAllChars(false); const r = { av: shop.avatar, rabbit: petStageOf('rabbit'), messi: hasChar('messi'), dragon: hasChar('dragon'), kept: localStorage.getItem('englishquiz-all-chars') };
+    shop.avatar = 'dragon'; saveShop(); applyShop(); showStart(); showHouse('pets'); return r; });
+  check(allOff.av === 'dog' && allOff.rabbit === -1 && !allOff.messi && allOff.dragon && allOff.kept === null, `without it everything is as it was (${JSON.stringify(allOff)})`);
   // 🐣 hatching
   await page.click('.pt-card[data-id="dragon"]');
   check(await page.evaluate(() => !!document.querySelector('.pt-egg') && !pets.dragon && document.querySelector('.pt-page').classList.contains('hatching')), 'tapping it: the egg starts to hatch');

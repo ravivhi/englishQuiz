@@ -1925,7 +1925,7 @@
         }
         // 🎁 the first quiz finished in a day: +1 💎 to the character in use (none: only the coin) and +1 🪙; returns its line
         function dayGift() {
-            const c = shop.owned.includes(shop.avatar) ? SHOP_AVATARS.find(a => a.id === shop.avatar) : null;
+            const c = hasChar(shop.avatar) ? SHOP_AVATARS.find(a => a.id === shop.avatar) : null;
             pendingCoins += 1; savePending(); collectCoins();
             if (c) { setGems(battleGems(c.id) + 1); saveBattle(); showWands(); }
             return `🎁 הבוחן הראשון היום: ${c ? `💎 +1 ל${c.name} · ` : ""}🪙 +1`;
@@ -6060,6 +6060,20 @@
         let shop = { owned: ["purple"], avatar: null, theme: "purple", boxes: 0, awards: {} };
         try { const v = JSON.parse(localStorage.getItem(SHOP_KEY)); if (v && Array.isArray(v.owned)) shop = { ...shop, ...v }; } catch (e) {}
         if (!shop.owned.includes("purple")) shop.owned.push("purple");
+        // 🗝️ all the characters open, each with its pet fully grown, as if they were all bought: for a player whose entry in the database
+        // has apps.englishQuiz.allChars = true (set by hand there; the app only reads it - see readFlags). Nothing is added to what was
+        // really bought or grown, so without the flag everything is as it was. The last answer is kept here for a start without a network.
+        const ALL_CHARS_KEY = "englishquiz-all-chars", ALL_LOOKS_KEY = "englishquiz-all-looks";
+        let allChars = false, allLooks = {};   // (allLooks: the younger looks chosen while it is on)
+        try { allChars = localStorage.getItem(ALL_CHARS_KEY) === "1"; allLooks = JSON.parse(localStorage.getItem(ALL_LOOKS_KEY)) || {}; } catch (e) {}
+        const hasChar = id => shop.owned.includes(id) || (allChars && SHOP_AVATARS.some(a => a.id === id));
+        function setAllChars(on) {
+            if (on === allChars) return;
+            allChars = on;
+            try { if (on) localStorage.setItem(ALL_CHARS_KEY, "1"); else localStorage.removeItem(ALL_CHARS_KEY); } catch (e) {}
+            if (!on && shop.avatar && !hasChar(shop.avatar) && petStageOf(shop.avatar) < 0) { shop.avatar = "dog"; saveShop(); }   // (one that was only open)
+            applyShop();
+        }
         // 🎁 a first-time player (nothing saved on this device yet) starts with 2 🪄 magic wands and 2 🧊 ice cubes
         try { if (!localStorage.getItem(SHOP_KEY) && !localStorage.getItem("englishquiz-total-points")) { shop.wands = 2; shop.ice = 2; localStorage.setItem(SHOP_KEY, JSON.stringify(shop)); } } catch (e) {}
         // The unicorn background used the id "unicorn", the same as the unicorn character, so buying one gave both.
@@ -6305,8 +6319,9 @@
             else el.textContent = a ? a.pic : "";
         }
         // 🥚 a character whose pet hatched is drawn as its pet, at the stage it reached (🐣 / 😎 / 💪) - in the worlds and the upgrades store
-        const petGrownOf = id => { const p = pets[id]; return p && typeof p.stage === "number" ? p.stage : -1; };   // the stage it grew to
-        const petStageOf = id => { const st = petGrownOf(id), lk = st >= 0 ? pets[id].look : -1; return typeof lk === "number" && lk >= 0 && lk < st ? lk : st; };   // the look chosen (pets.<id>.look), shown everywhere
+        const petOf = id => allChars && petInfo(id) ? { stage: 2, fed: 0, played: 0, look: allLooks[id] } : pets[id];   // (all the characters open: every pet is grown)
+        const petGrownOf = id => { const p = petOf(id); return p && typeof p.stage === "number" ? p.stage : -1; };   // the stage it grew to
+        const petStageOf = id => { const st = petGrownOf(id), lk = st >= 0 ? petOf(id).look : -1; return typeof lk === "number" && lk >= 0 && lk < st ? lk : st; };   // the look chosen (pets.<id>.look), shown everywhere
         // my own character, where it stands alone (home, the menu, a game, the sky, the summary): as its chosen pet look
         function putMyPic(el, a) { const st = a ? petStageOf(a.id) : -1; if (st < 0) return putPic(el, a); putPic(el, { img: `images/pets/${PET_KINDS[st]}-${a.id}.png` }); }
         function putPetPic(el, a, st = petStageOf(a.id)) {   // (st: a stage given - a friend's pet in a battle together)
@@ -6915,7 +6930,7 @@
             const body = document.getElementById("house-body"), keep = body.scrollLeft;
             worldH = Math.max(340, Math.min(1000, body.clientHeight || 400));   // (the whole height of the phone)
             const plan = worldPlan(), spots = worldSaved(), ws = worldScale();
-            const owned = new Set(shop.owned), me = SHOP_AVATARS.find(a => a.id === shop.avatar);
+            const owned = new Set(SHOP_AVATARS.map(a => a.id).filter(hasChar)), me = SHOP_AVATARS.find(a => a.id === shop.avatar);
             const mine = SHOP_AVATARS.filter(a => owned.has(a.id)), can = SHOP_AVATARS.filter(a => !owned.has(a.id) && a.price <= grandTotal);
             houseBadge();
             // the lands
@@ -7173,7 +7188,7 @@
             else if (m === "duel") duelMenu();
             else if (m === "pets") petsMenu();
             else if (m === "menu") {   // 🧑 how many of all the characters are yours
-                const n = SHOP_AVATARS.filter(a => shop.owned.includes(a.id)).length;
+                const n = SHOP_AVATARS.filter(a => hasChar(a.id)).length;
                 document.getElementById("house-count").textContent = `🧑 יש לכם ${n} מתוך ${SHOP_AVATARS.length} דמויות`;
             }
             else if (m === "world") {
@@ -7187,7 +7202,7 @@
         function houseBadge() {
             const el = document.getElementById("house-stars");
             if (!el) return;
-            const own = id => id && (shop.owned.includes(id) || petStageOf(id) >= 0) ? id : null;   // (a hatched pet fights too)
+            const own = id => id && (hasChar(id) || petStageOf(id) >= 0) ? id : null;   // (a hatched pet fights too)
             const id = houseView === "battle" ? own(battlePair[0]) : houseView === "gear" ? own(gearChar) : houseView === "duel" ? (duel && duel.A ? duel.A.id : duelMyChar()?.id)
                 : own(shop.avatar) || shop.owned.find(x => SHOP_AVATARS.some(a => a.id === x));
             el.textContent = houseView === "pets" ? `🪙 ${grandTotal}` : id ? `💎 ${battleGems(id)}` : "";
@@ -7567,7 +7582,7 @@
             panel.replaceChildren(gEl("p", "pt-note", "🥚 בוקעים מביצה, מאכילים, משחקים – והחיות גדלות! 🐣 חמוד ← 😎 מגניב ← 💪 חזק"), grid);
             const at = id => { const i = SHOP_AVATARS.findIndex(a => a.id === id); return i < 0 ? 1e9 : i; };   // the same order as in the store
             for (const info of [...PET_LIST].sort((x, y) => at(x.id) - at(y.id))) {
-                const a = petChar(info.id), p = pets[info.id], owned = shop.owned.includes(info.id);
+                const a = petChar(info.id), p = petOf(info.id), owned = hasChar(info.id);
                 const b = gEl("button", "pt-card" + (p ? " mine" : owned ? " ready" : grandTotal >= a.price ? " can" : " locked"));
                 b.type = "button"; b.dataset.id = info.id; b.style.setProperty("--bg", info.color);
                 const pic = gEl("div", "pt-card-pic");
@@ -7580,7 +7595,7 @@
         }
         async function petCard(id) {
             const a = petChar(id);
-            if (pets[id]) return petPage(id);
+            if (petOf(id)) return petPage(id);
             if (shop.owned.includes(id)) return petPage(id, true);   // a character you have: its egg is yours - hatch it
             if (grandTotal < a.price) return showToast(`🪙 חסרים עוד ${a.price - grandTotal} מטבעות לביצה של ${a.name}`);
             if (!(await askConfirm(`🥚 לקנות את הביצה של ${a.name} ב-${a.price} 🪙?`, `🪙 לקנות`, "#38a169"))) return;
@@ -7602,22 +7617,24 @@
             page.style.setProperty("--bg", info.color);
             const name = gEl("div", "pt-name", a.name), strip = gEl("div", "pt-strip"), msg = gEl("div", "pt-msg"), care = gEl("div", "pt-care");
             const size = Math.round(Math.min(300, Math.max(180, (panel.clientWidth || 340) * 0.72), (window.innerHeight || 700) * 0.4));
-            const S = petStageEl(id, pets[id] ? petStageOf(id) : 0, size), wrap = gEl("div", "pt-stage-wrap");
+            const S = petStageEl(id, petOf(id) ? petStageOf(id) : 0, size), wrap = gEl("div", "pt-stage-wrap");
             wrap.append(S.el);
             page.append(name, strip, wrap, msg, care);
             panel.replaceChildren(page);
-            let view = pets[id] && petStageOf(id) !== pets[id].stage ? petStageOf(id) : null;   // a younger look chosen (null = as it is now) - saved, and shown everywhere
+            let view = petOf(id) && petStageOf(id) !== petOf(id).stage ? petStageOf(id) : null;   // a younger look chosen (null = as it is now) - saved, and shown everywhere
             const say = t => { msg.textContent = t; msg.classList.remove("pop"); void msg.offsetWidth; msg.classList.add("pop"); };
             const drawStrip = () => {
                 strip.replaceChildren();
-                const p = pets[id];
+                const p = petOf(id);
                 ["🐣", "😎", "💪"].forEach((e, i) => {
                     const b = gEl("button", "pt-look" + ((view ?? (p ? p.stage : 0)) === i ? " on" : ""));
                     b.type = "button"; b.dataset.look = i;
                     if (p && i <= p.stage) { b.append(petImg(id, PET_KINDS[i], 40)); b.onclick = () => {
-                        if (S.busy || !pets[id]) return;
-                        view = i === pets[id].stage ? null : i; S.setStage(i); drawStrip();
-                        if (view === null) delete pets[id].look; else pets[id].look = i;
+                        if (S.busy || !petOf(id)) return;
+                        view = i === petOf(id).stage ? null : i; S.setStage(i); drawStrip();
+                        const at = allChars ? allLooks : pets[id];   // (all open: the look is kept apart from the real pets)
+                        if (allChars) { if (view === null) delete at[id]; else at[id] = i; try { localStorage.setItem(ALL_LOOKS_KEY, JSON.stringify(allLooks)); } catch (e) {} }
+                        else if (view === null) delete at.look; else at.look = i;
                         savePets(); applyShop();
                     }; }
                     else { b.textContent = "❓"; b.disabled = true; }
@@ -7626,7 +7643,7 @@
             };
             const drawCare = () => {
                 care.replaceChildren();
-                const p = pets[id];
+                const p = petOf(id);
                 if (!p) return;
                 const g = petGoal(p);
                 if (!g) { care.append(gEl("div", "pt-grown", `💪 ${a.name} גדל והוא חזק מאוד! לחצו עליו לתרגיל כוח`)); return; }
@@ -7733,7 +7750,7 @@
         }
         function battlePick() {
             battleOn = false;
-            const panel = document.getElementById("battle-panel"), mine = SHOP_AVATARS.filter(a => shop.owned.includes(a.id) || petStageOf(a.id) >= 0);   // the same ones as in the worlds
+            const panel = document.getElementById("battle-panel"), mine = SHOP_AVATARS.filter(a => hasChar(a.id) || petStageOf(a.id) >= 0);   // the same ones as in the worlds
             battlePair = battlePair.filter(id => mine.some(a => a.id === id)).slice(0, 1);
             if (!mine.length) {
                 panel.replaceChildren(gEl("p", "bt-note", "⚔️ לקרב צריך דמות. קנו דמות בעולמות או בחנות!"));
@@ -7964,7 +7981,7 @@
         }
         let gearChar = null, gearConfirm = null, gearMsg = "", gearTimer;
         function gearShop() {
-            const panel = document.getElementById("gear-panel"), mine = SHOP_AVATARS.filter(a => shop.owned.includes(a.id) && BABY_FIT[a.id]);
+            const panel = document.getElementById("gear-panel"), mine = SHOP_AVATARS.filter(a => hasChar(a.id) && BABY_FIT[a.id]);
             if (!mine.length) { panel.replaceChildren(gEl("p", "bt-note", "🛍️ כדי לקנות בגדים צריך דמות שאפשר להלביש. קנו דמות בעולמות או בחנות!")); return; }
             if (!mine.some(a => a.id === gearChar)) gearChar = mine.some(a => a.id === shop.avatar) ? shop.avatar : mine[0].id;
             const a = SHOP_AVATARS.find(x => x.id === gearChar), hp = battleGems(a.id);
@@ -8295,7 +8312,7 @@
         var duel = null, duelChar = null, duelJoin = null, duelMsg = "", duelFriend = null, duelListTimer = 0;
         var groupSel = null, groupJoin = null;   // 👥 the friends chosen for a group game; the group game joined (to open)   // (var: leaving a page can ask before this line has run)
         const duelSeen = new Set();   // invitations already shown
-        const duelMine = () => SHOP_AVATARS.filter(a => shop.owned.includes(a.id) || petStageOf(a.id) >= 0);   // (the same ones as in the worlds and the battles)
+        const duelMine = () => SHOP_AVATARS.filter(a => hasChar(a.id) || petStageOf(a.id) >= 0);   // (the same ones as in the worlds and the battles)
         function duelMyChar() {
             const mine = duelMine();
             if (!mine.some(a => a.id === duelChar)) duelChar = mine.some(a => a.id === shop.avatar) ? shop.avatar : mine[0]?.id || null;
@@ -9449,7 +9466,7 @@
         // bought in the world: the shadow lights up (confetti), it moves in and becomes the character in use
         function houseBuy(a) {
             const card = document.getElementById("house-card");
-            if (shop.owned.includes(a.id) || grandTotal < a.price) return;
+            if (hasChar(a.id) || grandTotal < a.price) return;
             grandTotal -= a.price;
             try { localStorage.setItem(TOTAL_KEY, String(grandTotal)); } catch (e) {} window.cloud && cloud.sync();
             shop.owned.push(a.id);
@@ -9516,7 +9533,7 @@
                 const box = document.getElementById(boxId);
                 box.innerHTML = "";
                 for (const it of items) {
-                    const owned = shop.owned.includes(it.id), active = kind === "avatar" ? shop.avatar === it.id : shop.theme === it.id;
+                    const owned = hasChar(it.id), active = kind === "avatar" ? shop.avatar === it.id : shop.theme === it.id;
                     const b = document.createElement("button");
                     b.type = "button";
                     b.className = "shop-item" + (active ? " active" : owned ? " owned" : grandTotal < it.price ? " poor" : "") + (shopConfirm === it.id ? " confirm" : "")
@@ -9580,7 +9597,7 @@
             const tryOn = kind === "theme" && !shop.owned.includes(it.id);
             if (kind === "theme" && themePreview !== (tryOn ? it.id : null)) { themePreview = tryOn ? it.id : null; applyShop(); }
             const look = tryOn ? "👀 ככה זה נראה! " : "";
-            if (shop.owned.includes(it.id)) {   // already mine: switch to it (tapping the character in use takes it off)
+            if (hasChar(it.id)) {   // already mine: switch to it (tapping the character in use takes it off)
                 shopConfirm = null;
                 const again = shop.theme === it.id;
                 use(); saveShop(); applyShop();
@@ -9630,7 +9647,7 @@
 
         function buyItem(it, kind) {
             const msg = document.getElementById("shop-msg");
-            if (shopConfirm !== it.id || shop.owned.includes(it.id) || grandTotal < it.price) return;
+            if (shopConfirm !== it.id || hasChar(it.id) || grandTotal < it.price) return;
             shopConfirm = null;
             if (kind === "theme") themePreview = null;
             grandTotal -= it.price;
@@ -9836,13 +9853,23 @@
         const user = () => ready || (ready = (auth.authStateReady().then(() => auth.currentUser || signInAnonymously(auth).then(c => c.user))).catch(e => { ready = null; throw e; }));
         const claimed = () => { try { return localStorage.getItem(CLAIMED_KEY) || ""; } catch (e) { return ""; } };
         // writes the name with this app's points (merged: the other apps' points stay as they are)
-        const write = (u, name, apps = {}) => setDoc(ref(name), {
+        const write = (u, name, apps = {}, allOpen = false) => setDoc(ref(name), {
             name, uid: u.uid, updatedAt: serverTimestamp(),
             // earned = all the points ever earned (the 🏆 list is by these); topics = how many topics are green.
             // What is left to spend is not kept in the cloud (an entry saved before has it removed)
             // purple = how many topics are purple (passed twice); avatar = the chosen character's id ("" for none)
-            apps: { ...apps, [APP]: { points: deleteField(), earned: Math.max(0, Math.floor(earnedTotal) || 0), topics: topicsDone(), purple: purpleDone(), avatar: String(shop.avatar || ""), away: false, updatedAt: serverTimestamp() } }
+            apps: { ...apps, [APP]: { ...(allOpen ? { allChars: true } : {}), points: deleteField(), earned: Math.max(0, Math.floor(earnedTotal) || 0), topics: topicsDone(), purple: purpleDone(), avatar: String(shop.avatar || ""), away: false, updatedAt: serverTimestamp() } }
         }, { merge: true });
+        // 🗝️ what is set by hand in this player's entry: allChars = true opens all the characters (see setAllChars). Never written by
+        // the app, except to take it along to a new name. Read when the app opens or comes back to the screen, and every 5 minutes.
+        let flagsAt = 0;
+        async function readFlags() {
+            if (Date.now() - flagsAt < 3e5) return;
+            const d = await getDoc(ref(playerName));
+            if (!d.exists()) return;
+            flagsAt = Date.now();
+            setAllChars(d.data().apps?.[APP]?.allChars === true);
+        }
         // takes the name: "ok", "taken" (another player has it) or "offline" (try again later)
         async function claim(name) {
             try {
@@ -9853,7 +9880,8 @@
                 // the name is already this player's (only its owner can read it): its points come back to this phone
                 const mine = (await getDoc(ref(name)).catch(() => null))?.data();
                 if (mine && mine.uid === u.uid) pointsBack(Number(mine.apps?.[APP]?.earned) || 0);
-                await write(u, name, oldApps);
+                await write(u, name, oldApps, oldApps[APP]?.allChars === true);
+                flagsAt = 0;
                 if (moving) { deleteDoc(ref(old)).catch(() => {}); dropOld(old); }
                 dropOld(name);
                 try { localStorage.setItem(CLAIMED_KEY, name); } catch (e) {}
@@ -9873,7 +9901,7 @@
                     }
                     return;
                 }
-                try { await write(await user(), playerName); dropOld(playerName); listenInvites(); } catch (e) {}
+                try { await write(await user(), playerName); dropOld(playerName); listenInvites(); await readFlags(); } catch (e) {}
             }, 2000);
         }
         // the top 10 players of this app: by = "earned" (all the points ever earned; spending in the shop doesn't
@@ -9937,7 +9965,7 @@
         }
         // 🟢 "playing now": while the app is on the screen it saves every 30 seconds (and when it comes back to the screen)
         setInterval(() => { if (document.visibilityState === "visible") sync(); }, 30000);
-        document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync(); else goneAway(); });
+        document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { flagsAt = 0; sync(); } else goneAway(); });
         // 🔴 left the app (closed, or another app on the screen): marked away right away, so friends see it within seconds
         function goneAway() {
             const name = claimed(), u = auth.currentUser;
