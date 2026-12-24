@@ -1747,6 +1747,14 @@ async function testHouse() {
   await page.click('#menu-avatar');
   await page.waitForSelector('#house-go-world', { visible: true, timeout: 5000 });
   check(await page.evaluate(() => houseView === 'menu' && !!document.getElementById('house-go-battle').offsetWidth), 'tapping the character opens the two squares (🌍 worlds / ⚔️ battles)');
+  const vp0 = page.viewport(), sq = {};
+  for (const [width, height] of [[320, 568], [360, 640], [390, 844], [412, 915]]) {   // 📱 the four squares stay inside the phone, all the same size
+    await page.setViewport({ ...vp0, width, height }); await new Promise(r => setTimeout(r, 200));
+    sq[width] = await page.evaluate(() => { const b = [...document.querySelectorAll('#house-menu .h-sq')].map(e => e.getBoundingClientRect());
+      return b.length === 4 && b.every(r => r.left >= 0 && r.right <= innerWidth && Math.abs(r.width - b[0].width) < 1 && Math.abs(r.height - b[0].height) < 1) && document.scrollingElement.scrollWidth <= innerWidth; });
+  }
+  await page.setViewport(vp0); await new Promise(r => setTimeout(r, 200));
+  check(Object.values(sq).every(Boolean), `📱 on every phone width the four squares fit the screen and are the same size (${JSON.stringify(sq)})`);
   await page.click('#house-go-world');
   await page.waitForSelector('#house-body .w-char', { timeout: 5000 });
   await new Promise(r => setTimeout(r, 400));
