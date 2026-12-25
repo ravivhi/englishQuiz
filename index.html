@@ -5899,7 +5899,7 @@
             { id: "butterfly", pic: "🦋", name: "פרפר", price: 275 }, { id: "giraffe", pic: "🦒", name: "ג׳ירפה", price: 330 },
             { id: "zebra", pic: "🦓", name: "זברה", price: 360 }, { id: "elephant", pic: "🐘", name: "פיל", price: 400 },
             { id: "parrot", pic: "🦜", name: "תוכי", price: 440 }, { id: "dolphin", pic: "🐬", name: "דולפין", price: 480 },
-            { id: "octopus", pic: "🐙", name: "תמנון", price: 520 }, { id: "flamingo", pic: "🦩", name: "פלמינגו", price: 680 },
+            { id: "octopus", pic: "🐙", name: "תמנון", price: 520 },
             { id: "shark", pic: "🦈", name: "כריש", price: 740 }, { id: "sauropod", pic: "🦕", name: "ברונטו", price: 870 },
             { id: "ghost", pic: "👻", name: "רוח רפאים", price: 940 }, { id: "wizard", pic: "🧙", name: "קוסם", price: 1100 },
             { id: "fairy", pic: "🧚", name: "פיה", price: 1200 }, { id: "superhero", pic: "🦸", name: "גיבור על", price: 1400 },
@@ -5931,8 +5931,6 @@
             { id: "messi", pic: "", img: "images/pets/adult-messi.png",
               name: "מסי", price: 3500, soccer: true },   // (the most expensive character)
             // 🥚 from "Reading with Butz": no emoji for them, so their grown pet's picture (pic "" = no emoji in texts)
-            { id: "axolotl", pic: "", img: "images/pets/adult-axolotl.png", name: "אקסולוטל", price: 710 },
-            { id: "star", pic: "", img: "images/pets/adult-star.png", name: "כוכב", price: 880 },
             { id: "phoenix", pic: "", img: "images/pets/adult-phoenix.png", name: "עוף החול", price: 1250 },
             // ✨ the golden ones (gold versions of the bear, the unicorn and the dragon): the most expensive
             // ⚽ the football players (drawn by the app's owner; soccer: their own part of the shop; all their pictures are in images/pets)
@@ -6071,6 +6069,14 @@
             if (shop.theme === "unicorn") shop.theme = "unicornland";
             shop.uniFix = 1;
             try { localStorage.setItem(SHOP_KEY, JSON.stringify(shop)); } catch (e) {}
+        }
+        // Characters that were taken out of the game: whoever bought one gets its coins back (once: it leaves the list of what they own)
+        for (const [id, price] of Object.entries({ star: 880, axolotl: 710, flamingo: 680 })) {
+            if (shop.avatar === id) shop.avatar = "dog";
+            if (!shop.owned.includes(id)) continue;
+            shop.owned = shop.owned.filter(x => x !== id);
+            grandTotal += price;
+            try { localStorage.setItem(SHOP_KEY, JSON.stringify(shop)); localStorage.setItem("englishquiz-total-points", String(grandTotal)); } catch (e) {}
         }
         // 🏅 all the points ever earned (quizzes + surprise-box coins). Buying in the shop never takes from it, so it shows how much
         // the app was used. First run on an older device: the points it has now + what its shop items cost.
@@ -6365,7 +6371,6 @@
         // bubble to hear the word again). 5 taps in a row make any character dizzy.
         const AVATAR_FX = {
             capybara: { move: "float", fx: ["🍊", "♨️", "💤"], say: "I'm so chill!" },
-            axolotl: { move: "wiggle", fx: ["🫧", "💗", "💧"], say: "Blub blub, hello!" }, star: { move: "spin", fx: ["⭐", "✨", "🌟"], say: "Twinkle twinkle!" },
             phoenix: { move: "fly", fx: ["🔥", "✨", "🪶"], say: "I rise from the fire!" }, goldbear: { move: "bighop", fx: ["💛", "✨", "🍯"], say: "I'm made of gold!" },
             goldunicorn: { move: "spin", fx: ["🌟", "✨", "🌈"], say: "Shiny and magic!" }, golddragon: { move: "grow", fx: ["🔥", "💰", "✨"], say: "All my treasure is gold!" },
             fbjaguar: { move: "zigzag", fx: ["⚡", "⚽", "🔥"], say: "Fast as lightning!" },
@@ -6410,7 +6415,7 @@
             butterfly: { move: "flutter", fx: ["🌸", "🌷"], say: "Fly with me!" }, giraffe: { move: "tall", fx: ["🌳", "🍃"], say: "I am so tall!" },
             zebra: { move: "wag", fx: ["🌾"], say: "Look at my stripes!" },     elephant: { move: "wag", fx: ["💦"], say: "Toot toot!" },
             parrot: { move: "fly", fx: ["🪶"], say: "Hello! Hello!" },           dolphin: { move: "flip", fx: ["💦", "🌊"], say: "Splash!" },
-            octopus: { move: "wiggle", fx: ["🫧"], say: "I have eight arms!" },  flamingo: { move: "float", fx: ["💗"], say: "I stand on one leg!" },
+            octopus: { move: "wiggle", fx: ["🫧"], say: "I have eight arms!" },
             shark: { move: "wiggle", fx: ["🌊"], say: "Chomp chomp!" },          sauropod: { move: "grow", fx: ["🌿"], say: "Stomp stomp!" },
             ghost: { move: "fade", fx: ["💨", "✨"], say: "Boo!" },              wizard: { move: "spin", fx: ["✨", "🪄", "⭐"], say: "Abracadabra!" },
             fairy: { move: "fly", fx: ["✨", "🌟"], say: "Sparkle sparkle!" },    superhero: { move: "fly", fx: ["💥", "⭐"], say: "To the rescue!" },
@@ -6419,7 +6424,7 @@
         };
         // the characters' phrases in Hebrew (shown under the English in the GIF)
         const AVATAR_SAY_HE = {
-            axolotl: "בלוב בלוב, שלום!", star: "נצנוץ נצנוץ!", phoenix: "אני קם מתוך האש!", goldbear: "אני עשוי מזהב!", goldunicorn: "נוצץ וקסום!", golddragon: "כל האוצר שלי מזהב!",
+            phoenix: "אני קם מתוך האש!", goldbear: "אני עשוי מזהב!", goldunicorn: "נוצץ וקסום!", golddragon: "כל האוצר שלי מזהב!",
             fbjaguar: "מהיר כמו ברק!", fbcurly: "הכדור אוהב אותי!", ronaldinho: "בואו נרקוד ונבקיע!",
             fbrooster: "תתפסו אותי אם תצליחו!", fbbull: "חזק כמו הר!",
             zidane: "רגליים רגועות, כדור קסום!", ronaldobr: "אני אוהב להבקיע שערים!",
@@ -6433,7 +6438,7 @@
             alien: "שלום, כדור הארץ!", dino: "ראאאר!", dragon: "אני יורק אש!", unicorn: "קסם!", pig: "אוינק אוינק!", chick: "ציוץ ציוץ!",
             cow: "מוווו!", bee: "בזזז בזזז!", bear: "אני אוהב דבש!", koala: "זמן לישון!", butterfly: "עופו איתי!", giraffe: "אני כל כך גבוה!",
             zebra: "תראו את הפסים שלי!", elephant: "טו טו!", parrot: "שלום! שלום!", dolphin: "שפריץ!", octopus: "יש לי שמונה זרועות!",
-            flamingo: "אני עומד על רגל אחת!", shark: "חאם חאם!", sauropod: "בום בום!", ghost: "בו!", wizard: "אברה קדברה!",
+            shark: "חאם חאם!", sauropod: "בום בום!", ghost: "בו!", wizard: "אברה קדברה!",
             fairy: "נצנוץ נצנוץ!", superhero: "לעזרה!", mermaid: "מתחת לים!", astronaut: "המראה!", prince: "שלום, חבר שלי!", princess: "ברוכים הבאים לטירה שלי!",
         };
         const AVATAR_MOVES = {   // keyframes for element.animate()
@@ -6747,7 +6752,7 @@
             butterfly: ["fly", "rain", "dance", "hide"],     giraffe: ["eat", "dance", "skate", "sneeze"],
             zebra: ["chase", "skate", "dance", "hide"],      elephant: ["sneeze", "swim", "juggle", "bounce"],
             parrot: ["fly", "dance", "juggle", "eat"],       dolphin: ["swim", "juggle", "bounce", "dance"],
-            octopus: ["swim", "juggle", "hide", "dance"],    flamingo: ["dance", "swim", "sleep", "fly"],
+            octopus: ["swim", "juggle", "hide", "dance"],
             shark: ["swim", "chase", "hide", "sneeze"],      sauropod: ["eat", "sleep", "rain", "skate"],
             ghost: ["spooky", "hide", "magic", "fly"],       wizard: ["magic", "juggle", "rocket", "spooky"],
             fairy: ["magic", "fly", "rain", "dance"],        superhero: ["fly", "rocket", "juggle", "chase"],
@@ -6766,7 +6771,6 @@
             monster: ["spooky", "rocket", "chase", "dance"], vampire: ["spooky", "fly", "sleep", "magic"],
             genie: ["magic", "fly", "juggle", "dance"],      ninja: ["hide", "juggle", "skate", "chase"],
             capybara: ["swim", "sleep", "eat", "rain"],
-            axolotl: ["swim", "bounce", "eat", "sleep"],     star: ["fly", "magic", "dance", "rocket"],
             phoenix: ["fly", "magic", "dance", "chase"],     goldbear: ["eat", "dance", "juggle", "sleep"],
             goldunicorn: ["magic", "fly", "dance", "rain"],  golddragon: ["fly", "magic", "chase", "rocket"],
             fbjaguar: ["goal", "chase", "skate", "bounce"],
@@ -6853,7 +6857,7 @@
               decor: [["🏡", 4, 25, 4.6], ["🌳", 84, 24, 4.4], ["🚜", 60, 38, 2.6, "rock"], ["🌻", 36, 43, 1.6], ["☀️", 74, 12, 2.6, "spin"]] },
             { name: "🌲 היער", chars: "fox owl bear raccoon hedgehog frog ladybug bee butterfly", sky: "linear-gradient(#9ee6c4, #e6f7d9 55%)", ground: "linear-gradient(#5fae4f, #3d7a34)", clouds: 1,
               decor: [["🌲", 2, 18, 5], ["🌲", 40, 24, 4], ["🌳", 76, 16, 5.2], ["🍄", 26, 44, 1.6], ["🍄", 62, 45, 1.3], ["🪵", 92, 42, 2]], amb: ["🍃", "wFall", 6] },
-            { name: "🌊 הים", chars: "crab turtle dolphin octopus shark whale mermaid otter flamingo swan axolotl", sky: "linear-gradient(#5cc3f5, #d6f0ff 50%)",
+            { name: "🌊 הים", chars: "crab turtle dolphin octopus shark whale mermaid otter swan", sky: "linear-gradient(#5cc3f5, #d6f0ff 50%)",
               ground: "linear-gradient(#2b9fe0 0, #4cc0f0 42%, #fde68a 43%, #f6d27a)", clouds: 2,
               decor: [["⛵", 14, 32, 2.8, "rock"], ["🏝️", 68, 22, 4.2], ["☀️", 86, 12, 2.4, "spin"]], amb: ["🫧", "wRise", 7] },
             { name: "🌴 הג׳ונגל", chars: "monkey tiger panda koala sloth parrot peacock capybara", sky: "linear-gradient(#6fdcae, #d8f8e8 55%)", ground: "linear-gradient(#5b8f1b, #3a5f10)", clouds: 1,
@@ -6866,7 +6870,7 @@
               decor: [["🏙️", 2, 16, 5.6], ["🏟️", 52, 26, 4], ["🎡", 80, 14, 4.4, "spin"], ["🎈", 34, 16, 1.6, "float"]] },
             { name: "⚽ האצטדיון", chars: "messi fbjaguar fbcurly ronaldinho fbrooster fbbull zidane ronaldobr", sky: "linear-gradient(#5aa9f5, #dff1ff 55%)", ground: "linear-gradient(#5cc05a, #2f8f3a)", clouds: 2,
               decor: [["🏟️", 4, 14, 5.4], ["🥅", 80, 34, 3.4], ["🏆", 46, 16, 2.4, "float"], ["🚩", 94, 40, 1.6, "rock"], ["⚽", 34, 43, 1.6, "rock"]], amb: ["✨", "wTwinkle", 6] },
-            { name: "🚀 החלל", chars: "robot alien astronaut monster star", sky: "linear-gradient(#0b1027, #2e2a7a)", ground: "linear-gradient(#9ca3af, #4b5563)",
+            { name: "🚀 החלל", chars: "robot alien astronaut monster", sky: "linear-gradient(#0b1027, #2e2a7a)", ground: "linear-gradient(#9ca3af, #4b5563)",
               decor: [["🪐", 6, 14, 3.2, "float"], ["🌍", 76, 14, 2.6, "spin"], ["🚀", 44, 22, 3, "float"], ["🛸", 88, 30, 2.4, "float"]], amb: ["✨", "wTwinkle", 10] },
             { name: "🌋 עמק הדינוזאורים", chars: "dino sauropod dragon phoenix", sky: "linear-gradient(#fb9a5b, #ffe1c4 55%)", ground: "linear-gradient(#9a4a14, #6b3410)", clouds: 1,
               decor: [["🌋", 4, 12, 5.8], ["🌴", 66, 18, 4.6], ["🥚", 90, 43, 1.6, "rock"], ["🦴", 40, 45, 1.4]], amb: ["🔥", "wRise", 4] },
@@ -7245,7 +7249,6 @@
             { id: "hamster", food: "גרעינים ובלוט", toy: "גלגל ריצה", color: "#FFEFE2", spark: ["🌻", "💛"], taps: ["spin", "squish", "jump"], toyMove: "roll", art: [[209, 256], [200, 256], [254, 256], [242, 256], [256, 198], [226, 256]] },
             { id: "butterfly", food: "שיקוי פרחים", toy: "שרביט קסמים", color: "#FCE8F6", spark: ["🦋🌸"], taps: ["float", "spin", "dance"], toyMove: "stars", art: [[176, 256], [251, 256], [256, 211], [231, 256], [193, 256], [245, 256]] },
             { id: "parrot", food: "בוטנים", toy: "פעמון", color: "#E4F7E2", spark: ["🦜🎵"], taps: ["dance", "jump", "wiggle"], toyMove: "notes", art: [[209, 256], [188, 256], [195, 256], [199, 256], [256, 180], [208, 256]] },
-            { id: "flamingo", food: "דונאט", toy: "גלגל ים", color: "#FFE6EF", spark: ["🦩💗"], taps: ["dance", "spin", "float"], toyMove: "ride", art: [[208, 256], [177, 256], [171, 256], [136, 256], [256, 211], [256, 166]] },
             { id: "shark", food: "דג", toy: "צוללת", color: "#E3F0FB", spark: ["🦈🌊"], taps: ["flip", "wiggle", "jump"], toyMove: "ride", art: [[203, 256], [256, 203], [256, 190], [217, 256], [256, 166], [256, 192]] },
             { id: "swan", food: "פירות יער", toy: "סירת מפרש", color: "#EEF1FB", spark: ["🦢✨"], taps: ["spin", "float", "dance"], toyMove: "ride", art: [[207, 256], [256, 232], [199, 256], [256, 185], [256, 166], [232, 256]] },
             { id: "peacock", food: "אגוזים", toy: "מראה", color: "#E2F3F5", spark: ["🦚✨"], taps: ["spin", "dance", "wiggle"], toyMove: "stars", art: [[206, 256], [215, 256], [200, 256], [224, 256], [256, 195], [217, 256]] },
@@ -7287,8 +7290,6 @@
             { id: "capybara", food: "מלון ודשא", toy: "ברווז גומי", color: "#F3E6D6", spark: ["🍊♨️"], taps: ["float", "squish", "wiggle"], toyMove: "bubbles", art: [[209, 256], [248, 256], [254, 256], [256, 254], [256, 202], [247, 256]] },
             // from "Reading with Butz" (its sunny, twinkle, bubbles and the golden goldie, zohara, paz)
             { id: "phoenix", food: "תפוזים", toy: "כדור ים", color: "#FFEFC2", spark: ["🔥", "✨"], taps: ["spin", "jump", "dance"], toyMove: "bounce", art: [[209, 256], [213, 256], [256, 238], [229, 256], [246, 256], [256, 256]] },
-            { id: "star", food: "עוגיית כוכב", toy: "שרביט כוכב", color: "#E2DCFF", spark: ["⭐", "✨"], taps: ["float", "spin", "flip"], toyMove: "stars", art: [[213, 256], [256, 247], [256, 243], [256, 246], [256, 241], [256, 256]] },
-            { id: "axolotl", food: "דג ורוד", toy: "ברווז ים", color: "#FFDFF0", spark: ["bubble"], taps: ["wiggle", "float", "dance"], toyMove: "ride", art: [[215, 256], [256, 208], [256, 209], [221, 256], [256, 172], [256, 214]] },
             { id: "goldbear", food: "דבש זהב", toy: "כדור זהב", color: "#FFF3C4", spark: ["✨", "💛"], taps: ["jump", "spin", "dance"], toyMove: "toss", art: [[211, 256], [207, 256], [182, 256], [170, 256], [226, 256], [256, 256]] },
             { id: "goldunicorn", food: "קאפקייק זהב", toy: "שרביט זהב", color: "#FFF0CC", spark: ["✨", "🌟"], taps: ["spin", "float", "jump"], toyMove: "stars", art: [[207, 256], [218, 256], [236, 256], [205, 256], [220, 256], [256, 252]] },
             { id: "golddragon", food: "שוק זהב", toy: "גביע זהב", color: "#FFEBB8", spark: ["✨", "🌟"], taps: ["jump", "spin", "flip"], toyMove: "toss", art: [[211, 256], [218, 256], [214, 256], [225, 256], [256, 173], [256, 240]] },
@@ -7944,9 +7945,9 @@
         }
         const NO_NECK = [];   // (none now: butz sets a neck even for the star and the whale)
         const HAT_SINK = { tophat: 0.12, cap: 0.38, bow: 0.2, grad: 0.25, helmet: 0.5, crown: 0.1, flowers: 0.15 };   // how far down a hat sits: 0 = the top of the head, 1 = the eyes (as in butz)
-        const BUTZ_FIT = {dragon:[0.39,0.11,0.54,2.004,0.285,0.355,0.649,2.004,0.34,0.62],axolotl:[0.5,0.06,0.6,0.0,0.475,0.34,0.648,0.0,0.5,0.66],fox:[0.31,0.3,0.4,-19.934,0.375,0.535,0.374,-19.934,0.5,0.75],llama:[0.3,0.12,0.36,0.0,0.235,0.39,0.5,0.0,0.32,0.66],goldbear:[0.5,0.05,0.62,0.0,0.495,0.35,0.722,0.0,0.5,0.63],unicorn:[0.28,0.11,0.46,6.22,0.225,0.425,0.54,6.22,0.36,0.7],rabbit:[0.61,0.24,0.4,23.889,0.495,0.415,0.344,23.889,0.43,0.6],owl:[0.5,0.02,0.7,0.0,0.5,0.36,0.778,0.0,0.5,0.61],golddragon:[0.39,0.12,0.56,4.071,0.285,0.38,0.613,4.071,0.36,0.64],penguin:[0.5,0.01,0.56,2.065,0.465,0.255,0.574,2.065,0.5,0.53],whale:[0.7,0.21,0.42,0.0,0.75,0.55,0.407,0.0,0.7,0.83],phoenix:[0.48,0.12,0.6,0.0,0.41,0.44,0.667,0.0,0.46,0.69],turtle:[0.3,0.01,0.5,0.0,0.253,0.28,0.583,0.0,0.38,0.65],star:[0.5,0.1,0.34,0.0,0.495,0.49,0.537,0.0,0.5,0.76],goldunicorn:[0.36,0.15,0.46,5.589,0.28,0.41,0.447,5.589,0.46,0.64],dog:[0.5,0.03,0.56,0.0,0.51,0.32,0.593,0.0,0.5,0.62],cat:[0.53,0.1,0.6,10.784,0.46,0.355,0.566,10.784,0.56,0.6],hamster:[0.5,0.04,0.7,0.0,0.465,0.27,0.648,0.0,0.5,0.59],ladybug:[0.32,0.16,0.5,0.0,0.285,0.41,0.5,0.0,0.33,0.7],frog:[0.27,0.02,0.46,1.296,0.245,0.275,0.537,1.296,0.27,0.63],crab:[0.5,0.32,0.4,0.0,0.5,0.44,0.37,0.0,0.5,0.69],hedgehog:[0.44,0.1,0.55,2.298,0.425,0.395,0.537,2.298,0.42,0.61],cow:[0.34,0.04,0.38,6.174,0.33,0.325,0.484,6.174,0.42,0.63],giraffe:[0.46,0.12,0.44,6.78,0.39,0.375,0.634,6.78,0.52,0.63],panda:[0.5,0.04,0.58,2.086,0.505,0.335,0.612,2.086,0.5,0.6],sloth:[0.72,0.03,0.5,22.529,0.63,0.315,0.521,22.529,0.52,0.56],monkey:[0.5,0.06,0.6,0.0,0.475,0.41,0.463,0.0,0.5,0.69],otter:[0.26,0.03,0.4,-23.595,0.3,0.22,0.445,-23.595,0.34,0.53],bear:[0.5,0.05,0.56,0.0,0.485,0.33,0.648,0.0,0.5,0.6],kangaroo:[0.46,0.2,0.46,7.887,0.46,0.445,0.523,7.887,0.45,0.71],koala:[0.5,0.06,0.5,0.0,0.49,0.39,0.556,0.0,0.5,0.65],hippo:[0.5,0.04,0.54,0.0,0.495,0.27,0.648,0.0,0.5,0.65],tiger:[0.39,0.05,0.52,4.225,0.385,0.34,0.539,4.225,0.41,0.6],lion:[0.47,0.09,0.56,0.0,0.455,0.42,0.537,0.0,0.46,0.64],butterfly:[0.27,0.16,0.4,2.246,0.26,0.385,0.482,2.246,0.3,0.64],raccoon:[0.44,0.06,0.56,0.0,0.44,0.36,0.519,0.0,0.44,0.61],wolf:[0.45,0.1,0.5,0.0,0.45,0.38,0.593,0.0,0.45,0.67],zebra:[0.4,0.08,0.46,9.638,0.29,0.37,0.564,9.638,0.42,0.64],elephant:[0.5,0.05,0.5,0.0,0.5,0.4,0.519,0.0,0.5,0.66],peacock:[0.3,0.17,0.42,0.0,0.26,0.39,0.481,0.0,0.3,0.61],parrot:[0.41,0.1,0.6,4.21,0.305,0.36,0.687,4.21,0.4,0.62],eagle:[0.5,0.04,0.7,0.0,0.435,0.36,0.685,0.0,0.48,0.64],dolphin:[0.55,0.01,0.5,7.321,0.475,0.3,0.504,7.321,0.5,0.64],octopus:[0.5,0.01,0.64,0.0,0.495,0.48,0.611,0.0,0.5,0.7],robot:[0.5,0.16,0.7,0.0,0.505,0.4,0.648,0.0,0.5,0.66],pumpkin:[0.5,0.16,0.7,0.0,0.5,0.41,0.741,0.0,0.5,0.73],monster:[0.5,0.08,0.6,0.0,0.515,0.38,0.722,0.0,0.5,0.71],alien:[0.6,0.01,0.66,13.129,0.525,0.335,0.742,13.129,0.43,0.63],flamingo:[0.48,0.04,0.6,4.242,0.315,0.29,0.724,4.242,0.42,0.59],shark:[0.34,0.15,0.5,0.0,0.255,0.44,0.611,0.0,0.32,0.86],ghost:[0.45,0.01,0.6,0.0,0.4,0.35,0.556,0.0,0.44,0.68],vampire:[0.5,0.01,0.68,0.0,0.49,0.43,0.63,0.0,0.5,0.72],mermaid:[0.46,0.02,0.56,0.0,0.42,0.42,0.481,0.0,0.43,0.64],astronaut:[0.5,0.02,0.76,0.0,0.5,0.38,0.63,0.0,0.5,0.7],superhero:[0.49,0.02,0.76,0.0,0.495,0.41,0.722,0.0,0.49,0.66],fairy:[0.44,0.1,0.6,0.0,0.415,0.46,0.463,0.0,0.45,0.67],princess:[0.5,0.13,0.66,0.0,0.5,0.47,0.593,0.0,0.5,0.68],wizard:[0.54,0.12,0.46,0.0,0.535,0.48,0.426,0.0,0.52,0.72],genie:[0.48,0.11,0.64,0.0,0.45,0.44,0.593,0.0,0.47,0.7],ninja:[0.43,0.02,0.74,0.0,0.42,0.39,0.667,0.0,0.42,0.66],pig:[0.5,0.05,0.6,-4.063,0.6,0.33,0.631,-4.063,0.5,0.63],chick:[0.47,0.01,0.76,-6.651,0.565,0.385,0.69,-6.651,0.48,0.61],horse:[0.58,0.07,0.44,-8.485,0.765,0.37,0.618,-8.485,0.62,0.6],bee:[0.55,0.11,0.56,-2.545,0.59,0.385,0.445,-2.545,0.56,0.6],swan:[0.56,0.04,0.48,-5.88,0.63,0.323,0.41,-5.88,0.53,0.54],snowman:[0.46,0.03,0.72,-7.543,0.555,0.325,0.542,-7.543,0.47,0.55],clown:[0.5,0.1,0.56,-7.361,0.595,0.395,0.541,-7.361,0.5,0.62],dino:[0.54,0.03,0.64,2.867,0.57,0.225,0.445,2.867,0.56,0.58],sauropod:[0.71,0.01,0.46,-12.747,0.775,0.195,0.437,-12.747,0.7,0.45],capybara:[0.64,0.04,0.5,6.311,0.69,0.295,0.522,6.311,0.6,0.6],prince:[0.35,0.08,0.58,-2.549,0.425,0.405,0.5,-2.549,0.4,0.62]};   // butz's own points for its babies: hat x, y, head width, tilt, eyes x, y, span, tilt, neck x, y
+        const BUTZ_FIT = {dragon:[0.39,0.11,0.54,2.004,0.285,0.355,0.649,2.004,0.34,0.62],fox:[0.31,0.3,0.4,-19.934,0.375,0.535,0.374,-19.934,0.5,0.75],llama:[0.3,0.12,0.36,0.0,0.235,0.39,0.5,0.0,0.32,0.66],goldbear:[0.5,0.05,0.62,0.0,0.495,0.35,0.722,0.0,0.5,0.63],unicorn:[0.28,0.11,0.46,6.22,0.225,0.425,0.54,6.22,0.36,0.7],rabbit:[0.61,0.24,0.4,23.889,0.495,0.415,0.344,23.889,0.43,0.6],owl:[0.5,0.02,0.7,0.0,0.5,0.36,0.778,0.0,0.5,0.61],golddragon:[0.39,0.12,0.56,4.071,0.285,0.38,0.613,4.071,0.36,0.64],penguin:[0.5,0.01,0.56,2.065,0.465,0.255,0.574,2.065,0.5,0.53],whale:[0.7,0.21,0.42,0.0,0.75,0.55,0.407,0.0,0.7,0.83],phoenix:[0.48,0.12,0.6,0.0,0.41,0.44,0.667,0.0,0.46,0.69],turtle:[0.3,0.01,0.5,0.0,0.253,0.28,0.583,0.0,0.38,0.65],goldunicorn:[0.36,0.15,0.46,5.589,0.28,0.41,0.447,5.589,0.46,0.64],dog:[0.5,0.03,0.56,0.0,0.51,0.32,0.593,0.0,0.5,0.62],cat:[0.53,0.1,0.6,10.784,0.46,0.355,0.566,10.784,0.56,0.6],hamster:[0.5,0.04,0.7,0.0,0.465,0.27,0.648,0.0,0.5,0.59],ladybug:[0.32,0.16,0.5,0.0,0.285,0.41,0.5,0.0,0.33,0.7],frog:[0.27,0.02,0.46,1.296,0.245,0.275,0.537,1.296,0.27,0.63],crab:[0.5,0.32,0.4,0.0,0.5,0.44,0.37,0.0,0.5,0.69],hedgehog:[0.44,0.1,0.55,2.298,0.425,0.395,0.537,2.298,0.42,0.61],cow:[0.34,0.04,0.38,6.174,0.33,0.325,0.484,6.174,0.42,0.63],giraffe:[0.46,0.12,0.44,6.78,0.39,0.375,0.634,6.78,0.52,0.63],panda:[0.5,0.04,0.58,2.086,0.505,0.335,0.612,2.086,0.5,0.6],sloth:[0.72,0.03,0.5,22.529,0.63,0.315,0.521,22.529,0.52,0.56],monkey:[0.5,0.06,0.6,0.0,0.475,0.41,0.463,0.0,0.5,0.69],otter:[0.26,0.03,0.4,-23.595,0.3,0.22,0.445,-23.595,0.34,0.53],bear:[0.5,0.05,0.56,0.0,0.485,0.33,0.648,0.0,0.5,0.6],kangaroo:[0.46,0.2,0.46,7.887,0.46,0.445,0.523,7.887,0.45,0.71],koala:[0.5,0.06,0.5,0.0,0.49,0.39,0.556,0.0,0.5,0.65],hippo:[0.5,0.04,0.54,0.0,0.495,0.27,0.648,0.0,0.5,0.65],tiger:[0.39,0.05,0.52,4.225,0.385,0.34,0.539,4.225,0.41,0.6],lion:[0.47,0.09,0.56,0.0,0.455,0.42,0.537,0.0,0.46,0.64],butterfly:[0.27,0.16,0.4,2.246,0.26,0.385,0.482,2.246,0.3,0.64],raccoon:[0.44,0.06,0.56,0.0,0.44,0.36,0.519,0.0,0.44,0.61],wolf:[0.45,0.1,0.5,0.0,0.45,0.38,0.593,0.0,0.45,0.67],zebra:[0.4,0.08,0.46,9.638,0.29,0.37,0.564,9.638,0.42,0.64],elephant:[0.5,0.05,0.5,0.0,0.5,0.4,0.519,0.0,0.5,0.66],peacock:[0.3,0.17,0.42,0.0,0.26,0.39,0.481,0.0,0.3,0.61],parrot:[0.41,0.1,0.6,4.21,0.305,0.36,0.687,4.21,0.4,0.62],eagle:[0.5,0.04,0.7,0.0,0.435,0.36,0.685,0.0,0.48,0.64],dolphin:[0.55,0.01,0.5,7.321,0.475,0.3,0.504,7.321,0.5,0.64],octopus:[0.5,0.01,0.64,0.0,0.495,0.48,0.611,0.0,0.5,0.7],robot:[0.5,0.16,0.7,0.0,0.505,0.4,0.648,0.0,0.5,0.66],pumpkin:[0.5,0.16,0.7,0.0,0.5,0.41,0.741,0.0,0.5,0.73],monster:[0.5,0.08,0.6,0.0,0.515,0.38,0.722,0.0,0.5,0.71],alien:[0.6,0.01,0.66,13.129,0.525,0.335,0.742,13.129,0.43,0.63],shark:[0.34,0.15,0.5,0.0,0.255,0.44,0.611,0.0,0.32,0.86],ghost:[0.45,0.01,0.6,0.0,0.4,0.35,0.556,0.0,0.44,0.68],vampire:[0.5,0.01,0.68,0.0,0.49,0.43,0.63,0.0,0.5,0.72],mermaid:[0.46,0.02,0.56,0.0,0.42,0.42,0.481,0.0,0.43,0.64],astronaut:[0.5,0.02,0.76,0.0,0.5,0.38,0.63,0.0,0.5,0.7],superhero:[0.49,0.02,0.76,0.0,0.495,0.41,0.722,0.0,0.49,0.66],fairy:[0.44,0.1,0.6,0.0,0.415,0.46,0.463,0.0,0.45,0.67],princess:[0.5,0.13,0.66,0.0,0.5,0.47,0.593,0.0,0.5,0.68],wizard:[0.54,0.12,0.46,0.0,0.535,0.48,0.426,0.0,0.52,0.72],genie:[0.48,0.11,0.64,0.0,0.45,0.44,0.593,0.0,0.47,0.7],ninja:[0.43,0.02,0.74,0.0,0.42,0.39,0.667,0.0,0.42,0.66],pig:[0.5,0.05,0.6,-4.063,0.6,0.33,0.631,-4.063,0.5,0.63],chick:[0.47,0.01,0.76,-6.651,0.565,0.385,0.69,-6.651,0.48,0.61],horse:[0.58,0.07,0.44,-8.485,0.765,0.37,0.618,-8.485,0.62,0.6],bee:[0.55,0.11,0.56,-2.545,0.59,0.385,0.445,-2.545,0.56,0.6],swan:[0.56,0.04,0.48,-5.88,0.63,0.323,0.41,-5.88,0.53,0.54],snowman:[0.46,0.03,0.72,-7.543,0.555,0.325,0.542,-7.543,0.47,0.55],clown:[0.5,0.1,0.56,-7.361,0.595,0.395,0.541,-7.361,0.5,0.62],dino:[0.54,0.03,0.64,2.867,0.57,0.225,0.445,2.867,0.56,0.58],sauropod:[0.71,0.01,0.46,-12.747,0.775,0.195,0.437,-12.747,0.7,0.45],capybara:[0.64,0.04,0.5,6.311,0.69,0.295,0.522,6.311,0.6,0.6],prince:[0.35,0.08,0.58,-2.549,0.425,0.405,0.5,-2.549,0.4,0.62]};   // butz's own points for its babies: hat x, y, head width, tilt, eyes x, y, span, tilt, neck x, y
         const HAT_K = {  };   // per baby: [hat height, hat width] in eye spans, where the default [1, 2] misses
-        const BABY_FIT = {alien:[197,256],axolotl:[256,208],bee:[240,256],butterfly:[251,256],cat:[224,256],chick:[178,256],cow:[256,240],crab:[256,167],dino:[213,256],dog:[226,256],dolphin:[256,222],dragon:[209,256],eagle:[175,256],elephant:[256,233],flamingo:[177,256],fox:[256,196],frog:[256,168],ghost:[245,256],giraffe:[190,256],goldbear:[207,256],golddragon:[218,256],goldunicorn:[218,256],hamster:[200,256],hedgehog:[220,256],hippo:[232,256],horse:[208,256],kangaroo:[198,256],koala:[256,237],ladybug:[256,246],lion:[212,256],llama:[201,256],monkey:[239,256],monster:[206,256],octopus:[256,239],otter:[256,205],owl:[195,256],panda:[213,256],parrot:[188,256],peacock:[215,256],penguin:[229,256],phoenix:[213,256],pig:[212,256],rabbit:[238,256],raccoon:[246,256],sauropod:[246,256],shark:[256,203],sloth:[256,251],star:[256,247],swan:[256,232],tiger:[239,256],turtle:[256,203],unicorn:[243,256],whale:[256,200],wolf:[195,256],zebra:[201,256],bear:[205,256],robot:[188,256],pumpkin:[204,256],vampire:[249,256],mermaid:[239,256],astronaut:[205,256],superhero:[180,256],fairy:[243,256],princess:[197,256],wizard:[253,256],genie:[202,256],ninja:[211,256],snowman:[200,256],clown:[205,256],capybara:[248,256],prince:[213,256]};   // the babies drawn without clothes (the others have clothes in their picture, so nothing goes on them)
+        const BABY_FIT = {alien:[197,256],bee:[240,256],butterfly:[251,256],cat:[224,256],chick:[178,256],cow:[256,240],crab:[256,167],dino:[213,256],dog:[226,256],dolphin:[256,222],dragon:[209,256],eagle:[175,256],elephant:[256,233],fox:[256,196],frog:[256,168],ghost:[245,256],giraffe:[190,256],goldbear:[207,256],golddragon:[218,256],goldunicorn:[218,256],hamster:[200,256],hedgehog:[220,256],hippo:[232,256],horse:[208,256],kangaroo:[198,256],koala:[256,237],ladybug:[256,246],lion:[212,256],llama:[201,256],monkey:[239,256],monster:[206,256],octopus:[256,239],otter:[256,205],owl:[195,256],panda:[213,256],parrot:[188,256],peacock:[215,256],penguin:[229,256],phoenix:[213,256],pig:[212,256],rabbit:[238,256],raccoon:[246,256],sauropod:[246,256],shark:[256,203],sloth:[256,251],swan:[256,232],tiger:[239,256],turtle:[256,203],unicorn:[243,256],whale:[256,200],wolf:[195,256],zebra:[201,256],bear:[205,256],robot:[188,256],pumpkin:[204,256],vampire:[249,256],mermaid:[239,256],astronaut:[205,256],superhero:[180,256],fairy:[243,256],princess:[197,256],wizard:[253,256],genie:[202,256],ninja:[211,256],snowman:[200,256],clown:[205,256],capybara:[248,256],prince:[213,256]};   // the babies drawn without clothes (the others have clothes in their picture, so nothing goes on them)
 
         function wearGear(el, id) { return wearFrom(el, battleSave.wear[id] || {}, id); }   // puts a character's worn upgrades on its picture (el: the picture's element)
         function wearFrom(el, w = {}, id) {   // the same, from a list of worn upgrades (👫 a friend's character in a duel). Drawn, and only on a clean baby; true if it wears a hat
