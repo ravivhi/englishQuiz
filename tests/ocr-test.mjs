@@ -2931,6 +2931,74 @@ async function testListLearn() {
 }
 
 // 🎮 Games: a button under the shop opens a page with 4 games on the chosen level's words; each pays ⭐ at its end
+// ✏️ 20% or more of the photo list's words changed by hand: no coins for its quiz and games
+async function testEdited() {
+  console.log('\n[edited] a photo list with words changed by hand gives no coins');
+  const page = await openPage();
+  const ten = [['apple', 'תפוח'], ['dog', 'כלב'], ['cat', 'חתול'], ['sun', 'שמש'], ['book', 'ספר'], ['tree', 'עץ'], ['milk', 'חלב'], ['door', 'דלת'], ['fish', 'דג'], ['moon', 'ירח']];
+  const fill = () => page.evaluate(t => { setMode('picture'); showStart(); localStorage.removeItem('englishquiz-photo-edits'); document.getElementById('words-input').value = t; renderWords(); saveRows(); }, ten.map(x => x.join('\t')).join('\n'));
+  // types into a word's cell, as a player does
+  const type = async (en, col, text) => {
+    const h = await page.evaluateHandle((en, col) => [...document.querySelectorAll('#words-table tbody tr')].map(tr => tr.querySelectorAll('input')).find(i => i[0].value === en)[col], en, col);
+    await h.click({ clickCount: 3 }); await page.keyboard.press('Backspace');
+    if (text) await page.keyboard.type(text);
+  };
+  const edited = () => page.evaluate(() => photoEdited());
+  const hint = () => page.$eval('#words-hint', e => e.textContent.includes('אין מטבעות'));
+  await fill();
+  check(!(await edited()) && !(await hint()), 'the words as read: coins as always');
+  await type('apple', 1, 'בננה');
+  check(!(await edited()), 'one word of 10 changed: still coins');
+  await type('dog', 1, 'חתלתול');
+  check(await edited() && await hint(), '2 of 10 (20%): no coins, and the page says so');
+  await page.reload({ waitUntil: 'load' });
+  check(await edited(), '...also after a reload');
+  await page.evaluate(() => { setMode('picture'); showStart(); });
+  await type('dog', 1, 'כלב');
+  check(!(await edited()) && !(await hint()), 'changed back to what was read: coins again');
+  await type('dog', 0, 'frog');
+  check(await edited(), 'changing the English word counts too');
+  // the quiz
+  const quiz = () => page.evaluate(async () => {
+    const t0 = grandTotal; pendingCoins = 0;
+    daily = { last: dayStr(), days: 1 };   // (today's gift was given already)
+    startFromInput(); saveSession('game');
+    const flag = quizNoCoins; correctFirstTryCount = wordsData.length; totalScore = wordsData.length; showSummary();
+    return { flag, pend: pendingCoins, got: grandTotal - t0, note: !!document.getElementById('no-coins'), box: document.getElementById('coin-box').style.display !== 'none', saved: JSON.parse(localStorage.getItem('englishquiz-session')).noCoins };
+  });
+  let q = await quiz();
+  check(q.flag && q.pend === 0 && q.got === 0 && q.note && !q.box && q.saved === true, `the quiz on it: no coins, no box, and it says why (${JSON.stringify(q)})`);
+  // a game
+  const game = () => page.evaluate(async () => {
+    const g0 = goodGames, t0 = grandTotal, g = { id: 'x', name: 'x', pic: 'x', min: 1, ok: () => true, run() {} };
+    gameSrc = 'picture'; openGames();
+    const note = document.getElementById('games-src-note').textContent;
+    await startGame(g); gameOver(gameToken, g, 6, 'text');
+    return { got: grandTotal - t0, good: goodGames - g0, note: note.includes('אין מטבעות'), end: document.querySelector('.game-end').textContent.includes('אין מטבעות') };
+  });
+  let g = await game();
+  check(g.got === 0 && g.good === 0 && g.note && g.end, `a game on it: no coins (${JSON.stringify(g)})`);
+  const lvl = await page.evaluate(async () => { const t0 = grandTotal, g = { id: 'x', name: 'x', pic: 'x', min: 1, ok: () => true, run() {} }; gameSrc = 'level'; await startGame(g); gameOver(gameToken, g, 3, 'text'); return grandTotal - t0; });
+  check(lvl === 3, `a game on the levels' words gives coins as always (${lvl})`);
+  // added / deleted rows, and the app's own suggestions
+  await fill();
+  q = await quiz();
+  check(!q.flag && q.pend >= 10 && !q.note && q.saved === undefined, `an unchanged list: the quiz gives its coins (${q.pend})`);
+  g = await game();
+  check(g.got === 6 && !g.note && !g.end, `...and the game too (${g.got})`);
+  await page.evaluate(() => { setMode('picture'); showStart(); for (const en of ['cat', 'sun', 'book']) { rows.splice(rows.findIndex(r => r.en === en), 1); saveRows(); } drawWords(); });
+  check(!(await edited()), 'deleting words is not a change');
+  await page.evaluate(() => { for (const [en, he] of [['aa', 'אא'], ['bb', 'בב']]) { addWordRow(); const r = rows[rows.length - 1]; r.en = en; r.he = he; saveRows(); } });
+  check(await edited(), 'words added by hand count (2 of 9)');
+  await fill();
+  await page.evaluate(() => { for (const r of rows.slice(0, 5)) appChange(r, () => { r.he += 'ים'; }); saveRows(); });
+  check(!(await edited()), 'meanings chosen from the app\'s suggestions (▾ ⚠️) do not count');
+  await page.evaluate(() => { document.getElementById('words-input').value = 'aa\nbb\ncc\tגג\ndd\tדד\nee\tהה'; renderWords(); saveRows(); for (const r of rows.slice(0, 2)) r.he = 'מילה'; saveRows(); });
+  check(!(await edited()), 'filling in a meaning the photo did not give does not count');
+  check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
+  await page.close();
+}
+
 async function testGames() {
   console.log('\n[games] the 🎮 button: memory, spelling, listening, true or false');
   const page = await openPage();
@@ -4753,7 +4821,7 @@ async function testHeTr() {
   check(await app.$eval('#home-screen', e => getComputedStyle(e).display !== 'none'), 'back goes to the home screen');
   await app.close();
 }
-const TESTS = { reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, mid: testMid, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, split: testSplit, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, group: testGroup, settings: testSettings, photocheck: testPhotoCheck, bank2: testBank2, hetr: testHeTr, penalty: testPenalty, verbs: testVerbs };
+const TESTS = { edited: testEdited, reading: testReading, fire: testFire, wordbank: testWordbank, random: testRandom, layout: testLayout, back: testBack, tabs: testTabs, streak: testStreak, pairs: () => eachFixture('pairs', testPairs), list: () => eachFixture('list', testList), translation: testTranslationRetry, practice: testPractice, chooser: testChooser, header: testHeader, persist: testPersist, learn: testLearn, purple: testPurple, mid: testMid, shop: testShop, box: testBox, phoneback: testPhoneBack, avatar: testAvatar, celebrate: testCelebrate, boxextra: testBoxExtra, keep: testKeep, wand: testWand, pictures: testPictures, name: testName, top: testTop, history: testHistory, listlearn: testListLearn, games: testGames, shapes: testShapes, split: testSplit, ice: testIce, games2: testGames2, update: testUpdate, friends: testFriends, house: testHouse, battle: testBattle, gear: testGear, pets: testPets, duel: testDuel, group: testGroup, settings: testSettings, photocheck: testPhotoCheck, bank2: testBank2, hetr: testHeTr, penalty: testPenalty, verbs: testVerbs };
 try {
   let ran = 0;
   for (const [name, run] of Object.entries(TESTS)) {
