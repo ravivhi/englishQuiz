@@ -6070,14 +6070,6 @@
             shop.uniFix = 1;
             try { localStorage.setItem(SHOP_KEY, JSON.stringify(shop)); } catch (e) {}
         }
-        // Characters that were taken out of the game: whoever bought one gets its coins back (once: it leaves the list of what they own)
-        for (const [id, price] of Object.entries({ star: 880, axolotl: 710, flamingo: 680 })) {
-            if (shop.avatar === id) shop.avatar = "dog";
-            if (!shop.owned.includes(id)) continue;
-            shop.owned = shop.owned.filter(x => x !== id);
-            grandTotal += price;
-            try { localStorage.setItem(SHOP_KEY, JSON.stringify(shop)); localStorage.setItem("englishquiz-total-points", String(grandTotal)); } catch (e) {}
-        }
         // 🏅 all the points ever earned (quizzes + surprise-box coins). Buying in the shop never takes from it, so it shows how much
         // the app was used. First run on an older device: the points it has now + what its shop items cost.
         const EARNED_KEY = "englishquiz-earned-points";

@@ -2118,15 +2118,6 @@ async function testKeep() {
   check(new Set(uni.ids).size === uni.ids.length, 'every character and background has its own id');
   check(uni.s.owned.includes('unicorn') && uni.s.owned.includes('unicornland') && uni.s.avatar === 'unicorn' && uni.s.theme === 'unicornland' && uni.s.uniFix === 1,
     'old "unicorn" data keeps both the unicorn character and the unicorn background (still in use)');
-  // characters taken out of the game (star, axolotl, flamingo): their coins come back, once
-  await page.evaluate(() => { shop.owned.push('star', 'flamingo'); shop.avatar = 'star'; saveShop(); localStorage.setItem('englishquiz-total-points', '100'); });
-  const goneAt = () => page.evaluate(() => ({ t: grandTotal, saved: localStorage.getItem('englishquiz-total-points'), o: shop.owned.join(), a: shop.avatar, in: SHOP_AVATARS.some(x => ['star', 'axolotl', 'flamingo'].includes(x.id)) }));
-  await page.reload({ waitUntil: 'load' });
-  const gone = await goneAt();
-  await page.reload({ waitUntil: 'load' });
-  const gone2 = await goneAt();
-  check(gone.t === 1660 && gone.saved === '1660' && !/star|flamingo/.test(gone.o) && gone.o.includes('unicorn') && gone.a === 'dog' && !gone.in, `deleted characters: their coins are back (100 → ${gone.t}) and the dog is in use (${gone.a})`);
-  check(gone2.t === 1660, `...only once (${gone2.t})`);
   await page.evaluate(() => { shop.owned = shop.owned.filter(i => i !== 'unicornland'); saveShop(); });
   await page.reload({ waitUntil: 'load' });
   check(!(await page.evaluate(() => shop.owned.includes('unicornland'))), 'the fix runs only once (buying the character later does not give the background)');
