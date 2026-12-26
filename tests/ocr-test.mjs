@@ -1918,7 +1918,11 @@ async function testFriends() {
   check(go.above && go.wide && go.next.includes('ברכות'), `the home screen: one big "continue" button above the squares, with the next topic's name (${JSON.stringify(go)})`);
   // the smaller things: one quiet row under the squares
   // 💬 the share button: a link that opens WhatsApp with the message (both links in it)
-  await page.click('#home-share');
+  await page.evaluate(() => showFriends());
+  await new Promise(r => setTimeout(r, 500));
+  const frb = await page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), b = r('#fr-share'); return b.width > 200 && b.top >= r('#fr-search').bottom && b.bottom <= r('#fr-body').top + 1 && !document.querySelector('#home-more #fr-share'); });
+  check(frb, '💬 the share button is on the friends page, between the search and the list');
+  await page.click('#fr-share');
   const pop = await page.$eval('#share-pop', e => ({ text: e.textContent, dialog: !!e.dataset.dialog }));
   check(pop.dialog && pop.text.includes('100 מטבעות') && pop.text.includes('נשארו עוד 3'), '💬 the share button opens a pop-up that explains the gift');
   const share = await page.$eval('#share-send', a => ({ url: a.href, blank: a.target === '_blank', text: new URL(a.href).searchParams.get('text') || '' }));
@@ -1967,8 +1971,10 @@ async function testFriends() {
   });
   check(gift.got === '0/0,0/0,0/0,0/0,100/100,100/100,100/100,0/0' && gift.open && gift.closed && gift.done && gift.before && gift.mid && !gift.after && gift.saved === 1 && gift.total && gift.text.includes('+100'),
     `🎁 sharing: 100 coins for each of the first 3 shares, only after WhatsApp was open; then the "+100" sign goes (${JSON.stringify(gift)})`);
+  await page.evaluate(() => showHome());
+  await new Promise(r => setTimeout(r, 500));
   const minis = await page.$$eval('#home-more .home-mini', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
-  check(minis.map(m => m.id).join() === 'home-random,friends-btn,top-btn,home-history,home-translate,home-share' && new Set(minis.map(m => Math.round(m.top))).size === 1
+  check(minis.map(m => m.id).join() === 'home-random,friends-btn,top-btn,home-history,home-translate' && new Set(minis.map(m => Math.round(m.top))).size === 1
     && minis.every(m => m.top >= sqs[5].bottom && m.width > 44 && m.right <= 360), `the home screen: 5 small buttons in one row under the squares (${minis.map(m => m.id).join()})`);
   check(await page.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(), s = r('settings-btn'), h = r('home-shop-btn'); return s.width > 40 && Math.abs(s.top - h.top) < 2 && s.left >= h.right; }),
     'the home screen: ⚙️ settings is a round button at the top, next to the 🏪');
