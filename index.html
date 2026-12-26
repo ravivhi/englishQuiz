@@ -2476,6 +2476,7 @@
         try { playerName = (localStorage.getItem(NAME_KEY) || "").trim().slice(0, 20); } catch (e) {}
         const praise = text => playerName ? `${text}, ${playerName}!` : `${text}!`;   // "כל הכבוד" → "כל הכבוד, נועה!"
         function showPlayerName() {
+            setShareLink();
             const b = document.getElementById("player-name");
             b.textContent = playerName ? `👋 שלום, ${playerName}!` : "👋 איך קוראים לך? לחצו כאן";
             b.classList.toggle("empty", !playerName);
@@ -3476,8 +3477,13 @@
         }
         // 💬 sharing the app on WhatsApp: a link that opens WhatsApp with the message ready, the player only chooses who gets it
         // (the Android app opens links to other sites outside of it, so it works there too)
-        const SHARE_TEXT = "🎉 בואו ללמוד אנגלית עם משחקים, בחנים ודמויות!\n\n📱 לאנדרואיד:\nhttps://play.google.com/store/apps/details?id=com.raviv.englishQuiz\n\n🌐 לאייפון ולמחשב:\nhttps://ravivh.com/englishQuiz/";
-        document.getElementById("home-share").href = "https://wa.me/?text=" + encodeURIComponent(SHARE_TEXT);
+        // With a name: it also asks to add this player as a friend (friends are found by their name). Called again when the name changes.
+        function setShareLink() {
+            const text = "🎉 בואו ללמוד אנגלית עם משחקים, בחנים ודמויות!\n\n📱 לאנדרואיד:\nhttps://play.google.com/store/apps/details?id=com.raviv.englishQuiz\n\n🌐 לאייפון ולמחשב:\nhttps://ravivh.com/englishQuiz/"
+                + (playerName ? `\n\n👫 ותוסיפו אותי לחברים שלכם! באפליקציה לוחצים על "חברים" ומחפשים את השם שלי: *${playerName}*` : "");
+            document.getElementById("home-share").href = "https://wa.me/?text=" + encodeURIComponent(text);
+        }
+        setShareLink();
         function openMode(m) { setVerbMode(false); setMode(m); showStart(); }
         // 🏠 the home screen
         // 📅 History: what was done on this device - quizzes (the words right / wrong), learning, games, games with a friend.

@@ -1921,6 +1921,14 @@ async function testFriends() {
   const share = await page.$eval('#home-share', a => ({ url: a.href, blank: a.target === '_blank', text: new URL(a.href).searchParams.get('text') || '' }));
   check(share.url.startsWith('https://wa.me/?text=') && share.blank && share.text.includes('https://play.google.com/store/apps/details?id=com.raviv.englishQuiz') && share.text.includes('https://ravivh.com/englishQuiz/'),
     `💬 the share button opens WhatsApp with a message that has both links (${share.url.slice(0, 40)}...)`);
+  const named = await page.evaluate(() => {
+    const t = () => new URL(document.getElementById('home-share').href).searchParams.get('text'), old = playerName, out = {};
+    setPlayerName('test1'); out.one = t().includes('תוסיפו אותי לחברים') && t().includes('*test1*');
+    setPlayerName('test2'); out.changed = t().includes('*test2*') && !t().includes('test1');
+    setPlayerName(''); out.none = !t().includes('לחברים') && t().includes('https://ravivh.com/englishQuiz/');
+    setPlayerName(old); return out;
+  });
+  check(named.one && named.changed && named.none, `💬 it asks to add the player as a friend by name; the name changed: the message too; no name: no such line (${JSON.stringify(named)})`);
   const minis = await page.$$eval('#home-more .home-mini', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
   check(minis.map(m => m.id).join() === 'home-random,friends-btn,top-btn,home-history,home-translate,home-share' && new Set(minis.map(m => Math.round(m.top))).size === 1
     && minis.every(m => m.top >= sqs[5].bottom && m.width > 44 && m.right <= 360), `the home screen: 5 small buttons in one row under the squares (${minis.map(m => m.id).join()})`);
