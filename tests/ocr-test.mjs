@@ -1917,8 +1917,12 @@ async function testFriends() {
     return { above: g.bottom <= q.top, wide: g.width > 250, next: document.getElementById('home-go-next').textContent }; });
   check(go.above && go.wide && go.next.includes('ברכות'), `the home screen: one big "continue" button above the squares, with the next topic's name (${JSON.stringify(go)})`);
   // the smaller things: one quiet row under the squares
+  // 💬 the share button: a link that opens WhatsApp with the message (both links in it)
+  const share = await page.$eval('#home-share', a => ({ url: a.href, blank: a.target === '_blank', text: new URL(a.href).searchParams.get('text') || '' }));
+  check(share.url.startsWith('https://wa.me/?text=') && share.blank && share.text.includes('https://play.google.com/store/apps/details?id=com.raviv.englishQuiz') && share.text.includes('https://ravivh.com/englishQuiz/'),
+    `💬 the share button opens WhatsApp with a message that has both links (${share.url.slice(0, 40)}...)`);
   const minis = await page.$$eval('#home-more .home-mini', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
-  check(minis.map(m => m.id).join() === 'home-random,friends-btn,top-btn,home-history,home-translate' && new Set(minis.map(m => Math.round(m.top))).size === 1
+  check(minis.map(m => m.id).join() === 'home-random,friends-btn,top-btn,home-history,home-translate,home-share' && new Set(minis.map(m => Math.round(m.top))).size === 1
     && minis.every(m => m.top >= sqs[5].bottom && m.width > 44 && m.right <= 360), `the home screen: 5 small buttons in one row under the squares (${minis.map(m => m.id).join()})`);
   check(await page.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(), s = r('settings-btn'), h = r('home-shop-btn'); return s.width > 40 && Math.abs(s.top - h.top) < 2 && s.left >= h.right; }),
     'the home screen: ⚙️ settings is a round button at the top, next to the 🏪');
