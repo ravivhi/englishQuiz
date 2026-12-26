@@ -1390,7 +1390,14 @@
         .home-mini .hm-pic { width: 46px; height: 46px; border-radius: 50%; background: var(--card); border: var(--bd); box-shadow: 0 3px 0 var(--line); display: flex; align-items: center; justify-content: center; font-size: 1.35rem; line-height: 1; }
         .home-mini:active .hm-pic { transform: translateY(3px); box-shadow: 0 0 0 var(--line); }
         .home-mini .hm-name { font-size: 0.74rem; font-weight: bold; color: var(--ink); white-space: nowrap; }
-        #home-share { text-decoration: none; } #home-share .hm-pic { background: #25D366; }
+        #home-share { position: relative; } #home-share .hm-pic { background: #25D366; }
+        #share-gift { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 1px 6px; border-radius: 10px; background: #f6c945; color: #4a3500; font-size: 0.66rem; font-weight: bold; white-space: nowrap; direction: ltr; }
+        #share-gift[hidden] { display: none; }
+        #share-pop { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
+        #share-pop > div { max-width: 330px; width: 100%; padding: 22px 20px 16px; text-align: center; }
+        #share-pop .sp-title { font-size: 1.25rem; font-weight: bold; margin-bottom: 10px; } #share-pop p { margin: 0 0 10px; line-height: 1.45; }
+        #share-send { display: block; margin: 14px 0 10px; padding: 12px; border: 2.5px solid var(--line); border-radius: 14px; box-shadow: 0 3px 0 var(--line); background: #25D366; color: #06301a; font-size: 1.1rem; font-weight: bold; text-decoration: none; }
+        #share-pop button { width: 100%; padding: 9px; font-size: 1rem; background: #e2e8f0; color: #2d3748; cursor: pointer; }
         @media (max-width: 360px) { .home-mini .hm-pic { width: 40px; height: 40px; font-size: 1.15rem; } .home-mini .hm-name { font-size: 0.66rem; } #home-go .hg-title { font-size: 1.25rem; } }
 
         /* ---- shared parts ---- */
@@ -1525,7 +1532,7 @@
                 <button type="button" id="top-btn" class="home-mini" onclick="showTop()"><span class="hm-pic">🏆</span><span class="hm-name">המובילים</span></button>
                 <button type="button" id="home-history" class="home-mini" onclick="showHistory()"><span class="hm-pic">📅</span><span class="hm-name">היסטוריה</span></button>
                 <button type="button" id="home-translate" class="home-mini" onclick="openTranslate()"><span class="hm-pic">🔤</span><span class="hm-name">תרגום</span></button>
-                <a id="home-share" class="home-mini" target="_blank" rel="noopener" aria-label="שיתוף האפליקציה בוואטסאפ"><span class="hm-pic"><svg viewBox="0 0 24 24" width="25" height="25" fill="#fff" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></span><span class="hm-name">שיתוף</span></a>
+                <button type="button" id="home-share" class="home-mini" onclick="showShare()" aria-label="שיתוף האפליקציה בוואטסאפ"><span class="hm-pic"><svg viewBox="0 0 24 24" width="25" height="25" fill="#fff" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></span><span class="hm-name">שיתוף</span><span id="share-gift" hidden>+100 🪙</span></button>
             </div>
         </div>
 
@@ -2476,7 +2483,6 @@
         try { playerName = (localStorage.getItem(NAME_KEY) || "").trim().slice(0, 20); } catch (e) {}
         const praise = text => playerName ? `${text}, ${playerName}!` : `${text}!`;   // "כל הכבוד" → "כל הכבוד, נועה!"
         function showPlayerName() {
-            setShareLink();
             const b = document.getElementById("player-name");
             b.textContent = playerName ? `👋 שלום, ${playerName}!` : "👋 איך קוראים לך? לחצו כאן";
             b.classList.toggle("empty", !playerName);
@@ -3477,13 +3483,60 @@
         }
         // 💬 sharing the app on WhatsApp: a link that opens WhatsApp with the message ready, the player only chooses who gets it
         // (the Android app opens links to other sites outside of it, so it works there too)
-        // With a name: it also asks to add this player as a friend (friends are found by their name). Called again when the name changes.
-        function setShareLink() {
+        // With a name: it also asks to add this player as a friend (friends are found by their name).
+        function shareUrl() {
             const text = "🎉 בואו ללמוד אנגלית עם משחקים, בחנים ודמויות!\n\n📱 לאנדרואיד:\nhttps://play.google.com/store/apps/details?id=com.raviv.englishQuiz\n\n🌐 לאייפון ולמחשב:\nhttps://ravivh.com/englishQuiz/"
                 + (playerName ? `\n\n👫 ותוסיפו אותי לחברים שלכם! באפליקציה לוחצים על "חברים" ומחפשים את השם שלי: *${playerName}*` : "");
-            document.getElementById("home-share").href = "https://wa.me/?text=" + encodeURIComponent(text);
+            return "https://wa.me/?text=" + encodeURIComponent(text);
         }
-        setShareLink();
+        // 🎁 the first 3 shares give 100 coins each. WhatsApp doesn't tell whether the message was really sent, so a share counts when the
+        // button was tapped, the app was left for WhatsApp, and the player came back after at least SHARE_AWAY ms (a quick look and back: nothing).
+        // Kept on the phone { n: shares that gave coins, tap, left: when (ms) }: Android may close the app while WhatsApp is open.
+        const SHARE_KEY = "englishquiz-shares", SHARE_COINS = 100, SHARE_MAX = 3, SHARE_AWAY = 6000;
+        let shares = { n: 0, tap: 0, left: 0 };
+        try { shares = Object.assign(shares, JSON.parse(localStorage.getItem(SHARE_KEY)) || {}); } catch (e) {}
+        const saveShares = () => { try { localStorage.setItem(SHARE_KEY, JSON.stringify(shares)); } catch (e) {} };
+        const showShareGift = () => { document.getElementById("share-gift").hidden = shares.n >= SHARE_MAX; };
+        function shareTap() { if (shares.n < SHARE_MAX) { shares.tap = Date.now(); shares.left = 0; saveShares(); } }
+        function shareLeft() { if (shares.tap && !shares.left) { shares.left = Date.now(); saveShares(); } }
+        function shareBack() {
+            const { tap, left } = shares, now = Date.now();
+            if (!tap || !left) return;
+            shares.tap = shares.left = 0;
+            // (left long after the tap: not for WhatsApp; back after more than an hour: too late to count)
+            const ok = shares.n < SHARE_MAX && left - tap < 15000 && now - left >= SHARE_AWAY && now - left < 36e5;
+            if (ok) shares.n++;
+            saveShares();
+            if (!ok) return;
+            grandTotal += SHARE_COINS;
+            try { localStorage.setItem(TOTAL_KEY, String(grandTotal)); } catch (e) {}
+            addEarned(SHARE_COINS);
+            window.cloud && cloud.sync();
+            showGrandTotal();
+            showShareGift();
+            document.getElementById("share-pop")?.remove();
+            const more = SHARE_MAX - shares.n;
+            showToast(`🎉 תודה ששיתפתם! 🪙 +${SHARE_COINS}` + (more ? ` · ${more === 1 ? "עוד שיתוף אחד" : `עוד ${more} שיתופים`} עם מתנה` : ""), 4500);
+        }
+        // 💬 the button opens a pop-up that explains the gift, with the send button in it. It stays open behind WhatsApp (closed when the coins come)
+        function showShare() {
+            const left = SHARE_MAX - shares.n, bg = document.createElement("div");
+            bg.id = "share-pop"; bg.dataset.dialog = "1";
+            bg.innerHTML = `<div dir="rtl"><div class="sp-title">💬 משתפים חברים בוואטסאפ</div>
+                ${left > 0 ? `<p>🎁 על כל אחד מ-${SHARE_MAX} השיתופים הראשונים מקבלים <b>${SHARE_COINS} מטבעות</b> 🪙</p>
+                <p>שולחים את ההודעה, חוזרים לכאן – והמטבעות שלכם!</p>
+                <p id="share-left"><b>${left === 1 ? "נשאר עוד שיתוף אחד" : `נשארו עוד ${left} שיתופים`} עם מתנה</b></p>`
+                : `<p id="share-left">כבר קיבלתם את כל המתנות על שיתוף. תודה! 💛</p><p>אפשר להמשיך לשתף חברים.</p>`}
+                <a id="share-send" target="_blank" rel="noopener">שליחה בוואטסאפ</a><button type="button">סגירה</button></div>`;
+            const send = bg.querySelector("#share-send");
+            send.href = shareUrl();
+            send.addEventListener("click", shareTap);
+            bg.querySelector("button").onclick = () => bg.remove();
+            bg.onclick = e => { if (e.target === bg) bg.remove(); };
+            document.body.appendChild(bg);
+        }
+        document.addEventListener("visibilitychange", () => document.hidden ? shareLeft() : shareBack());
+        showShareGift();
         function openMode(m) { setVerbMode(false); setMode(m); showStart(); }
         // 🏠 the home screen
         // 📅 History: what was done on this device - quizzes (the words right / wrong), learning, games, games with a friend.
@@ -9841,6 +9894,7 @@
         for (const id of ["game-screen", "learn-screen", "games-screen", "house-screen"]) busyWatch.observe(document.getElementById(id), { attributes: true, attributeFilter: ["style"] });
         markBusy();
         placeStats("home-stats-slot");   // (the counters start on the home screen)
+        shareBack();   // (Android closed the app while WhatsApp was open)
         restoreSession().finally(() => { if (pendingCoins && !shownEl("summary-screen")) collectCoins(); setTimeout(fireReminder, 1500); });   // a box can only wait on its result screen
     </script>
     <script type="module">

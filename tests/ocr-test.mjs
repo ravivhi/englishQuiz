@@ -1918,17 +1918,55 @@ async function testFriends() {
   check(go.above && go.wide && go.next.includes('ברכות'), `the home screen: one big "continue" button above the squares, with the next topic's name (${JSON.stringify(go)})`);
   // the smaller things: one quiet row under the squares
   // 💬 the share button: a link that opens WhatsApp with the message (both links in it)
-  const share = await page.$eval('#home-share', a => ({ url: a.href, blank: a.target === '_blank', text: new URL(a.href).searchParams.get('text') || '' }));
+  await page.click('#home-share');
+  const pop = await page.$eval('#share-pop', e => ({ text: e.textContent, dialog: !!e.dataset.dialog }));
+  check(pop.dialog && pop.text.includes('100 מטבעות') && pop.text.includes('נשארו עוד 3'), '💬 the share button opens a pop-up that explains the gift');
+  const share = await page.$eval('#share-send', a => ({ url: a.href, blank: a.target === '_blank', text: new URL(a.href).searchParams.get('text') || '' }));
   check(share.url.startsWith('https://wa.me/?text=') && share.blank && share.text.includes('https://play.google.com/store/apps/details?id=com.raviv.englishQuiz') && share.text.includes('https://ravivh.com/englishQuiz/'),
-    `💬 the share button opens WhatsApp with a message that has both links (${share.url.slice(0, 40)}...)`);
+    `💬 the pop-up's send button opens WhatsApp with a message that has both links (${share.url.slice(0, 40)}...)`);
+  await page.click('#share-pop button');
+  check(!await page.$('#share-pop'), '💬 the pop-up closes');
   const named = await page.evaluate(() => {
-    const t = () => new URL(document.getElementById('home-share').href).searchParams.get('text'), old = playerName, out = {};
+    const t = () => new URL(shareUrl()).searchParams.get('text'), old = playerName, out = {};
     setPlayerName('test1'); out.one = t().includes('תוסיפו אותי לחברים') && t().includes('*test1*');
     setPlayerName('test2'); out.changed = t().includes('*test2*') && !t().includes('test1');
     setPlayerName(''); out.none = !t().includes('לחברים') && t().includes('https://ravivh.com/englishQuiz/');
     setPlayerName(old); return out;
   });
   check(named.one && named.changed && named.none, `💬 it asks to add the player as a friend by name; the name changed: the message too; no name: no such line (${JSON.stringify(named)})`);
+  // 🎁 the first 3 shares give 100 coins each, only after leaving for WhatsApp and coming back
+  const gift = await page.evaluate(() => {
+    const real = Date.now, out = [];
+    let t = real(), hid = false;
+    const stop = e => e.preventDefault(), was = [grandTotal, earnedTotal, shares];
+    Date.now = () => t;
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hid });
+    document.addEventListener('click', stop);
+    const turn = h => { hid = h; document.dispatchEvent(new Event('visibilitychange')); };
+    const go = (tap, wait, away) => { const g = grandTotal, e = earnedTotal; if (tap) { document.getElementById('share-pop')?.remove(); showShare(); document.getElementById('share-send').click(); } t += wait; turn(true); t += away; turn(false); out.push([grandTotal - g, earnedTotal - e].join('/')); };
+    shares = { n: 0, tap: 0, left: 0 };
+    const badge = () => getComputedStyle(document.getElementById('share-gift')).display !== 'none';
+    showShareGift();
+    const before = badge();
+    go(false, 500, 20000);   // left without the button
+    go(true, 500, 2000);     // back right away
+    go(false, 500, 20000);   // (that tap doesn't count later)
+    go(true, 60000, 20000);  // stayed in the app, left much later
+    const open = !!document.getElementById('share-pop');
+    go(true, 500, 20000);
+    const closed = !document.getElementById('share-pop');
+    const text = document.getElementById('box-toast').textContent, saved = JSON.parse(localStorage.getItem('englishquiz-shares')).n;
+    go(true, 500, 20000); const mid = badge(); go(true, 500, 20000); go(true, 500, 20000);
+    const done = document.getElementById('share-left').textContent.includes('כל המתנות'); document.getElementById('share-pop').remove();
+    const after = badge(), total = localStorage.getItem('englishquiz-total-points') === String(grandTotal);
+    document.removeEventListener('click', stop); Date.now = real; delete document.hidden;
+    [grandTotal, earnedTotal, shares] = was;
+    localStorage.setItem('englishquiz-total-points', String(grandTotal)); localStorage.setItem('englishquiz-earned-points', String(earnedTotal)); saveShares(); showShareGift(); showGrandTotal(); showEarned();
+    document.getElementById('box-toast').classList.remove('on');
+    return { got: out.join(), before, mid, after, saved, total, text, open, closed, done };
+  });
+  check(gift.got === '0/0,0/0,0/0,0/0,100/100,100/100,100/100,0/0' && gift.open && gift.closed && gift.done && gift.before && gift.mid && !gift.after && gift.saved === 1 && gift.total && gift.text.includes('+100'),
+    `🎁 sharing: 100 coins for each of the first 3 shares, only after WhatsApp was open; then the "+100" sign goes (${JSON.stringify(gift)})`);
   const minis = await page.$$eval('#home-more .home-mini', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
   check(minis.map(m => m.id).join() === 'home-random,friends-btn,top-btn,home-history,home-translate,home-share' && new Set(minis.map(m => Math.round(m.top))).size === 1
     && minis.every(m => m.top >= sqs[5].bottom && m.width > 44 && m.right <= 360), `the home screen: 5 small buttons in one row under the squares (${minis.map(m => m.id).join()})`);
