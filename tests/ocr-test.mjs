@@ -1978,6 +1978,19 @@ async function testFriends() {
     && minis.every(m => m.top >= sqs[5].bottom && m.width > 44 && m.right <= 360), `the home screen: 5 small buttons in one row under the squares (${minis.map(m => m.id).join()})`);
   check(await page.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(), s = r('settings-btn'), h = r('home-shop-btn'); return s.width > 40 && Math.abs(s.top - h.top) < 2 && s.left >= h.right; }),
     'the home screen: ⚙️ settings is a round button at the top, next to the 🏪');
+  // a big total and the 🔥 stay clear of the round buttons in the corners
+  const clear = [];
+  for (const width of [360, 390, 412]) {
+    const vp = page.viewport();
+    await page.setViewport({ ...vp, width });
+    clear.push(await page.evaluate(() => {
+      const t = document.getElementById('home-total'), was = t.textContent; t.textContent = was.replace(/\d+/, '12345');
+      const r = id => document.getElementById(id).getBoundingClientRect(), out = Math.round(Math.min(r('home-total').top, r('menu-stats').top) - Math.max(...['settings-btn', 'home-shop-btn', 'home-me'].map(id => r(id).bottom)));
+      t.textContent = was; return out;
+    }));
+    await page.setViewport(vp);
+  }
+  check(clear.every(n => n >= 5), `the home screen: a big coins total doesn't touch the settings, the shop or the character (${clear.join()} px below them)`);
   const [nm, st, tot] = await Promise.all(['player-name', 'menu-stats', 'home-total'].map(rect));
   check(nm.bottom <= tot.top + 2 && Math.abs((tot.top + tot.bottom) / 2 - (st.top + st.bottom) / 2) < 6 && (await page.$eval('#home-total', e => e.textContent)).includes('🪙')
     && !(await page.$eval('#grand-total', e => e.getBoundingClientRect().width > 0)), 'the home screen: the coins under the name, in one row with the counters (not twice)');
