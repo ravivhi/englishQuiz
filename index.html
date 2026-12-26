@@ -4757,8 +4757,8 @@
         // The level numbers changed when levels 1-2 were added, so the saved choice uses a new key.
         const LEVEL_COUNT = 10;
         const LEVEL_KEY = 'englishquiz-level-v2';
-        // ⏳ the tenses square: the same learning path, with 5 stages in place of the levels (levels 11-15, own files tense-1..5.txt)
-        const VERB_NAMES = { 11: "הווה פשוט", 12: "הווה מתמשך", 13: "עבר פשוט", 14: "עתיד", 15: "איזה זמן?" }, VERB_LAST = 15, VERB_KEY = "englishquiz-verb-tense";
+        // ⏳ the tenses square: the same learning path, with 6 stages in place of the levels (levels 11-16, own files tense-1..6.txt)
+        const VERB_NAMES = { 11: "הווה פשוט", 12: "הווה מתמשך", 13: "עבר פשוט", 14: "עתיד", 15: "הכל מעורבב", 16: "שאלות ושלילה" }, VERB_LAST = 16, VERB_KEY = "englishquiz-verb-tense";
         const isVerbLv = l => +l >= 11 && +l <= VERB_LAST;
         const lvName = l => isVerbLv(l) ? `שלב ${l - 10} – ${VERB_NAMES[l]}` : `רמה ${l}`;
         let verbMode = false, levelOptions = "";

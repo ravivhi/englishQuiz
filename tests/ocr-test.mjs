@@ -4613,13 +4613,13 @@ async function testBank2() {
 }
 
 async function testVerbs() {
-  console.log('\n[verbs] ⏳ the tenses square: 5 stages (present simple, progressive, past, future, which tense), each opens after the one before');
+  console.log('\n[verbs] ⏳ the tenses square: 6 stages (present simple, progressive, past, future, all mixed, questions and negatives), each opens after the one before');
   for (const f of ['past', 'present']) {
     const lines = fs.readFileSync(path.join(root, 'wordbank', `verbs-${f}.txt`), 'utf8').split(/\r?\n/).filter(l => l.includes('|'));
     const he = lines.map(l => l.split('|')[1]);
     check(lines.length === 100 && new Set(he).size === he.length && lines.every(l => /^[A-Za-z ]+\|[֐-׿ ]+$/.test(l)), `verbs-${f}.txt: 100 verbs, plain letters, no Hebrew twice`);
   }
-  [150, 140, 140, 140, 100].forEach((want, i) => {
+  [150, 140, 140, 140, 100, 100].forEach((want, i) => {
     const lines = fs.readFileSync(path.join(root, 'wordbank', `tense-${i + 1}.txt`), 'utf8').split(/\r?\n/).filter(l => l.trim());
     const qs = lines.filter(l => l.includes('|') && !l.startsWith('!')).map(l => l.replace(/^\+/, '').split('|')), topics = [];
     for (const l of lines) { if (l.startsWith('#')) topics.push({ rule: 0, green: 0, purple: 0 }); else if (l.startsWith('!')) topics[topics.length - 1].rule += /^![^|]*[a-z][^|]*\|[^|]*[֐-׿]/.test(l) ? 1 : 9; else if (l.includes('|')) topics[topics.length - 1][l.startsWith('+') ? 'purple' : 'green']++; }
@@ -4631,7 +4631,7 @@ async function testVerbs() {
   await page.click('#home-verbs');
   await page.waitForFunction(() => document.querySelectorAll('#cat-list .cat-row').length === 15, { timeout: 8000 });
   const r = await page.evaluate(() => ({ tabs: document.getElementById('start-screen').classList.contains('verb-mode') ? 'none' : 'shown', opts: [...document.querySelectorAll('#cat-level-select option')].map(o => (o.disabled ? 'L:' : '') + o.textContent).join(), v: document.getElementById('cat-level-select').value, name: document.querySelector('#cat-list .cat-name').textContent }));
-  check(r.tabs === 'none' && r.v === '11' && r.name.includes('he / she / it') && r.opts.split(',').length === 5 && !r.opts.includes('L:') && r.opts.includes('הווה מתמשך') && r.opts.includes('איזה זמן'), `the square opens stage 1 (present simple) with no tabs; every stage can be chosen (${JSON.stringify(r)})`);
+  check(r.tabs === 'none' && r.v === '11' && r.name.includes('he / she / it') && r.opts.split(',').length === 6 && !r.opts.includes('L:') && r.opts.includes('הווה מתמשך') && r.opts.includes('הכל מעורבב') && r.opts.includes('שאלות ושלילה'), `the square opens stage 1 (present simple) with no tabs; every stage can be chosen (${JSON.stringify(r)})`);
   check(await page.$eval('#cat-list .cat-row', r => r.children[1].classList.contains('cat-quiz') && r.children[2].classList.contains('cat-learn')), 'the 📝 quiz button comes before 📖 learn');
   check(await page.evaluate(() => localStorage.getItem('englishquiz-level-v2') !== '11'), 'the stage is saved apart: the learning level is not touched');
   // a sentence question: the blank, its own 4 answers; the learning card shows the whole sentence and its Hebrew
@@ -4668,6 +4668,15 @@ async function testVerbs() {
   await page.select('#cat-level-select', '14');
   await page.waitForFunction(() => localStorage.getItem('englishquiz-verb-tense') === '14' && document.querySelectorAll('#cat-list .cat-row').length === 14, { timeout: 5000 });
   check(true, 'any stage can be chosen with nothing passed: stage 4 shows its 14 topics');
+  // stage 6: questions and negatives in every tense
+  await page.select('#cat-level-select', '16');
+  await page.waitForFunction(() => localStorage.getItem('englishquiz-verb-tense') === '16' && document.querySelectorAll('#cat-list .cat-row').length === 10, { timeout: 5000 });
+  const six = await page.evaluate(async () => {
+    await quizStep(16, 0); await new Promise(r => setTimeout(r, 200));
+    const out = { n: wordsData.length, kinds: [...new Set(wordsData.map(w => w.correct))].sort().join(), name: lvName(16), last: VERB_LAST, exam: [examSize(16, 1), examPass(16, 1), examSize(16, 2), examPass(16, 2)].join() };
+    leaveToMenu(); return out;
+  });
+  check(six.n === 10 && six.kinds === 'Did,Do,Does,Will' && six.name === 'שלב 6 – שאלות ושלילה' && six.last === 16 && six.exam === '100,90,50,41', `stage 6: 10 topics, its first quiz mixes Did, Do, Does and Will (${JSON.stringify(six)})`);
   // 🎁 the big quizzes: 9 of 10 to win the first; the second 10 rounds, 41 / 42 ... of 50, 50 coins each (a short stage: the same share)
   const ex = await page.evaluate(async () => {
     await loadLevel(15); const fut = learnSteps(await loadLevel(14)).filter(s => s.name.includes('כל הפעלים בעתיד')).flatMap(s => s.words.map(w => w.correct));
