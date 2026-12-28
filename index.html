@@ -2696,7 +2696,7 @@
             let open = [], found = 0, tries = 0;
             for (const c of cards) {
                 const b = gEl("button", "mem-card", "❓");
-                b.type = "button"; b.dataset.k = c.k;
+                b.type = "button"; b.dataset.k = c.k; b.card = c;
                 b.onclick = () => {
                     if (token !== gameToken || open.length === 2 || b.classList.contains("open") || b.classList.contains("done")) return;
                     b.classList.add("open");
@@ -2706,7 +2706,7 @@
                     if (open.length < 2) return;
                     tries++;
                     const [a, d] = open;
-                    if (a.dataset.k === d.dataset.k) {
+                    if (a.card.en !== d.card.en && sameHe(a.card.w, d.card.w)) {   // (two words with the same meaning: either one is right)
                         a.classList.add("done"); d.classList.add("done"); open = [];
                         if (++found === PAIRS) setTimeout(() => gameOver(token, g, gameStars((3 * PAIRS - tries) / (2 * PAIRS)), `מצאתם את כל ${PAIRS} הזוגות ב-${tries} ניסיונות`, ((3 * PAIRS - tries) / (2 * PAIRS)) >= 1), 500);
                     } else setTimeout(() => {
@@ -2801,7 +2801,9 @@
         }
 
         // a few other words of the pool for the wrong answers (n at most), each with its own English word
-        const gOthers = (pool, w, n) => shuffle(pool.filter(x => x !== w && x.en.toLowerCase() !== w.en.toLowerCase())).slice(0, n);
+        // (never one with the same meaning: bike and bicycle are both אופניים, so both would be right)
+        const gOthers = (pool, w, n) => shuffle(pool.filter(x => x !== w && !sameHe(x, w) && x.en.toLowerCase() !== w.en.toLowerCase())).slice(0, n);
+        const sameHe = (a, b) => a.he.trim() === b.he.trim();
         // the same, each with its own meaning too (for answers in Hebrew)
         const gOthersHe = (pool, w, n) => { const seen = new Set([w.he]); return shuffle(pool.filter(x => x !== w && x.en.toLowerCase() !== w.en.toLowerCase())).filter(x => !seen.has(x.he) && seen.add(x.he)).slice(0, n); };
 
@@ -2822,7 +2824,7 @@
                     if (!picked || picked === cell) { picked && picked.classList.remove("sel"); picked = picked === cell ? null : cell; picked && picked.classList.add("sel"); if (picked && picked.dataset.side === "en") sayAuto("match", [picked.textContent]); return; }
                     if (picked.dataset.side === cell.dataset.side) { picked.classList.remove("sel"); picked = cell; cell.classList.add("sel"); if (cell.dataset.side === "en") sayAuto("match", [cell.textContent]); return; }
                     const a = picked; picked = null; a.classList.remove("sel");
-                    if (a.dataset.k === cell.dataset.k) {
+                    if (sameHe(words[a.dataset.k], words[cell.dataset.k])) {   // (two words with the same meaning: either one is right)
                         for (const x of [a, cell]) { x.classList.add("done"); x.disabled = true; }
                         if (--left === 0) { b++; setTimeout(board, 700); }
                     } else {
@@ -8736,7 +8738,7 @@
         function duelMakeQ(game, ws) {
             const w = ws[Math.floor(Math.random() * ws.length)];
             const others = (f, k) => shuffle([...new Set(ws.map(f))]).filter(t => t !== f(w)).slice(0, k);
-            if (game === "listen" || game === "picture") return { en: w.en, pic: game === "picture" ? w.pic : "", ans: w.en, opts: shuffle([w.en, ...others(x => x.en, 3)]) };
+            if (game === "listen" || game === "picture") return { en: w.en, pic: game === "picture" ? w.pic : "", ans: w.en, opts: shuffle([w.en, ...gOthers(ws, w, 3).map(x => x.en)]) };
             if (game === "truefalse") {
                 const yes = Math.random() < 0.5, he = yes ? w.he : others(x => x.he, 1)[0] || w.he;
                 return { en: w.en, he, ans: he === w.he ? TF_YES : TF_NO, opts: [TF_YES, TF_NO] };
@@ -8753,8 +8755,9 @@
         // The cloud keeps mem: { cards: [{ k: pair, t: text, en }], done: [found cards], open: [turned now], turn: "a"/"b", n: moves }
         function duelMemStart(D) {
             if (duel !== D || D.over) return;
-            let P = Math.min(7, D.words.length); if (P % 2 === 0) P--;
-            const cards = shuffle(D.words.slice(0, P).flatMap((w, k) => [{ k, t: w.en, en: true }, { k, t: w.he, en: false }]));
+            const ws = D.words.filter((w, i, all) => all.findIndex(x => sameHe(x, w)) === i);   // (each meaning once)
+            let P = Math.min(7, ws.length); if (P % 2 === 0) P--;
+            const cards = shuffle(ws.slice(0, P).flatMap((w, k) => [{ k, t: w.en, en: true }, { k, t: w.he, en: false }]));
             duelSet(D, { mem: { cards, done: [], open: [], turn: Math.random() < 0.5 ? "a" : "b", n: 1 }, sa: 0, sb: 0 });
         }
         // (the one who invited) after each change: 2 turned = a pair or not (a moment to look); nothing done in a turn = it passes
@@ -9235,8 +9238,9 @@
         // The cloud keeps mem as in the game with a friend, but turn = a player's id, and got = who found each pair, in order.
         function groupMemStart(D) {
             if (duel !== D || D.over) return;
-            const P = Math.min(7, D.words.length);
-            const cards = shuffle(D.words.slice(0, P).flatMap((w, k) => [{ k, t: w.en, en: true }, { k, t: w.he, en: false }]));
+            const ws = D.words.filter((w, i, all) => all.findIndex(x => sameHe(x, w)) === i);   // (each meaning once)
+            const P = Math.min(7, ws.length);
+            const cards = shuffle(ws.slice(0, P).flatMap((w, k) => [{ k, t: w.en, en: true }, { k, t: w.he, en: false }]));
             cloud.groupSet(D.id, { mem: { cards, done: [], open: [], got: [], turn: D.act[0], n: 1 }, sc: {} }).catch(() => {});
         }
         // the next one still playing after u

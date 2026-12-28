@@ -3452,6 +3452,35 @@ async function testIce() {
 // 🎮 the 4 newer games: matching, missing letter, picture, bubbles
 async function testGames2() {
   console.log('\n[games2] matching, missing letter, picture, bubbles');
+  {   // two words with the same meaning (bike, bicycle = אופניים): either one is right, and they are never both answers
+    const p = await openPage();
+    const r = await p.evaluate(async () => {
+      document.getElementById('games-screen').style.display = 'flex';
+      const W = [['bike', 'אופניים'], ['bicycle', 'אופניים'], ['car', 'מכונית'], ['bus', 'אוטובוס'], ['plane', 'מטוס']].map(([en, he]) => ({ en, he, pic: '🚲' }));
+      const g = id => GAMES.find(x => x.id === id), out = {};
+      playMatch(W, gameToken, g('match'));
+      const cell = (side, k) => document.querySelector(`.match-cell[data-side="${side}"][data-k="${k}"]`);
+      cell('en', 0).click(); cell('he', 1).click(); out.match1 = document.querySelectorAll('.match-cell.done').length;
+      cell('en', 1).click(); cell('he', 0).click(); out.match2 = document.querySelectorAll('.match-cell.done').length;
+      cell('en', 2).click(); cell('he', 3).click(); out.match3 = document.querySelectorAll('.match-cell.done').length;
+      playMemory(W, gameToken, g('memory'));
+      const card = (k, en) => [...document.querySelectorAll('.mem-card')].find(b => b.card.k === k && b.card.en === en);
+      card(0, true).click(); card(1, false).click(); out.mem = document.querySelectorAll('.mem-card.done').length;
+      card(1, true).click(); card(2, true).click(); out.mem2 = document.querySelectorAll('.mem-card.done').length;
+      out.both = 0;
+      for (let i = 0; i < 60; i++) {
+        if (gOthers(W, W[0], 4).includes(W[1])) out.both++;
+        const q = duelMakeQ('picture', W); if (/^bi/.test(q.ans) && q.opts.includes('bike') && q.opts.includes('bicycle')) out.both++;
+        if (!q.opts.includes(q.ans)) out.both++;
+      }
+      return out;
+    });
+    check(r.match1 === 2 && r.match2 === 4, `matching: bike and bicycle each connect to either אופניים (${r.match1}, ${r.match2})`);
+    check(r.match3 === 4, 'matching: a wrong meaning still does not connect');
+    check(r.mem === 2 && r.mem2 === 2, `memory: bike and the other אופניים are a pair, two English cards are not (${r.mem}, ${r.mem2})`);
+    check(r.both === 0, 'bike and bicycle are never both among the answers for אופניים');
+    await p.close();
+  }
   const page = await openPage();
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const money = () => page.evaluate(() => grandTotal);
