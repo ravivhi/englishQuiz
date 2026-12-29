@@ -1912,6 +1912,17 @@
             try { localStorage.setItem(BOX_EXTRA_KEY, JSON.stringify(boxExtra)); } catch (e) {}
             return extra;
         }
+        // 🎁 all the "words I got wrong" right on the first try - the button after a quiz (also on words from a photo) or the one in the
+        // history - gives MISSED_BONUS coins: at least MISSED_MIN words, once a day (all these places together)
+        const MISSED_BONUS = 20, MISSED_MIN = 5, MISSED_KEY = "englishquiz-missed-bonus";
+        const missedOpen = n => { let d = ""; try { d = localStorage.getItem(MISSED_KEY); } catch (e) {} return n >= MISSED_MIN && d !== dayStr(); };
+        const missedLabel = n => missedOpen(n) ? ` · 🎁 +${MISSED_BONUS}` : "";
+        const missedQuiz = () => !stepQuiz && (wordsData !== fullWords || (!!histRetry && fullWords === histRetry));
+        function missedBonus() {
+            if (quizNoCoins || !missedQuiz() || !missedOpen(wordsData.length) || correctFirstTryCount < wordsData.length) return 0;
+            try { localStorage.setItem(MISSED_KEY, dayStr()); } catch (e) {}
+            return MISSED_BONUS;
+        }
         // 🔥 Days in a row: the first quiz finished on a day adds a day if the last one was yesterday, otherwise starts again
         // from 1. From 10 days in a row a finished quiz's points are doubled, and the shop box may hold 200 coins.
         const DAILY_KEY = 'englishquiz-daily-streak', DAILY_DOUBLE = 10;
@@ -2301,7 +2312,13 @@
                 bonusContainer.appendChild(b);
             }
             // 🎁 the points (and maybe a bonus, 🔥 doubled too from 10 days in a row) wait in the surprise box until it is opened
-            pendingCoins = quizNoCoins ? 0 : totalScore + boxExtraFor(successRate) * (pointsDoubled() ? 2 : 1);
+            const again = missedBonus();
+            if (again) {
+                const b = document.createElement("div");
+                b.className = "bonus-badge"; b.id = "missed-bonus"; b.innerText = `🎁 צדקתם בכל המילים שטעיתם בהן! +${again} מטבעות`;
+                bonusContainer.appendChild(b);
+            }
+            pendingCoins = quizNoCoins ? 0 : totalScore + again + boxExtraFor(successRate) * (pointsDoubled() ? 2 : 1);
             savePending();
             histQuiz(pendingCoins + dayCoin);
             summaryWands = quizNoCoins ? 0 : boxWand * (pointsDoubled() ? 2 : 1);   // 🪄 the lucky quiz's wand: given right away (never lost), shown when the box opens
@@ -2320,7 +2337,7 @@
 
             const practiceBtn = document.getElementById("practice-missed-btn");
             practiceBtn.style.display = missed.length ? "" : "none";
-            practiceBtn.innerText = `תרגול המילים שטעיתי (${missed.length})`;
+            practiceBtn.innerText = `תרגול המילים שטעיתי (${missed.length})` + (quizNoCoins ? "" : missedLabel(missed.length));
             document.getElementById("all-words-btn").style.display = wordsData !== fullWords ? "" : "none";
             stepQuizResult(successRate, wordsData === fullWords);
             // a learning-path quiz ends with one button only: back to the path
@@ -3623,7 +3640,7 @@
             // 🔁 a quiz on every word that was answered wrong this week
             const miss = histMissed(list);
             if (miss.length) {
-                const b = gEl("button", "action-btn", `🔁 בוחן על המילים שטעיתי (${miss.length})`);
+                const b = gEl("button", "action-btn", `🔁 בוחן על המילים שטעיתי (${miss.length})` + missedLabel(miss.length));
                 b.type = "button"; b.id = "history-quiz"; b.onclick = histQuizMissed;
                 body.append(b);
             }
@@ -9797,7 +9814,7 @@
                 const pending = nextQuestionTimer !== null;   // a right answer was just given: save as on the next question
                 Object.assign(s, {
                     full: fullWords, sub: wordsData === fullWords ? null : wordsData.map(pos), missed: missed.map(pos),
-                    i: currentIndex + (pending ? 1 : 0), noCoins: quizNoCoins || undefined, score: totalScore, firstTry: correctFirstTryCount,
+                    i: currentIndex + (pending ? 1 : 0), noCoins: quizNoCoins || undefined, retry: (!!histRetry && fullWords === histRetry) || undefined, score: totalScore, firstTry: correctFirstTryCount,
                     q: pending ? null : { answers: currentAnswers, wrong: wrongPicks, wand: wandUsed },
                     step: stepQuiz ? { level: stepQuiz.level, index: stepQuiz.index, exam: stepQuiz.exam || 0 } : null
                 });
@@ -9848,6 +9865,7 @@
                 }
                 if ((s.screen !== "game" && s.screen !== "summary") || !Array.isArray(s.full) || !s.full.length) return;
                 fullWords = s.full;
+                if (s.retry) histRetry = fullWords;   // (still the history's "words I got wrong" quiz)
                 wordsData = Array.isArray(s.sub) ? s.sub.map(k => fullWords[k]).filter(Boolean) : fullWords;
                 if (!wordsData.length) wordsData = fullWords;
                 missed = (s.missed || []).map(k => fullWords[k]).filter(Boolean);

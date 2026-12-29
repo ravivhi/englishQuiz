@@ -2833,6 +2833,27 @@ async function testHistory() {
   check(nb.pending === nb.score && !nb.wands && nb.n === 0, `its box has just its points: no surprise, and it does not count (${nb.pending}/${nb.score}, ${nb.n})`);
   const last = await page.evaluate(() => histLog[histLog.length - 1]);
   check(last.k === 'quiz' && last.name.includes('המילים שטעיתי') && last.right === 1, `its history line says it was the wrong words quiz (${last.name})`);
+  // 🎁 all the missed words right: +20 coins, with 5 words or more, once a day; after any quiz (a photo's too) and in the history
+  const mb = await page.evaluate(() => {
+    const KEY = 'englishquiz-missed-bonus', out = {}, W = n => parseWords(['cat\tחתול', 'dog\tכלב', 'sun\tשמש', 'tree\tעץ', 'book\tספר', 'milk\tחלב', 'door\tדלת'].slice(0, n).join('\n')).words;
+    const end = right => { boxExtra = { n: 0, at: 99, wand: false }; missed = []; correctFirstTryCount = right; totalScore = 0; showSummary(); const r = pendingCoins + (document.getElementById('missed-bonus') ? 'b' : ''); collectCoins(); return r; };
+    // after a quiz: practise n words
+    const after = (n, right, noCoins = false) => { histRetry = null; beginGame(W(7), noCoins); missed = fullWords.slice(0, n); practiceMissed(); return end(right); };
+    const hist = (n, right) => { const w = W(n); histRetry = w; beginGame(w); return end(right); };
+    localStorage.removeItem(KEY);
+    out.plain = (histRetry = null, beginGame(W(7)), end(7));
+    out.few = after(4, 4); out.wrong = after(5, 4); out.edited = after(5, 5, true); out.first = after(5, 5); out.again = after(5, 5); out.histSame = hist(6, 6);
+    localStorage.setItem(KEY, '2020-01-01'); out.hist = hist(6, 6);
+    // the buttons say so, only while it can be won
+    const btn = n => { histRetry = null; beginGame(W(7)); missed = fullWords.slice(0, n); currentIndex = 7; showSummary(); const t = document.getElementById('practice-missed-btn').textContent; collectCoins(); return t.includes('+20'); };
+    out.btnDone = btn(5); localStorage.removeItem(KEY); out.btn = btn(5); out.btnFew = btn(4);
+    // the history's quiz is still that after the app was reopened
+    const w = W(5); histRetry = w; beginGame(w); saveSession('game'); out.saved = JSON.parse(localStorage.getItem('englishquiz-session')).retry; histRetry = null;
+    return out;
+  });
+  check(mb.plain === '0' && mb.few === '0' && mb.wrong === '0' && mb.edited === '0' && mb.first === '20b' && mb.again === '0' && mb.histSame === '0' && mb.hist === '20b',
+    `🎁 all the missed words right: +20, from 5 words, once a day, after a quiz or in the history; not for a list changed by hand (${JSON.stringify(mb)})`);
+  check(mb.btn && !mb.btnDone && !mb.btnFew && mb.saved === true, '🎁 the button shows +20 only while it can be won; the history quiz is remembered when reopened');
   await page.evaluate(() => { showHome(); showHistory(); });
   await page.reload({ waitUntil: 'load' });
   await page.waitForFunction(() => document.getElementById('history-screen').style.display === 'flex', { timeout: 5000 }).catch(() => {});
