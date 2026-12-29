@@ -1951,14 +1951,15 @@ async function testFriends() {
     shares = { n: 0, tap: 0, left: 0 };
     const badge = () => getComputedStyle(document.getElementById('share-gift')).display !== 'none';
     showShareGift();
+    const home = () => getComputedStyle(document.getElementById('home-share')).display !== 'none', homes = [home()];
     const before = badge();
     go(false, 500, 20000);   // left without the button
     go(true, 500, 2000);     // back right away
     go(false, 500, 20000);   // (that tap doesn't count later)
     go(true, 60000, 20000);  // stayed in the app, left much later
-    const open = !!document.getElementById('share-pop');
+    const open = !!document.getElementById('share-pop'); homes.push(home());
     go(true, 500, 20000);
-    const closed = !document.getElementById('share-pop');
+    const closed = !document.getElementById('share-pop'); homes.push(home());
     const text = document.getElementById('box-toast').textContent, saved = JSON.parse(localStorage.getItem('englishquiz-shares')).n;
     go(true, 500, 20000); const mid = badge(); go(true, 500, 20000); go(true, 500, 20000);
     const done = document.getElementById('share-left').textContent.includes('כל המתנות'); document.getElementById('share-pop').remove();
@@ -1967,15 +1968,19 @@ async function testFriends() {
     [grandTotal, earnedTotal, shares] = was;
     localStorage.setItem('englishquiz-total-points', String(grandTotal)); localStorage.setItem('englishquiz-earned-points', String(earnedTotal)); saveShares(); showShareGift(); showGrandTotal(); showEarned();
     document.getElementById('box-toast').classList.remove('on');
-    return { got: out.join(), before, mid, after, saved, total, text, open, closed, done };
+    return { got: out.join(), before, mid, after, saved, total, text, open, closed, done, homes: homes.join() };
   });
   check(gift.got === '0/0,0/0,0/0,0/0,100/100,100/100,100/100,0/0' && gift.open && gift.closed && gift.done && gift.before && gift.mid && !gift.after && gift.saved === 1 && gift.total && gift.text.includes('+100'),
     `🎁 sharing: 100 coins for each of the first 3 shares, only after WhatsApp was open; then the "+100" sign goes (${JSON.stringify(gift)})`);
+  check(gift.homes === 'true,true,false', `💬 the home screen's share button goes after the first share that gave coins (${gift.homes})`);
   await page.evaluate(() => showHome());
   await new Promise(r => setTimeout(r, 500));
+  await page.click('#home-share');
+  check(await page.$eval('#share-pop', e => e.textContent.includes('100 מטבעות')), "💬 the home screen's share button opens the same pop-up");
+  await page.click('#share-pop button');
   const minis = await page.$$eval('#home-more .home-mini', bs => bs.map(b => ({ id: b.id, ...b.getBoundingClientRect().toJSON() })));
-  check(minis.map(m => m.id).join() === 'home-random,friends-btn,top-btn,home-history,home-translate' && new Set(minis.map(m => Math.round(m.top))).size === 1
-    && minis.every(m => m.top >= sqs[5].bottom && m.width > 44 && m.right <= 360), `the home screen: 5 small buttons in one row under the squares (${minis.map(m => m.id).join()})`);
+  check(minis.map(m => m.id).join() === 'home-random,friends-btn,top-btn,home-history,home-translate,home-share' && new Set(minis.map(m => Math.round(m.top))).size === 1
+    && minis.every(m => m.top >= sqs[5].bottom && m.width > 44 && m.right <= 360), `the home screen: 6 small buttons in one row under the squares (${minis.map(m => m.id).join()})`);
   check(await page.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(), s = r('settings-btn'), h = r('home-shop-btn'); return s.width > 40 && Math.abs(s.top - h.top) < 2 && s.left >= h.right; }),
     'the home screen: ⚙️ settings is a round button at the top, next to the 🏪');
   // a big total and the 🔥 stay clear of the round buttons in the corners
