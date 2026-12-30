@@ -1961,7 +1961,7 @@ async function testFriends() {
     go(true, 500, 20000);
     const closed = !document.getElementById('share-pop'); homes.push(home());
     const text = document.getElementById('box-toast').textContent, saved = JSON.parse(localStorage.getItem('englishquiz-shares')).n;
-    go(true, 500, 20000); const mid = badge(); go(true, 500, 20000); go(true, 500, 20000);
+    go(true, 500, 20000); const mid = badge(); homes.push(home()); go(true, 500, 20000); homes.push(home()); go(true, 500, 20000);
     const done = document.getElementById('share-left').textContent.includes('כל המתנות'); document.getElementById('share-pop').remove();
     const after = badge(), total = localStorage.getItem('englishquiz-total-points') === String(grandTotal);
     document.removeEventListener('click', stop); Date.now = real; delete document.hidden;
@@ -1972,7 +1972,7 @@ async function testFriends() {
   });
   check(gift.got === '0/0,0/0,0/0,0/0,100/100,100/100,100/100,0/0' && gift.open && gift.closed && gift.done && gift.before && gift.mid && !gift.after && gift.saved === 1 && gift.total && gift.text.includes('+100'),
     `🎁 sharing: 100 coins for each of the first 3 shares, only after WhatsApp was open; then the "+100" sign goes (${JSON.stringify(gift)})`);
-  check(gift.homes === 'true,true,false', `💬 the home screen's share button goes after the first share that gave coins (${gift.homes})`);
+  check(gift.homes === 'true,true,true,true,false', `💬 the home screen's share button stays for the 3 shares that give coins, then goes (${gift.homes})`);
   await page.evaluate(() => showHome());
   await new Promise(r => setTimeout(r, 500));
   await page.click('#home-share');

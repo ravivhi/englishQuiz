@@ -3519,8 +3519,8 @@
         let shares = { n: 0, tap: 0, left: 0 };
         try { shares = Object.assign(shares, JSON.parse(localStorage.getItem(SHARE_KEY)) || {}); } catch (e) {}
         const saveShares = () => { try { localStorage.setItem(SHARE_KEY, JSON.stringify(shares)); } catch (e) {} };
-        // (the home screen's share button is there only until the first share that gave coins; the friends page keeps its own)
-        const showShareGift = () => { document.getElementById("share-gift").hidden = shares.n >= SHARE_MAX; document.getElementById("home-share").hidden = shares.n > 0; };
+        // (the home screen's share button is there only until all 3 shares that give coins are used; the friends page keeps its own, without coins)
+        const showShareGift = () => { document.getElementById("share-gift").hidden = document.getElementById("home-share").hidden = shares.n >= SHARE_MAX; };
         function shareTap() { if (shares.n < SHARE_MAX) { shares.tap = Date.now(); shares.left = 0; saveShares(); } }
         function shareLeft() { if (shares.tap && !shares.left) { shares.left = Date.now(); saveShares(); } }
         function shareBack() {
