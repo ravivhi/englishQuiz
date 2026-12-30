@@ -1668,8 +1668,8 @@
                 <div id="top-title">🏆 10 השחקנים המובילים</div>
             </div>
             <div class="top-scope" role="radiogroup" aria-label="של מי לראות">
-                <button type="button" role="radio" id="top-scope-friends" aria-checked="false" onclick="showTop(topBy, 'friends')">👫 החברים שלי</button>
                 <button type="button" role="radio" id="top-scope-all" aria-checked="true" onclick="showTop(topBy, 'all')">🌍 כולם</button>
+                <button type="button" role="radio" id="top-scope-friends" aria-checked="false" onclick="showTop(topBy, 'friends')">👫 החברים שלי</button>
             </div>
             <div class="top-tabs" role="tablist">
                 <button type="button" role="tab" id="top-tab-earned" class="top-tab" aria-selected="true" onclick="showTop('earned', topScope)">⭐ נקודות</button>
@@ -3020,7 +3020,7 @@
         // (the default) or by how many topics they finished; this player's line is marked
         // Above the tabs: everyone (the top 10 of all the players) or my friends (them and me, all of us, in order)
         let topToken = 0, topBy = "earned", topScope = "all";
-        async function showTop(by = "earned", scope = friends.length ? "friends" : "all") {   // opens on my friends (everyone when there are none yet)
+        async function showTop(by = "earned", scope = "all") {   // opens on everyone
             topBy = by; topScope = scope;
             hideMenus();
             document.getElementById("top-screen").style.display = "flex";

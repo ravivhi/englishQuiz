@@ -2112,7 +2112,7 @@ async function testFriends() {
     `she changed her name: the friends page shows the new one, and it is saved (${JSON.stringify(ren)})`);
   // the 🏆 list of friends too
   await page.evaluate(() => { friends = ['test3']; friendIds = { 'test3': 'u-dana' }; saveFriends(); saveFriendIds(); });
-  await page.click('#friends-back'); await page.click('#top-btn');
+  await page.click('#friends-back'); await page.click('#top-btn'); await page.click('#top-scope-friends');
   await page.waitForFunction(() => [...document.querySelectorAll('#top-screen .t-name')].some(n => n.textContent === 'test3 big'), { timeout: 3000 }).catch(() => {});
   check(await page.evaluate(() => [...document.querySelectorAll('#top-screen .t-name')].some(n => n.textContent === 'test3 big') && friends[0] === 'test3 big'), 'the 🏆 list of friends shows the new name too, and keeps it');
   await page.evaluate(() => showStart());
@@ -2955,11 +2955,11 @@ async function testTop() {
   await page.waitForFunction(() => document.getElementById('top-msg')?.textContent.includes('עדיין אין'), { timeout: 3000 });
   check(await page.$eval('#top-tab-topics', b => b.getAttribute('aria-selected')) === 'true' && (await page.$eval('#top-title', e => e.textContent)).includes('10 השחקנים'), 'back to everyone keeps the topics tab');
   const [frB, allB] = await Promise.all(['#top-scope-friends', '#top-scope-all'].map(id => page.$eval(id, b => b.getBoundingClientRect().toJSON())));
-  check(frB.left > allB.left, 'my friends comes first (on the right), then everyone');
+  check(allB.left > frB.left, 'everyone comes first (on the right), then my friends');
   await page.click('#top-back');
   await page.click('#top-btn');
-  await page.waitForSelector('#top-screen .top-list li', { timeout: 3000 });
-  check(await page.$eval('#top-scope-friends', b => b.getAttribute('aria-checked')) === 'true', 'with friends, the 🏆 page opens on my friends');
+  await page.waitForFunction(() => document.getElementById('top-msg')?.textContent.includes('עדיין אין'), { timeout: 3000 });
+  check(await page.$eval('#top-scope-all', b => b.getAttribute('aria-checked')) === 'true', 'with friends too, the 🏆 page opens on everyone');
   await page.evaluate(() => { localStorage.setItem('englishquiz-learn-progress', JSON.stringify({ 1: [0, 1, 2], 2: [4] })); });
   await page.reload({ waitUntil: 'load' });
   check(await page.$eval('#menu-topics', e => e.textContent) === '✅ 4', 'the main screen shows how many topics are green in all the levels (✅ 4)');
