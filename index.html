@@ -10002,20 +10002,9 @@
             // purple = how many topics are purple (passed twice); avatar = the chosen character's id ("" for none)
             apps: { ...apps, [APP]: { ...(allOpen ? { allChars: true } : {}), ...(from ? { from } : {}), points: deleteField(), earned, topics: topicsDone(), purple: purpleDone(), avatar: String(shop.avatar || ""), away: false, updatedAt: serverTimestamp() } }
         }, { merge: true });
-        // The database rules (firestore.rules) let the points grow by up to 50,000 in one save. More than that (earned in a long time
-        // offline) is refused: then they go up in steps of 10,000, up to 10 in a row, and the next save goes on. Returns what is saved.
+        // The database rules (firestore.rules) let the points grow by 10,000 + 1 a second since the last save, up to 50,000 in one save;
+        // more is refused. STEP: what is always let in; NEW_MAX: the most a new entry starts with.
         const STEP = 10000, NEW_MAX = 100000;
-        async function savePoints(u, name) {
-            const goal = total();
-            try { await write(u, name, goal); return goal; } catch (e) {
-                if (!e || e.code !== "permission-denied") throw e;
-                const d = (await getDoc(ref(name))).data();
-                let at = Math.floor(Number(d?.apps?.[APP]?.earned) || 0);
-                if (!d || d.uid !== u.uid || goal - at <= STEP) throw e;
-                for (let k = 0; k < 10 && at < goal; k++) { at = Math.min(goal, at + STEP); await write(u, name, at); }
-                return at;
-            }
-        }
         // 📈 the points log ("pointsLog" in the cloud, read only in the Firebase console): once a day, how many points were earned since
         // the last time and in how many games, to find points that did not come from playing (sort by perGame). It can't be changed later.
         // OFF unless settings/englishQuiz has pointsLog = true (set by hand in the console): then nothing is sent, only where to count from moves on.
@@ -10057,7 +10046,7 @@
                 const mine = (await getDoc(ref(name)).catch(() => null))?.data();
                 const own = mine && mine.uid === u.uid, was = Math.max(own ? Number(mine.apps?.[APP]?.earned) || 0 : -1, moving && oldApps[APP] ? Number(oldApps[APP].earned) || 0 : -1);
                 if (own) { const back = pointsBack(Number(mine.apps?.[APP]?.earned) || 0), l = logLast(); if (back && l) logKeep({ ...l, earned: l.earned + back }); }   // (not points from playing)
-                // (more than the rules let in at once: the rest goes up with the next saves)
+                // (never more than the rules let in, or the name would look taken: the rest goes up with a later save)
                 await write(u, name, Math.min(total(), was < 0 ? NEW_MAX : Math.floor(was) + STEP), oldApps, oldApps[APP]?.allChars === true, moving ? idOf(old) : "");
                 flagsAt = 0;
                 if (moving) { deleteDoc(ref(old)).catch(() => {}); dropOld(old); }
@@ -10082,7 +10071,7 @@
                 try {
                     const u = await user(), name = playerName;
                     let saved = -1;
-                    try { saved = await savePoints(u, name); } finally { listenInvites(); }
+                    try { const e = total(); await write(u, name, e); saved = e; } finally { listenInvites(); }
                     dropOld(name);
                     await readFlags();
                     if (saved === total() && name === playerName) await logDay(u, name, saved);
