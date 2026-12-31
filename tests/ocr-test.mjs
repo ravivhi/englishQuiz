@@ -1926,15 +1926,15 @@ async function testFriends() {
   const pop = await page.$eval('#share-pop', e => ({ text: e.textContent, dialog: !!e.dataset.dialog }));
   check(pop.dialog && pop.text.includes('100 מטבעות') && pop.text.includes('נשארו עוד 3'), '💬 the share button opens a pop-up that explains the gift');
   const share = await page.$eval('#share-send', a => ({ url: a.href, blank: a.target === '_blank', text: new URL(a.href).searchParams.get('text') || '' }));
-  check(share.url.startsWith('https://wa.me/?text=') && share.blank && share.text.includes('https://play.google.com/store/apps/details?id=com.raviv.englishQuiz') && share.text.includes('https://ravivh.com/englishQuiz/'),
-    `💬 the pop-up's send button opens WhatsApp with a message that has both links (${share.url.slice(0, 40)}...)`);
+  check(share.url.startsWith('https://wa.me/?text=') && share.blank && share.text.includes('https://play.google.com/store/apps/details?id=com.raviv.englishQuiz') && share.text.match(/https?:/g).length === 1,
+    `💬 the pop-up's send button opens WhatsApp with a message that has only the Android link (${share.url.slice(0, 40)}...)`);
   await page.click('#share-pop button');
   check(!await page.$('#share-pop'), '💬 the pop-up closes');
   const named = await page.evaluate(() => {
     const t = () => new URL(shareUrl()).searchParams.get('text'), old = playerName, out = {};
     setPlayerName('test1'); out.one = t().includes('תוסיפו אותי לחברים') && t().includes('*test1*');
     setPlayerName('test2'); out.changed = t().includes('*test2*') && !t().includes('test1');
-    setPlayerName(''); out.none = !t().includes('לחברים') && t().includes('https://ravivh.com/englishQuiz/');
+    setPlayerName(''); out.none = !t().includes('לחברים') && t().includes('https://play.google.com/');
     setPlayerName(old); return out;
   });
   check(named.one && named.changed && named.none, `💬 it asks to add the player as a friend by name; the name changed: the message too; no name: no such line (${JSON.stringify(named)})`);

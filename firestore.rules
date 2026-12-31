@@ -55,6 +55,24 @@ service cloud.firestore {
       allow get, delete: if request.auth != null && resource.data.uid == request.auth.uid;
       allow list: if request.auth != null && request.query.limit <= 10;
     }
+    // 📈 The English Quiz's points log: one document per player and day (<uid>_<day>), to find points that did not come from
+    // playing (in the console: sort by perGame). A player can only add today's, with the points their entry has now; nobody can
+    // read, change or remove one from an app.
+    match /pointsLog/{id} {
+      function log() { return request.resource.data; }
+      function entry() { return get(/databases/$(database)/documents/players/$(log().key)).data; }
+      function today(d) {
+        return d.size() == 3 && timestamp.date(int(d[0]), int(d[1]), int(d[2])) > request.time - duration.value(3, 'd')
+          && timestamp.date(int(d[0]), int(d[1]), int(d[2])) < request.time + duration.value(2, 'd');
+      }
+      allow create: if request.auth != null
+        && log().keys().hasOnly(['uid', 'name', 'key', 'day', 'at', 'days', 'earned', 'gained', 'games', 'answers', 'perGame'])
+        && log().uid == request.auth.uid && log().at == request.time
+        && log().day is string && log().day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && id == log().uid + '_' + log().day
+        && today(log().day.split('-'))
+        && log().days is int && log().gained is int && log().games is int && log().answers is int && log().perGame is int
+        && entry().uid == request.auth.uid && entry().name == log().name && entry().apps.englishQuiz.earned == log().earned;
+    }
     // Set by hand in the console, the apps only read it: settings/englishQuiz has "hidden", a list of the uids (or names)
     // of players who are kept out of the 🏆 list.
     match /settings/{app} {

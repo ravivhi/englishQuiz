@@ -3508,7 +3508,7 @@
         // (the Android app opens links to other sites outside of it, so it works there too)
         // With a name: it also asks to add this player as a friend (friends are found by their name).
         function shareUrl() {
-            const text = "🎉 בואו ללמוד אנגלית עם משחקים, בחנים ודמויות!\n\n📱 לאנדרואיד:\nhttps://play.google.com/store/apps/details?id=com.raviv.englishQuiz\n\n🌐 לאייפון ולמחשב:\nhttps://ravivh.com/englishQuiz/"
+            const text = "🎉 בואו ללמוד אנגלית עם משחקים, בחנים ודמויות!\n\n📱 לאנדרואיד:\nhttps://play.google.com/store/apps/details?id=com.raviv.englishQuiz"
                 + (playerName ? `\n\n👫 ותוסיפו אותי לחברים שלכם! באפליקציה לוחצים על "חברים" ומחפשים את השם שלי: *${playerName}*` : "");
             return "https://wa.me/?text=" + encodeURIComponent(text);
         }
@@ -9993,14 +9993,49 @@
         const user = () => ready || (ready = (auth.authStateReady().then(() => auth.currentUser || signInAnonymously(auth).then(c => c.user))).catch(e => { ready = null; throw e; }));
         const claimed = () => { try { return localStorage.getItem(CLAIMED_KEY) || ""; } catch (e) { return ""; } };
         // writes the name with this app's points (merged: the other apps' points stay as they are)
-        const write = (u, name, apps = {}, allOpen = false, from = "") => setDoc(ref(name), {
+        const total = () => Math.max(0, Math.floor(earnedTotal) || 0);
+        const write = (u, name, earned = total(), apps = {}, allOpen = false, from = "") => setDoc(ref(name), {
             name, uid: u.uid, updatedAt: serverTimestamp(),
             // earned = all the points ever earned (the 🏆 list is by these); topics = how many topics are green.
             // What is left to spend is not kept in the cloud (an entry saved before has it removed)
             // from = the id of the entry it was renamed from: the database rules let the points and allChars move only from there
             // purple = how many topics are purple (passed twice); avatar = the chosen character's id ("" for none)
-            apps: { ...apps, [APP]: { ...(allOpen ? { allChars: true } : {}), ...(from ? { from } : {}), points: deleteField(), earned: Math.max(0, Math.floor(earnedTotal) || 0), topics: topicsDone(), purple: purpleDone(), avatar: String(shop.avatar || ""), away: false, updatedAt: serverTimestamp() } }
+            apps: { ...apps, [APP]: { ...(allOpen ? { allChars: true } : {}), ...(from ? { from } : {}), points: deleteField(), earned, topics: topicsDone(), purple: purpleDone(), avatar: String(shop.avatar || ""), away: false, updatedAt: serverTimestamp() } }
         }, { merge: true });
+        // The database rules (firestore.rules) let the points grow by up to 50,000 in one save. More than that (earned in a long time
+        // offline) is refused: then they go up in steps of 10,000, up to 10 in a row, and the next save goes on. Returns what is saved.
+        const STEP = 10000, NEW_MAX = 100000;
+        async function savePoints(u, name) {
+            const goal = total();
+            try { await write(u, name, goal); return goal; } catch (e) {
+                if (!e || e.code !== "permission-denied") throw e;
+                const d = (await getDoc(ref(name))).data();
+                let at = Math.floor(Number(d?.apps?.[APP]?.earned) || 0);
+                if (!d || d.uid !== u.uid || goal - at <= STEP) throw e;
+                for (let k = 0; k < 10 && at < goal; k++) { at = Math.min(goal, at + STEP); await write(u, name, at); }
+                return at;
+            }
+        }
+        // 📈 the points log ("pointsLog" in the cloud, read only in the Firebase console): once a day, how many points were earned since
+        // the last time and in how many games, to find points that did not come from playing (sort by perGame). It can't be changed later.
+        // OFF unless settings/englishQuiz has pointsLog = true (set by hand in the console): then nothing is sent, only where to count from moves on.
+        const LOG_KEY = "englishquiz-points-log";   // { day, t: when, earned } of the last one
+        const logLast = () => { try { const l = JSON.parse(localStorage.getItem(LOG_KEY)); return l && l.day && l.earned >= 0 ? l : null; } catch (e) { return null; } };
+        const logKeep = l => { try { localStorage.setItem(LOG_KEY, JSON.stringify(l)); } catch (e) {} };
+        let logTry = ["", 0];
+        async function logDay(u, name, earned) {
+            const n = new Date(), t = n.getTime(), two = x => String(x).padStart(2, "0"), day = `${n.getFullYear()}-${two(n.getMonth() + 1)}-${two(n.getDate())}`, last = logLast();
+            if (!last) return logKeep({ day, t, earned });   // the first time: only from where to count
+            if (last.day === day) return;
+            if (logTry[0] !== day) logTry = [day, 0];
+            if (++logTry[1] > 3) return;   // refused or no network: a few tries a day, the next day covers this one too
+            if ((await getDoc(doc(db, "settings", APP))).data()?.pointsLog !== true) return logKeep({ day, t, earned });
+            const did = histLog.filter(x => x.t > last.t && x.k !== "learn"), gained = earned - last.earned;
+            await setDoc(doc(db, "pointsLog", `${u.uid}_${day}`), { uid: u.uid, name, key: idOf(name), day, at: serverTimestamp(),
+                days: Math.max(1, Math.round((Date.parse(day) - Date.parse(last.day)) / 864e5)), earned, gained, games: did.length,
+                answers: did.reduce((s, x) => s + (x.k === "quiz" ? Number(x.total) || 0 : 0), 0), perGame: Math.round(gained / Math.max(1, did.length)) });
+            logKeep({ day, t, earned });
+        }
         // 🗝️ what is set by hand in this player's entry: allChars = true opens all the characters (see setAllChars). Never written by
         // the app, except to take it along to a new name. Read when the app opens or comes back to the screen, and every 5 minutes.
         let flagsAt = 0;
@@ -10020,8 +10055,10 @@
                 const oldApps = moving ? ((await getDoc(ref(old)).catch(() => null))?.data()?.apps || {}) : {};
                 // the name is already this player's (only its owner can read it): its points come back to this phone
                 const mine = (await getDoc(ref(name)).catch(() => null))?.data();
-                if (mine && mine.uid === u.uid) pointsBack(Number(mine.apps?.[APP]?.earned) || 0);
-                await write(u, name, oldApps, oldApps[APP]?.allChars === true, moving ? idOf(old) : "");
+                const own = mine && mine.uid === u.uid, was = Math.max(own ? Number(mine.apps?.[APP]?.earned) || 0 : -1, moving && oldApps[APP] ? Number(oldApps[APP].earned) || 0 : -1);
+                if (own) { const back = pointsBack(Number(mine.apps?.[APP]?.earned) || 0), l = logLast(); if (back && l) logKeep({ ...l, earned: l.earned + back }); }   // (not points from playing)
+                // (more than the rules let in at once: the rest goes up with the next saves)
+                await write(u, name, Math.min(total(), was < 0 ? NEW_MAX : Math.floor(was) + STEP), oldApps, oldApps[APP]?.allChars === true, moving ? idOf(old) : "");
                 flagsAt = 0;
                 if (moving) { deleteDoc(ref(old)).catch(() => {}); dropOld(old); }
                 dropOld(name);
@@ -10042,7 +10079,14 @@
                     }
                     return;
                 }
-                try { await write(await user(), playerName); dropOld(playerName); listenInvites(); await readFlags(); } catch (e) {}
+                try {
+                    const u = await user(), name = playerName;
+                    let saved = -1;
+                    try { saved = await savePoints(u, name); } finally { listenInvites(); }
+                    dropOld(name);
+                    await readFlags();
+                    if (saved === total() && name === playerName) await logDay(u, name, saved);
+                } catch (e) {}
             }, 2000);
         }
         // 🚫 players kept out of the 🏆 list (suspected of cheating): settings/englishQuiz has a list "hidden" of their uid (also works
