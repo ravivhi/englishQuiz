@@ -3550,7 +3550,7 @@
                 ${left > 0 ? `<p>🎁 על כל אחד מ-${SHARE_MAX} השיתופים הראשונים מקבלים <b>${SHARE_COINS} מטבעות</b> 🪙</p>
                 <p>שולחים את ההודעה, חוזרים לכאן – והמטבעות שלכם!</p>
                 <p id="share-left"><b>${left === 1 ? "נשאר עוד שיתוף אחד" : `נשארו עוד ${left} שיתופים`} עם מתנה</b></p>`
-                : `<p id="share-left">כבר קיבלתם את כל המתנות על שיתוף. תודה! 💛</p><p>אפשר להמשיך לשתף חברים.</p>`}
+                : `<p>אפשר להמשיך לשתף חברים.</p>`}
                 <a id="share-send" target="_blank" rel="noopener">שליחה בוואטסאפ</a><button type="button">סגירה</button></div>`;
             const send = bg.querySelector("#share-send");
             send.href = shareUrl();

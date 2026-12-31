@@ -1962,7 +1962,7 @@ async function testFriends() {
     const closed = !document.getElementById('share-pop'); homes.push(home());
     const text = document.getElementById('box-toast').textContent, saved = JSON.parse(localStorage.getItem('englishquiz-shares')).n;
     go(true, 500, 20000); const mid = badge(); homes.push(home()); go(true, 500, 20000); homes.push(home()); go(true, 500, 20000);
-    const done = document.getElementById('share-left').textContent.includes('כל המתנות'); document.getElementById('share-pop').remove();
+    const done = !document.getElementById('share-left') && !document.getElementById('share-pop').textContent.includes('מתנ') && !!document.getElementById('share-send'); document.getElementById('share-pop').remove();
     const after = badge(), total = localStorage.getItem('englishquiz-total-points') === String(grandTotal);
     document.removeEventListener('click', stop); Date.now = real; delete document.hidden;
     [grandTotal, earnedTotal, shares] = was;
