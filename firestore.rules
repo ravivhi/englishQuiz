@@ -1,5 +1,6 @@
 rules_version = '2';
-// Rules of the shared Firebase project ravivh-apps (paste into Firestore → Rules).
+// Rules of the shared Firebase project ravivh-apps, without the "butzPlayers" block of Reading with Butz
+// (butz-hebrew-reading/docs/firestore-butz.rules), which must stay in the console too: don't replace everything with this file.
 service cloud.firestore {
   match /databases/{database}/documents {
     // One document per player, shared by all the apps: its id is the name (lower-cased), so names are unique.
@@ -14,10 +15,50 @@ service cloud.firestore {
           && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20
           && request.resource.data.apps is map;
       }
-      allow create: if ok();
-      allow update: if ok() && resource.data.uid == request.auth.uid;
+      // Against cheating in the English Quiz (apps.englishQuiz):
+      // - allChars can only be set in the console; a player can't add or change it.
+      // - the points (earned) can grow by 10,000 + 1 for each second since the last save, and never by more than 50,000 at once.
+      // - a new entry starts with up to 100,000 points. A renamed one ("from" = the id of the player's old entry) goes on from the
+      //   old entry's points and keeps its allChars.
+      function quiz(data) { return data.get('apps', {}).get('englishQuiz', {}); }
+      function now() { return quiz(request.resource.data); }
+      function was() { return quiz(resource.data); }
+      function old() { return get(/databases/$(database)/documents/players/$(now().from)).data; }
+      function savedAt(data) { return data.get('updatedAt', request.time); }   // (a very old entry has no time)
+      function moved() { return now().get('from', '') != '' && old().uid == request.auth.uid; }
+      function numbers() {
+        return now().get('earned', 0) is int && now().get('earned', 0) >= 0
+          && now().get('topics', 0) is int && now().get('topics', 0) >= 0 && now().get('topics', 0) <= 1000
+          && now().get('purple', 0) is int && now().get('purple', 0) >= 0 && now().get('purple', 0) <= 1000;
+      }
+      function grew(before, at) {
+        return now().get('earned', 0) <= before
+          || (now().get('earned', 0) <= before + 50000
+            && now().get('earned', 0) <= before + 10000 + (request.time - at).seconds());
+      }
+      function fairNew() {
+        return numbers() && request.resource.data.updatedAt == request.time
+          && ((!('allChars' in now()) && now().get('earned', 0) <= 100000)
+            || (moved() && now().get('allChars', null) == quiz(old()).get('allChars', null)
+              && grew(quiz(old()).get('earned', 0), savedAt(old()))));
+      }
+      function fairChange() {
+        return numbers()
+          && (request.resource.data.get('updatedAt', null) == request.time || request.resource.data.get('updatedAt', null) == resource.data.get('updatedAt', null))
+          && (now().get('allChars', null) == was().get('allChars', null)
+            || (moved() && now().get('allChars', null) == quiz(old()).get('allChars', null)))
+          && (grew(was().get('earned', 0), savedAt(resource.data))
+            || (moved() && grew(quiz(old()).get('earned', 0), savedAt(old()))));
+      }
+      allow create: if ok() && fairNew();
+      allow update: if ok() && resource.data.uid == request.auth.uid && fairChange();
       allow get, delete: if request.auth != null && resource.data.uid == request.auth.uid;
       allow list: if request.auth != null && request.query.limit <= 10;
+    }
+    // Set by hand in the console, the apps only read it: settings/englishQuiz has "hidden", a list of the uids (or names)
+    // of players who are kept out of the 🏆 list.
+    match /settings/{app} {
+      allow get: if request.auth != null;
     }
     // 👫 live duels: one document per duel; "a" (who invited) and "b" are the two players' sign-in ids.
     // Only they can read it or change it, and they can't change who the players are.
