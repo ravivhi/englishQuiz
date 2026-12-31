@@ -9993,12 +9993,13 @@
         const user = () => ready || (ready = (auth.authStateReady().then(() => auth.currentUser || signInAnonymously(auth).then(c => c.user))).catch(e => { ready = null; throw e; }));
         const claimed = () => { try { return localStorage.getItem(CLAIMED_KEY) || ""; } catch (e) { return ""; } };
         // writes the name with this app's points (merged: the other apps' points stay as they are)
-        const write = (u, name, apps = {}, allOpen = false) => setDoc(ref(name), {
+        const write = (u, name, apps = {}, allOpen = false, from = "") => setDoc(ref(name), {
             name, uid: u.uid, updatedAt: serverTimestamp(),
             // earned = all the points ever earned (the 🏆 list is by these); topics = how many topics are green.
             // What is left to spend is not kept in the cloud (an entry saved before has it removed)
+            // from = the id of the entry it was renamed from: the database rules let the points and allChars move only from there
             // purple = how many topics are purple (passed twice); avatar = the chosen character's id ("" for none)
-            apps: { ...apps, [APP]: { ...(allOpen ? { allChars: true } : {}), points: deleteField(), earned: Math.max(0, Math.floor(earnedTotal) || 0), topics: topicsDone(), purple: purpleDone(), avatar: String(shop.avatar || ""), away: false, updatedAt: serverTimestamp() } }
+            apps: { ...apps, [APP]: { ...(allOpen ? { allChars: true } : {}), ...(from ? { from } : {}), points: deleteField(), earned: Math.max(0, Math.floor(earnedTotal) || 0), topics: topicsDone(), purple: purpleDone(), avatar: String(shop.avatar || ""), away: false, updatedAt: serverTimestamp() } }
         }, { merge: true });
         // 🗝️ what is set by hand in this player's entry: allChars = true opens all the characters (see setAllChars). Never written by
         // the app, except to take it along to a new name. Read when the app opens or comes back to the screen, and every 5 minutes.
@@ -10020,7 +10021,7 @@
                 // the name is already this player's (only its owner can read it): its points come back to this phone
                 const mine = (await getDoc(ref(name)).catch(() => null))?.data();
                 if (mine && mine.uid === u.uid) pointsBack(Number(mine.apps?.[APP]?.earned) || 0);
-                await write(u, name, oldApps, oldApps[APP]?.allChars === true);
+                await write(u, name, oldApps, oldApps[APP]?.allChars === true, moving ? idOf(old) : "");
                 flagsAt = 0;
                 if (moving) { deleteDoc(ref(old)).catch(() => {}); dropOld(old); }
                 dropOld(name);
@@ -10044,13 +10045,22 @@
                 try { await write(await user(), playerName); dropOld(playerName); listenInvites(); await readFlags(); } catch (e) {}
             }, 2000);
         }
+        // 🚫 players kept out of the 🏆 list (suspected of cheating): settings/englishQuiz has a list "hidden" of their uid (also works
+        // after a new name) or name, set by hand in the Firebase console. No list, or it can't be read: nobody is hidden.
+        const hiddenPlayers = async () => { try { const h = (await getDoc(doc(db, "settings", APP))).data()?.hidden; return new Set(Array.isArray(h) ? h.map(String).flatMap(x => [x.trim(), idOf(x.trim())]) : []); } catch (e) { return new Set(); } };
         // the top 10 players of this app: by = "earned" (all the points ever earned; spending in the shop doesn't
         // lower it) or "topics" (how many topics are green): [{ name, points, topics }]
         async function top(by = "earned") {
             await user();
             const field = by === "topics" ? "topics" : "earned";
-            const snap = await getDocs(query(collection(db, "players"), orderBy(`apps.${APP}.${field}`, "desc"), limit(10)));
-            return snap.docs.map(d => { const a = d.data().apps?.[APP] || {};
+            const hid = await hiddenPlayers(), docs = [];
+            for (let page = 0, last = null; page < 4 && docs.length < 10; page++) {   // (more pages only when someone in the list is hidden)
+                const snap = await getDocs(query(collection(db, "players"), orderBy(`apps.${APP}.${field}`, "desc"), ...(last ? [startAfter(last)] : []), limit(10)));
+                docs.push(...snap.docs.filter(d => !hid.has(d.id) && !hid.has(d.data().uid)));
+                if (snap.docs.length < 10) break;
+                last = snap.docs[9];
+            }
+            return docs.slice(0, 10).map(d => { const a = d.data().apps?.[APP] || {};
                 return { name: d.data().name, points: a.earned || 0, topics: a.topics || 0, purple: a.purple || 0, avatar: typeof a.avatar === "string" ? a.avatar : "" }; });
         }
         // 👫 names of the players that start with the text (up to 10; the first ones when it is empty) - only players with at
