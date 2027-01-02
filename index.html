@@ -1395,7 +1395,7 @@
         #fr-share { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; flex-shrink: 0; margin: 10px 0 2px; padding: 9px 12px; border: 2.5px solid var(--line); border-radius: 14px; box-shadow: 0 3px 0 var(--line); background: #25D366; color: #06301a; font-size: 1rem; font-weight: bold; cursor: pointer; touch-action: manipulation; }
         #fr-share:active { transform: translateY(3px); box-shadow: none; }
         #share-gift { padding: 1px 8px; border-radius: 10px; background: #f6c945; color: #4a3500; font-size: 0.8rem; white-space: nowrap; direction: ltr; }
-        #share-gift[hidden], #home-share[hidden] { display: none; }
+        #share-gift[hidden], #home-share[hidden], #fr-share[hidden] { display: none; }
         #home-share { position: relative; } #home-share .hm-pic { background: #25D366; }
         .hsh-gift { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 1px 6px; border-radius: 10px; background: #f6c945; color: #4a3500; font-size: 0.66rem; font-weight: bold; white-space: nowrap; direction: ltr; }
         #share-pop { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
@@ -3536,7 +3536,14 @@
         try { shares = Object.assign(shares, JSON.parse(localStorage.getItem(SHARE_KEY)) || {}); } catch (e) {}
         const saveShares = () => { try { localStorage.setItem(SHARE_KEY, JSON.stringify(shares)); } catch (e) {} };
         // (the home screen's share button is there only until all 3 shares that give coins are used; the friends page keeps its own, without coins)
-        const showShareGift = () => { document.getElementById("share-gift").hidden = document.getElementById("home-share").hidden = shares.n >= SHARE_MAX; };
+        // No WhatsApp on the phone (only the Android app can know), or turned off in the settings: both share buttons are hidden
+        function hasWhatsApp() { try { return !(window.EnglishQuizApp && EnglishQuizApp.hasWhatsApp) || !!EnglishQuizApp.hasWhatsApp(); } catch (e) { return true; } }
+        const showShareGift = () => {
+            const off = settings.share === "off" || !hasWhatsApp();
+            document.getElementById("fr-share").hidden = off;
+            document.getElementById("share-gift").hidden = shares.n >= SHARE_MAX;
+            document.getElementById("home-share").hidden = off || shares.n >= SHARE_MAX;
+        };
         function shareTap() { if (shares.n < SHARE_MAX) { shares.tap = Date.now(); shares.left = 0; saveShares(); } }
         function shareLeft() { if (shares.tap && !shares.left) { shares.left = Date.now(); saveShares(); } }
         function shareBack() {
@@ -3575,8 +3582,7 @@
             bg.onclick = e => { if (e.target === bg) bg.remove(); };
             document.body.appendChild(bg);
         }
-        document.addEventListener("visibilitychange", () => document.hidden ? shareLeft() : shareBack());
-        showShareGift();
+        document.addEventListener("visibilitychange", () => document.hidden ? shareLeft() : (shareBack(), showShareGift()));   // (WhatsApp may have been installed or removed meanwhile)
         function openMode(m) { setVerbMode(false); setMode(m); showStart(); }
         // 🏠 the home screen
         // 📅 History: what was done on this device - quizzes (the words right / wrong), learning, games, games with a friend.
@@ -3719,6 +3725,7 @@
         try { const v = JSON.parse(localStorage.getItem(SETTINGS_KEY)); if (v && typeof v === "object") settings = v; } catch (e) {}
         if (!settings.quiet || typeof settings.quiet !== "object") settings.quiet = {};
         const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} };
+        showShareGift();   // (needs the settings)
         // 📖 can the player read English words? (asked the first time; in the settings too). Not yet: the games show the
         // English word next to the task and the answers in Hebrew. Unknown = yes (as before).
         const readsEnglish = () => settings.reads !== false;
@@ -3808,7 +3815,17 @@
                 sec.append(gEl("h3", "", "🔥 ווידג'ט"), ...rows, gEl("div", "set-note", "מראה כמה ימים ברצף, ואם כבר עשיתם היום בוחן"));
                 wd.push(sec);
             }
-            body.replaceChildren(rd, ...wd, ps, head, all, ...QUIET_PLACES.map(p => {
+            // 💬 the share buttons (home screen, friends page): shown / hidden. Without WhatsApp they are hidden anyway, so no switch
+            const sh = [];
+            if (hasWhatsApp()) {
+                const sec = gEl("div", "set-sec"), row = gEl("div", "set-row"), on = settings.share !== "off", b = gEl("button", "set-tog", on ? "✅ מוצגים" : "❌ מוסתרים");
+                row.dataset.k = "share"; b.type = "button"; b.id = "set-share"; b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", "כפתורי השיתוף בוואטסאפ");
+                b.onclick = () => { settings.share = on ? "off" : "on"; saveSettings(); showShareGift(); renderSettings(); };
+                row.append(gEl("span", "", "כפתורי השיתוף בוואטסאפ"), b);
+                sec.append(gEl("h3", "", "💬 שיתוף"), row);
+                sh.push(sec);
+            }
+            body.replaceChildren(rd, ...wd, ...sh, ps, head, all, ...QUIET_PLACES.map(p => {
                 const sec = gEl("div", "set-sec"); sec.append(gEl("h3", "", p.title));
                 for (const [k, label] of p.items) {
                     const row = gEl("div", "set-row"); row.dataset.k = k;

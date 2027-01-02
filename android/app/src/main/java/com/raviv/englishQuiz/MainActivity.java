@@ -297,6 +297,17 @@ public class MainActivity extends Activity {
             FireWidget.savePic(MainActivity.this, png);
         }
 
+        // 💬 is WhatsApp (or WhatsApp Business) on the phone, and not turned off? Without it the page hides its share buttons
+        @JavascriptInterface
+        public boolean hasWhatsApp() {
+            for (String p : new String[] { "com.whatsapp", "com.whatsapp.w4b" }) {
+                try {
+                    if (getPackageManager().getApplicationInfo(p, 0).enabled) return true;
+                } catch (Exception e) { /* not installed */ }
+            }
+            return false;
+        }
+
         // 🔥 the home screen widget: can the app offer to add it, and the phone's own window that adds it
         @JavascriptInterface
         public boolean canAddWidget() {

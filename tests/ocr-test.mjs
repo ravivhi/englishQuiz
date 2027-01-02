@@ -1975,6 +1975,23 @@ async function testFriends() {
   check(gift.homes === 'true,true,true,true,false', `💬 the home screen's share button stays for the 3 shares that give coins, then goes (${gift.homes})`);
   await page.evaluate(() => showHome());
   await new Promise(r => setTimeout(r, 500));
+  // no WhatsApp on the phone, or turned off in the settings: both share buttons are hidden
+  const hide = await page.evaluate(() => {
+    const old = window.EnglishQuizApp, r = {};
+    const two = () => ['home-share', 'fr-share'].map(i => getComputedStyle(document.getElementById(i)).display !== 'none').join();
+    const back = () => document.dispatchEvent(new Event('visibilitychange'));
+    r.web = two();
+    window.EnglishQuizApp = {}; back(); r.oldApp = two();
+    window.EnglishQuizApp = { hasWhatsApp: () => false }; back(); r.without = two(); renderSettings(); r.noSwitch = !document.getElementById('set-share');
+    window.EnglishQuizApp = { hasWhatsApp: () => true }; back(); r.with = two();
+    window.EnglishQuizApp = old; back(); renderSettings();
+    document.getElementById('set-share').click(); r.off = two(); r.saved = Object.values(localStorage).some(v => v.includes('"share":"off"'));
+    back(); r.stays = two();
+    document.getElementById('set-share').click(); r.on = two();
+    return r;
+  });
+  check(hide.web === 'true,true' && hide.oldApp === 'true,true' && hide.without === 'false,false' && hide.noSwitch && hide.with === 'true,true' && hide.off === 'false,false' && hide.saved && hide.stays === 'false,false' && hide.on === 'true,true',
+    `💬 without WhatsApp, or turned off in the settings, both share buttons are hidden (${JSON.stringify(hide)})`);
   await page.click('#home-share');
   check(await page.$eval('#share-pop', e => e.textContent.includes('100 מטבעות')), "💬 the home screen's share button opens the same pop-up");
   await page.click('#share-pop button');
@@ -4491,7 +4508,7 @@ async function testSettings() {
   await page.click('#settings-btn');
   check(await vis('settings-screen') && !(await vis('home-screen')), 'the ⚙️ square opens the settings page');
   const rows = await page.$$eval('#settings-body .set-row', rs => rs.map(r => r.dataset.k));
-  check(['reads', 'prizeSfx', 'ding', 'learn', 'games', 'chars', 'battleWord', 'battleWin'].every(k => rows.includes(k)) && rows.length === 8 && await page.$$eval('#settings-body .set-sec', x => x.length) === 6,
+  check(['reads', 'prizeSfx', 'ding', 'learn', 'games', 'chars', 'battleWord', 'battleWin'].every(k => rows.includes(k)) && rows.includes('share') && rows.length === 9 && await page.$$eval('#settings-body .set-sec', x => x.length) === 7,
     `reading English and prize sounds first, then 4 sections (learning, games, characters, battles), one switch per place, and one for all the games (${rows.join()})`);
   check(await page.$$eval('#settings-body .set-tog:not(.set-sfx .set-tog)', ts => ts.every(t => t.getAttribute('aria-pressed') === 'true')), 'everything is on at first');
   // 🎉 prize sounds: off / normal (the default) / cool
@@ -4540,7 +4557,7 @@ async function testSettings() {
   // turn off all / turn on all
   await page.evaluate(() => openSettings());
   await page.click('#set-all');
-  check(await page.$$eval('#settings-body .set-tog:not(#set-reads):not(#set-ding):not(.set-sfx .set-tog)', ts => ts.every(t => t.getAttribute('aria-pressed') === 'false')) && (await page.$eval('#set-all', b => b.textContent)).includes('הפעלת'), '"mute all" turns every place off (not the reading choice or the prize sounds)');
+  check(await page.$$eval('#settings-body .set-tog:not(#set-reads):not(#set-ding):not(#set-share):not(.set-sfx .set-tog)', ts => ts.every(t => t.getAttribute('aria-pressed') === 'false')) && (await page.$eval('#set-all', b => b.textContent)).includes('הפעלת'), '"mute all" turns every place off (not the reading choice or the prize sounds)');
   await page.click('#set-all');
   check(await page.$$eval('#settings-body .set-tog:not(.set-sfx .set-tog)', ts => ts.every(t => t.getAttribute('aria-pressed') === 'true')), 'and the same button turns them all on again');
   await page.click('#settings-back');
