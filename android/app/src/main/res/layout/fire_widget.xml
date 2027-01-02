@@ -22,16 +22,30 @@
             android:text="ABC"
             android:textColor="#FF4A00E0"
             android:textSize="17dp" />
-        <TextView
-            android:id="@+id/fire_widget_days"
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:text="🔥 7"
-            android:textColor="#FF4A00E0"
-            android:textSize="27dp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:layoutDirection="ltr"
+            android:orientation="horizontal">
+            <ImageView
+                android:id="@+id/fire_widget_fire"
+                android:layout_width="29dp"
+                android:layout_height="29dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/widget_fire_off" />
+            <TextView
+                android:id="@+id/fire_widget_days"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="4dp"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="7"
+                android:textColor="#FF4A00E0"
+                android:textSize="27dp"
+                android:textStyle="bold" />
+        </LinearLayout>
         <TextView
             android:id="@+id/fire_widget_label"
             android:layout_width="wrap_content"

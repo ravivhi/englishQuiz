@@ -51,7 +51,8 @@ public class FireWidget extends AppWidgetProvider {
         boolean done = FireReminder.playedToday(p);
         int days = done ? p.getInt("streakDays", 0) : FireReminder.dueDays(p);
         RemoteViews v = new RemoteViews(c.getPackageName(), small ? R.layout.fire_widget_small : R.layout.fire_widget);
-        v.setTextViewText(R.id.fire_widget_days, (small ? "🔥" : "🔥 ") + days);
+        v.setImageViewResource(R.id.fire_widget_fire, done ? R.drawable.widget_fire_on : R.drawable.widget_fire_off);   // grey until today's quiz is done
+        v.setTextViewText(R.id.fire_widget_days, String.valueOf(days));
         if (small) {
             v.setTextViewTextSize(R.id.fire_widget_days, TypedValue.COMPLEX_UNIT_DIP, days > 99 ? 13 : 16);   // (3 digits fit too)
             v.setTextViewText(R.id.fire_widget_state, done ? "✅" : days > 0 ? "⏳" : "");
