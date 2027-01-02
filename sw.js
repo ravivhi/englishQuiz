@@ -1,4 +1,4 @@
-const CACHE = 'englishquiz-v430';
+const CACHE = 'englishquiz-v431';
 
 self.addEventListener('install', e => { self.skipWaiting(); });
 // drop the caches of older versions, so an old copy of a file can never be served again

@@ -3750,16 +3750,17 @@
         }
         // 🔥 the Android app's home screen widget: can the app add it by itself?
         function canAddWidget() { try { return !!(window.EnglishQuizApp && EnglishQuizApp.canAddWidget && EnglishQuizApp.canAddWidget()); } catch (e) { return false; } }
-        // in the shop, under the 🔥 days: that there is a widget, with its buttons (only in the Android app; a phone where the
+        // in the shop, under the 🔥 days: that there is a widget, with a button to add it (only in the Android app; a phone where the
         // app can't add it: how to add it by hand)
         function showFireWidget() {
             const el = document.getElementById("fire-widget"), app = window.EnglishQuizApp;
             el.hidden = !(app && app.addWidget);
             if (el.hidden) return;
-            const can = canAddWidget(), btn = (id, label, go) => { const b = gEl("button", "set-tog", label); b.type = "button"; b.id = id; b.onclick = () => { try { go(); } catch (e) {} }; return b; };
-            el.replaceChildren(gEl("span", "", can ? "📱 ווידג'ט:" : "📱 יש גם ווידג'ט, ברשימת הווידג'טים של הטלפון"));
-            if (can) el.append(btn("shop-widget", "גדול", () => app.addWidget()));
-            if (can && app.addSmallWidget) el.append(btn("shop-widget-small", "קטן", () => app.addSmallWidget()));
+            if (!canAddWidget()) { el.textContent = "📱 יש גם ווידג'ט, ברשימת הווידג'טים של הטלפון"; return; }
+            const b = gEl("button", "set-tog", "📱 ווידג'ט");   // (the big one; the small one is in the settings)
+            b.type = "button"; b.id = "shop-widget"; b.setAttribute("aria-label", "הוספת ווידג'ט הרצף למסך הבית");
+            b.onclick = () => { try { app.addWidget(); } catch (e) {} };
+            el.replaceChildren(b);
         }
         function renderSettings() {
             const body = document.getElementById("settings-body"), keys = QUIET_PLACES.flatMap(p => p.items.map(i => i[0]));
