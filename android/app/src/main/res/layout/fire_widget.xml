@@ -1,40 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the 🔥 home screen widget (FireWidget) -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- the 🔥 home screen widget (FireWidget): looks like the app's icon, a white card with ABC on purple -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/fire_widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_wait"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="8dp">
-    <TextView
-        android:id="@+id/fire_widget_days"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:includeFontPadding="false"
-        android:maxLines="1"
-        android:text="🔥 7"
-        android:textColor="#FFFFFFFF"
-        android:textSize="30sp"
-        android:textStyle="bold" />
-    <TextView
-        android:id="@+id/fire_widget_label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:maxLines="1"
-        android:text="ימים ברצף"
-        android:textColor="#FFFFFFFF"
-        android:textSize="14sp"
-        android:textStyle="bold" />
-    <TextView
-        android:id="@+id/fire_widget_state"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+    android:background="@drawable/widget_bg"
+    android:padding="9dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/widget_card"
         android:gravity="center"
-        android:maxLines="2"
-        android:text="⏳ עוד לא עשיתם היום בוחן"
-        android:textColor="#FFFFFFFF"
-        android:textSize="12sp" />
-</LinearLayout>
+        android:orientation="vertical"
+        android:padding="2dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-black"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="ABC"
+            android:textColor="#FF4A00E0"
+            android:textSize="17dp" />
+        <TextView
+            android:id="@+id/fire_widget_days"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="🔥 7"
+            android:textColor="#FF4A00E0"
+            android:textSize="27dp"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/fire_widget_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="ימים ברצף"
+            android:textColor="#FF4A00E0"
+            android:textSize="12dp"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/fire_widget_state"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="⏳ עוד לא היום"
+            android:textColor="#FF4A5568"
+            android:textSize="12dp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</FrameLayout>

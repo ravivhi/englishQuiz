@@ -13,8 +13,8 @@ import android.widget.RemoteViews;
 
 import java.util.Calendar;
 
-// 🔥 The home screen widget: the days in a row, and whether today's quiz is done (orange: done, purple: not yet, grey: no days in a
-// row). It reads what the game told the app (MainActivity.AppBridge.setStreak) and is drawn again then, and after midnight.
+// 🔥 The home screen widget: the days in a row, and whether today's quiz is done (✅ done, ⏳ not yet), in the look of the app's
+// icon. It reads what the game told the app (MainActivity.AppBridge.setStreak) and is drawn again then, and after midnight.
 public class FireWidget extends AppWidgetProvider {
     private static final String NEW_DAY = "com.raviv.englishQuiz.NEW_DAY";
 
@@ -51,15 +51,14 @@ public class FireWidget extends AppWidgetProvider {
         boolean done = FireReminder.playedToday(p);
         int days = done ? p.getInt("streakDays", 0) : FireReminder.dueDays(p);
         RemoteViews v = new RemoteViews(c.getPackageName(), small ? R.layout.fire_widget_small : R.layout.fire_widget);
-        v.setInt(R.id.fire_widget_root, "setBackgroundResource",
-                done ? R.drawable.widget_done : days > 0 ? R.drawable.widget_wait : R.drawable.widget_none);
         v.setTextViewText(R.id.fire_widget_days, (small ? "🔥" : "🔥 ") + days);
         if (small) {
-            v.setTextViewTextSize(R.id.fire_widget_days, TypedValue.COMPLEX_UNIT_SP, days > 99 ? 14 : 18);   // (3 digits fit too)
+            v.setTextViewTextSize(R.id.fire_widget_days, TypedValue.COMPLEX_UNIT_DIP, days > 99 ? 13 : 16);   // (3 digits fit too)
             v.setTextViewText(R.id.fire_widget_state, done ? "✅" : days > 0 ? "⏳" : "");
             v.setContentDescription(R.id.fire_widget_root, days + " ימים ברצף, " + (done ? "עשיתם היום בוחן" : "עוד לא עשיתם היום בוחן"));
         } else v.setTextViewText(R.id.fire_widget_label, days == 1 ? "יום ברצף" : "ימים ברצף");
-        if (!small) v.setTextViewText(R.id.fire_widget_state, done ? "✅ עשיתם היום בוחן" : days > 0 ? "⏳ עוד לא עשיתם היום בוחן" : "עשו בוחן והתחילו רצף");
+        if (!small) v.setTextViewText(R.id.fire_widget_state, done ? "✅ עשיתם היום" : days > 0 ? "⏳ עוד לא היום" : "עשו היום בוחן");
+        v.setTextColor(R.id.fire_widget_state, done ? 0xFF2F855A : 0xFF4A5568);
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         v.setOnClickPendingIntent(R.id.fire_widget_root,
                 PendingIntent.getActivity(c, 1, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
