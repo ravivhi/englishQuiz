@@ -3776,11 +3776,16 @@
             const wd = [];
             let canWidget = false; try { canWidget = !!(window.EnglishQuizApp && EnglishQuizApp.canAddWidget && EnglishQuizApp.canAddWidget()); } catch (e) {}
             if (canWidget) {
-                const sec = gEl("div", "set-sec"), row = gEl("div", "set-row"), b = gEl("button", "set-tog", "➕ הוספה");
-                row.dataset.k = "widget"; b.type = "button"; b.id = "set-widget"; b.setAttribute("aria-label", "הוספת ווידג'ט הרצף למסך הבית");
-                b.onclick = () => { try { EnglishQuizApp.addWidget(); } catch (e) {} };
-                row.append(gEl("span", "", "הרצף שלי במסך הבית של הטלפון"), b);
-                sec.append(gEl("h3", "", "🔥 ווידג'ט"), row, gEl("div", "set-note", "מראה כמה ימים ברצף, ואם כבר עשיתם היום בוחן"));
+                const sec = gEl("div", "set-sec"), rows = [];
+                const add = (id, k, label, aria, go) => {
+                    const row = gEl("div", "set-row"), b = gEl("button", "set-tog", "➕ הוספה");
+                    row.dataset.k = k; b.type = "button"; b.id = id; b.setAttribute("aria-label", aria);
+                    b.onclick = () => { try { go(); } catch (e) {} };
+                    row.append(gEl("span", "", label), b); rows.push(row);
+                };
+                add("set-widget", "widget", "הרצף שלי במסך הבית: גדול", "הוספת ווידג'ט הרצף הגדול למסך הבית", () => EnglishQuizApp.addWidget());
+                if (EnglishQuizApp.addSmallWidget) add("set-widget-small", "widgetSmall", "הרצף שלי במסך הבית: קטן (1×1)", "הוספת ווידג'ט הרצף הקטן למסך הבית", () => EnglishQuizApp.addSmallWidget());
+                sec.append(gEl("h3", "", "🔥 ווידג'ט"), ...rows, gEl("div", "set-note", "מראה כמה ימים ברצף, ואם כבר עשיתם היום בוחן"));
                 wd.push(sec);
             }
             body.replaceChildren(rd, ...wd, ps, head, all, ...QUIET_PLACES.map(p => {

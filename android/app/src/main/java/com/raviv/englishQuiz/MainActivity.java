@@ -299,7 +299,12 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void addWidget() {
-            runOnUiThread(() -> FireWidget.pin(MainActivity.this));
+            runOnUiThread(() -> FireWidget.pin(MainActivity.this, false));
+        }
+
+        @JavascriptInterface
+        public void addSmallWidget() {
+            runOnUiThread(() -> FireWidget.pin(MainActivity.this, true));
         }
 
         // 🎤 the Hebrew translate box: the phone's own speech window (Google), so the app needs no microphone permission.
