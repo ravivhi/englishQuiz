@@ -4542,6 +4542,14 @@ async function testSettings() {
   await page.click('#settings-back');
   check(await vis('home-screen') && !(await vis('settings-screen')), 'back goes to the home screen');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
+  // 🔥 the home screen widget: only in an Android app that can add it
+  const wid = await page.evaluate(() => {
+    const old = window.EnglishQuizApp, has = () => { openSettings(); return !!document.getElementById('set-widget'); }, r = {}; let added = 0;
+    r.web = has(); window.EnglishQuizApp = {}; r.oldApp = has(); window.EnglishQuizApp = { canAddWidget: () => false }; r.cant = has();
+    window.EnglishQuizApp = { canAddWidget: () => true, addWidget: () => { added++; } }; r.can = has();
+    document.getElementById('set-widget').click(); r.added = added; window.EnglishQuizApp = old; openSettings(); return r;
+  });
+  check(!wid.web && !wid.oldApp && !wid.cant && wid.can && wid.added === 1, `the widget's button is only in an Android app that can add it, and it asks the phone to add it (${JSON.stringify(wid)})`);
   await page.close();
 }
 

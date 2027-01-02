@@ -262,6 +262,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setStreak(String last, int days, int ice) {
             prefs.edit().putString("streakLast", last == null ? "" : last).putInt("streakDays", days).putInt("streakIce", ice).apply();
+            FireWidget.refresh(MainActivity.this);
             if (days < FireReminder.MIN_DAYS) return;
             FireReminder.schedule(MainActivity.this);
             if (Build.VERSION.SDK_INT >= 33 && !prefs.getBoolean("notifAsked", false)
@@ -288,6 +289,17 @@ public class MainActivity extends Activity {
                         : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
                 try { startActivity(i); } catch (Exception e) { /* (no such page on this phone) */ }
             });
+        }
+
+        // 🔥 the home screen widget: can the app offer to add it, and the phone's own window that adds it
+        @JavascriptInterface
+        public boolean canAddWidget() {
+            return FireWidget.canPin(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void addWidget() {
+            runOnUiThread(() -> FireWidget.pin(MainActivity.this));
         }
 
         // 🎤 the Hebrew translate box: the phone's own speech window (Google), so the app needs no microphone permission.

@@ -3772,7 +3772,18 @@
             const db = tog(answerSfx(), "צליל לתשובה נכונה ולטעות", () => { settings.answerSfx = answerSfx() ? "off" : "on"; saveSettings(); renderSettings(); rightDing(); });
             db.id = "set-ding"; drow.append(gEl("span", "", "🔔 צליל לתשובה נכונה ולטעות"), db);
             ps.append(gEl("h3", "", "🎉 צלילי פרסים"), prow, gEl("div", "set-note", "הצלילים כשמקבלים פרס, נקודות או מתנה"), drow);
-            body.replaceChildren(rd, ps, head, all, ...QUIET_PLACES.map(p => {
+            // 🔥 in the Android app: adding the widget with the days in a row to the phone's home screen
+            const wd = [];
+            let canWidget = false; try { canWidget = !!(window.EnglishQuizApp && EnglishQuizApp.canAddWidget && EnglishQuizApp.canAddWidget()); } catch (e) {}
+            if (canWidget) {
+                const sec = gEl("div", "set-sec"), row = gEl("div", "set-row"), b = gEl("button", "set-tog", "➕ הוספה");
+                row.dataset.k = "widget"; b.type = "button"; b.id = "set-widget"; b.setAttribute("aria-label", "הוספת ווידג'ט הרצף למסך הבית");
+                b.onclick = () => { try { EnglishQuizApp.addWidget(); } catch (e) {} };
+                row.append(gEl("span", "", "הרצף שלי במסך הבית של הטלפון"), b);
+                sec.append(gEl("h3", "", "🔥 ווידג'ט"), row, gEl("div", "set-note", "מראה כמה ימים ברצף, ואם כבר עשיתם היום בוחן"));
+                wd.push(sec);
+            }
+            body.replaceChildren(rd, ...wd, ps, head, all, ...QUIET_PLACES.map(p => {
                 const sec = gEl("div", "set-sec"); sec.append(gEl("h3", "", p.title));
                 for (const [k, label] of p.items) {
                     const row = gEl("div", "set-row"); row.dataset.k = k;

@@ -56,6 +56,10 @@ public class FireReminder extends BroadcastReceiver {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(d.getTime());
     }
 
+    static boolean playedToday(SharedPreferences p) {
+        return p.getInt("streakDays", 0) > 0 && p.getString("streakLast", "").equals(day(Calendar.getInstance()));
+    }
+
     // how many 🔥 days a reminder is due for now (0: none)
     static int dueDays(SharedPreferences p) {
         String last = p.getString("streakLast", "");
