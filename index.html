@@ -972,6 +972,8 @@
         #shop-wands { font-size: 1.6rem; font-weight: bold; color: #553c9a; white-space: nowrap; }
         .fire-area { background: #fffaf0; border-color: #fbd38d; }
         .fire-area .wand-info { color: #9c4221; }
+        #fire-widget { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; } #fire-widget[hidden] { display: none; }
+        #fire-widget span { width: 100%; } #fire-widget .set-tog { min-width: 0; padding: 4px 10px; }
         #shop-fire { font-size: 1.6rem; font-weight: bold; color: #c05621; white-space: nowrap; }
         .wand-info { font-size: 0.85rem; color: #553c9a; text-align: start; }
         .ice-area { background: #ebf8ff; border-color: #90cdf4; }
@@ -1746,7 +1748,7 @@
                 <div class="shop-section">🔥 ימים ברצף</div>
                 <div class="wand-area fire-area">
                     <div id="shop-fire"></div>
-                    <div class="wand-info" id="fire-info"></div>
+                    <div class="wand-info"><div id="fire-info"></div><div id="fire-widget" hidden></div></div>
                 </div>
                 <div class="shop-section">🧊 קוביות קרח</div>
                 <div class="wand-area ice-area">
@@ -3745,6 +3747,19 @@
             renderSettings();
             saveSession("settings");
         }
+        // 🔥 the Android app's home screen widget: can the app add it by itself?
+        function canAddWidget() { try { return !!(window.EnglishQuizApp && EnglishQuizApp.canAddWidget && EnglishQuizApp.canAddWidget()); } catch (e) { return false; } }
+        // in the shop, under the 🔥 days: that there is a widget, with its buttons (only in the Android app; a phone where the
+        // app can't add it: how to add it by hand)
+        function showFireWidget() {
+            const el = document.getElementById("fire-widget"), app = window.EnglishQuizApp;
+            el.hidden = !(app && app.addWidget);
+            if (el.hidden) return;
+            const can = canAddWidget(), btn = (id, label, go) => { const b = gEl("button", "set-tog", label); b.type = "button"; b.id = id; b.onclick = () => { try { go(); } catch (e) {} }; return b; };
+            el.replaceChildren(gEl("span", "", can ? "📱 יש גם ווידג'ט:" : "📱 יש גם ווידג'ט, ברשימת הווידג'טים של הטלפון"));
+            if (can) el.append(btn("shop-widget", "➕ גדול", () => app.addWidget()));
+            if (can && app.addSmallWidget) el.append(btn("shop-widget-small", "➕ קטן", () => app.addSmallWidget()));
+        }
         function renderSettings() {
             const body = document.getElementById("settings-body"), keys = QUIET_PLACES.flatMap(p => p.items.map(i => i[0]));
             const allOff = keys.every(isQuiet);
@@ -3774,8 +3789,7 @@
             ps.append(gEl("h3", "", "🎉 צלילי פרסים"), prow, gEl("div", "set-note", "הצלילים כשמקבלים פרס, נקודות או מתנה"), drow);
             // 🔥 in the Android app: adding the widget with the days in a row to the phone's home screen
             const wd = [];
-            let canWidget = false; try { canWidget = !!(window.EnglishQuizApp && EnglishQuizApp.canAddWidget && EnglishQuizApp.canAddWidget()); } catch (e) {}
-            if (canWidget) {
+            if (canAddWidget()) {
                 const sec = gEl("div", "set-sec"), rows = [];
                 const add = (id, k, label, aria, go) => {
                     const row = gEl("div", "set-row"), b = gEl("button", "set-tog", "➕ הוספה");
@@ -9693,6 +9707,7 @@
             showDaily();
             document.getElementById("shop-msg").textContent = "";
             document.getElementById("box-pic").textContent = "🎁";
+            showFireWidget();
             hideMenus();
             document.getElementById("shop-screen").style.display = "flex";
             renderShop();

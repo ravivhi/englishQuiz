@@ -4546,6 +4546,16 @@ async function testSettings() {
   await page.click('#settings-back');
   check(await vis('home-screen') && !(await vis('settings-screen')), 'back goes to the home screen');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
+  // 🛒 the shop says, under the 🔥 days, that the widget can be added (only in the Android app)
+  const sw = await page.evaluate(() => {
+    const old = window.EnglishQuizApp, el = document.getElementById('fire-widget'), r = {}, big = [], small = []; let can = true;
+    window.EnglishQuizApp = undefined; openShop(); r.web = el.getClientRects().length;
+    window.EnglishQuizApp = { canAddWidget: () => can, addWidget: () => big.push(1), addSmallWidget: () => small.push(1) }; openShop(); r.app = el.getClientRects().length; r.text = el.textContent;
+    document.getElementById('shop-widget').click(); document.getElementById('shop-widget-small').click(); r.got = [big.length, small.length];
+    can = false; openShop(); r.hand = el.textContent; r.btns = el.querySelectorAll('button').length;
+    window.EnglishQuizApp = old; openShop(); leaveToMenu(); openSettings(); return r;
+  });
+  check(!sw.web && sw.app > 0 && sw.text.includes('ווידג') && sw.got.join() === '1,1' && sw.btns === 0 && sw.hand.includes('ברשימת'), `the shop's 🔥 part offers the widget (big and small) in the Android app, and not on the site (${JSON.stringify(sw)})`);
   // 🐶 the picture of my character for the big widget: sent when it changes
   const me = await page.evaluate(async () => {
     const old = window.EnglishQuizApp, sent = [], was = shop.avatar, go = async id => { shop.avatar = id; applyShop(); await new Promise(r => setTimeout(r, 400)); };
