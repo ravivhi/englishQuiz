@@ -6504,7 +6504,28 @@
             });
         }
         function saveShop() { try { localStorage.setItem(SHOP_KEY, JSON.stringify(shop)); } catch (e) {} window.cloud && cloud.sync(); }   // (the 🏆 list shows the character)
+        // 📱 in the Android app: the picture of my character (as on the home screen) for the big 🔥 widget, when it changed
+        let widgetPicKey = null;
+        async function tellWidgetPic() {
+            if (!(window.EnglishQuizApp && EnglishQuizApp.setWidgetPic)) return;
+            const a = SHOP_AVATARS.find(x => x.id === shop.avatar), st = a ? petStageOf(a.id) : -1, key = a ? a.id + st : "";
+            if (key === widgetPicKey) return;
+            widgetPicKey = key;
+            try {
+                if (!a) return EnglishQuizApp.setWidgetPic("");
+                const N = 160, cv = document.createElement("canvas"), c = cv.getContext("2d"), src = st >= 0 ? `images/pets/${PET_KINDS[st]}-${a.id}.png` : a.img;
+                cv.width = cv.height = N;
+                if (src) {
+                    const i = new Image(); i.src = src; await i.decode();
+                    const w = i.naturalWidth || N, h = i.naturalHeight || N, k = N / Math.max(w, h);
+                    c.drawImage(i, (N - w * k) / 2, (N - h * k) / 2, w * k, h * k);
+                } else { c.font = "125px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(a.pic, N / 2, N / 2 + 8); }
+                if (widgetPicKey === key) EnglishQuizApp.setWidgetPic(cv.toDataURL("image/png").split(",")[1]);
+            } catch (e) { if (widgetPicKey === key) widgetPicKey = null; }   // (tried again the next time)
+        }
+        document.addEventListener("visibilitychange", () => { if (document.hidden) tellWidgetPic(); });   // (also after a pet grew)
         function applyShop() {
+            tellWidgetPic();
             const a = SHOP_AVATARS.find(x => x.id === shop.avatar), t = SHOP_THEMES.find(x => x.id === (themePreview || shop.theme)) || SHOP_THEMES[0];
             putMyPic(document.getElementById("menu-avatar"), a);
             putMyPic(document.getElementById("home-me"), a);
@@ -8686,6 +8707,7 @@
 📷 במילים מהתמונה של ${v.aName}` : ""), "🎮 להצטרף", "#38a169");
             const bg = [...document.querySelectorAll("[data-dialog]")].pop();
             bg.dataset.duelAsk = v.id; bg.id = "duel-ask";
+            bg.onclick = null;   // (a tap beside the question is not a "no": it may open under a finger that was just tapping 🔁)
             if (battle) {   // ⚔️ which of your characters fights: chosen here (the last one chosen is marked)
                 const c = duelMyChar(), chars = gEl("div", "gr-chars dl-ask-chars"), name = gEl("div", "dl-ask-name", `⚔️ הדמות שלך: ${c.name}`);
                 for (const a of duelMine().filter(a => battleGems(a.id) > 0)) {   // (only one with 💎 can fight)

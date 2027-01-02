@@ -8,10 +8,15 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.util.Base64;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.util.Calendar;
 
 // 🔥 The home screen widget: the days in a row, and whether today's quiz is done (✅ done, ⏳ not yet), in the look of the app's
@@ -47,6 +52,20 @@ public class FireWidget extends AppWidgetProvider {
         if (any) nextDay(c);
     }
 
+    private static File picFile(Context c) {
+        return new File(c.getFilesDir(), "widget_me.png");
+    }
+
+    static void savePic(Context c, String png) {
+        try {
+            if (png == null || png.isEmpty()) picFile(c).delete();
+            else try (FileOutputStream f = new FileOutputStream(picFile(c))) { f.write(Base64.decode(png, Base64.DEFAULT)); }
+        } catch (Exception e) {
+            // (the widget keeps what it had)
+        }
+        refresh(c);
+    }
+
     private static RemoteViews draw(Context c, boolean small) {
         SharedPreferences p = FireReminder.prefs(c);
         boolean done = FireReminder.playedToday(p);
@@ -60,7 +79,12 @@ public class FireWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.fire_widget_state, done ? "✅" : days > 0 ? "⏳" : "");
             v.setViewVisibility(R.id.fire_widget_state, done || days > 0 ? View.VISIBLE : View.GONE);
             v.setContentDescription(R.id.fire_widget_root, days + " ימים ברצף, " + (done ? "עשיתם היום בוחן" : "עוד לא עשיתם היום בוחן"));
-        } else v.setTextViewText(R.id.fire_widget_label, days == 1 ? "יום ברצף" : "ימים ברצף");
+        } else {
+            Bitmap me = BitmapFactory.decodeFile(picFile(c).getPath());   // (null: no character yet)
+            v.setViewVisibility(R.id.fire_widget_me, me == null ? View.GONE : View.VISIBLE);
+            if (me != null) v.setImageViewBitmap(R.id.fire_widget_me, me);
+        }
+        if (!small) v.setTextViewText(R.id.fire_widget_label, days == 1 ? "יום ברצף" : "ימים ברצף");
         if (!small) v.setTextViewText(R.id.fire_widget_state, done ? "✅ עשיתם היום" : days > 0 ? "⏳ עוד לא היום" : "עשו היום בוחן");
         v.setTextColor(R.id.fire_widget_state, done ? 0xFF2F855A : 0xFF4A5568);
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);

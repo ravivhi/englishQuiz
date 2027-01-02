@@ -4222,6 +4222,10 @@ check(store[id].bAv === 'dog' && await p2.evaluate(() => duel.A.id) === 'dog', '
   check(gm.badge === `💎 ${gm.g}`, `the badge at the top shows the character's 💎, not the ⭐ (${gm.badge})`);
   // 🔁 a rematch, both asking at the same moment: one game, the same one
   await Promise.all([p1.click('#duel-rematch'), p2.click('#duel-rematch')]);
+  for (const pg of [p1, p2]) {   // (when one request arrived just before the other tap, that phone has the question open: the tap beside it was not a "no")
+    await until(pg, () => document.querySelector('#duel-ask') || document.querySelector('#duel-panel #duel-board'), null, 2500);
+    await pg.evaluate(() => { const a = document.querySelector('#duel-ask [data-ok]'); if (a) a.click(); });
+  }
   check(await inArena(p1, '#duel-board') && await inArena(p2, '#duel-board'), 'a rematch, both tapped it: both are in the game again');
   const plays = Object.values(store).filter(d => d.state === 'play');
   check(plays.length === 1 && plays[0].game === 'truefalse' && !(await p1.$('#duel-ask')) && !(await p2.$('#duel-ask')), `...one game, the same kind, no question asked (${plays.map(d => d.game)})`);
@@ -4542,6 +4546,16 @@ async function testSettings() {
   await page.click('#settings-back');
   check(await vis('home-screen') && !(await vis('settings-screen')), 'back goes to the home screen');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
+  // 🐶 the picture of my character for the big widget: sent when it changes
+  const me = await page.evaluate(async () => {
+    const old = window.EnglishQuizApp, sent = [], was = shop.avatar, go = async id => { shop.avatar = id; applyShop(); await new Promise(r => setTimeout(r, 400)); };
+    window.EnglishQuizApp = { setWidgetPic: p => sent.push(p) }; widgetPicKey = null;
+    await go('dog'); await go('dog'); await go('capybara'); await go('messi'); await go(null);
+    const ink = await new Promise(r => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas').getContext('2d'); c.drawImage(i, 0, 0); r([i.width, c.getImageData(0, 0, 160, 160).data.filter((v, k) => k % 4 === 3 && v > 0).length]); }; i.src = 'data:image/png;base64,' + sent[0]; });
+    window.EnglishQuizApp = old; await go(was);
+    return { n: sent.length, png: sent.slice(0, 3).every(p => p.startsWith('iVBOR')), dif: new Set(sent).size, none: sent[3] === '', ink };
+  });
+  check(me.n === 4 && me.png && me.dif === 4 && me.none && me.ink[0] === 160 && me.ink[1] > 3000, `the widget gets the picture of my character (an emoji, a drawing, a picture), once per change, and none without one (${JSON.stringify(me)})`);
   // 🔥 the home screen widget: only in an Android app that can add it
   const wid = await page.evaluate(() => {
     const old = window.EnglishQuizApp, has = () => { openSettings(); return !!document.getElementById('set-widget'); }, r = {}; let added = 0;

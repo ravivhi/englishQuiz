@@ -291,6 +291,12 @@ public class MainActivity extends Activity {
             });
         }
 
+        // the picture of the player's character, for the big widget (a PNG in base64; "": no character)
+        @JavascriptInterface
+        public void setWidgetPic(String png) {
+            FireWidget.savePic(MainActivity.this, png);
+        }
+
         // 🔥 the home screen widget: can the app offer to add it, and the phone's own window that adds it
         @JavascriptInterface
         public boolean canAddWidget() {
