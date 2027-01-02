@@ -972,8 +972,9 @@
         #shop-wands { font-size: 1.6rem; font-weight: bold; color: #553c9a; white-space: nowrap; }
         .fire-area { background: #fffaf0; border-color: #fbd38d; }
         .fire-area .wand-info { color: #9c4221; }
-        #fire-widget { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; } #fire-widget[hidden] { display: none; }
-        #fire-widget span { width: 100%; } #fire-widget .set-tog { min-width: 0; padding: 4px 10px; }
+        #fire-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+        #fire-widget { display: flex; align-items: center; gap: 5px; font-size: 0.85rem; } #fire-widget[hidden] { display: none; }
+        #fire-widget .set-tog { min-width: 0; padding: 3px 9px; font-size: 0.8rem; }
         #shop-fire { font-size: 1.6rem; font-weight: bold; color: #c05621; white-space: nowrap; }
         .wand-info { font-size: 0.85rem; color: #553c9a; text-align: start; }
         .ice-area { background: #ebf8ff; border-color: #90cdf4; }
@@ -1745,10 +1746,10 @@
                     <div id="shop-wands"></div>
                     <div class="wand-info">לפעמים יש שרביט בקופסת ההפתעה של סוף הבוחן. בבוחן לוחצים עליו והוא מוריד תשובה לא נכונה!</div>
                 </div>
-                <div class="shop-section">🔥 ימים ברצף</div>
+                <div class="shop-section" id="fire-head"><span>🔥 ימים ברצף</span><span id="fire-widget" hidden></span></div>
                 <div class="wand-area fire-area">
                     <div id="shop-fire"></div>
-                    <div class="wand-info"><div id="fire-info"></div><div id="fire-widget" hidden></div></div>
+                    <div class="wand-info" id="fire-info"></div>
                 </div>
                 <div class="shop-section">🧊 קוביות קרח</div>
                 <div class="wand-area ice-area">
@@ -3756,9 +3757,9 @@
             el.hidden = !(app && app.addWidget);
             if (el.hidden) return;
             const can = canAddWidget(), btn = (id, label, go) => { const b = gEl("button", "set-tog", label); b.type = "button"; b.id = id; b.onclick = () => { try { go(); } catch (e) {} }; return b; };
-            el.replaceChildren(gEl("span", "", can ? "📱 יש גם ווידג'ט:" : "📱 יש גם ווידג'ט, ברשימת הווידג'טים של הטלפון"));
-            if (can) el.append(btn("shop-widget", "➕ גדול", () => app.addWidget()));
-            if (can && app.addSmallWidget) el.append(btn("shop-widget-small", "➕ קטן", () => app.addSmallWidget()));
+            el.replaceChildren(gEl("span", "", can ? "📱 ווידג'ט:" : "📱 יש גם ווידג'ט, ברשימת הווידג'טים של הטלפון"));
+            if (can) el.append(btn("shop-widget", "גדול", () => app.addWidget()));
+            if (can && app.addSmallWidget) el.append(btn("shop-widget-small", "קטן", () => app.addSmallWidget()));
         }
         function renderSettings() {
             const body = document.getElementById("settings-body"), keys = QUIET_PLACES.flatMap(p => p.items.map(i => i[0]));
