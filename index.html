@@ -1973,7 +1973,21 @@
             let ice = 0; try { ice = shop.ice || 0; } catch (e) {}   // (the shop is not loaded yet)
             try { if (window.EnglishQuizApp && EnglishQuizApp.setStreak) EnglishQuizApp.setStreak(daily.last || "", daily.days || 0, ice); } catch (e) {}
         }
-        document.addEventListener("visibilitychange", () => { if (!document.hidden) { showDaily(); setTimeout(fireReminder, 1500); } });
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) { showDaily(); setTimeout(openAsks, 1500); } });
+        // 🔔 in the Android app, at most once a week: the player has 🔥 days but the phone's notifications are off for the app,
+        // so the daily reminder can't come: a pop-up whose button opens the phone's settings page for it
+        const NOTIF_ASK_KEY = "englishquiz-notif-ask";   // when it was last shown (ms)
+        async function notifAsk() {
+            let off = false; try { off = !!(window.EnglishQuizApp && EnglishQuizApp.remindersOff && EnglishQuizApp.remindersOff()); } catch (e) {}
+            if (!off || document.hidden || !daily.days || (daily.last !== dayStr() && daily.last !== yesterdayStr())) return;
+            let at = 0; try { at = +localStorage.getItem(NOTIF_ASK_KEY) || 0; } catch (e) {}
+            if (Date.now() - at < 7 * 864e5 || document.querySelector("[data-dialog]")) return;
+            try { localStorage.setItem(NOTIF_ASK_KEY, String(Date.now())); } catch (e) {}
+            if (await askConfirm("🔔 ההתראות כבויות, ולכן לא תקבלו תזכורת לשמור על הרצף 🔥. להדליק אותן?", "🔔 להדלקה", "#dd6b20"))
+                try { EnglishQuizApp.openReminderSettings(); return true; } catch (e) {}
+        }
+        // (after going to the settings the day's pop-up waits for coming back)
+        async function openAsks() { if (!await notifAsk()) fireReminder(); }
         // 🔥 Once a day, when the app opens with no quiz done yet today: a pop-up reminding to do one (passing it is not
         // needed); its button opens the first topic not passed yet, in the easiest level that has one
         const FIRE_ASK_KEY = "englishquiz-fire-ask";   // the day it was last shown
@@ -9957,7 +9971,7 @@
         markBusy();
         placeStats("home-stats-slot");   // (the counters start on the home screen)
         shareBack();   // (Android closed the app while WhatsApp was open)
-        restoreSession().finally(() => { if (pendingCoins && !shownEl("summary-screen")) collectCoins(); setTimeout(fireReminder, 1500); });   // a box can only wait on its result screen
+        restoreSession().finally(() => { if (pendingCoins && !shownEl("summary-screen")) collectCoins(); setTimeout(openAsks, 1500); });   // a box can only wait on its result screen
     </script>
     <script type="module">
         // ☁️ The player's name and points, saved in Firebase (project ravivh-apps, shared by all of Raviv's apps).

@@ -31,7 +31,8 @@ public class FireReminder extends BroadcastReceiver {
         return c.getSharedPreferences("englishquiz", Context.MODE_PRIVATE);
     }
 
-    // the daily alarms (inexact: the phone may move them a little to save battery); setting them again replaces them
+    // the next alarm of each time; setting it again replaces it. One alarm at a time, set again when it rings: a daily repeating
+    // one may come hours late, and this kind also rings while the phone sleeps (no extra permission needed)
     static void schedule(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
@@ -42,7 +43,7 @@ public class FireReminder extends BroadcastReceiver {
             at.set(Calendar.SECOND, 0);
             at.set(Calendar.MILLISECOND, 0);
             if (at.getTimeInMillis() <= System.currentTimeMillis()) at.add(Calendar.DAY_OF_MONTH, 1);
-            am.setInexactRepeating(AlarmManager.RTC_WAKEUP, at.getTimeInMillis(), AlarmManager.INTERVAL_DAY, alarm(c, k));
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.getTimeInMillis(), alarm(c, k));
         }
     }
 
@@ -76,8 +77,17 @@ public class FireReminder extends BroadcastReceiver {
             schedule(c);   // (alarms are forgotten when the phone restarts)
             return;
         }
+        schedule(c);   // (the next one: each alarm rings once)
         int days = dueDays(prefs(c));
         if (days > 0) show(c, days);
+    }
+
+    // may the reminder be shown? (not when the app's notifications, or only this kind, are turned off on the phone)
+    static boolean allowed(Context c) {
+        if (!NotificationManagerCompat.from(c).areNotificationsEnabled()) return false;
+        if (Build.VERSION.SDK_INT < 26) return true;
+        NotificationChannel ch = c.getSystemService(NotificationManager.class).getNotificationChannel(CHANNEL);
+        return ch == null || ch.getImportance() != NotificationManager.IMPORTANCE_NONE;
     }
 
     static void show(Context c, int days) {

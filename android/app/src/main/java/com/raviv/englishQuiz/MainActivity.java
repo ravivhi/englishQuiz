@@ -266,9 +266,28 @@ public class MainActivity extends Activity {
             FireReminder.schedule(MainActivity.this);
             if (Build.VERSION.SDK_INT >= 33 && !prefs.getBoolean("notifAsked", false)
                     && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                notifAskedNow = true;
                 prefs.edit().putBoolean("notifAsked", true).apply();
                 runOnUiThread(() -> requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFY));
             }
+        }
+
+        // 🔔 are the reminders turned off on this phone? (not before Android's own question was asked: setStreak asks it first)
+        @JavascriptInterface
+        public boolean remindersOff() {
+            if (notifAskedNow || (Build.VERSION.SDK_INT >= 33 && !prefs.getBoolean("notifAsked", false))) return false;
+            return !FireReminder.allowed(MainActivity.this);
+        }
+
+        // opens the app's notifications page in the phone's settings
+        @JavascriptInterface
+        public void openReminderSettings() {
+            runOnUiThread(() -> {
+                Intent i = Build.VERSION.SDK_INT >= 26
+                        ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
+                        : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
+                try { startActivity(i); } catch (Exception e) { /* (no such page on this phone) */ }
+            });
         }
 
         // 🎤 the Hebrew translate box: the phone's own speech window (Google), so the app needs no microphone permission.
@@ -306,6 +325,7 @@ public class MainActivity extends Activity {
     private static final int REQ_CHOOSER = 4101;
     private static final int REQ_UPDATE = 4102;
     private static final int REQ_NOTIFY = 4103;
+    private volatile boolean notifAskedNow = false;   // Android's own question was shown since the app opened: no second one on top of it
     private static final int REQ_SPEECH = 4104;
 
     // ---- A new version on Google Play: Play's own "update available" window (at most once a day), the download

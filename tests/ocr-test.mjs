@@ -2702,6 +2702,26 @@ async function testFire() {
   await page.evaluate(() => { localStorage.setItem('englishquiz-fire-ask', '2000-01-01'); daily = { last: dayStr(), days: 6 }; localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); localStorage.setItem('englishquiz-session', 'null'); });
   await page.reload({ waitUntil: 'load' }); await new Promise(res => setTimeout(res, 2200));
   check(!(await page.$('[data-dialog]')), 'not on a day a quiz was already done');
+  // 🔔 the Android app with the phone's notifications off: once a week, a pop-up whose button opens the phone's settings
+  const bell = await page.evaluate(async () => {
+    const r = {}, box = () => document.querySelector('[data-dialog]'), wait = () => new Promise(res => setTimeout(res, 30)), close = k => box() && box().querySelector(k).click();
+    let off = true, opened = 0; const old = window.EnglishQuizApp;
+    window.EnglishQuizApp = { remindersOff: () => off, openReminderSettings: () => { opened++; } };
+    const ask = async () => { openAsks(); await wait(); const t = box() ? box().querySelector('[data-text]').textContent : ''; return t; };
+    localStorage.removeItem('englishquiz-notif-ask');
+    off = false; r.on = await ask();
+    off = true; daily = { last: '2000-01-01', days: 6 }; localStorage.setItem('englishquiz-fire-ask', dayStr()); r.lost = await ask();
+    daily = { last: yesterdayStr(), days: 6 }; localStorage.setItem('englishquiz-fire-ask', '2000-01-01'); r.first = await ask();
+    close('[data-cancel]'); await wait(); r.then = box() ? box().querySelector('[data-text]').textContent : ''; r.openedNo = opened; close('[data-cancel]'); await wait();
+    r.again = await ask();
+    localStorage.setItem('englishquiz-notif-ask', String(Date.now() - 8 * 864e5)); r.week = await ask();
+    close('[data-ok]'); await wait(); r.opened = opened; r.left = !!box();
+    window.EnglishQuizApp = { }; localStorage.removeItem('englishquiz-notif-ask'); r.oldApp = await ask();   // (an app version without it)
+    window.EnglishQuizApp = old; return r;
+  });
+  check(bell.on === '' && bell.lost === '' && bell.oldApp === '', `no message about notifications when they are on, with no days in a row, or in an older app (${JSON.stringify(bell)})`);
+  check(bell.first.includes('ההתראות כבויות') && bell.then.includes('6') && bell.openedNo === 0 && bell.again === '', 'notifications off: a message, then the usual pop-up of the day; not again the same week');
+  check(bell.week.includes('ההתראות כבויות') && bell.opened === 1 && !bell.left, 'a week later it comes again; its button opens the phone settings');
   check(page.pageErrors.length === 0, `no page errors${page.pageErrors.length ? ': ' + page.pageErrors.join('; ') : ''}`);
   await page.close();
 }
