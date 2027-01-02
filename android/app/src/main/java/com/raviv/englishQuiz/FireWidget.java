@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.util.TypedValue;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import java.util.Calendar;
@@ -56,6 +57,7 @@ public class FireWidget extends AppWidgetProvider {
         if (small) {
             v.setTextViewTextSize(R.id.fire_widget_days, TypedValue.COMPLEX_UNIT_DIP, days > 99 ? 13 : 16);   // (3 digits fit too)
             v.setTextViewText(R.id.fire_widget_state, done ? "✅" : days > 0 ? "⏳" : "");
+            v.setViewVisibility(R.id.fire_widget_state, done || days > 0 ? View.VISIBLE : View.GONE);
             v.setContentDescription(R.id.fire_widget_root, days + " ימים ברצף, " + (done ? "עשיתם היום בוחן" : "עוד לא עשיתם היום בוחן"));
         } else v.setTextViewText(R.id.fire_widget_label, days == 1 ? "יום ברצף" : "ימים ברצף");
         if (!small) v.setTextViewText(R.id.fire_widget_state, done ? "✅ עשיתם היום" : days > 0 ? "⏳ עוד לא היום" : "עשו היום בוחן");
