@@ -972,8 +972,7 @@
         #shop-wands { font-size: 1.6rem; font-weight: bold; color: #553c9a; white-space: nowrap; }
         .fire-area { background: #fffaf0; border-color: #fbd38d; }
         .fire-area .wand-info { color: #9c4221; }
-        #fire-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
-        #fire-widget { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.85rem; } .fw-btns { display: flex; gap: 6px; } #fire-widget[hidden] { display: none; }
+        #fire-widget { margin-top: 6px; } #fire-widget .fw-btns { margin-top: 5px; } .fw-btns { display: flex; gap: 6px; } #fire-widget[hidden] { display: none; }
         #fire-widget .set-tog { min-width: 0; padding: 3px 9px; font-size: 0.8rem; }
         #shop-fire { font-size: 1.6rem; font-weight: bold; color: #c05621; white-space: nowrap; }
         .wand-info { font-size: 0.85rem; color: #553c9a; text-align: start; }
@@ -1746,10 +1745,10 @@
                     <div id="shop-wands"></div>
                     <div class="wand-info">לפעמים יש שרביט בקופסת ההפתעה של סוף הבוחן. בבוחן לוחצים עליו והוא מוריד תשובה לא נכונה!</div>
                 </div>
-                <div class="shop-section" id="fire-head"><span>🔥 ימים ברצף</span><span id="fire-widget" hidden></span></div>
+                <div class="shop-section">🔥 ימים ברצף</div>
                 <div class="wand-area fire-area">
                     <div id="shop-fire"></div>
-                    <div class="wand-info" id="fire-info"></div>
+                    <div class="wand-info"><div id="fire-info"></div><div id="fire-widget" hidden></div></div>
                 </div>
                 <div class="shop-section">🧊 קוביות קרח</div>
                 <div class="wand-area ice-area">
