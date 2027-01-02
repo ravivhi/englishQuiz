@@ -16,8 +16,8 @@ android {
         applicationId 'com.raviv.englishQuiz'
         minSdk 24
         targetSdk 36
-        versionCode 159
-        versionName '3.1.53'
+        versionCode 160
+        versionName '3.1.54'
     }
 
     signingConfigs {

@@ -3757,7 +3757,7 @@
             el.hidden = !(app && app.addWidget);
             if (el.hidden) return;
             if (!canAddWidget()) { el.textContent = "📱 יש גם ווידג'ט, ברשימת הווידג'טים של הטלפון"; return; }
-            const b = gEl("button", "set-tog", "📱 ווידג'ט");   // (the big one; the small one is in the settings)
+            const b = gEl("button", "set-tog", "📱 אפשר להוסיף ווידג'ט לטלפון");   // (the big one; the small one is in the settings)
             b.type = "button"; b.id = "shop-widget"; b.setAttribute("aria-label", "הוספת ווידג'ט הרצף למסך הבית");
             b.onclick = () => { try { app.addWidget(); } catch (e) {} };
             el.replaceChildren(b);
